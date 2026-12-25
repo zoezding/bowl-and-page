@@ -1,6 +1,6 @@
 # 001 Foundation
 
-Status: draft, waiting for review
+Status: in review, together with its [plan](plan.md) and [tasks](tasks.md)
 
 ## Why
 
@@ -57,7 +57,7 @@ They can also sign in without trying first. Today then asks for the two ticks.
 | Today, an emergency | [web](../../design/screens/today/emergency-web.webp), [phone](../../design/screens/today/emergency-phone.webp) |
 | Settings | [web](../../design/screens/settings/settings-web.webp), [phone](../../design/screens/settings/settings-phone.webp) |
 
-The pictures show the finished site, so many hold things from later features. See R24.
+The pictures show the finished site, so many hold things from later features. See R28.
 
 ## Rules
 
@@ -73,38 +73,42 @@ The pictures show the finished site, so many hold things from later features. Se
 
 - **R6.** The two ticks are "I'm 18 or older" and "Send what I write to your AI provider, which sorts it into foods and feelings". Nothing leaves the browser until both are ticked. We ask once.
 - **R7.** This feature sends nothing to an AI provider yet. We ask now so that `002-log-a-meal` doesn't have to.
-- **R8.** An invite gives three trial entries. They are kept for seven days from the ticks and then deleted. The page gives the date.
+- **R8.** An invite gives three trial entries. They are kept for seven days from the ticks and then deleted. The page gives the date. After that, the link works again from the start.
 - **R9.** From the first entry on, that browser opens the diary page in place of the table.
 - **R10.** We suggest signing in only after the third entry, on the page itself. There is no pop-up and no countdown.
 
 ### Entries
 
 - **R11.** An entry is saved exactly as written, with the moment it was sent. Working out times such as "at 8" comes with `002-log-a-meal`.
-- **R12.** An entry holds up to 500 characters. Close to that, the page says how many are left. Past it, the entry can't be sent, the words stay in the box, and the page says "That's 12 characters over. Try one meal at a time."
-- **R13.** Pressing twice, or sending again after a bad connection, saves one entry.
-- **R14.** Words still in the box are there after going to Google and back.
-- **R15.** The time zone comes from the browser and can be changed in Settings. A new day starts at midnight in that time zone.
+- **R12.** People type what they ate. Tapping or dragging foods into the plate comes with `003-badges`, and so do foods that hop onto it while someone types. Until then, the box says "What did you eat?" instead of "Type it, or drag it here".
+- **R13.** An entry holds up to 500 characters. Close to that, the page says how many are left. Past it, the entry can't be sent, the words stay in the box, and the page says "That's 12 characters over. Try one meal at a time."
+- **R14.** Pressing twice, or sending again after a bad connection, saves one entry.
+- **R15.** Words that aren't saved yet stay in the box, also after going to Google and back.
+- **R16.** The time zone comes from the browser and can be changed in Settings. A new day starts at midnight in that time zone. Changing it leaves earlier entries on the day they were written.
+- **R17.** The three latest earlier days with entries sit closed beside the open one. A tap opens a day. Just after signing in, the day of the newest entry is open.
 
 ### Safety
 
-- **R16.** The first check on any entry, even before the ticks, is for an emergency. It runs in the browser, against one English word list that the server uses too. If it matches, the page shows only "Call 911 or your local emergency number now." and a way back to the words.
+- **R18.** The first check on any entry, even before the ticks, is for an emergency. It runs in the browser, against one English word list that the server uses too. If it matches, the page shows only "Call 911 or your local emergency number now." and a way back to the words.
+- **R19.** Once the ticks are done, an emergency entry is saved like any other. The message never waits for that. Before the ticks, the words stay in the box.
 
 ### Signing in
 
-- **R17.** Google is the only way in. We ask it for an email address and an account ID, and nothing else.
-- **R18.** The first time, the trial becomes the account. If that Google account has a diary already, the trial's entries join it, each one once.
-- **R19.** People stay signed in until 30 days pass without a visit.
+- **R20.** Google is the only way in. We ask it for an email address and an account ID, and nothing else.
+- **R21.** The first time, the trial becomes the account. If that Google account has a diary already, the trial's entries join it, each one once.
+- **R22.** People stay signed in until 30 days pass without a visit. Signing out leads to the Sign in page that says "Open your diary".
 
 ### People's data
 
-- **R20.** Nobody can see, change or delete anything that belongs to someone else.
-- **R21.** The download holds everything we keep about that person, in one file.
-- **R22.** Deleting the account removes it, its entries and its invite from the site at once, and from backups within seven days. The page says it can't be undone.
-- **R23.** Home and Sign in link to two pages, Privacy policy and Your health data. They describe what the site does today, not what we plan. Home and Today also say "General knowledge, not medical advice. A dietitian hasn't reviewed it yet."
+- **R23.** Nobody can see, change or delete anything that belongs to someone else.
+- **R24.** The download holds everything we keep about that person, in one file.
+- **R25.** Before deleting an account, the page asks "Delete your diary and all 12 entries? This can't be undone.", with "Delete everything" and "Keep my diary". Deleting removes the account, its entries and its invite from the site at once, and from backups within seven days.
+- **R26.** What people write never appears in a log or an alert. Neither does an invite code.
+- **R27.** Home and Sign in link to two pages, Privacy policy and Your health data. They describe what the site does today, not what we plan. Home and Today also say "General knowledge, not medical advice. A dietitian hasn't reviewed it yet."
 
 ### Reading the pictures
 
-- **R24.** Leave out what belongs to a later feature, and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to Field Notes, Week and example pages. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light wait for `003-badges`.
+- **R28.** Leave out what belongs to a later feature, and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to Field Notes, Week and example pages. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light wait for `003-badges`.
 
 ## When things go wrong
 
@@ -117,14 +121,15 @@ The pictures show the finished site, so many hold things from later features. Se
 | A second Google account tries to use a connected invite | "This seat is taken." Entries from that browser's trial stay until their date |
 | They cancel at Google | The page they came from: "You're not signed in yet. Everything you wrote is still here." |
 | Google doesn't answer | "Google isn't answering, so you can't sign in right now." It gives the date the entries are kept until, and a button to try again |
+| There is no connection | "Not saved. Check your connection and try again." The words stay in the box |
 | They lose their Google account | We can't find the diary for them. Settings says so, and suggests saving a copy now and then |
 
 ## Not included
 
-- Finding foods, feelings and times, undo and edit, "Not saved", and every help message except the emergency one: `002-log-a-meal`.
-- Badges, questions, movement, and light that follows the hour: `003-badges`.
+- Finding foods, feelings and times, undo and edit, the reply to words that have nothing to do with food, and every help message except the emergency one: `002-log-a-meal`.
+- Badges, questions, movement, light that follows the hour, and reaching days older than the three beside today: `003-badges`.
 - Field Notes, Telegram logging and Week: `004`, `006` and `007`.
-- Asking which country someone is in, sign-ups without an invite, and email: `008-open-to-everyone`.
+- Asking which country someone is in, sign-ups without an invite, email, and trial limits for each network address or day: `008-open-to-everyone`. In v0 each invite already stops at three entries.
 
 ## Done when
 
@@ -141,12 +146,4 @@ The pictures show the finished site, so many hold things from later features. Se
 
 ## Open questions
 
-Each has a suggestion. A yes turns it into a rule.
-
-1. **Can foods be tapped or dragged into the plate to write a meal?** Suggestion: not yet. Friends type here, and dragging comes with the other movement in `003-badges`. The box then says "What did you eat?" instead of "Type it, or drag it here".
-2. **Do earlier days show on Today?** Someone can try on Monday and sign in on Wednesday, so they need to find Monday's entries. Suggestion: yes. Closed days sit beside today, as in the picture, and a tap opens one. Pulling them open by hand comes with `003-badges`.
-3. **Is an emergency entry saved?** The help text says to keep the words, but the picture of Today leaves them in the box. Suggestion: save it once the ticks are done. Before the ticks, it stays in the box.
-4. **What happens to the invite when a trial runs out after seven days?** Suggestion: the entries go, and the link works again from the start.
-5. **Where does signing out lead?** Suggestion: to the Sign in page that says "Open your diary".
-6. **What do we say in two places the design doesn't cover?** Suggestions. With no connection: "Not saved. Check your connection and try again." Before deleting an account: "Delete your diary and all 12 entries? This can't be undone.", with "Delete everything" and "Keep my diary".
-7. **Does the trial need limits per network address and per day?** Suggestion: not in v0, because each invite already stops at three. They come with `008-open-to-everyone`.
+None. The seven we had were settled on 25 December 2026 and are now R8, R12, R15, R17, R19, R22 and R25, and the last line of "Not included".
