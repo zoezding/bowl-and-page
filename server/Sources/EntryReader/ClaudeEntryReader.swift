@@ -132,3 +132,9 @@ private struct ProblemBody: Decodable {
     }
     let error: Problem
 }
+
+extension MeasuredReading {
+    init(reading: EntryReading, tokensIn: Int, tokensOut: Int, time: Duration) throws {
+        self.reading = reading; self.tokensIn = tokensIn; self.tokensOut = tokensOut; self.time = time
+    }
+}

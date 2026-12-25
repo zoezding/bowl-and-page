@@ -1,0 +1,37 @@
+name: scratch
+on:
+  push:
+    branches: ["scratch/report"]
+permissions:
+  contents: read
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    container: swift:6.4.4
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: server/.build
+          key: scratch-${{ github.run_id }}
+          restore-keys: scratch-
+      - uses: open-policy-agent/setup-opa@v2.4.0
+        with:
+          version: 1.23.0
+      - run: |
+          timeout 900 swift build --build-tests > /tmp/b.log 2>&1; c=$?
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/b.log | grep -E "error:|warning: |Build complete" | grep -vE "safeExec|checkouts" | sort -u | cut -c1-260 | head -60; exit $c
+        shell: bash {0}
+        working-directory: server
+      - run: |
+          timeout 300 swift test --skip-build 2>&1 | grep -vE "started\.$" | tail -90; exit ${PIPESTATUS[0]}
+        shell: bash {0}
+        working-directory: server
+      - run: |
+          for i in 1 2 3; do timeout 60 swift run --package-path server reading-test; echo "exit $?"; done
+        shell: bash {0}
+        if: always()
+      - run: echo RESOLVED-START; cat Package.resolved; echo RESOLVED-END
+        if: always()
+        working-directory: server
