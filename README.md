@@ -14,6 +14,7 @@ It is an early build, used by a few friends. It gives general knowledge, not med
 | `web/` | React and TypeScript page, built with Vite |
 | `policy/` | Rego rules that pick the next knowledge badge |
 | `content/` | Lessons, questions, foods and badges, as files |
+| `design/` | Settled design work to build from. Not part of the site |
 | `compose.yaml` | PostgreSQL for local work |
 | `Dockerfile` | One image that holds the server and the built page |
 
