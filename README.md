@@ -8,7 +8,7 @@ It is an early build, used by a few friends. It gives general knowledge, not med
 
 | Path | What it holds |
 | --- | --- |
-| `specs/` | What we are building and why. Work starts here |
+| `specs/` | What we are building and why. Start with [overview.md](specs/overview.md) |
 | `openapi.yaml` | The one description of the HTTP API |
 | `server/` | Swift 6.4.4 server, built with Hummingbird 2 |
 | `web/` | React and TypeScript page, built with Vite |

@@ -1,6 +1,6 @@
 # Working in this repo
 
-Read `specs/constitution.md` before you change anything, and the spec of the feature you are working on before you write code for it.
+Read `specs/overview.md` and `specs/constitution.md` before you change anything, and the spec of the feature you are working on before you write code for it.
 
 ## Language
 
@@ -12,6 +12,19 @@ Specs, code, comments, commit messages, branch names and pull requests are in En
 - Do one task from `tasks.md` at a time, on its own branch. Tick it in the same pull request, once its "Done when" holds.
 - If the code has to differ from the spec, change the spec in the same pull request and say why.
 - Never invent product behaviour. If a spec leaves something open, add it to "Open questions" and ask.
+
+## Where things go
+
+| What | Where |
+| --- | --- |
+| What people can do | `specs/NNN-name/spec.md` |
+| How one feature is built | `specs/NNN-name/plan.md` |
+| A technical choice every feature shares | `specs/architecture.md` |
+| Words, lessons and foods the site shows | `content/` |
+| Which knowledge badge comes next | `policy/` |
+| How a page looks, once settled | `design/screens/` |
+
+If they disagree, the spec decides what happens, `design/palette.css` decides the colours, and the pictures decide the layout.
 
 ## Commands
 
