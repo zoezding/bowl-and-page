@@ -1,53 +1,32 @@
 name: scratch
 on:
   push:
-    branches: ["scratch/**"]
+    branches: ["scratch/libs281"]
 permissions:
   contents: read
 jobs:
-  mac:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-26, hummingbird: "2.28.1" }
-          - { os: xcode-27, hummingbird: "2.30.0" }
-          - { os: macos-26, hummingbird: "2.30.0" }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    env:
-      HB: ${{ matrix.hummingbird }}
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.4.4
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - name: What is here
-        run: sw_vers; xcodebuild -version; swift --version
-      - name: Install Swift the way the README says
-        run: |
+      - run: |
+          swift package resolve >/dev/null 2>&1; swift package resolve hummingbird --version 2.28.1 2>&1 | tail -1
+          swift build 2>&1 | grep -E "error:|Build complete" | cut -c1-250; swift run Libs 2>&1 | tail -1
+          python3 -c 1 2>/dev/null; grep -E '"identity"|"version"' Package.resolved
+        shell: bash {0}
+        working-directory: scratch/libs
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
           curl -sSfO https://download.swift.org/swiftly/darwin/swiftly.pkg
           installer -pkg swiftly.pkg -target CurrentUserHomeDirectory
           ~/.swiftly/bin/swiftly init --assume-yes --skip-install --quiet-shell-followup
-          . "$HOME/.swiftly/env.sh"
-          swiftly install --assume-yes
-          hash -r; swift --version
-      - name: The server, with PostgreSQL from Homebrew in place of Docker
-        run: |
-          . "$HOME/.swiftly/env.sh"; hash -r
-          (cd server && swift package resolve >/dev/null 2>&1 && swift package resolve hummingbird --version $HB 2>&1 | tail -2; grep -A5 '"hummingbird"' Package.resolved)
-          brew install postgresql@17 >/dev/null 2>&1 || true
-          export PATH="$(brew --prefix postgresql@17)/bin:$PATH"
-          brew services start postgresql@17; sleep 5
-          psql -d postgres -c "create role bowl login password 'local-only'" -c "create database bowl_and_page owner bowl"
-          cp .env.example .env
-          swift build --package-path server 2>&1 | grep -E "error:|Build complete|failed" | cut -c1-250 | tail -12
-          (swift run --package-path server App > app.log 2>&1 &)
-          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8080/health && break; sleep 2; done
-          curl -i http://127.0.0.1:8080/health; tail -3 app.log
-          swift test --package-path server 2>&1 | tail -4
-        shell: bash {0}
-      - name: Libraries together
-        if: always()
-        run: |
-          . "$HOME/.swiftly/env.sh"; hash -r
-          cd scratch/libs && swift package resolve >/dev/null 2>&1 && swift package resolve hummingbird --version $HB 2>&1 | tail -2
-          swift build 2>&1 | grep -E "error:|Build complete|failed" | cut -c1-250 | tail -20; swift run Libs 2>&1 | tail -2
+          . "$HOME/.swiftly/env.sh"; swiftly install --assume-yes; hash -r; swift --version
+          cd scratch/libs; swift package resolve >/dev/null 2>&1; swift package resolve hummingbird --version 2.28.1 2>&1 | tail -1
+          swift build 2>&1 | grep -E "error:|Build complete" | cut -c1-250; swift run Libs 2>&1 | tail -1
         shell: bash {0}
