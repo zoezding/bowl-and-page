@@ -5,6 +5,10 @@ import PackageDescription
 let package = Package(
     name: "bowl-and-page",
     platforms: [.macOS(.v15)],
+    products: [
+        .executable(name: "App", targets: ["App"]),
+        .executable(name: "reading-test", targets: ["ReadingTest"]),
+    ],
     dependencies: [
         .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.30.0"),
         .package(
@@ -13,6 +17,7 @@ let package = Package(
             traits: [.defaults, "CommandLineArguments"]
         ),
         .package(url: "https://github.com/vapor/postgres-nio.git", from: "1.33.0"),
+        .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.37.0"),
         // Not at 1.0 yet, and small versions break things. Run the rule tests before raising it.
         .package(url: "https://github.com/open-policy-agent/swift-opa.git", exact: "0.0.13", traits: []),
     ],
@@ -34,6 +39,27 @@ let package = Package(
         .testTarget(
             name: "BadgeRulesTests",
             dependencies: ["BadgeRules"]
+        ),
+        .target(
+            name: "EntryReader",
+            dependencies: [
+                .product(name: "AsyncHTTPClient", package: "async-http-client"),
+            ]
+        ),
+        .testTarget(
+            name: "EntryReaderTests",
+            dependencies: ["EntryReader"]
+        ),
+        .executableTarget(
+            name: "ReadingTest",
+            dependencies: [
+                "EntryReader",
+                .product(name: "Configuration", package: "swift-configuration"),
+            ]
+        ),
+        .testTarget(
+            name: "ReadingTestTests",
+            dependencies: ["ReadingTest"]
         ),
         .testTarget(
             name: "AppTests",
