@@ -2,12 +2,13 @@
 
 Settled design work that the code will be built from. Nothing here is part of the site: it isn't built, tested or shipped.
 
-The pages are not here yet. A design comes into this folder once it is settled.
+Ideas, drafts and versions we didn't pick stay on the design canvas. A design comes into this folder once it is settled, and replaces the one before it. Git keeps the old one.
 
 ## What is here
 
 | File | What it shows | Used for |
 | --- | --- | --- |
+| [`screens/`](screens/README.md) | Every page, on the web and on a phone | The feature that builds the page |
 | `palette.css` | Every colour, as CSS variables | The whole site |
 | `palette.svg` | The same colours as a picture | |
 | `cover-paper.webp` | A fine paper grain, 640 × 640, see-through | Laid over `--ink-wash` on the cover, tiled at 320 px |
