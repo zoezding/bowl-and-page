@@ -9,6 +9,9 @@
 *.xcodeproj
 DerivedData/
 
+# Compiled badge rules, made by policy/build.sh
+/build/
+
 # Web
 node_modules/
 dist/

@@ -13,6 +13,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: open-policy-agent/setup-opa@v2.4.0
+        with:
+          version: 1.23.0
+      - run: opa fmt --fail --diff policy
+      - run: opa check --strict policy
+      - run: opa test policy -v
+
   server:
     runs-on: ubuntu-latest
     container: swift:6.4.4
@@ -23,6 +35,10 @@ jobs:
         with:
           path: server/.build
           key: swift-6.4.4-${{ hashFiles('server/Package.swift', 'server/Package.resolved') }}
+      - uses: open-policy-agent/setup-opa@v2.4.0
+        with:
+          version: 1.23.0
+      - run: policy/build.sh
       - run: swift build --build-tests
         working-directory: server
       - run: swift test --skip-build
