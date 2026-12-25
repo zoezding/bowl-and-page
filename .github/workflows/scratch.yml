@@ -1,38 +1,40 @@
 name: scratch
 on:
   push:
-    branches: ["scratch/with6"]
+    branches: ["scratch/ways"]
 permissions:
   contents: read
 jobs:
-  code:
+  way:
     runs-on: ubuntu-latest
-    container: swift:6.4.4
-    timeout-minutes: 30
+    container: swift:${{ matrix.swift }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { swift: 6.4.4, name: no-trait-server, dir: server, product: App, strip: "yes" }
+          - { swift: 6.4.4, name: no-trait-libs, dir: scratch/libs, product: Libs, strip: "yes" }
+          - { swift: 6.4.2, name: older-server, dir: server, product: App }
+          - { swift: 6.4.2, name: older-libs, dir: scratch/libs, product: Libs }
+          - { swift: 6.4.4, name: hashing-server, dir: server, product: App, env: "SWIFT_DETERMINISTIC_HASHING=1" }
+          - { swift: 6.4.4, name: hashing-libs, dir: scratch/libs, product: Libs, env: "SWIFT_DETERMINISTIC_HASHING=1" }
+          - { swift: 6.4.4, name: nothing-server, dir: server, product: App }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache@v6
-        with:
-          path: server/.build
-          key: scratch-${{ github.run_id }}
-          restore-keys: scratch-
-      - uses: open-policy-agent/setup-opa@v2.4.0
-        with:
-          version: 1.23.0
-      - run: policy/build.sh
       - run: |
-          timeout 900 swift build --build-tests > /tmp/b.log 2>&1; c=$?
-          sed 's/\x1b\[[0-9;]*m//g' /tmp/b.log | grep -E "error:|warning: |Build complete" | grep -vE "safeExec|checkouts" | sort -u | cut -c1-260 | head -60; [ $c = 0 ] || (echo ==LINK; grep -nE "undefined|ld.*error|clang: error|No space|cannot find" -A3 /tmp/b.log | cut -c1-400 | head -30; df -h . | tail -1); exit $c
+          cd ${{ matrix.dir }}
+          if [ -n "${{ matrix.strip }}" ]; then
+            python3 --version 2>/dev/null
+            perl -0pi -e 's/,\s*traits: \[\.defaults, "CommandLineArguments"\]//' Package.swift
+            grep -rl CommandLineArgumentsProvider Sources | xargs -r sed -i 's/CommandLineArgumentsProvider(),//'; grep -n -A4 swift-configuration.git Package.swift
+          fi
+          export ${{ matrix.env || 'NOTHING=1' }}
+          timeout 1200 swift build 2>&1 | grep -E "error|Build complete" | tail -5
+          hung=0; ok=0; bad=0
+          for i in $(seq 1 25); do
+            timeout -k 5 60 swift build --product ${{ matrix.product }} > out.txt 2>&1; c=$?
+            if [ $c = 124 ] || [ $c = 137 ]; then hung=$((hung+1)); elif [ $c = 0 ]; then ok=$((ok+1)); else bad=$((bad+1)); tail -3 out.txt; fi
+          done
+          echo "RESULT ${{ matrix.name }} swift ${{ matrix.swift }}: ok=$ok hung=$hung other=$bad"
         shell: bash {0}
-        working-directory: server
-      - run: |
-          timeout 300 swift test --skip-build 2>&1 | grep -vE "started\.$" | tail -90; exit ${PIPESTATUS[0]}
-        shell: bash {0}
-        working-directory: server
-      - run: |
-          f=$(find server/.build -type f -perm -u+x \( -name reading-test -o -name ReadingTest \) | head -1); echo "$f"; timeout 20 "$f"; echo "exit $?"
-        shell: bash {0}
-        if: always()
-      - run: echo RESOLVED-START; cat Package.resolved; echo RESOLVED-END
-        if: always()
-        working-directory: server

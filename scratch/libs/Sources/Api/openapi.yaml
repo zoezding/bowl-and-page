@@ -1,0 +1,16 @@
+# The one description of our HTTP API.
+# TypeScript types are generated from it now; Swift types follow in task 0.4.
+openapi: 3.1.0
+info:
+  title: Bowl & Page API
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Is the server up, and can it reach the database?
+      responses:
+        "200":
+          description: Up, and the database answered.
+        "503":
+          description: Up, but the database did not answer in time.
