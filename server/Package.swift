@@ -6,7 +6,7 @@ let package = Package(
     name: "bowl-and-page",
     platforms: [.macOS(.v15)],
     dependencies: [
-        .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.30.0"),
+        .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.28.0"),
         .package(
             url: "https://github.com/apple/swift-configuration.git",
             from: "1.6.0",

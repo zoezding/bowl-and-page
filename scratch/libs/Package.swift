@@ -5,7 +5,7 @@ let package = Package(
     name: "libs",
     platforms: [.macOS(.v15)],
     dependencies: [
-        .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.30.0"),
+        .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.28.0"),
         .package(url: "https://github.com/hummingbird-project/hummingbird-postgres.git", from: "1.1.0"),
         .package(url: "https://github.com/hummingbird-project/postgres-migrations.git", from: "1.0.0"),
         .package(url: "https://github.com/hummingbird-project/swift-jobs.git", from: "1.4.0"),
