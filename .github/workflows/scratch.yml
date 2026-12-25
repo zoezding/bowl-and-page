@@ -1,0 +1,38 @@
+name: scratch
+on:
+  push:
+    branches: ["scratch/hang"]
+permissions:
+  contents: read
+jobs:
+  hang:
+    runs-on: ubuntu-latest
+    container: swift:${{ matrix.swift }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { swift: 6.4.4, name: product, cmd: "swift build --product App" }
+          - { swift: 6.4.4, name: plain, cmd: "swift build" }
+          - { swift: 6.4.4, name: hashing, cmd: "env SWIFT_DETERMINISTIC_HASHING=1 swift build --product App" }
+          - { swift: 6.4.4, name: native, cmd: "swift build --build-system native --product App" }
+          - { swift: 6.4.4, name: target, cmd: "swift build --target App" }
+          - { swift: 6.4.4, name: no-traits, cmd: "swift build --product App", strip: "yes" }
+          - { swift: 6.4.2, name: product-642, cmd: "swift build --product App" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          if [ -n "${{ matrix.strip }}" ]; then
+            sed -i '/traits: \[.defaults, "CommandLineArguments"\]/d' Package.swift
+            sed -i 's/CommandLineArgumentsProvider(),//' Sources/App/App.swift; cat Package.swift | sed -n 8,18p
+          fi
+          swift build 2>&1 | grep -E "error|Build complete" | tail -3
+          hung=0; ok=0; bad=0
+          for i in $(seq 1 30); do
+            timeout -k 5 60 ${{ matrix.cmd }} > out.txt 2>&1; c=$?
+            if [ $c = 124 ] || [ $c = 137 ]; then hung=$((hung+1)); elif [ $c = 0 ]; then ok=$((ok+1)); else bad=$((bad+1)); tail -3 out.txt; fi
+          done
+          echo "RESULT ${{ matrix.name }} swift ${{ matrix.swift }}: ok=$ok hung=$hung other=$bad"
+        shell: bash {0}
+        working-directory: server
