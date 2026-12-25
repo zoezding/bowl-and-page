@@ -1,0 +1,71 @@
+name: scratch
+on:
+  push:
+    branches: ["scratch/**"]
+permissions:
+  contents: read
+jobs:
+  libs-linux:
+    runs-on: ubuntu-latest
+    container: swift:6.4.4
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift build 2>&1 | tail -40 && swift run Libs
+        shell: bash
+        working-directory: scratch/libs
+      - run: cat Package.resolved
+        if: always()
+        working-directory: scratch/libs
+      - name: server Package.resolved
+        run: swift package resolve >/dev/null 2>&1; echo RESOLVED-START; cat Package.resolved; echo RESOLVED-END
+        working-directory: server
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: What is here
+        run: sw_vers; uname -m; swift --version; which docker psql || true
+      - name: Install Swift the way the README says
+        run: |
+          curl -sSfO https://download.swift.org/swiftly/darwin/swiftly.pkg
+          installer -pkg swiftly.pkg -target CurrentUserHomeDirectory
+          ~/.swiftly/bin/swiftly init --assume-yes --skip-install --quiet-shell-followup
+          . "$HOME/.swiftly/env.sh"
+          swiftly install --assume-yes
+          hash -r; swift --version
+      - name: Libraries together
+        run: |
+          . "$HOME/.swiftly/env.sh"; hash -r
+          cd scratch/libs && swift build 2>&1 | tail -40 && swift run Libs
+        shell: bash -eo pipefail {0}
+      - name: The server, with PostgreSQL from Homebrew in place of Docker
+        run: |
+          . "$HOME/.swiftly/env.sh"; hash -r
+          brew install postgresql@17 >/dev/null 2>&1 || true
+          export PATH="$(brew --prefix postgresql@17)/bin:$PATH"
+          brew services start postgresql@17; sleep 5
+          psql -d postgres -c "create role bowl login password 'local-only'" -c "create database bowl_and_page owner bowl"
+          cp .env.example .env; cat .env
+          swift build --package-path server 2>&1 | tail -5
+          swift run --package-path server App > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8080/health && break; sleep 2; done
+          curl -i http://127.0.0.1:8080/health; tail -5 app.log
+          swift test --package-path server 2>&1 | tail -8
+        shell: bash -eo pipefail {0}
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        flags: ["", "--build-system native", "--disable-sandbox"]
+        n: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          timeout 720 docker build --progress plain -f scratch/Dockerfile --build-arg FLAGS="${{ matrix.flags }}" -t t . > build.log 2>&1; code=$?
+          grep -vE "Working copy|Creating working|Fetching|Fetched|Computing|Computed" build.log | cut -c1-240 | tail -110
+          echo "RESULT flags='${{ matrix.flags }}' exit=$code"; exit $code
+        shell: bash {0}
