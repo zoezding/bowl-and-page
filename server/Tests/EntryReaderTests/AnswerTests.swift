@@ -1,0 +1,74 @@
+import Foundation
+import Testing
+
+@testable import EntryReader
+
+@Suite
+struct AnswerTests {
+    let reading = #"""
+        {"safety":"none","situation":"log","health_notes":[],"about_section":"none",
+        "meals":[{"dish":"toast","dish_is_plural":false,
+        "time":{"day":"not_said","clock":"8:00","half":"not_said","part":"not_said"},
+        "foods":[{"words":"Toast","food":"bread"}]}],
+        "feelings":[{"words":"starving","kind":"hungry","meal":1,
+        "time":{"day":"not_said","clock":"10:00","half":"not_said","part":"not_said"}}],
+        "claims":[]}
+        """#
+
+    private func body(text: String, stopReason: String = "end_turn") -> Data {
+        Data(
+            """
+            {"content":[{"type":"text","text":\(quoted(text))}],"stop_reason":"\(stopReason)",
+            "usage":{"input_tokens":4000,"output_tokens":120}}
+            """.utf8)
+    }
+
+    @Test
+    func readsAnAnswer() throws {
+        let measured = try MeasuredReading(status: 200, body: body(text: reading), time: .seconds(1))
+        #expect(measured.reading.meals.first?.foods == [.init(words: "Toast", food: "bread")])
+        #expect(measured.reading.feelings.first?.kind == .hungry)
+        #expect(measured.tokensIn == 4000)
+        #expect(measured.tokensOut == 120)
+    }
+
+    @Test(arguments: ["refusal", "max_tokens"])
+    func aHalfAnswerIsNotRead(stopReason: String) {
+        #expect(throws: ReadingError.stoppedEarly(reason: stopReason)) {
+            try MeasuredReading(
+                status: 200, body: body(text: reading, stopReason: stopReason), time: .zero)
+        }
+    }
+
+    @Test
+    func aWrongShapeSaysNothingAboutTheEntry() {
+        #expect(throws: ReadingError.wrongShape) {
+            try MeasuredReading(status: 200, body: body(text: #"{"safety":"Beef noodle soup"}"#), time: .zero)
+        }
+        #expect(!ReadingError.wrongShape.description.contains("Beef"))
+    }
+
+    @Test
+    func onlyABusyServerIsWorthAnotherTry() throws {
+        let busy = Data(#"{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}"#.utf8)
+        let error = #expect(throws: ReadingError.self) {
+            try MeasuredReading(status: 529, body: busy, time: .zero)
+        }
+        #expect(error == .refusedRequest(status: 529, message: "Overloaded"))
+        #expect(error?.isWorthRetrying == true)
+        #expect(!ReadingError.refusedRequest(status: 400, message: "").isWorthRetrying)
+        #expect(!ReadingError.stoppedEarly(reason: "refusal").isWorthRetrying)
+    }
+
+    @Test
+    func findsTheWordsThatAreNotInTheEntry() throws {
+        var reading = try MeasuredReading(status: 200, body: body(text: reading), time: .zero).reading
+        #expect(reading.foodsWithWrongWords(in: "Toast at 8").isEmpty)
+        #expect(reading.foodsWithWrongWords(in: "toast at 8").count == 1)
+
+        // The same word twice points at two different places.
+        reading.meals[0].foods = [.init(words: "egg", food: "egg"), .init(words: "egg", food: "egg")]
+        #expect(reading.foodsWithWrongWords(in: "egg on egg").isEmpty)
+        #expect(reading.foodsWithWrongWords(in: "one egg").count == 1)
+    }
+}
