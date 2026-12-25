@@ -4,7 +4,7 @@ Plan: [plan.md](plan.md)
 
 Do them in order unless a task says otherwise. One pull request each. `main` always works, and from 0.7 on it is live.
 
-The numbers match the comments in the code. 0.1, the test sentences for AI, moves to `002-log-a-meal`, and 0.2, the badge rule experiment, moves to `003-badges`. Both can be tried any time.
+The numbers go on from [`000-first-checks`](../000-first-checks/tasks.md), which holds 0.1 to 0.3. Start 0.4 after 0.3. The other two can run alongside.
 
 ## Accounts only Zoe can open
 
@@ -16,9 +16,6 @@ None of these can be done from the repo. Passwords and keys never go into it.
 - [ ] **Telegram**, a test bot from @BotFather that only she talks to. Needed for 0.16.
 
 ## An empty site, live
-
-- [x] **0.3 A repo that runs on your computer**
-  - Done in pull request 1.
 
 - [ ] **0.4 One description of the API**
   - Write the `/api` addresses of the plan in `openapi.yaml`.
@@ -34,7 +31,6 @@ None of these can be done from the repo. Passwords and keys never go into it.
 - [ ] **0.6 Checks before merging**
   - Here already: the image builds, and three checks run on every pull request.
   - Add PostgreSQL to the server check, so tests can use a real one.
-  - Commit `server/Package.resolved`, so every build uses the same library versions.
   - Zoe turns on protection for `main`: the three checks must pass before merging.
   - Done when: a pull request with a failing test can't be merged.
 

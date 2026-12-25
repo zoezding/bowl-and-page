@@ -36,12 +36,14 @@ The two text pages live in `content/pages/` as plain HTML, so we need no library
 
 ## New libraries
 
+Task 0.3 builds the Swift ones together before we start.
+
 | Library | Why we need it |
 | --- | --- |
 | postgres-migrations | Changes the tables when the server starts, and remembers what it did |
 | swift-openapi-generator, with its runtime and Hummingbird parts | Swift types and routes from `openapi.yaml` |
 | jwt-kit | Checks that a sign-in really comes from Google |
-| async-http-client | Calls Google and Telegram |
+| async-http-client | Calls Google and Telegram. `000-first-checks` adds it first, to call Claude |
 | React Router, TanStack Query | Pages with their own address, and keeping what they show up to date |
 | `@fontsource-variable/literata` | Our own copy of the font, so Google doesn't learn who visits |
 | Playwright, for tests only | Walks the whole path in a real browser |
