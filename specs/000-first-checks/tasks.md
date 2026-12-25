@@ -10,7 +10,7 @@ Plan: [plan.md](plan.md)
   - Run it, and commit the report.
   - Done when: the report says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
 
-- [ ] **0.2 Can Swift run a badge rule?** (R6 to R8)
+- [x] **0.2 Can Swift run a badge rule?** (R6 to R8, R10)
   - Write the rule for the three trial entries in Rego, with its test cases in one file.
   - Write `BadgeRules`, which loads the compiled rule and asks it for a badge.
   - Run both in CI.
