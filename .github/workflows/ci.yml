@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    container: swift:6.4.4
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: server/.build
+          key: swift-6.4.4-${{ hashFiles('server/Package.swift', 'server/Package.resolved') }}
+      - run: swift build --build-tests
+        working-directory: server
+      - run: swift test --skip-build
+        working-directory: server
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t bowl-and-page .
+      - name: Start it next to a database and check /health
+        run: |
+          docker compose up -d --wait db
+          docker run -d --name app --network host \
+            -e DATABASE_HOST=127.0.0.1 -e DATABASE_USER=bowl \
+            -e DATABASE_PASSWORD=local-only -e DATABASE_NAME=bowl_and_page \
+            bowl-and-page
+          curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health
+      - if: failure()
+        run: docker logs app
