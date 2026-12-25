@@ -8,7 +8,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | --- | --- | --- |
 | [`badges/`](badges/README.md) | The drawings and names of the badges | Here now: 83 of 100 |
 | `pages/` | Privacy policy, and how we handle health data | `001-foundation` |
-| `foods.json` | Every food we recognise, and its other names. Its group and nutrients come with the feature that uses them | Here now: 181 foods |
+| `foods.json` | Every food we recognise, its group, nutrients and other names | `002-log-a-meal` |
 | `replies.json` | Every fixed reply, with the emergency and safety messages | `002-log-a-meal` |
 | `sections/` | The 47 lessons | `003-badges` brings the first ones |
 | `questions.json` | Review and page challenge questions | `005-reviews` |
