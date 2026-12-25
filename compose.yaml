@@ -1,0 +1,20 @@
+# Local PostgreSQL. Production uses a managed database instead.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: bowl
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: bowl_and_page
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bowl -d bowl_and_page"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+volumes:
+  db-data:
