@@ -2,6 +2,15 @@
 
 We decide what to build in writing, then build it. The spec is what we review. The code follows it.
 
+| File | What it holds |
+| --- | --- |
+| [overview.md](overview.md) | The product, its pages, the features in order, and the words we use |
+| [constitution.md](constitution.md) | Rules that hold for every feature |
+| [architecture.md](architecture.md) | The parts, and the choices every feature shares |
+| `NNN-name/` | One feature: its spec, its plan and its tasks |
+
+A feature's folder holds all sides of it. What people can do is in `spec.md`, how it looks is linked from there to [`design/screens/`](../design/screens/README.md), and how we build it is in `plan.md`.
+
 ## The steps
 
 Each feature gets a numbered folder, such as `specs/001-foundation/`, with three files.
@@ -21,6 +30,7 @@ To start a feature, copy `specs/_template/` to the next number and fill in `spec
 
 - The spec was wrong: fix the spec in the same pull request as the code.
 - A finished feature needs to behave differently: write a new spec that names the old one. The old one stays as history.
+- A page looks different: replace its picture in `design/screens/` in the same pull request.
 - A rule in the way: change [constitution.md](constitution.md) in its own pull request, with the reason.
 
 ## Names

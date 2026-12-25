@@ -12,6 +12,12 @@ Describe it as someone using it would. No technology.
 
 1. **Short name.** When …, they see …
 
+## How it looks
+
+| State | Picture |
+| --- | --- |
+| … | [web](../../design/screens/…), [phone](../../design/screens/…) |
+
 ## Rules
 
 Number them, so the plan, tasks and tests can point to them.
