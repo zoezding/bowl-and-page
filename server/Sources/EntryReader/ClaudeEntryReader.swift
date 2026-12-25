@@ -1,0 +1,134 @@
+import AsyncHTTPClient
+import Foundation
+
+/// Reads entries with Claude, one request each.
+public struct ClaudeEntryReader: EntryReader {
+    private let apiKey: String
+    private let model: String
+    private let http: HTTPClient
+    /// The request without the entry. It is the same every time.
+    private let requestStart: String
+
+    public init(
+        apiKey: String,
+        model: String = "claude-haiku-5-5",
+        foods: [KnownFood],
+        sections: [String],
+        http: HTTPClient = .shared
+    ) {
+        self.apiKey = apiKey
+        self.model = model
+        self.http = http
+
+        // Written as text to keep the schema's fields in order.
+        self.requestStart = """
+            {"model":\(quoted(model)),"max_tokens":2000,"thinking":{"type":"disabled"},\
+            "output_config":{"format":{"type":"json_schema","schema":\(answerShape(foods: foods, sections: sections))}},\
+            "system":\(quoted(prompt(foods: foods))),
+            """
+    }
+
+    public func read(_ entry: String) async throws -> EntryReading {
+        try await readAndMeasure(entry).reading
+    }
+
+    /// The same as `read`, and what it took.
+    public func readAndMeasure(_ entry: String) async throws -> MeasuredReading {
+        var request = HTTPClientRequest(url: "https://api.anthropic.com/v1/messages")
+        request.method = .POST
+        request.headers.add(name: "x-api-key", value: apiKey)
+        request.headers.add(name: "anthropic-version", value: "2026-10-21")
+        request.headers.add(name: "content-type", value: "application/json")
+        request.body = .bytes(Array(requestBody(for: entry).utf8))
+
+        let start = ContinuousClock.now
+        let response = try await http.execute(request, timeout: .seconds(30))
+        let bytes = try await response.body.collect(upTo: 1024 * 1024)
+        let time = ContinuousClock.now - start
+
+        return try MeasuredReading(status: Int(response.status.code), body: Data(bytes.readableBytesView), time: time)
+    }
+
+    func requestBody(for entry: String) -> String {
+        requestStart + #""messages":[{"role":"user","content":\#(quoted(entry))}]}"#
+    }
+}
+
+public struct MeasuredReading: Sendable {
+    public var reading: EntryReading
+    public var tokensIn: Int
+    public var tokensOut: Int
+    public var time: Duration
+
+    init(status: Int, body: Data, time: Duration) throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+
+        guard status == 200 else {
+            let problem = try? decoder.decode(ProblemBody.self, from: body)
+            throw ReadingError.refusedRequest(status: status, message: problem?.error.message ?? "no message")
+        }
+        let answer = try decoder.decode(AnswerBody.self, from: body)
+
+        // Claude can refuse, or run out of tokens halfway. Then the text isn't
+        // the JSON we asked for, so look at this before reading it.
+        guard answer.stopReason == "end_turn" else {
+            throw ReadingError.stoppedEarly(reason: answer.stopReason ?? "unknown")
+        }
+        guard let text = answer.content.first(where: { $0.type == "text" })?.text else {
+            throw ReadingError.stoppedEarly(reason: "no text")
+        }
+        do {
+            reading = try decoder.decode(EntryReading.self, from: Data(text.utf8))
+        } catch {
+            // The decoder's own message can quote the entry, so leave it out.
+            throw ReadingError.wrongShape
+        }
+        tokensIn = answer.usage.inputTokens
+        tokensOut = answer.usage.outputTokens
+        self.time = time
+    }
+}
+
+public enum ReadingError: Error, Equatable, CustomStringConvertible {
+    /// The message helps while testing. The server should log only the status,
+    /// because nothing promises that the message never quotes the entry.
+    case refusedRequest(status: Int, message: String)
+    case stoppedEarly(reason: String)
+    case wrongShape
+
+    /// Whether the same request could work a moment later.
+    public var isWorthRetrying: Bool {
+        guard case .refusedRequest(let status, _) = self else { return false }
+        return status == 429 || status >= 500
+    }
+
+    public var description: String {
+        switch self {
+        case .refusedRequest(let status, let message): "Claude answered \(status): \(message)"
+        case .stoppedEarly(let reason): "Claude stopped early: \(reason)"
+        case .wrongShape: "Claude's answer had the wrong shape"
+        }
+    }
+}
+
+private struct AnswerBody: Decodable {
+    struct Block: Decodable {
+        let type: String
+        let text: String?
+    }
+    struct Usage: Decodable {
+        let inputTokens: Int
+        let outputTokens: Int
+    }
+    let content: [Block]
+    let stopReason: String?
+    let usage: Usage
+}
+
+private struct ProblemBody: Decodable {
+    struct Problem: Decodable {
+        let message: String
+    }
+    let error: Problem
+}
