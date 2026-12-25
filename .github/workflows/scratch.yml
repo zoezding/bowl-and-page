@@ -20,13 +20,17 @@ jobs:
         with:
           version: 1.23.0
       - run: policy/build.sh
-      - run: swift build --build-tests 2>&1 | grep -vE "^\[[0-9]+/[0-9]+\] (Compiling|Emitting|Write|Copying)" | tail -80; exit ${PIPESTATUS[0]}
+      - run: |
+          timeout 900 swift build --build-tests > /tmp/b.log 2>&1; c=$?
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/b.log | grep -E "error:|warning: |Build complete" | grep -vE "safeExec|checkouts" | sort -u | cut -c1-260 | head -60; exit $c
         shell: bash {0}
         working-directory: server
-      - run: swift test --skip-build 2>&1 | tail -90; exit ${PIPESTATUS[0]}
+      - run: |
+          timeout 300 swift test --skip-build 2>&1 | grep -vE "started\.$" | tail -90; exit ${PIPESTATUS[0]}
         shell: bash {0}
         working-directory: server
-      - run: swift run --package-path server reading-test; echo "exit $?"
+      - run: |
+          f=$(find server/.build -type f -perm -u+x \( -name reading-test -o -name ReadingTest \) | head -1); echo "$f"; timeout 20 "$f"; echo "exit $?"
         shell: bash {0}
         if: always()
       - run: echo RESOLVED-START; cat Package.resolved; echo RESOLVED-END
