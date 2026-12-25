@@ -39,6 +39,8 @@ A feature gets its folder when we start its spec. Until then this row is all the
 
 More lessons are not a feature. They are pull requests that add files to [`content/`](../content/README.md).
 
+[`000-first-checks`](000-first-checks/spec.md) comes before all of them. It adds nothing visitors see: it tries the two parts we are least sure of, and runs the server on its owner's computer.
+
 ## Words we use
 
 Use the same word in specs, code and on the site.

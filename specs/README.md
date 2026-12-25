@@ -35,5 +35,5 @@ To start a feature, copy `specs/_template/` to the next number and fill in `spec
 
 ## Names
 
-- Branches: `001-foundation/spec` for the spec, `001-foundation/0.3-repo` for a task.
+- Branches: `001-foundation/spec` for the spec, `001-foundation/0.4-api` for a task.
 - Commits: English, starting with a verb, such as `Add invite links`. Say why in the body when it isn't obvious.
