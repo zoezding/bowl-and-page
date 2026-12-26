@@ -21,15 +21,14 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
         logger.notice("No DATABASE_HOST, so running without a database")
     }
 
-    let pageFolder = config.string(forKey: "page.folder", default: "public")
-    let router = buildRouter(pageFolder: pageFolder) {
+    // Run from the top folder of the repo, "web/dist" and "content" are where they should be.
+    let router = buildRouter(pageFolder: config.string(forKey: "page.folder", default: "web/dist")) {
         guard let postgres else {
             return true
         }
         return await canReach(postgres, logger: logger)
     }
 
-    // Run from the top folder of the repo, "content" is where it should be.
     let content = URL(filePath: config.string(forKey: "content.path", default: "content"))
     let book = try Book(folder: content)
 
@@ -37,7 +36,6 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     let hasFirstBadge = config.bool(forKey: "first.badge", default: false)
     // The first badge asks questions of chapters that aren't open yet.
     addBookRoutes(to: router, book: book, alsoAnswers: hasFirstBadge ? TrialBadge.all : [])
-    addBookPages(to: router, book: book, pageFolder: pageFolder)
     if hasFirstBadge {
         addFirstBadgeRoutes(to: router, content: try FirstBadgeContent(folder: content, book: book))
     }
@@ -54,9 +52,9 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
 }
 
 /// Takes the database check as a closure, so tests can run without a database.
-/// `pageFolder` holds the built page. In development there is none, and Vite sends the page.
+/// `pageFolder` holds the built page. Until `npm run build` there is none, and only Vite sends it.
 func buildRouter(
-    pageFolder: String = "public",
+    pageFolder: String = "web/dist",
     isDatabaseUp: @escaping @Sendable () async -> Bool
 ) -> Router<AppRequestContext> {
     let router = Router(context: AppRequestContext.self)
@@ -69,5 +67,6 @@ func buildRouter(
     router.get("/health") { _, _ -> HTTPResponse.Status in
         await isDatabaseUp() ? .ok : .serviceUnavailable
     }
+    addPages(to: router, pageFolder: pageFolder)
     return router
 }

@@ -17,37 +17,11 @@
   overflow: clip;
 }
 
-.site,
 .book,
 .note {
   width: 100%;
   max-width: 656px;
   margin: 0 auto;
-}
-
-.site {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 56px;
-  padding: 0 8px;
-}
-
-.name {
-  font-size: 21px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  text-decoration: none;
-}
-
-.tab {
-  display: inline-block;
-  padding: 0 5px;
-  background: var(--wine);
-  color: var(--paper);
-  font-size: 17px;
-  line-height: 24px;
-  text-decoration: none;
 }
 
 /* The paper behind everything */
@@ -677,20 +651,9 @@
     padding: 0 40px;
   }
 
-  .site,
   .book,
   .note {
     max-width: 1200px;
-  }
-
-  .site {
-    flex: none;
-    min-height: calc(70 * var(--u));
-    padding: 0 2px;
-  }
-
-  .name {
-    font-size: 24px;
   }
 
   .book {

@@ -24,10 +24,11 @@ struct PageTests {
         }
     }
 
-    @Test
-    func sendsThePage() async throws {
+    /// So reloading works on each of them. An address that doesn't exist shows Home.
+    @Test(arguments: ["/", "/settings", "/almanac", "/almanac/grain-foods", "/apiary", "/nowhere"])
+    func everyPageIsTheSameFile(_ address: String) async throws {
         try await withPage { client in
-            try await client.execute(uri: "/", method: .get) { response in
+            try await client.execute(uri: address, method: .get) { response in
                 #expect(response.status == .ok)
                 #expect(String(buffer: response.body) == "<h1>Bowl & Page</h1>")
                 #expect(response.headers[.contentType]?.hasPrefix("text/html") == true)
@@ -47,8 +48,8 @@ struct PageTests {
         }
     }
 
-    @Test(arguments: ["/nowhere", "/assets/gone.js", "/api/nothing"])
-    func unknownAddressesAnswerNotFound(_ address: String) async throws {
+    @Test(arguments: ["/api", "/api/nothing", "/assets/gone.js", "/assets/gone", "/gone.png"])
+    func whatIsNotAPageAnswersNotFound(_ address: String) async throws {
         try await withPage { client in
             try await client.execute(uri: address, method: .get) { response in
                 #expect(response.status == .notFound)

@@ -26,7 +26,7 @@ FROM swift:6.4.4-slim
 RUN useradd --system --create-home --home-dir /app bowl
 WORKDIR /app
 COPY --from=server --chown=bowl:bowl /src/App ./App
-COPY --from=web --chown=bowl:bowl /src/web/dist ./public
+COPY --from=web --chown=bowl:bowl /src/web/dist ./web/dist
 COPY --chown=bowl:bowl content/ ./content/
 USER bowl
 ENV HTTP_HOST=0.0.0.0 HTTP_PORT=8080
