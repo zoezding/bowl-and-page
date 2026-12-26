@@ -61,6 +61,7 @@ Someone who isn't signed in writes only three entries. So they don't follow the 
 | Any other meal | The route | Where a meal goes, and how long it takes. |
 
 - Go from the top and take the first one that fits and hasn't been found. Once all have been found, use the usual order.
+- “Any other meal” also means one with only foods we don't recognise. An alcoholic drink is written down like anything else, but never brings a badge.
 - Three bowls of beef noodle soup, for example, find Iron, Water and The route.
 - After signing in, surprising and basic badges take turns, and a found badge never comes up again. Someone who wrote beef noodle soup three times in the trial and keeps writing it finds Fats, Grain foods, Bones and Protein foods next.
 

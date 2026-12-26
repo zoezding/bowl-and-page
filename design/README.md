@@ -51,7 +51,7 @@ Then open http://localhost:8000. Drag things, or press Tab and use Enter and the
 
 ## Before you use this code
 
-It was written to try an idea, not to ship. Take the behaviour and the numbers from it, then write it again in TypeScript for the feature's spec. Three things have to survive:
+It was written to try an idea, not to ship. Take the behaviour and the numbers from it, then write it again in TypeScript. Three things have to survive:
 
 - With reduced motion turned on, the end state shows at once.
 - Everything you can drag also works from the keyboard.

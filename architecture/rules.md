@@ -1,6 +1,6 @@
-# Constitution
+# Rules
 
-These rules hold for every feature. A plan that breaks one needs a change here first.
+These hold for everything we build. To break one, change it here first, in its own pull request, with the reason.
 
 ## The product
 
@@ -19,6 +19,6 @@ These rules hold for every feature. A plan that breaks one needs a change here f
 ## The code
 
 9. **One source for each thing.** The API lives in `openapi.yaml`, lessons and foods in `content/`, badge rules in `policy/`. Everything else is generated or read from them.
-10. **Stay small.** One server, one database. A new service or library needs a reason in the plan.
+10. **Stay small.** One server, one database. A new service needs a reason in [Decisions](decisions.md), and a new library in [Versions](versions.md).
 11. **Plain Swift.** Write code its owner can explain line by line. Prefer the obvious version to the clever one.
-12. **Tested means done.** Every "Done when" has a test, or a written note on how it was checked by hand.
+12. **Tested means done.** Every "Done when" in the [build order](build-order.md) has a test, or a written note on how it was checked by hand.

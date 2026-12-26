@@ -7,17 +7,19 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | File | What it holds | Comes with |
 | --- | --- | --- |
 | [`badges/`](badges/README.md) | The drawings and names of the badges | Here now: all 100 |
-| `pages/` | Privacy policy, and how we handle health data | `001-foundation` |
-| `foods.json` | Every food we recognise, its group, nutrients and other names | `002-log-a-meal` |
-| `replies.json` | Every fixed reply, with the emergency and safety messages | `002-log-a-meal` |
-| [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now. `003-badges` shows the first ones |
-| `chapters.json` | How each of the six chapters opens and closes | Here now. `004-field-notes` shows them |
+| `pages/` | Privacy policy, and how we handle health data | Step 0 |
+| `table.json` | The foods on the home page: `id`, name and picture | Step 0 |
+| `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Step 0 |
+| `foods.json` | Every food we recognise, its group, nutrients and other names | Step 1 |
+| `replies.json` | Every other fixed reply, with the safety messages | Step 1 |
+| [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now. The site shows the first ones in step 2 |
+| `chapters.json` | How each of the six chapters opens and closes | Here now. The site shows them in step 2 |
 | [`food-almanac/`](food-almanac/README.md) | The text of the book as it was written: six chapters, 94 spare questions, the food table and the writing rules | Here now |
-| `questions.json` | Spare questions and chapter challenge questions | Here now. `003-badges` and `005-reviews` ask them |
-| `headlines.json` | Made-up headlines for practice | With the last chapter |
+| `questions.json` | Spare questions and chapter challenge questions | Here now. The site asks them in step 2 |
+| `headlines.json` | Made-up headlines for practice | Step 6 |
 | [`food-facts/`](food-facts/README.md) | One small fact for each of the 36 food badges, and the 16 questions on the home page | Here now |
 
-The plan of the feature that first needs a file decides its exact format. For the files that are here already, that plan can still change it.
+The steps are in the [build order](../architecture/build-order.md). The pull request that first needs a file decides its exact format, and can still change the ones that are here.
 
 The lessons, questions and foods are made from the pages in `food-almanac/`. To change a sentence, change it in both places in the same pull request. A test compares them.
 

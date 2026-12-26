@@ -1,13 +1,13 @@
 # Invites, trial and signing in
 
-How someone gets from a link in a chat to a diary of their own. What they see is in [Home and signing in](../product/home-and-sign-in.md). The first version is built in [`001-foundation`](../specs/001-foundation/plan.md).
+How someone gets from a link in a chat to a diary of their own. What they see is in [Home and signing in](../product/home-and-sign-in.md). It is built in [step 0](build-order.md#step-0-the-foundation).
 
 ## Invites
 
 - **One command makes a link:** `invite "Ming" --line "…" --foods noodles,eggs,coffee,greens`. Without a line, the name tag only has the name and Zoe's. Without foods, the table is laid as usual.
 - **It runs where the database is.** Only the app may reach the database, so on the live site the command runs in the App Platform console.
 - **Opening a link** makes the server remember that this browser has an invite, and only then is there a box to write in. The name, the line and the four foods are sent with the page.
-- **Once an invite is connected to an account,** a browser that isn't signed in only sees that the seat is taken, with a link to sign in, and no name.
+- **Once an invite is connected to an account,** a browser that isn't signed in only sees that the seat is taken, with a link to sign in, and no name. Only the account it connected to still sees the name and the line.
 - **The server writes the preview.** Chat apps don't run the code of a page, so the HTML of `GET /invite/{code}` already holds the Open Graph title and picture. The picture is one fixed PNG, 1200 × 630. The address has `noindex`, so search engines leave it out.
 - **Opening a link doesn't use it up, and doesn't tell Zoe.** Chat apps open it first, to make the preview.
 - **"Ming sat down." goes out once their first entry is saved.** It is one `sendMessage` to Telegram, only to Zoe. It only sends, so it doesn't have to wait for the bot in step 4. If it fails, their entry is still saved.
@@ -21,6 +21,8 @@ How someone gets from a link in a chat to a diary of their own. What they see is
 
 - "Continue with Google" is standard OpenID Connect, with `state`, `nonce` and PKCE. We only ask for `openid` and `email`.
 - When they come back, the server checks the signature with jwt-kit and Google's public keys, that the answer is meant for us, and that it hasn't run out. Then it checks that no other account used the invite.
+- **The three secrets of one sign-in** sit in a cookie for ten minutes. The page to come back to is chosen from a fixed list, never taken from the address.
+- **Google may take ten seconds.** After that we show the page that says it isn't answering.
 - **The first time:** the Google account goes into the `User` they already have, and the date to expire goes away.
 - **They have been here before:** the trial's entries join their old `User`. Of each badge, keep the one that is further along. If badges were stopped on either side, they stay stopped, and every `HealthNote` stays. Then the trial's `User` is deleted. All of it is one transaction.
 - **We throw Google's tokens away** after use, and never read anything else of theirs.
@@ -29,7 +31,7 @@ Google needs a project in Google Cloud for this button and nothing else. [It giv
 
 ## Staying signed in
 
-- The cookie holds a random string that code in the page can't read. The database only has its hash. It runs out after 30 days without a visit.
+- The cookie holds 32 random bytes that code in the page can't read: `HttpOnly`, `Secure`, `SameSite=Lax`. The database only has its hash. The cookie that remembers an invite works the same way. It runs out after 30 days without a visit.
 - **Another site can't act for them.** The cookie is `SameSite=Lax`, and a request that changes something also has to come from bowlandpage.com.
 - **No codes in the log.** An invite address and the address Google sends people back to both hold a secret. The log only writes the shape of an address, such as `/invite/{code}`.
 

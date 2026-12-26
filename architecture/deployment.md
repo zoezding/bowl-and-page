@@ -18,6 +18,13 @@
 
 The server reads them from environment variables only. `.env.example` lists them, and no key is ever in the repo. [Why not from the command line](versions.md#held-back-on-purpose).
 
+## What the browser may do
+
+The server sends these with every page:
+
+- A content security policy that only lets the page load things from our own address.
+- `Referrer-Policy: same-origin`, so an invite link never reaches another site.
+
 ## Accounts Zoe has to open
 
 | Account | For |
@@ -37,6 +44,6 @@ The server reads them from environment variables only. `.env.example` lists them
 
 ## Hearing about errors
 
-- **The log** has an id, how long something took, and whether it worked. Never what someone wrote.
-- **The test bot tells Zoe** when something fails, when the AI suddenly costs a lot more, and when an entry couldn't be sorted for 24 hours. A message has an id and where it went wrong, and nothing anyone wrote. The same error is sent at most once an hour.
+- **The log** has a request number, the method, the shape of the address such as `/invite/{code}`, the status and how long it took. Never what someone wrote. It is our own, because Hummingbird's writes the whole address, with invite codes and Google's one-time codes in it.
+- **The test bot tells Zoe** when something fails, when the AI suddenly costs a lot more, and when an entry couldn't be sorted for 24 hours. A message has the kind of error, the address it happened at and the request number, and nothing anyone wrote. The same error is sent at most once an hour.
 - **A free outside service** opens `/health` every 5 minutes and tells her when the site is down.
