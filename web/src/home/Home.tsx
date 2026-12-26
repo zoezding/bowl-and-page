@@ -153,8 +153,8 @@ function TableOfFood({ places }: { places: Places }) {
             {!served && (
               <>
                 <h1 className={styles.title}>
-                  A small book <br />
-                  about what you ate
+                  Every bowl <br />
+                  has a page
                 </h1>
                 <p className={styles.about}>A food diary that explains what’s on your plate.</p>
                 <p className={styles.pick}>Pick anything on the table.</p>
