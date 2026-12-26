@@ -1,0 +1,104 @@
+{
+  "id": "eating-foods-together",
+  "summary": "What the chicken does for the rice.",
+  "example": [
+    "Rice on its own can raise blood glucose quickly.",
+    "Eaten with chicken, vegetables and a little oil, the same rice tends to raise it less.",
+    "Protein and fat slow the stomach down, and vegetables add fibre, so glucose arrives more gradually.",
+    "How much this matters varies by person and by meal.",
+    "Many dishes already work this way: noodles with beef and greens, rice with fish, beans on toast."
+  ],
+  "own": {
+    "text": [
+      "Rice on its own can raise blood glucose quickly.",
+      "Eaten with chicken, vegetables and a little oil, the same rice tends to raise it less.",
+      "Protein and fat slow the stomach down, and vegetables add fibre, so glucose arrives more gradually.",
+      "How much this matters varies by person and by meal.",
+      "Many dishes already work this way.",
+      "Yours did on {day}: {starch} with {others}."
+    ],
+    "blanks": {
+      "day": "Tuesday",
+      "starch": "noodles",
+      "others": "beef, an egg and bok choy"
+    },
+    "fits": [
+      "The meal has a food with a lot of starch, a protein food and a vegetable.",
+      "Don’t hold up a meal with only starch as the opposite, and don’t say that anything is missing."
+    ]
+  },
+  "exampleOnlyFor": [
+    "diabetes",
+    "blood_sugar_medicine"
+  ],
+  "question": {
+    "example": {
+      "text": "Rice alone, or rice with chicken and vegetables. Blood glucose tends to rise less after ____.",
+      "answer": "rice with chicken and vegetables",
+      "others": [
+        "rice alone"
+      ],
+      "hint": "Think about what slows the rice down."
+    },
+    "own": {
+      "text": "In {meal}, what helped glucose arrive more gradually?",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup",
+        "starch": "noodles"
+      },
+      "answer": "the beef, egg and bok choy",
+      "others": [
+        "the noodles",
+        "the tea"
+      ],
+      "hint": "The {starch} are where the glucose comes from. Look at what you ate with them."
+    }
+  },
+  "words": [
+    {
+      "word": "Many dishes",
+      "opens": "The dishes of this kind they have written."
+    }
+  ],
+  "margin": {
+    "text": "Which dish from home already puts these together?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Rice on its own is off already. Give it some company."
+      },
+      {
+        "when": "The chicken",
+        "text": "Protein slows the stomach down."
+      },
+      {
+        "when": "The greens",
+        "text": "Vegetables add fibre."
+      },
+      {
+        "when": "The oil",
+        "text": "So does a little oil."
+      },
+      {
+        "text": "The same rice tends to raise blood glucose less. How much varies by person and by meal."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Trial of rice with chicken, oil and vegetables, 2014",
+      "url": "https://link.springer.com/doi/10.1007/s00394-014-0678-z"
+    },
+    {
+      "name": "Trial of rice with vegetables, 2018",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30355395/"
+    },
+    {
+      "name": "Trial of white bread with other nutrients",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5366046"
+    }
+  ],
+  "checked": "2026-12-24"
+}

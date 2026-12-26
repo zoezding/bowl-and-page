@@ -1,0 +1,95 @@
+{
+  "id": "iron",
+  "summary": "How oxygen gets a ride.",
+  "example": [
+    "Iron helps your red blood cells carry oxygen from your lungs to the rest of you.",
+    "Meat, fish and poultry bring some of it as heme iron, a form your body absorbs more easily.",
+    "Beans, lentils, tofu, spinach and fortified cereal bring nonheme iron, which is harder to absorb.",
+    "It still counts, and the next note shows one way to help it along.",
+    "Feeling tired has many causes.",
+    "A blood test can check your iron.",
+    "A food diary can’t."
+  ],
+  "own": {
+    "text": [
+      "Iron helps your red blood cells carry oxygen from your lungs to the rest of you.",
+      "The {hemeFood} in {hemeMeal} brought some of it as heme iron, a form your body absorbs more easily.",
+      "{nonhemeFood} brought nonheme iron, which is harder to absorb.",
+      "It still counts, and the next note shows one way to help it along.",
+      "Feeling tired has many causes.",
+      "A blood test can check your iron.",
+      "A food diary can’t."
+    ],
+    "blanks": {
+      "hemeFood": "beef",
+      "hemeMeal": "Tuesday’s soup",
+      "nonhemeFood": "Thursday’s lentils"
+    },
+    "fits": [
+      "They have written a food with a lot of iron. With only one kind, the other half comes from the example."
+    ]
+  },
+  "keep": [
+    "Feeling tired has many causes.",
+    "A blood test can check your iron.",
+    "A food diary can’t."
+  ],
+  "exampleOnlyFor": [
+    "pregnancy"
+  ],
+  "question": {
+    "example": {
+      "text": "Beef or lentils: the iron that’s easier to absorb is in the ____.",
+      "answer": "beef",
+      "others": [
+        "lentils"
+      ],
+      "hint": "Lentils do bring iron. Meat brings some in a form that’s easier to absorb."
+    },
+    "own": {
+      "text": "In {meal}, most of the iron came from the ____.",
+      "blanks": {
+        "meal": "Thursday’s lentil soup"
+      },
+      "answer": "lentils"
+    }
+  },
+  "words": [
+    {
+      "word": "heme iron",
+      "opens": "The foods with heme iron they have written."
+    },
+    {
+      "word": "nonheme iron",
+      "opens": "The foods with nonheme iron they have written."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Give the red blood cell some oxygen, then take it across."
+      },
+      {
+        "text": "Iron holds on to the oxygen."
+      },
+      {
+        "text": "Delivered to the rest of you. Go back for more."
+      },
+      {
+        "text": "Iron helps red blood cells carry it. Meat and fish bring a form that’s easier to absorb. Beans and greens still count."
+      }
+    ],
+    "drawn": [
+      "Lungs",
+      "The rest of you",
+      "Fe"
+    ]
+  },
+  "sources": [
+    {
+      "name": "NIH, iron",
+      "url": "https://ods.od.nih.gov/factsheets/iron-Consumer/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

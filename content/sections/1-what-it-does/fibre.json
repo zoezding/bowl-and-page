@@ -1,0 +1,86 @@
+{
+  "id": "fibre",
+  "summary": "The part you can’t digest, and why it matters.",
+  "example": [
+    "Fibre is a carbohydrate your body can’t digest.",
+    "It comes from plant foods: beans, vegetables, fruit, nuts and whole grains.",
+    "Because it isn’t broken down like starch, it travels on to the large intestine.",
+    "There it adds bulk, helps keep things regular, and feeds some of the bacteria that live there.",
+    "Meat, fish, eggs and milk don’t bring any."
+  ],
+  "own": {
+    "text": [
+      "Fibre is a carbohydrate your body can’t digest.",
+      "It comes from plant foods, like {plant1}, {plant2} and {plant3}.",
+      "Because it isn’t broken down like starch, it travels on to the large intestine.",
+      "There it adds bulk, helps keep things regular, and feeds some of the bacteria that live there.",
+      "Meat, fish, eggs and milk don’t bring any."
+    ],
+    "blanks": {
+      "plant1": "Thursday’s lentils",
+      "plant2": "Tuesday’s bok choy",
+      "plant3": "Monday’s oatmeal"
+    },
+    "fits": [
+      "They have written at least one food with fibre.",
+      "Name up to three, from different groups if possible."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Beans, beef, butter. The one with fibre is ____.",
+      "answer": "beans",
+      "others": [
+        "beef",
+        "butter"
+      ],
+      "hint": "Fibre comes from plants."
+    },
+    "own": {
+      "text": "In {meal}, one food that brought fibre was the ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup",
+        "choice": "Beef"
+      },
+      "answer": "bok choy",
+      "hint": "Fibre comes from plants. {choice} doesn’t bring any.",
+      "notes": [
+        "A food with some fibre is right too. The other choices have none at all."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "plant foods",
+      "opens": "The plant foods they have written."
+    }
+  ],
+  "margin": {
+    "text": "How many different plants are in your diary so far?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Pull a string off the celery."
+      },
+      {
+        "text": "That’s fibre, a carbohydrate your body can’t digest."
+      },
+      {
+        "text": "It isn’t broken down like starch. It travels on to the large intestine and feeds bacteria there."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, fibre",
+      "url": "https://www.canada.ca/en/health-canada/services/nutrients/fibre.html"
+    },
+    {
+      "name": "FAO, how fibre ferments in the large intestine",
+      "url": "https://www.fao.org/4/W8079E/w8079e0l.htm"
+    }
+  ],
+  "checked": "2026-12-24"
+}

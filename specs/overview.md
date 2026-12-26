@@ -28,7 +28,7 @@ A feature gets its folder when we start its spec. Until then this row is all the
 
 | Feature | What it adds | Status |
 | --- | --- | --- |
-| [`001-foundation`](001-foundation/spec.md) | Invites, a three-entry trial, Google sign-in, keeping, exporting and deleting your entries | Spec, [plan](001-foundation/plan.md) and [tasks](001-foundation/tasks.md) in review |
+| `001-foundation` | Invites, a three-entry trial, Google sign-in, keeping, exporting and deleting your entries | Next: spec |
 | `002-log-a-meal` | Turning a sentence into foods, feelings and claims. Emergencies and other surprises | Planned |
 | `003-badges` | Finding a badge, its question, colouring it in | Planned |
 | `004-field-notes` | The book, with your own meals in it | Planned |
@@ -56,4 +56,3 @@ Use the same word in specs, code and on the site.
 | Page challenge | Five questions about one chapter |
 | Trial | Up to three entries without an account, kept for seven days |
 | Uncut section | One of the 12 sections you can only read in full after signing in |
-| Invite | A link Zoe makes for one friend. It opens the table with a name tag: their name and a line from her |
