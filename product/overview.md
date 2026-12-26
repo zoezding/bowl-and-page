@@ -62,7 +62,7 @@ The whole app has one rule above all others: **badges reward logging, noticing a
 2. **AI sorts it and it's saved.** If you don't say when, it means now.
 3. **It finds a badge.** A pencil outline appears, with one question.
 4. **Answer the question.** It uses your own meal.
-5. **The badge is coloured in** if you're right. If not, there is another chance later.
+5. **The badge is coloured in** once you're right. After a wrong answer you can choose again right away.
 6. **It is stamped with the date.** The next meal finds the next badge.
 
 On a day you don't want to learn, you can just log. A question can be skipped. The outline stays, and you can answer it later.

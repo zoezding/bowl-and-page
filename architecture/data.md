@@ -16,7 +16,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `MealFood` | One food in a meal: its id, the word in the entry, where that word starts, and whether it's still undecided | 1 |
 | `Feeling` | The words, the kind, the time, and the meal it belongs to | 1 |
 | `Claim` | The words, the food it's about, and whether it tells people to avoid it | 1 |
-| `HealthNote` | A condition someone mentioned, and the entry it came from | 1 |
+| `HealthNote` | A condition or medicine someone mentioned, and the entry it came from. Some lessons then [only use the example](../product/privacy-and-safety.md#safety) | 1 |
 | `UserBadge` | How far they are, which entry found it, the day they got it right, which is the date on the stamp, and whether they marked it "I don't eat this" | 2 |
 | `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | 2 |
 | `UserSection` | Which meal this section uses, what they wrote in the margin, and whether they read it | 2 |

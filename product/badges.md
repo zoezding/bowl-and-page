@@ -75,7 +75,7 @@ The order in which code picks badges, and what the three trial entries find, are
 There are two steps. A right answer colours the badge in and stamps it with the day's date, and that counts as learned.
 
 1. **Find it.** You write a meal, a feeling or a claim that touches it, or you reach the question in its section of the Food Almanac. A pencil outline appears, with the section's one-line summary and a question. Tapping it opens the section.
-2. **Answer one question right.** The badge is coloured in and stamped with the date. A wrong answer costs nothing and says why on the spot. The outline stays, and next time there is a different question.
+2. **Answer one question right.** The badge is coloured in and stamped with the date. A wrong answer costs nothing and says why on the spot, and they can choose again right away. A right choice then colours the badge in as usual. If they leave without the right one, the outline stays, and next time there is a different question.
 
 **Code decides which badge you find**
 

@@ -2,7 +2,7 @@
 
 A small page in Settings shows how to connect Telegram. It takes three steps, and after that logging is like texting a friend.
 
-1. Tap “Connect Telegram”. The website makes a link that works once.
+1. Tap “Connect Telegram”. The website makes a link that works once. Someone who hasn't ticked the two boxes for a first entry yet ticks them on this page, and only then does the button show.
 2. On a phone, it opens Telegram. On a computer, scan the QR code.
 3. Press Start, and the bot answers “Connected. What did you eat last?”
 

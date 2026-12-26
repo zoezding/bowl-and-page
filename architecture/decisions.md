@@ -21,22 +21,6 @@ What we chose and why. Zoe settled all of these between 24 and 26 December 2026.
 | No email in v0 | Nothing needs it yet. In v1 we start with Resend, which sends [3,000 a month for free](https://knock.app/email-api-benchmarks/compare/postmark-vs-resend) | |
 | No limit on entries in v0 | Only friends use it. v1 sets one | A bug could keep spending money, so [the AI provider has a monthly cap](limits-and-costs.md) |
 
-## What the product spec left open
-
-Questions that came up while planning, and what we do.
-
-| Question | What we do |
-| --- | --- |
-| Someone mentioned a pregnancy, diabetes or a medicine, and some lessons should only use the example from then on. Where do we remember that? | In a table of its own, `HealthNote`. Settings shows what is in it, and anything can be deleted at any time |
-| Badges and reminders stop after someone writes about making themselves vomit and similar things. When do they come back? | Never by themselves. The person turns them back on in Settings. Before v1, a professional looks at whether this is right |
-| We said "Saved. Still sorting it out.", and later it turns out the sentence has nothing to do with food | Keep the words and give no badge. Once we said it's saved, we don't delete it |
-| They wrote "lunch" without a time | Use the mealtime they set. If they never set one, 8:00, 12:00 and 18:00 |
-| People answer by tapping their own words. What if those aren't in English? | Three buttons instead, with the choices in English |
-| In v0, people without an invite can read lessons and answer questions. Do we keep the badges they get? | Yes, like someone on trial. We make an anonymous record only when they reach a question, and delete it after seven days. There is [a limit for each IP address](limits-and-costs.md#limits), so nobody can keep filling our database |
-| Today someone adds a meal from yesterday. Which day does it go on? | Yesterday, in the diary and in Week alike. Today answers with one line that says which day it was saved to, and the question still comes up in Today. If one entry covers two days, both days show that line |
-| Someone signed in without a trial and goes to connect Telegram first, so they haven't ticked the two boxes yet | The small Telegram page in Settings asks for both ticks, and only then shows the button to connect |
-| Foods we don't recognise should be looked at every week, but a friend wrote those words | The list only has the food words and how often each came up. It doesn't say who wrote them, and never shows the whole entry. The [privacy policy](../product/privacy-policy.md) says so |
-
 ## Not in v0
 
 - Working offline, and installing the site on a phone's home screen.

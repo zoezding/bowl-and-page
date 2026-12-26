@@ -4,7 +4,7 @@ All of this has to be done before the site opens to everyone:
 
 - A registered dietitian reviews every lesson, question and food fact.
 - A lawyer who knows the privacy laws of Canada and the United States looks it over, and says whether Quebec can be included.
-- Professionals write three kinds of messages: barely eating or vomiting, feeling dizzy or shaky, and emergencies.
+- Professionals write three kinds of messages: barely eating or vomiting, feeling dizzy or shaky, and emergencies. They also say whether it is right that badges stay off until the person turns them back on.
 - Data-processing agreements are signed with the AI, hosting and email providers, and there is a written plan for telling people about a data breach.
 - Ask for the country before the first entry, and open only to Canada and the United States.
 - Decide what people in the United States see in the sections about food labels.
@@ -33,7 +33,7 @@ Zoe hasn't accepted these suggestions yet. The product pages keep the current wo
 
 | Where | Now | Suggested |
 | --- | --- | --- |
-| A wrong answer | The outline stays, and next time there is a different question | You can choose again right away, and a right choice colours the badge in as usual. The outline only stays if you leave without a right answer |
+| Third time lucky | The third try, without saying what counts as a try | Every choice counts as a try, so two wrong choices and then the right one find it. People can choose again right away, so hardly anyone would come back to one question three times |
 | “20 more to learn from this bowl” | Doesn't say which badges count | Count only sections that are already on the site. When step 2 goes live, this bowl has 13 |
 | Deleting an account | Backups and the provider's records are deleted too | It leaves the site at once, the backups within seven days, and usually the AI provider within 30 days. The [privacy policy](privacy-policy.md) already says this |
 

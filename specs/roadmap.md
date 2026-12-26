@@ -9,6 +9,7 @@ A feature gets its folder when we start its spec. Until then this row is all the
 | Feature | What it adds | Step | Status |
 | --- | --- | --- | --- |
 | [`000-first-checks`](000-first-checks/spec.md) | Nothing visitors see. It tries the two parts we are least sure of, and runs the server on its owner's computer | Before 0 | In progress |
+| [`000-first-badge`](000-first-badge/spec.md) | The best moment of the site on one page: write a meal, find a badge, colour it in. Only its owner uses it, on her own computer | Before 0 | In progress |
 | [`001-foundation`](001-foundation/spec.md) | Invites, a three-entry trial, Google sign-in, keeping, exporting and deleting your entries | 0 | Spec, [plan](001-foundation/plan.md) and [tasks](001-foundation/tasks.md) written |
 | `002-log-a-meal` | Turning a sentence into foods, feelings and claims. Emergencies and other surprises | 1 | Planned |
 | `003-badges` | Finding a badge, its question, colouring it in | The small slice, then 2 | Planned |

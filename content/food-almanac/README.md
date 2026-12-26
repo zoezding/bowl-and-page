@@ -12,7 +12,7 @@ These pages hold the text as it was written, with the reasons behind it. They ar
 | [Level 3](3-what-you-cant-see.md) | What you can’t see | 8 |
 | [Level 4](4-shop-and-cook.md) | Shop and cook | 8 |
 | [Level 5](5-weigh-the-evidence.md) | Weigh the evidence | 8 |
-| [Spare questions](spare-questions.md) | 94 questions for after a wrong answer, and which one comes when | |
+| [Spare questions](spare-questions.md) | 94 questions for the next time, when someone left without the right answer | |
 | [Food table](foods.md) | The group and nutrients of 181 foods. Where a chapter differs, the table is right | |
 
 All six chapters are settled. A dietitian hasn’t reviewed them yet.

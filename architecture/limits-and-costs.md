@@ -18,7 +18,7 @@ All of them are settings, so changing one needs no new code.
 | Length of an entry | 500 characters |
 | Entries for each person each day | No limit in v0. v1 sets one |
 | Trial | 3 entries for each invite |
-| Reading and answering without an invite | At most 20 new anonymous records a day for each IP address. This is a suggested number |
+| Reading and answering without an invite | At most 20 new anonymous records a day for each IP address, so nobody can keep filling our database. This is a suggested number |
 | AI | At most US$10 a month, set at the provider. This is a suggested number |
 
 When the money for the month is used up, the provider stops answering. Entries are still saved, marked as still being sorted, and sorted once it answers again. The emergency word list keeps working.

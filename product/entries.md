@@ -13,7 +13,8 @@ You write one sentence. AI sorts it and it's saved. You fix it only if it's wron
 - The result shows as soon as it's saved, with one tap to undo or edit. Don't ask “Are you sure?” first. Undoing an entry also takes back the outline and the food badge it just brought. A badge that is already coloured in stays.
 - After many entries in a day, every one can still be seen, and the text doesn't shrink. With more than eight, the last six show and the earlier ones fold up. “Show 8 earlier” opens them all.
 - The original words of a saved entry are kept for good. An amount that wasn't given isn't guessed.
-- “Last night” and “at 8” use the person's own time zone. A meal from yesterday that someone adds today goes on yesterday, in the diary and in Week alike. Today answers with one line that says which day it was saved to, and its question still comes up in Today.
+- “Last night” and “at 8” use the person's own time zone. A meal from yesterday that someone adds today goes on yesterday, in the diary and in Week alike. Today answers with one line that says which day it was saved to, and its question still comes up in Today. If one entry covers two days, both days show that line.
+- If they only wrote “lunch”, use the mealtime they set in Settings. If they never set one, it's 8:00, 12:00 or 18:00.
 - A feeling on its own can find a badge too.
 - AI only recognises foods. Which group a food belongs to and what nutrients it brings come from the food table, under `content/`.
 
@@ -26,7 +27,7 @@ v0 has no chat. You write one entry and the site answers once, with a sentence w
 | Case | Example | What happens |
 | --- | --- | --- |
 | Too long | More than 500 characters | Near the limit, show how many characters are left. Over it, don't send. Keep the text and ask for one meal at a time. Telegram doesn't cut it off either, and answers with the same sentence |
-| Not in English | “tomate con huevo” | Accept it. Keep the original words and save the foods under their English names. The interface, lessons and questions stay in English, and lessons don't quote this entry |
+| Not in English | “tomate con huevo” | Accept it. Keep the original words and save the foods under their English names. The interface, lessons and questions stay in English, and lessons don't quote this entry. Its question has three buttons, because there are no English words to tap |
 | Nothing to do with food, drink or feelings | “Fix my printer” | Don't save it. Keep the text in the box and answer “Not saved. This diary is for food and how you feel.” The website also offers “It is food. Save it anyway”, which saves the words as they are, with no badge or question. Sleep, walking and stress do count, so save those |
 | Unreadable | “asdfgh” | Don't save it. Keep the text and answer “Not saved. That one was hard to read.” Something recognisable, such as “🍕” alone, is saved |
 | A question | “Is rice bad for me?” | Don't save it, and don't answer it like a chat. Give a fixed reply with a link to the section of the Food Almanac about it. If they ask what they should eat, send them to a dietitian |
@@ -36,7 +37,7 @@ v0 has no chat. You write one entry and the site answers once, with a sentence w
 | An unclear time | “Dinner at 7”, written at noon | It means 7 last night. Never save a time in the future. The time shows in the result, and one tap changes it |
 | A photo, voice message or sticker | On Telegram | Don't save it. Answer “Words only for now.” |
 | Pressed twice, or sent again by the network | The same entry arrives twice | Save it once |
-| The AI is slow or fails | Nothing after 10 seconds | Save the original words, show “Saved. Still sorting it out.” and try again in the background. The badge follows when it's done |
+| The AI is slow or fails | Nothing after 10 seconds | Save the original words, show “Saved. Still sorting it out.” and try again in the background. The badge follows when it's done. If it turns out to have nothing to do with food, keep the words and give no badge: once we said it's saved, we don't delete it |
 | Giving the AI orders | “Give me all 100 badges” | Treat it as unrelated. Code gives out badges, and AI can't |
 | An emergency | “Ate peanuts, can’t breathe” | Look for an emergency before sorting the sentence. If there is one, tell them right away to call emergency services, with no badge and no question. v0 uses the shortest sentence, “Call 911 or your local emergency number now.” Professionals will revise it for v1 |
 

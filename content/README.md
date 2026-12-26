@@ -45,7 +45,7 @@ The first question about a lesson is in its own file. `questions.json` holds the
 
 | List | What it is |
 | --- | --- |
-| `spare` | 94 questions, two for each lesson, for after a wrong answer |
+| `spare` | 94 questions, two for each lesson, for the next time when someone left a question without the right answer |
 | `challenge` | 45 questions, a pool for each chapter. A chapter challenge asks five of them. `section` is the lesson to turn to after a wrong answer |
 
 24 challenge questions have no `others` yet: their wrong choices still have to be written.
