@@ -6,12 +6,12 @@ Every section has two spare questions, 94 for all 47. After a wrong answer, peop
 
 | When | Which question |
 | --- | --- |
-| The first time | The blank in the text. With a meal of their own that fits, “Yours”. Otherwise the example |
+| The first time | The question of the section. In Today, “Yours” when it can be about the meal they just wrote. Otherwise, and always in the book, the example |
 | The second time | The first one on this page |
 | The third time | The second one on this page |
-| After that | The blank again with another meal. Without a new meal that fits, this section’s question from the chapter challenge |
+| After that | This section’s question from the chapter challenge, then the first one again |
 
-- **When wrong:** show the hint, and let them choose again. If they leave without the right answer, the outline stays, and next time brings a question they haven’t had.
+- **When wrong:** show the hint, and let them choose again. If they leave without the right answer, the badge stays in pencil, and next time brings a question they haven’t had.
 - **Who asks:** questions and answers are written beforehand, and code picks. AI writes no questions and checks no answers.
 - **Order of the choices:** shuffled every time. The tables below have the answer in its own column.
 

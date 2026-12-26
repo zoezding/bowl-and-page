@@ -11,9 +11,9 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | `foods.json` | Every food we recognise, its group, nutrients and other names | `002-log-a-meal` |
 | `replies.json` | Every fixed reply, with the emergency and safety messages | `002-log-a-meal` |
 | [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now. `003-badges` shows the first ones |
-| `chapters.json` | How each of the six chapters opens and closes | Here now. `004-field-notes` shows them |
+| `chapters.json` | How each of the six chapters opens and closes | Here now. `004-food-almanac` shows them |
 | [`food-almanac/`](food-almanac/README.md) | The text of the book as it was written: six chapters, 94 spare questions, the food table and the writing rules | Here now |
-| `questions.json` | Spare questions and chapter challenge questions | Here now. `003-badges` and `005-reviews` ask them |
+| `questions.json` | Spare questions and chapter challenge questions | Here now. `003-badges` and `005-challenges` ask them |
 | `headlines.json` | Made-up headlines for practice | With the last chapter |
 | [`food-facts/`](food-facts/README.md) | One small fact for each of the 36 food badges, and the 16 questions on the home page | Here now |
 
@@ -37,7 +37,7 @@ sections/
 
 A lesson's file name is its badge's `id`, such as `0-whats-on-the-plate/grain-foods.json`. [`sections/README.md`](sections/README.md) says what is in a file.
 
-In `chapters.json`, `closingWithFewMeals` is the end of the book for someone whose own meals fill less than half of it.
+In `chapters.json`, the book uses the opening under `example`, and `closing`. `own` and `closingWithOwnMeals` are [for later](../product/food-almanac.md#later-told-with-your-own-meals).
 
 ## Questions
 
@@ -53,7 +53,7 @@ The first question about a lesson is in its own file. `questions.json` holds the
 `server/Tests/AppTests/ContentTests.swift` reads the lessons, chapters and questions, and stops the build if one of these fails:
 
 - Every lesson has a badge, two spare questions, a source and a checked date.
-- The example of a lesson is at most 80 words, and its one sentence at most 10. The text told with the reader's own meal can run a little longer.
+- The example of a lesson is at most 80 words, and its one sentence at most 10. The text told with the reader's own meal, for later, can run a little longer.
 - Every sentence of an example, every question about one, and every spare and challenge question is also in `food-almanac/`.
 - Every blank has an example that can fill it.
 - The words in `keep` are in both texts, and every word you can tap is in one of them.

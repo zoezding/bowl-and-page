@@ -73,7 +73,7 @@ Sections 1 to 5 can come in any order. Section 6 needs two of the first three se
 **Words to tap, and the margin**
 
 - **Words to tap:** Yours so far. It lists the vegetables and fruits you wrote.
-- **Margin question, after three meals:** Which of these came fresh, and which from the freezer?
+- **Margin question:** Which of yours come fresh, and which from the freezer?
 
 **Good to know when writing**
 
@@ -118,7 +118,7 @@ Sections 1 to 5 can come in any order. Section 6 needs two of the first three se
 
 - **Words to tap:** the two grains in the text, and grain.
 - **Another meal:** yes.
-- **Margin question, after three meals:** Rice, wheat or oats: which one turns up most in your diary?
+- **Margin question:** Rice, wheat or oats: which one turns up most in your diary?
 
 **Good to know when writing**
 
@@ -161,7 +161,7 @@ Sections 1 to 5 can come in any order. Section 6 needs two of the first three se
 **Words to tap, and the margin**
 
 - **Words to tap:** Yours so far.
-- **Margin question, after three meals:** Which of these come from plants, and which from animals?
+- **Margin question:** Which of these come from plants, and which from animals?
 
 **Good to know when writing**
 
@@ -247,7 +247,7 @@ Sections 1 to 5 can come in any order. Section 6 needs two of the first three se
 **Words to tap, and the margin**
 
 - **Words to tap:** drinks. It lists the drinks you wrote.
-- **Margin question, after three meals:** What do you usually drink with breakfast?
+- **Margin question:** What do you usually drink with breakfast?
 
 **Good to know when writing**
 
@@ -292,7 +292,7 @@ Words in the picture: Milk; Almond milk; + protein food; still a drink.
 
 - **Words to tap:** the name of the dish. It opens the opening picture, “take a bowl apart”, with this dish in it.
 - **Another meal:** yes. No other section gains more from trying different meals.
-- **Margin question, after three meals:** Which dish in your diary holds the most groups?
+- **Margin question:** Which dish in your diary holds the most groups?
 
 **Good to know when writing**
 
@@ -373,7 +373,7 @@ A dietitian should look closely at the groups we decided ourselves, where the of
 
 ## The chapter challenge
 
-Five questions, each about a different skill. Use their own meals where possible, and the example otherwise.
+Five questions, each about a different skill. They are the same for everyone.
 
 | Question | What it tests | Example | Answer | The other choices |
 | --- | --- | --- | --- | --- |
@@ -409,7 +409,7 @@ Before it goes live, all 14 sentences have to be sorted correctly.
 ## Done when
 
 - All 14 sentences are sorted correctly, and the same sentence gives the same result ten times.
-- Both versions of all seven sections read well, tried with one, two and three foods.
+- All seven sections read well.
 - No sentence judges their meals, and none of the words the writing rules forbid appears.
 - Someone vegetarian who never writes any meat can colour in all seven sections.
 - A friend who never studied nutrition can read it and name the groups in one of their own meals.

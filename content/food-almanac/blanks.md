@@ -1,6 +1,8 @@
 # What each blank takes
 
-The blanks a section has when it's told with someone's own meals, and which meal can be dragged into each. It covers the 22 sections that go live in step 2. The others are settled when we build their chapter.
+**For later.** In the first version, everyone reads the example, and no meal goes into the text. See [Later: told with your own meals](../../product/food-almanac.md#later-told-with-your-own-meals).
+
+The blanks a section has when it's told with someone's own meals, and which meal can be dragged into each. It covers 22 sections: the first two chapters, and seven more. The others are settled when we build this.
 
 "A lot of" and "some" are the bold and plain words of the [food table](foods.md). When a section can use their meals at all is under "Meals that fit" in each chapter. Dragging is stricter, because a meal also has to suit the sentence it goes into.
 

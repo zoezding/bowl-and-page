@@ -16,11 +16,11 @@ Nothing here yet. The first rule is a small experiment to see whether [swift-opa
 
 | Rego | Swift |
 | --- | --- |
-| Which knowledge badge an entry finds | Reading and saving what someone has found |
-| What the three trial entries find | Time zones and the daily limit |
+| Which knowledge badge an entry brings | Reading and saving which badges have come up, and which are coloured in |
+| Which entries fit a section | Time zones, and the daily limit of food badges |
 | | Food badges and hidden badges |
 | | Emergencies |
 
-Swift hands over the foods, feelings and claims in the entry, the lessons that are live, and the day each badge was found. The rules hand back one badge `id`, or nothing.
+Swift hands over the foods, feelings and claims in the entry, the lessons that are live, which badges have come up, and which are coloured in. The rules hand back one badge `id`, or nothing.
 
 swift-opa can't read Rego directly. `opa build --target plan` compiles it first.

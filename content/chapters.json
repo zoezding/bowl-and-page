@@ -231,17 +231,15 @@
     "closing": [
       "You started with a plate and ended with a headline.",
       "In between, you learned what food does, where it goes, what you can’t see, and how to read a package.",
-      "The meals in these pages are yours, so this book is too.",
       "New studies will come, and some pages will change.",
       "When one does, a note in the margin will say what’s different and why.",
       "Keep writing down whatever you eat.",
-      "There’s always another page to retell."
+      "Every meal leads back to one of these pages."
     ],
-    "closingWithFewMeals": [
+    "closingWithOwnMeals": [
       "You started with a plate and ended with a headline.",
       "In between, you learned what food does, where it goes, what you can’t see, and how to read a package.",
-      "The meals in these pages are examples for now.",
-      "Write down a few of your own, and they’ll take their place.",
+      "The meals in these pages are yours, so this book is too.",
       "New studies will come, and some pages will change.",
       "When one does, a note in the margin will say what’s different and why.",
       "Keep writing down whatever you eat.",

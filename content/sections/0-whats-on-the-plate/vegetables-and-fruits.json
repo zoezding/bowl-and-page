@@ -58,8 +58,8 @@
     }
   ],
   "margin": {
-    "text": "Which of these came fresh, and which from the freezer?",
-    "when": "After three meals"
+    "text": "Which of yours come fresh, and which from the freezer?",
+    "when": "Once the badge is coloured in"
   },
   "animation": {
     "lines": [

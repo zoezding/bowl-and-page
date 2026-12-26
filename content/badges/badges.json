@@ -7,8 +7,7 @@
     "pageName": "What’s on the plate",
     "alt": "Bok choy next to a red apple",
     "colour": "colour/vegetables-and-fruits.svg",
-    "outline": "outline/vegetables-and-fruits.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/vegetables-and-fruits.svg"
   },
   {
     "id": "grain-foods",
@@ -18,8 +17,7 @@
     "pageName": "What’s on the plate",
     "alt": "An ear of wheat beside a slice of bread",
     "colour": "colour/grain-foods.svg",
-    "outline": "outline/grain-foods.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/grain-foods.svg"
   },
   {
     "id": "protein-foods",
@@ -29,8 +27,7 @@
     "pageName": "What’s on the plate",
     "alt": "A fried egg, tofu and beans in a pan",
     "colour": "colour/protein-foods.svg",
-    "outline": "outline/protein-foods.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/protein-foods.svg"
   },
   {
     "id": "oils-sauces-and-spreads",
@@ -40,8 +37,7 @@
     "pageName": "What’s on the plate",
     "alt": "A bottle of oil, a butter dish and a butter knife",
     "colour": "colour/oils-sauces-and-spreads.svg",
-    "outline": "outline/oils-sauces-and-spreads.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/oils-sauces-and-spreads.svg"
   },
   {
     "id": "drinks-count",
@@ -51,8 +47,7 @@
     "pageName": "What’s on the plate",
     "alt": "A cup of bubble tea with a straw",
     "colour": "colour/drinks-count.svg",
-    "outline": "outline/drinks-count.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/drinks-count.svg"
   },
   {
     "id": "taking-a-dish-apart",
@@ -62,8 +57,7 @@
     "pageName": "What’s on the plate",
     "alt": "A burger floating apart, layer by layer",
     "colour": "colour/taking-a-dish-apart.svg",
-    "outline": "outline/taking-a-dish-apart.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/taking-a-dish-apart.svg"
   },
   {
     "id": "the-plate-picture",
@@ -73,8 +67,7 @@
     "pageName": "What’s on the plate",
     "alt": "A plate, half vegetables and fruits, a quarter grains, a quarter protein foods",
     "colour": "colour/the-plate-picture.svg",
-    "outline": "outline/the-plate-picture.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/the-plate-picture.svg"
   },
   {
     "id": "carbohydrates",
@@ -84,8 +77,7 @@
     "pageName": "What it does",
     "alt": "A bowl of rice whose steam is a chain of sugar hexagons",
     "colour": "colour/carbohydrates.svg",
-    "outline": "outline/carbohydrates.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/carbohydrates.svg"
   },
   {
     "id": "whole-and-refined-grains",
@@ -95,8 +87,7 @@
     "pageName": "What it does",
     "alt": "A whole grain cut open beside a refined one",
     "colour": "colour/whole-and-refined-grains.svg",
-    "outline": "outline/whole-and-refined-grains.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/whole-and-refined-grains.svg"
   },
   {
     "id": "fibre",
@@ -106,8 +97,7 @@
     "pageName": "What it does",
     "alt": "Two celery stalks with strings peeling away",
     "colour": "colour/fibre.svg",
-    "outline": "outline/fibre.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/fibre.svg"
   },
   {
     "id": "protein",
@@ -117,8 +107,7 @@
     "pageName": "What it does",
     "alt": "A chain of coloured beads coming out of an eggshell",
     "colour": "colour/protein.svg",
-    "outline": "outline/protein.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/protein.svg"
   },
   {
     "id": "plant-proteins",
@@ -128,8 +117,7 @@
     "pageName": "What it does",
     "alt": "Two puzzle pieces, one with a bean, one with rice",
     "colour": "colour/plant-proteins.svg",
-    "outline": "outline/plant-proteins.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/plant-proteins.svg"
   },
   {
     "id": "fats",
@@ -139,8 +127,7 @@
     "pageName": "What it does",
     "alt": "Half an avocado and a drop of oil",
     "colour": "colour/fats.svg",
-    "outline": "outline/fats.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/fats.svg"
   },
   {
     "id": "kinds-of-fat",
@@ -150,8 +137,7 @@
     "pageName": "What it does",
     "alt": "A block of butter with a straight chain, a drop of oil with a bent one",
     "colour": "colour/kinds-of-fat.svg",
-    "outline": "outline/kinds-of-fat.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/kinds-of-fat.svg"
   },
   {
     "id": "water",
@@ -161,8 +147,7 @@
     "pageName": "What it does",
     "alt": "A drop of water with a small boat carrying food inside",
     "colour": "colour/water.svg",
-    "outline": "outline/water.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/water.svg"
   },
   {
     "id": "the-route",
@@ -172,8 +157,7 @@
     "pageName": "Inside your body",
     "alt": "The path from throat to stomach to bowel, with a pin at the small intestine",
     "colour": "colour/the-route.svg",
-    "outline": "outline/the-route.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/the-route.svg"
   },
   {
     "id": "what-keeps-you-full",
@@ -183,8 +167,7 @@
     "pageName": "Inside your body",
     "alt": "An hourglass filled with beans instead of sand",
     "colour": "colour/what-keeps-you-full.svg",
-    "outline": "outline/what-keeps-you-full.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/what-keeps-you-full.svg"
   },
   {
     "id": "hunger-has-many-causes",
@@ -194,8 +177,7 @@
     "pageName": "Inside your body",
     "alt": "An empty bowl under a moon, an alarm clock and a lightning bolt",
     "colour": "colour/hunger-has-many-causes.svg",
-    "outline": "outline/hunger-has-many-causes.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/hunger-has-many-causes.svg"
   },
   {
     "id": "carbs-become-glucose",
@@ -205,8 +187,7 @@
     "pageName": "Inside your body",
     "alt": "A slice of toast breaking up into glucose hexagons",
     "colour": "colour/carbs-become-glucose.svg",
-    "outline": "outline/carbs-become-glucose.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/carbs-become-glucose.svg"
   },
   {
     "id": "insulin",
@@ -216,8 +197,7 @@
     "pageName": "Inside your body",
     "alt": "A key opening the door of a cell while glucose waits outside",
     "colour": "colour/insulin.svg",
-    "outline": "outline/insulin.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/insulin.svg"
   },
   {
     "id": "glycemic-index",
@@ -227,8 +207,7 @@
     "pageName": "Inside your body",
     "alt": "A steep hill for white bread and a gentle one for beans",
     "colour": "colour/glycemic-index.svg",
-    "outline": "outline/glycemic-index.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/glycemic-index.svg"
   },
   {
     "id": "eating-foods-together",
@@ -238,8 +217,7 @@
     "pageName": "Inside your body",
     "alt": "A snail carrying a bowl of rice, egg and vegetables",
     "colour": "colour/eating-foods-together.svg",
-    "outline": "outline/eating-foods-together.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/eating-foods-together.svg"
   },
   {
     "id": "moving-after-a-meal",
@@ -249,8 +227,7 @@
     "pageName": "Inside your body",
     "alt": "A walking shoe on the move, an empty plate left behind",
     "colour": "colour/moving-after-a-meal.svg",
-    "outline": "outline/moving-after-a-meal.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/moving-after-a-meal.svg"
   },
   {
     "id": "two-kinds-of-vitamins",
@@ -260,8 +237,7 @@
     "pageName": "What you can’t see",
     "alt": "A drop of water marked B and C, a drop of oil marked A, D, E and K",
     "colour": "colour/two-kinds-of-vitamins.svg",
-    "outline": "outline/two-kinds-of-vitamins.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/two-kinds-of-vitamins.svg"
   },
   {
     "id": "energy-helpers",
@@ -271,8 +247,7 @@
     "pageName": "What you can’t see",
     "alt": "A lit match and a matchbox marked B",
     "colour": "colour/energy-helpers.svg",
-    "outline": "outline/energy-helpers.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/energy-helpers.svg"
   },
   {
     "id": "iron",
@@ -282,8 +257,7 @@
     "pageName": "What you can’t see",
     "alt": "A magnet drawing in red blood cells and oxygen",
     "colour": "colour/iron.svg",
-    "outline": "outline/iron.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/iron.svg"
   },
   {
     "id": "vitamin-c-helps-iron",
@@ -293,8 +267,7 @@
     "pageName": "What you can’t see",
     "alt": "A block marked Fe on a cart with orange slices for wheels",
     "colour": "colour/vitamin-c-helps-iron.svg",
-    "outline": "outline/vitamin-c-helps-iron.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/vitamin-c-helps-iron.svg"
   },
   {
     "id": "bones",
@@ -304,8 +277,7 @@
     "pageName": "What you can’t see",
     "alt": "A bone in front of the sun",
     "colour": "colour/bones.svg",
-    "outline": "outline/bones.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/bones.svg"
   },
   {
     "id": "sodium-and-potassium",
@@ -315,8 +287,7 @@
     "pageName": "What you can’t see",
     "alt": "A salt shaker and a banana on a seesaw",
     "colour": "colour/sodium-and-potassium.svg",
-    "outline": "outline/sodium-and-potassium.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/sodium-and-potassium.svg"
   },
   {
     "id": "colours",
@@ -326,8 +297,7 @@
     "pageName": "What you can’t see",
     "alt": "A painter’s palette with vegetables and fruit for paint",
     "colour": "colour/colours.svg",
-    "outline": "outline/colours.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/colours.svg"
   },
   {
     "id": "small-but-needed",
@@ -337,8 +307,7 @@
     "pageName": "What you can’t see",
     "alt": "A single grain of salt under a magnifying glass",
     "colour": "colour/small-but-needed.svg",
-    "outline": "outline/small-but-needed.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/small-but-needed.svg"
   },
   {
     "id": "serving-size",
@@ -348,8 +317,7 @@
     "pageName": "Shop and cook",
     "alt": "A big bag of chips beside one measured cup",
     "colour": "colour/serving-size.svg",
-    "outline": "outline/serving-size.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/serving-size.svg"
   },
   {
     "id": "daily-value",
@@ -359,8 +327,7 @@
     "pageName": "Shop and cook",
     "alt": "A food label with a ring filled to 15 percent",
     "colour": "colour/daily-value.svg",
-    "outline": "outline/daily-value.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/daily-value.svg"
   },
   {
     "id": "ingredient-order",
@@ -370,8 +337,7 @@
     "pageName": "Shop and cook",
     "alt": "Three sacks lined up from heaviest to lightest",
     "colour": "colour/ingredient-order.svg",
-    "outline": "outline/ingredient-order.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/ingredient-order.svg"
   },
   {
     "id": "sugars-other-names",
@@ -381,8 +347,7 @@
     "pageName": "Shop and cook",
     "alt": "A sugar cube disguised in glasses and a moustache",
     "colour": "colour/sugars-other-names.svg",
-    "outline": "outline/sugars-other-names.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/sugars-other-names.svg"
   },
   {
     "id": "the-high-in-symbol",
@@ -392,8 +357,7 @@
     "pageName": "Shop and cook",
     "alt": "A magnifying glass over the front of a package",
     "colour": "colour/the-high-in-symbol.svg",
-    "outline": "outline/the-high-in-symbol.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/the-high-in-symbol.svg"
   },
   {
     "id": "front-of-package-claims",
@@ -403,8 +367,7 @@
     "pageName": "Shop and cook",
     "alt": "A cereal box shouting through a megaphone",
     "colour": "colour/front-of-package-claims.svg",
-    "outline": "outline/front-of-package-claims.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/front-of-package-claims.svg"
   },
   {
     "id": "processing",
@@ -414,8 +377,7 @@
     "pageName": "Shop and cook",
     "alt": "Peas going from the pod into a can",
     "colour": "colour/processing.svg",
-    "outline": "outline/processing.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/processing.svg"
   },
   {
     "id": "food-safety",
@@ -425,8 +387,7 @@
     "pageName": "Shop and cook",
     "alt": "A box of leftovers with a snowflake and a thermometer",
     "colour": "colour/food-safety.svg",
-    "outline": "outline/food-safety.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/food-safety.svg"
   },
   {
     "id": "link-or-cause",
@@ -436,8 +397,7 @@
     "pageName": "Weigh the evidence",
     "alt": "Blueberries and a light bulb joined by a broken chain",
     "colour": "colour/link-or-cause.svg",
-    "outline": "outline/link-or-cause.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/link-or-cause.svg"
   },
   {
     "id": "kinds-of-studies",
@@ -447,8 +407,7 @@
     "pageName": "Weigh the evidence",
     "alt": "Binoculars with A in one lens and B in the other",
     "colour": "colour/kinds-of-studies.svg",
-    "outline": "outline/kinds-of-studies.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/kinds-of-studies.svg"
   },
   {
     "id": "who-was-studied",
@@ -458,8 +417,7 @@
     "pageName": "Weigh the evidence",
     "alt": "A crowd of pieces with only one coloured in",
     "colour": "colour/who-was-studied.svg",
-    "outline": "outline/who-was-studied.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/who-was-studied.svg"
   },
   {
     "id": "big-or-small-risk",
@@ -469,8 +427,7 @@
     "pageName": "Weigh the evidence",
     "alt": "A small mouse with a very large shadow",
     "colour": "colour/big-or-small-risk.svg",
-    "outline": "outline/big-or-small-risk.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/big-or-small-risk.svg"
   },
   {
     "id": "patterns-over-superfoods",
@@ -480,8 +437,7 @@
     "pageName": "Weigh the evidence",
     "alt": "Nine tiles of everyday foods, a blueberry only one of them",
     "colour": "colour/patterns-over-superfoods.svg",
-    "outline": "outline/patterns-over-superfoods.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/patterns-over-superfoods.svg"
   },
   {
     "id": "supplements",
@@ -491,8 +447,7 @@
     "pageName": "Weigh the evidence",
     "alt": "A bottle of supplements with a question mark on it",
     "colour": "colour/supplements.svg",
-    "outline": "outline/supplements.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/supplements.svg"
   },
   {
     "id": "recommended-amounts",
@@ -502,8 +457,7 @@
     "pageName": "Weigh the evidence",
     "alt": "A bell curve and a row of people standing on a ruler",
     "colour": "colour/recommended-amounts.svg",
-    "outline": "outline/recommended-amounts.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/recommended-amounts.svg"
   },
   {
     "id": "needs-change",
@@ -513,8 +467,7 @@
     "pageName": "Weigh the evidence",
     "alt": "The same plant at three sizes, each in a bigger pot",
     "colour": "colour/needs-change.svg",
-    "outline": "outline/needs-change.svg",
-    "empty": "empty-knowledge.svg"
+    "outline": "outline/needs-change.svg"
   },
   {
     "id": "rice",

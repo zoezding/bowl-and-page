@@ -330,7 +330,7 @@ Words in the picture: ?; NPN 8000 0000; Read the label.
 
 None in this section. Everyone reads the example. Questions aren't saved, so there are no words of theirs to quote.
 
-- **What fits:** the text never changes. When someone asks how much of a nutrient they should eat, the reply links to this section. Reading to the end and pressing Check in gives them the outline.
+- **What fits:** the text never changes. No meal brings this section. When someone asks how much of a nutrient they should eat, the reply links to it.
 - **No numbers, no calculations, and nothing about whether they get enough.** Link to Health Canada's page and suggest asking a dietitian.
 - **If they ask about calories or losing weight:** don't use it here. Only suggest asking a dietitian.
 
@@ -412,9 +412,9 @@ Words in the picture: It needs one; It needs two; It needs three.
 
 ## Closing line, and the end of the book
 
-> You started with a plate and ended with a headline. In between, you learned what food does, where it goes, what you can’t see, and how to read a package. The meals in these pages are yours, so this book is too. New studies will come, and some pages will change. When one does, a note in the margin will say what’s different and why. Keep writing down whatever you eat. There’s always another page to retell.
+> You started with a plate and ended with a headline. In between, you learned what food does, where it goes, what you can’t see, and how to read a package. New studies will come, and some pages will change. When one does, a note in the margin will say what’s different and why. Keep writing down whatever you eat. Every meal leads back to one of these pages.
 
-- While less than half of the meals are their own, “The meals in these pages are yours, so this book is too” becomes: “The meals in these pages are examples for now. Write down a few of your own, and they’ll take their place.”
+- **For later,** when the pages are told with their own meals: “The meals in these pages are yours, so this book is too.” goes after the second sentence, and the last one becomes “There’s always another page to retell.”
 - **Tell people when the text changes.** When a fact in a section is updated, the margin says what changed and why, with the date. A book that teaches people to look at evidence has to be open about its own.
 
 ## Handle with care
@@ -459,7 +459,7 @@ Tapping linked to opens this table.
 
 ## One headline a week
 
-A meal rarely leads to sections 2, 3 and 4. So the weekly summary ends with one made-up food headline. It asks for one question, and that finds the matching section.
+A meal rarely leads to sections 2, 3 and 4. So the weekly summary ends with one made-up food headline. It asks one question, and leads to the matching section.
 
 | Made-up headline | What a tap shows | Section |
 | --- | --- | --- |
