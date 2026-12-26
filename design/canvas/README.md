@@ -1,6 +1,6 @@
 # Canvas
 
-The code behind the settled designs: 199 boards from the design canvas, one file each. Use it to look up sizes, timings and movement when the picture isn't enough. None of it is part of the site.
+The code behind the settled designs: 195 boards from the design canvas, one file each. Use it to look up sizes, timings and movement when the picture isn't enough. None of it is part of the site.
 
 ## How to read it
 
@@ -28,25 +28,27 @@ What the pages do is in the [handoff](../handoff.md). This is where to find it.
 | Part | File | Names |
 | --- | --- | --- |
 | The three steps of a section | `Notes-*` | `LES`. `MAP` has the mats, what stands on them, and which sentence talks about it. States: `read`, `readend`, `put`, `putheld`, `putmiss`, `putdone`, `ask`, `askfood`, `rest`, `route`, `risk`, `riskput`, `salt` |
-| A section that pulls open | `Notes-*` | `PEEL` |
-| A meal dragged into the text | `Notes-*` | `MEAL`. `FIT` has the blanks and what fits, `MINE` the texts told with their own meals |
+| A badge in pencil or in colour | `Notes-*` | `badge`. `lit` is coloured in, `due` means a meal brought its question and it is still open |
+| The line about their own meal | `Notes-*` | `lately` picks the entry, `had` is the line |
+| Later: a meal dragged into the text | `Notes-*` | `MEAL`. `FIT` has the blanks and what fits, `MINE` the texts told with their own meals. Only on when `later` is |
 | The green that rubs off | `Notes-*` | `RUB`. `GREEN` has the sentence it covers |
 | Turning to another chapter | `Notes-*` | `TURN` |
 | A badge that acts by itself | `Act`, called from `Notes-*` | `acting` and `fresh` |
 | Turning to a past day | `Day-*` | `TURN`. State: `past` |
 | The question kept from last week | `Book-*` | States: `keep`, `keepdone` |
 | Help messages, and badges stopped | `Book-*` | States: `helpeat`, `helpdizzy`, `helpout`, `paused`, `pausedset` for Settings and `pausedweek` for Week. In `Week-*` the last one is `rest` |
-| Uncut, for someone without an invite | `Book-*` | State: `uncutlater` |
+| Nothing new in this entry | `Book-*` | States: `food` for a food badge, `onward` for the next page of the book |
+| Signing in from the Food Almanac | `Book-*` | State: `signbook` |
 | The table of food | `Seat-*` | `Stage`. `SEATS` is where each food stands, `RIM` the places on the edge of the plate, `ASK` the 16 questions, `lead` which question shows, `ALSO` the words it knows |
 | An invite | `Seat-*` | `guest` is the name, `line` Zoe's line, `near` the four foods, `taken` a seat that's taken, `hold` a chat app's own browser. In `Book-*` the states are `seat`, `taken` and `seated` |
 | The stamp of a chapter | `Stamp` | |
 | The light | `Move-*` | `Seat-*` has the same code and a few lines more, for the table lying flat |
 
 - **`Notes` is the Food Almanac.** The files kept its old name, and so did the address `#notes`.
-- **`Book-*` calls the other files.** Its own copy of the lessons is old, and is only used for the names of sections on Sign in and in the challenge.
+- **`Book-*` calls the other files.** It has a copy of the lessons, and only uses the names and the pictures in it.
 - **The state `review` in `Book-*` is old.** Nothing needs reviewing any more. Don't build it.
 - **`-Web` and `-Phone` are copies.** Where both hold the same code, the site needs one component.
-- **On the boards, 17 of the 22 sections can swap a meal.** *Whole and refined grains* and *Bones* can't, only because the sample diary has too few foods for them.
+- **For later: on the boards, 17 of the 22 sections can swap a meal.** *Whole and refined grains* and *Bones* can't, only because the sample diary has too few foods for them.
 
 ## Before you use this code
 
@@ -84,7 +86,7 @@ The boards with a picture are listed in [`screens/`](../screens/README.md). `W` 
 | `sign-in/no-trial` | `Book-Web-Returning` | `Book-Phone-Returning` |
 | `sign-in/cancelled` | `Book-Web-Cancelled` | `Book-Phone-Cancelled` |
 | `sign-in/google-down` | `Book-Web-Down` | `Book-Phone-Down` |
-| `sign-in/from-uncut-section` | `One-Web-Out-Sign` | `One-Phone-Out-Sign` |
+| `sign-in/from-almanac` | `One-Web-Out-Sign` | `One-Phone-Out-Sign` |
 | `today/trial-first` | `Book-Web-One` | `Book-Phone-One` |
 | `today/trial-full` | `Book-Web-Three` | `Book-Phone-Three` |
 | `today/first-sign-in` | `Book-Web-Landed` | `Book-Phone-Landed` |
@@ -98,7 +100,7 @@ The boards with a picture are listed in [`screens/`](../screens/README.md). `W` 
 | `today/food-badge` | `Book-Web-Food` | `Book-Phone-Food` |
 | `today/feeling` | `Book-Web-Feeling` | `Book-Phone-Feeling` |
 | `today/claim` | `Book-Web-Heard` | `Book-Phone-Heard` |
-| `today/retell` | `Book-Web-Swap` | `Book-Phone-Swap` |
+| `today/next-page` | `Book-Web-Onward` | `Book-Phone-Onward` |
 | `today/past-day` | `Book-Web-Past` | `Book-Phone-Past` |
 | `today/past-day-edit` | `Book-Web-Pastfix` | `Book-Phone-Pastfix` |
 | `today/week-question` | `Book-Web-Keep` | `Book-Phone-Keep` |
@@ -123,7 +125,6 @@ The boards with a picture are listed in [`screens/`](../screens/README.md). `W` 
 | `food-almanac/chapter-new` | `Book-Web-Notechap` | `Book-Phone-Notechap` |
 | `food-almanac/chapter-bowl` | `Notes-Web-Figure` | `Notes-Phone-Figure` |
 | `food-almanac/section-new` | `Book-Web-Notenew` | `Book-Phone-Notenew` |
-| `food-almanac/section-unfolding` | `Notes-Web-Pull` | `Notes-Phone-Pull` |
 | `food-almanac/section-read` | `Notes-Web-Read` | `Notes-Phone-Read` |
 | `food-almanac/section-point` | `Notes-Web-Point` | `Notes-Phone-Point` |
 | `food-almanac/section-put-back` | `Notes-Web-Put` | `Notes-Phone-Put` |
@@ -133,8 +134,6 @@ The boards with a picture are listed in [`screens/`](../screens/README.md). `W` 
 | `food-almanac/section-badge-question` | `One-Web-Act` | `One-Phone-Act` |
 | `food-almanac/section-badge-moves` | `One-Web-Act-All` | `One-Phone-Act-All` |
 | `food-almanac/section-finished` | `Book-Web-Notes` | `Book-Phone-Notes` |
-| `food-almanac/section-your-meals` | `Book-Web-Notetell` | `Book-Phone-Notetell` |
-| `food-almanac/section-drag-meal` | `Notes-Web-Drag` | `Notes-Phone-Drag` |
 | `food-almanac/section-rub-off` | `Notes-Web-Rub` | `Notes-Phone-Rub` |
 | `food-almanac/section-no-food` | `Notes-Web-Risk` | `Notes-Phone-Risk` |
 | `food-almanac/foods` | `Notes-Web-Foods` | `Notes-Phone-Foods` |
@@ -142,8 +141,6 @@ The boards with a picture are listed in [`screens/`](../screens/README.md). `W` 
 | `food-almanac/signed-out-chapter` | `One-Web-Out-Chapter` | `One-Phone-Out-Chapter` |
 | `food-almanac/signed-out-section` | `Book-Web-Noteout` | `Book-Phone-Noteout` |
 | `food-almanac/signed-out-right` | `One-Web-Out-Read` | `One-Phone-Out-Read` |
-| `food-almanac/signed-out-uncut` | `One-Web-Out-Uncut` | `One-Phone-Out-Uncut` |
-| `food-almanac/cut-open` | `One-Web-Out-Open` | `One-Phone-Out-Open` |
 | `food-almanac/all-badge-animations` | `Act-All` |  |
 | `chapter-challenge/question` | `Book-Web-Test` | `Book-Phone-Test` |
 | `chapter-challenge/stamp` | `Book-Web-Teststamp` | `Book-Phone-Teststamp` |
@@ -158,6 +155,9 @@ The boards with a picture are listed in [`screens/`](../screens/README.md). `W` 
 | `settings/paused` | `Help-Web-Settings` | `Help-Phone-Settings` |
 | `settings/telegram` | `Book-Web-Telegram` | `Book-Phone-Telegram` |
 | `settings/telegram-connected` | `Book-Web-Linked` | `Book-Phone-Linked` |
+| `later/section-your-meals` | `Book-Web-Notetell` | `Book-Phone-Notetell` |
+| `later/section-drag-meal` | `Notes-Web-Drag` | `Notes-Phone-Drag` |
+| `later/retell` | `Book-Web-Swap` | `Book-Phone-Swap` |
 
 These boards have no picture of their own.
 

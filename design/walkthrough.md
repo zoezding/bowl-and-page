@@ -1,6 +1,6 @@
 # Bowl & Page, a walkthrough
 
-Bowl & Page is a food diary that teaches you nutrition. You write what you ate in one sentence. That finds a badge, the badge asks one question, and a right answer fills it with colour.
+Bowl & Page is a food diary that teaches you nutrition. You write what you ate in one sentence. That brings a badge, the badge asks one question, and a right answer fills it with colour. The lessons behind the badges are a small book, and all of it is open from the first day.
 
 These are design pictures of the web version, with made-up meals. The site itself is still being built.
 
@@ -20,7 +20,7 @@ Pick a food up and there is a small card where it stood, with a question such as
 
 ![Thursday's page. Toast, noodles, beef, an egg and bok choy stand above the day's sentences. On the right, a pencil outline of a badge called Grain foods](screens/today/question-web.webp)
 
-Today is a folded sheet of paper. On the left are your own words, kept exactly as you wrote them, with the food from them standing above. On the right is the badge your meal found, still only a pencil outline.
+Today is a folded sheet of paper. On the left are your own words, kept exactly as you wrote them, with the food from them standing above. On the right is the badge your meal brought, still only a pencil outline.
 
 The question is about the meal you just wrote, and you answer by tapping one of your own words. A wrong answer costs nothing. The page says why, and the outline waits.
 
@@ -30,9 +30,9 @@ Get it right and the pencil colours the badge in, stroke by stroke. The page tur
 
 ## 3. The page knows what time it is
 
-![Thursday evening. Low orange light and long leaf shadows fall across the page](screens/today/food-badge-web.webp)
+![Tuesday evening. Low orange light and long leaf shadows fall across the page](screens/today/food-badge-web.webp)
 
-The light on the paper comes from the hour of your last meal. A noodle lunch has soft window light. Lentil soup at six has a sunset.
+The light on the paper comes from the hour of your last meal. A noodle lunch has soft window light. Melon after dinner has a sunset.
 
 ![The table at night, in a circle of warm lamp light](screens/invite/name-tag-night-web.webp)
 
@@ -42,11 +42,11 @@ After dark there is a lamp instead, and it follows your pointer.
 
 Every badge is drawn in coloured pencil. There are 47 knowledge badges, 36 food badges and 17 hidden ones.
 
-**Knowledge badges** each teach one thing, and they go through three stages:
+**Knowledge badges** each teach one thing, and there are only two ways they can look:
 
-| Not found yet | Found by a meal | Question answered |
-| :---: | :---: | :---: |
-| <img src="../content/badges/empty-knowledge.svg" width="120" alt="Empty place" title="Empty place"> | <img src="../content/badges/outline/grain-foods.svg" width="120" alt="Grain foods in pencil" title="Grain foods in pencil"> | <img src="../content/badges/colour/grain-foods.svg" width="120" alt="Grain foods in colour" title="Grain foods in colour"> |
+| In pencil, from the first day | Coloured in, after a right answer |
+| :---: | :---: |
+| <img src="../content/badges/outline/grain-foods.svg" width="120" alt="Grain foods in pencil" title="Grain foods in pencil"> | <img src="../content/badges/colour/grain-foods.svg" width="120" alt="Grain foods in colour" title="Grain foods in colour"> |
 
 They make up the six chapters of the book in the next part.
 
@@ -162,14 +162,14 @@ They make up the six chapters of the book in the next part.
 <img src="../content/badges/colour/ice-cream.svg" width="56" alt="Ice cream" title="Ice cream">
 </p>
 
-**Hidden badges** have no empty place, so you only learn that one exists when you get it. These are two of the 17, for writing your first line and for writing down how a meal felt:
+**Hidden badges** have no outline anywhere, so you only learn that one exists when you get it. These are two of the 17, for writing your first line and for writing down how a meal felt:
 
 <p>
 <img src="../content/badges/colour/first-line.svg" width="72" alt="First line" title="First line">
 <img src="../content/badges/colour/how-it-felt.svg" width="72" alt="How it felt" title="How it felt">
 </p>
 
-You can find two new knowledge badges a day from your meals, however much you eat.
+One sentence brings one knowledge badge at most. There is no limit for a day, because every page of the book is open anyway.
 
 ## 5. The Food Almanac
 
@@ -177,11 +177,13 @@ You can find two new knowledge badges a day from your meals, however much you ea
 
 The lessons behind the badges make up a book. Its cover is your sticker collection, and you can pick the stickers up and throw them around. This one has all 100.
 
+Everything in it is open from the start, with or without an account, and it's the same book for everyone. Your meals only show you where to go next.
+
 Each of the 47 sections has three steps. You read, you try it with your hands, and you answer one question. The middle step is usually *Put it back*.
 
-![A section called Taking a dish apart. Noodles, beef, egg and bok choy stand on mats labelled the grain, the protein food, and the vegetable or fruit](screens/food-almanac/section-read-web.webp)
+![A section called Taking a dish apart. A wheat wrapper, pork and cabbage stand on mats labelled the grain, the protein food, and the vegetable or fruit](screens/food-almanac/section-read-web.webp)
 
-**Read.** The text goes a few sentences at a time, and each food steps onto its mat as the text reaches it. The example is your own meal, here Thursday's beef noodle soup.
+**Read.** The text goes a few sentences at a time, and each food steps onto its mat as the text reaches it. The text uses an everyday example, here a pork and cabbage dumpling. One line below it says when you last had something like it.
 
 ![The same section with most mats empty and the foods lined up below, waiting to be put back](screens/food-almanac/section-put-back-web.webp)
 
@@ -207,7 +209,7 @@ At the back is *Foods, A to Z*. Tap a food to see every time you wrote it and wh
 
 ![Two shelves of food drawings. Eggs is selected, with four diary entries that mention eggs](screens/food-almanac/foods-web.webp)
 
-Each chapter ends with a challenge of five questions. Four right earns a big stamp, and you press it yourself. A light press smudges, and a longer one fills in.
+Each chapter has a challenge of five questions, and you can take it whenever you like. Four right earns a big stamp, and you press it yourself. A light press smudges, and a longer one fills in.
 
 ![A butter yellow page that says Four of five, stamp your chapter, with a large wooden stamp](screens/chapter-challenge/stamp-web.webp)
 

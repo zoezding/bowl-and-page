@@ -13,7 +13,8 @@ What we chose and why. Zoe settled all of these between 24 and 26 December 2026.
 | Claude reads entries, starting with Haiku 5.5, behind a Swift protocol | A small model may be enough. [50 sentences](ai.md#choosing-the-model) decide. If it isn't good enough, we use a larger Claude | We measure before we trust it |
 | Badge rules in Rego, run by swift-opa | Rules stay apart from the program, so changing one doesn't touch Swift | One more language, and swift-opa isn't at 1.0 yet. [There is a way back](badge-engine.md#if-swift-opa-lets-us-down) |
 | Lessons and questions in the repo, not in the database | Every changed word can be found again, and a dietitian reviews these same files. The database needs four tables fewer | A new lesson needs a deploy |
-| Code fills the blanks in a lesson, not AI | Reading the entry already gives us the dish, the foods, and whether the name is plural. That is enough, and the result is the same every time | |
+| The book is open and the same for everyone. The diary only brings people to a page, and a right answer only colours it in | Before, how a page looked depended on what they had found, whether they were signed in and which meals they wrote. That was the most complicated part of the whole site. Changed on 26 December 2026 | Less of a reason to sign in, and the text doesn't mention their own meals. That can be [added later](../product/food-almanac.md#later-told-with-your-own-meals) |
+| Code fills the blanks in a question, not AI | Reading the entry already gives us the dish, the foods, and whether the name is plural. That is enough, and the result is the same every time | |
 | The `Entry` table is its own queue | An entry and its next step are saved together, so a restart loses nothing | We write the retries ourselves |
 | No swift-jobs, no Redis, no second machine | [One small loop](jobs.md) in the server is enough for v0 | |
 | SQL by hand, no ORM | We can read every query | More typing |
@@ -24,5 +25,5 @@ What we chose and why. Zoe settled all of these between 24 and 26 December 2026.
 ## Not in v0
 
 - Working offline, and installing the site on a phone's home screen.
-- Ready-made pages for search engines. Before v1 opens, we build the home page and the example version of 35 lessons ahead of time. The 12 uncut sections only get their title, their one line and their first sentence.
+- Ready-made pages for search engines. Before v1 opens, we build the home page and all 47 lessons ahead of time.
 - A separate test site. We test on our own computer, with PostgreSQL in Docker.

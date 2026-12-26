@@ -2,20 +2,20 @@
 
 The 47 lessons of the Food Almanac, one file each. A file is named after its badge, in the folder of its chapter.
 
-They are JSON, like `badges.json`, so the server can read them without another library. A text is a list of sentences: a changed sentence shows up as one changed line, and an uncut section can show only its first sentence.
+They are JSON, like `badges.json`, so the server can read them without another library. A text is a list of sentences, so a changed sentence shows up as one changed line.
 
 ## What a lesson holds
 
 | Field | What it holds |
 | --- | --- |
-| `summary` | The one sentence that shows before the lesson is opened |
-| `example` | The text everyone can read |
-| `own` | The same lesson, told with the reader's own meal. `text` has the blanks, `blanks` an example for each, and `fits` says in words which meals can fill them. A lesson without `own` always shows the example |
+| `summary` | The one sentence under the title, and under the badge when an entry brings it |
+| `example` | The text. Everyone reads this one |
+| `own` | `fits` says in words which entries bring this badge, and which one the line in the margin names. The rest is [for later](../../product/food-almanac.md#later-told-with-your-own-meals): the same lesson told with the reader's own meal. `text` has the blanks, and `blanks` an example for each |
 | `keep` | Words that have to stay in both texts, whatever else changes |
-| `exampleOnlyFor` | People who have mentioned one of these always read the example |
-| `question` | The question that colours in the badge: `example`, and `own` when it can be asked about their own meal. `notes` says how code picks the choices. When every choice is right, they are in `choices`, and `says` shows after any of them |
-| `words` | The words you can tap. `opens` describes what opens, and `says` or `table` is the text itself. In a `table`, `section` is the lesson a row leads to |
-| `margin` | A question in the margin, and when it appears |
+| `exampleOnlyFor` | People who have mentioned one of these are only asked about the example, and the margin doesn't quote their meals |
+| `question` | The question that colours in the badge. The book asks `example`. Today asks `own` when it can be about the meal they just wrote. `notes` says how code picks the choices. When every choice is right, they are in `choices`, and `says` shows after any of them |
+| `words` | The words you can tap. Those whose `opens` lists the reader's own entries are for later. `opens` describes what opens, and `says` or `table` is the text itself. In a `table`, `section` is the lesson a row leads to |
+| `margin` | A question in the margin, and when it appears. Three are for later, because they name days the reader wrote on |
 | `card` | A small extra text with its own sources. Only *Kinds of studies* has one |
 | `animation` | The words of the moving picture after a right answer. `lines` are in order, `when` says what brings a line up, and `drawn` is the writing in the picture |
 | `sources` | Where the facts come from |

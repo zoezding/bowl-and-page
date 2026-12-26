@@ -5,9 +5,9 @@ One every Monday morning, looking back at what you ate, how you felt and what yo
 1. **The week as a grid.** Seven days are seven folds of paper, with that day's foods standing on them. Move the sun to see mornings, middays and evenings. Saved as a PDF it is a table, with the seven days across and breakfast, lunch, dinner and snacks down.
 2. **Food groups that came up.** Only which ones were common and which were rare. Never too much or too little.
 3. **Feelings you wrote.** In your own words, with the meal they followed.
-4. **New badges this week.**
+4. **Badges coloured in this week.**
 5. **One thing to notice next week.** It is a question, not a goal, such as “You stayed full after three lunches with beans. Does it happen again?” Tapping “Keep it in Today” keeps the question in Today until Sunday, and you can take it away at any time.
-6. **One made-up food headline.** It says it's made up, and it is there to practise reading the news. The list is with Level 5 of the Food Almanac, and this part waits until Level 5 is on the site.
+6. **One made-up food headline.** It says it's made up, and it is there to practise reading the news. The list is with Level 5 of the Food Almanac, and this part arrives in step 6.
 
 **Rules**
 

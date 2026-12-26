@@ -60,7 +60,7 @@
   ],
   "margin": {
     "text": "Which of your meals had a soup or something juicy?",
-    "when": "After three meals"
+    "when": "Once the badge is coloured in"
   },
   "animation": {
     "lines": [

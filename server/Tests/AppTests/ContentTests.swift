@@ -23,7 +23,7 @@ struct ContentTests {
         let hasDate = lesson.checked.wholeMatch(of: /\d{4}-\d{2}-\d{2}/) != nil
         #expect(hasDate)
 
-        // Without a text for their own meal, everyone reads the example.
+        // `own` is for later, but it stays checked. A few lessons have none.
         let example = lesson.example.joined(separator: " ")
         let ownText = lesson.own?.text.joined(separator: " ") ?? example
         let own = filled(ownText, with: lesson.own?.blanks ?? [:])
@@ -274,10 +274,10 @@ struct Chapter: Decodable {
     let page: Int
     let opening: Opening
     let closing: [String]
-    let closingWithFewMeals: [String]?
+    let closingWithOwnMeals: [String]?
 
     var shown: [String] {
-        opening.example + opening.own.text + closing + (closingWithFewMeals ?? [])
+        opening.example + opening.own.text + closing + (closingWithOwnMeals ?? [])
     }
 
     struct Opening: Decodable {

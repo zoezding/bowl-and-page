@@ -60,7 +60,7 @@ drinks := {
 #   foods      ids from content/foods.json. A food we don't recognise is null
 #   feelings   the kinds of feeling in the entry
 #   has_claim  whether they wrote something they heard about food
-#   found      badges they already have
+#   found      badges an entry of theirs already brought
 #
 # METADATA
 # entrypoint: true

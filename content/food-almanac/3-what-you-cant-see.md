@@ -215,7 +215,7 @@ Words in the picture: Lungs; The rest of you; Fe.
 
 - **Words to tap:** the same meal. It lists the meals that had both.
 - **Another meal:** yes.
-- **Margin question, after three meals:** Which dish from home already puts these two together?
+- **Margin question:** Which dish from home already puts these two together?
 
 **Good to know when writing**
 
@@ -259,7 +259,7 @@ Words in the picture: Fe.
 **Words to tap, and the margin**
 
 - **Words to tap:** calcium. It lists the foods you wrote, with milk and everything else apart.
-- **Margin question, after three meals:** Which foods with calcium in your diary aren’t milk or cheese?
+- **Margin question:** Which foods with calcium in your diary aren’t milk or cheese?
 
 **Good to know when writing**
 
@@ -351,7 +351,7 @@ Words in the picture: Sodium; Potassium.
 **Words to tap, and the margin**
 
 - **Words to tap:** colour. It lines up the vegetables and fruits they wrote by colour, dark and pale.
-- **Margin question, after three meals:** What colour shows up most in your diary?
+- **Margin question:** What colour shows up most in your diary?
 
 **Good to know when writing**
 
@@ -450,7 +450,7 @@ The vitamin C in a soup comes out of its vegetables, so only mention it when the
 
 ## The chapter challenge
 
-Pick five of the eight, and use their own meals where possible.
+Pick five of the eight. When someone takes it again, start with the ones that weren't asked last time.
 
 | Section | Example | Answer | The other choices |
 | --- | --- | --- | --- |

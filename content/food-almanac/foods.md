@@ -1,6 +1,6 @@
 # Food table
 
-181 foods. Picking a badge, listing the entries behind a word and asking a question all use this table. It joins the tables of Levels 0, 1, 3 and 4. Where a chapter says something else, this page is right.
+181 foods. Picking a badge, the line in the margin and asking a question all use this table. It joins the tables of Levels 0, 1, 3 and 4. Where a chapter says something else, this page is right.
 
 It is the source that `content/foods.json` is made from. Once the JSON file has every column, this page goes away.
 
@@ -241,43 +241,43 @@ They are recorded as usual and can earn a food badge. We just don’t say which 
 
 ## Which section uses which column
 
-In Levels 0 to 3, a food can lead to 28 sections. The conditions are all here, and the badge rules in `policy/` follow them. “Foods it talks about” is for working out which food hasn’t come up for the longest time.
+In Levels 0 to 3, a food can lead to 28 sections. The conditions are all here, and the badge rules in `policy/` follow them. They say which entries fit a section, and [Badge rules](../../product/badge-rules.md#the-list) says which section comes first. “Foods it talks about” is what the outline flies out of, and what the line in the margin is about.
 
-| Level | Badge | The meal needs | Found before | Foods it talks about |
-| --- | --- | --- | --- | --- |
-| 0 | Vegetables and fruits | A vegetable or fruit | | Those vegetables and fruits |
-| 0 | Grain foods | A grain | | Those grains |
-| 0 | Protein foods | A protein food, or a drink that counts as one | | Those foods |
-| 0 | Oils, sauces and spreads | An oil, sauce or spread | | Those oils and sauces |
-| 0 | Drinks count | A drink that is clear | | That drink |
-| 0 | Taking a dish apart | Two or more groups in one meal | Two of the first three sections | The whole dish |
-| 0 | The plate picture | A grain, a protein food, and a vegetable or fruit in one meal | The first three sections | The whole dish |
-| 1 | Carbohydrates | One with **starch** | | Those foods |
-| 1 | Whole and refined grains | The note says whole grain or refined grain | Carbohydrates | That grain |
-| 1 | Fibre | One with fibre | Carbohydrates | Those foods, the ones with a lot first |
-| 1 | Protein | One with **protein** | | Those foods |
-| 1 | Plant proteins | One that counts as a bean and a grain on the same day | Protein | The one that counts as a bean |
-| 1 | Fats | The note says fat you can see or fat inside the food | | Those foods |
-| 1 | Kinds of fat | The note says mostly saturated or mostly unsaturated | Fats | Those foods |
-| 1 | Water | A drink or soup. Without one, a food with **water** | | Drinks and soup first |
-| 2 | The route | Any meal, except one with only alcohol | | The whole dish |
-| 2 | Carbs become glucose | One with **starch** | | Those foods |
-| 2 | Insulin | One with **starch** | Carbs become glucose | Those foods |
-| 2 | Glycemic index | One with **starch**, and at least two others | Carbs become glucose | The one with **starch** |
-| 2 | Eating foods together | A staple, a protein food and a vegetable | Glycemic index | All three |
-| 3 | Two kinds of vitamins | A vegetable with **vitamin A, E or K** and one with **fat** in the same meal | Fats, in Level 1 | That vegetable |
-| 3 | Energy helpers | One with **B vitamins**, **B12** or **folate**, not added back | | Those foods |
-| 3 | Iron | One with **iron**, not added back | | Those foods |
-| 3 | Vitamin C helps iron | One with nonheme iron and one with **vitamin C** in the same meal | Iron | The one with **vitamin C** |
-| 3 | Bones | One with **calcium** | | Those foods |
-| 3 | Sodium and potassium | One with **sodium**. Without one that has potassium, that sentence uses the example | | The one with **sodium** |
-| 3 | Colours | The note says dark green or orange | | Those vegetables and fruits |
-| 3 | Small but needed | One with **zinc** or **iodine** | | Those foods |
+| Level | Badge | The meal needs | Foods it talks about |
+| --- | --- | --- | --- |
+| 0 | Vegetables and fruits | A vegetable or fruit | Those vegetables and fruits |
+| 0 | Grain foods | A grain | Those grains |
+| 0 | Protein foods | A protein food, or a drink that counts as one | Those foods |
+| 0 | Oils, sauces and spreads | An oil, sauce or spread | Those oils and sauces |
+| 0 | Drinks count | A drink that is clear | That drink |
+| 0 | Taking a dish apart | Two or more groups in one meal | The whole dish |
+| 0 | The plate picture | A grain, a protein food, and a vegetable or fruit in one meal | The whole dish |
+| 1 | Carbohydrates | One with **starch** | Those foods |
+| 1 | Whole and refined grains | The note says whole grain or refined grain | That grain |
+| 1 | Fibre | One with fibre | Those foods, the ones with a lot first |
+| 1 | Protein | One with **protein** | Those foods |
+| 1 | Plant proteins | One that counts as a bean and a grain on the same day | The one that counts as a bean |
+| 1 | Fats | The note says fat you can see or fat inside the food | Those foods |
+| 1 | Kinds of fat | The note says mostly saturated or mostly unsaturated | Those foods |
+| 1 | Water | A drink or soup. Without one, a food with **water** | Drinks and soup first |
+| 2 | The route | Any meal, except one with only alcohol | The whole dish |
+| 2 | Carbs become glucose | One with **starch** | Those foods |
+| 2 | Insulin | One with **starch** | Those foods |
+| 2 | Glycemic index | One with **starch**, and at least two others | The one with **starch** |
+| 2 | Eating foods together | A staple, a protein food and a vegetable | All three |
+| 3 | Two kinds of vitamins | A vegetable with **vitamin A, E or K** and one with **fat** in the same meal | That vegetable |
+| 3 | Energy helpers | One with **B vitamins**, **B12** or **folate**, not added back | Those foods |
+| 3 | Iron | One with **iron**, not added back | Those foods |
+| 3 | Vitamin C helps iron | One with nonheme iron and one with **vitamin C** in the same meal | The one with **vitamin C** |
+| 3 | Bones | One with **calcium** | Those foods |
+| 3 | Sodium and potassium | One with **sodium**. Without one that has potassium, that sentence uses the example | The one with **sodium** |
+| 3 | Colours | The note says dark green or orange | Those vegetables and fruits |
+| 3 | Small but needed | One with **zinc** or **iodine** | Those foods |
 
-- What keeps you full, Hunger has many causes and Moving after a meal, in Level 2, are found through feelings. Their conditions are in [that chapter](2-inside-your-body.md).
+- What keeps you full, Hunger has many causes and Moving after a meal, in Level 2, are brought by feelings. Their conditions are in [that chapter](2-inside-your-body.md).
 - Level 4 uses “On the label” in the notes, and words such as frozen, canned, dried and leftovers in what people wrote.
 - Level 5 uses claims people heard. Patterns over superfoods uses “Often called a superfood” in the notes, and Supplements uses the Supplement row.
-- By this table, beef noodle soup with an egg and bok choy finds exactly 21 badges, in the order the badge rules list.
+- By this table, beef noodle soup with an egg and bok choy fits exactly 21 badges, and brings them in the order the badge rules list.
 
 ## How it was checked
 

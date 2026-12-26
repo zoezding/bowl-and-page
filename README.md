@@ -1,6 +1,6 @@
 # Bowl & Page
 
-A food diary that teaches you nutrition. Write what you ate in one sentence, find a badge, answer one question, and the badge fills with colour.
+A food diary that teaches you nutrition. Write what you ate in one sentence, get a badge, answer one question, and the badge fills with colour.
 
 It is an early build, used by a few friends. It gives general knowledge, not medical advice.
 

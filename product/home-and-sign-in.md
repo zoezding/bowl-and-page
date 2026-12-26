@@ -1,19 +1,19 @@
 # Home and signing in
 
-Before signing in you can write three entries, find badges, read 35 sections with examples and answer their questions. After signing in, the other 12 sections are cut open, your entries and badges are kept for good, and the lessons change to your own meals.
+Before signing in you can write three entries, and read the whole Food Almanac and answer its questions. Signing in is for keeping: your entries and badges stay for good, and you can write as much as you like.
 
 Everyone opens the same address. Signed out, you see the home page. Signed in, you go straight to Today.
 
 | Page | Signed out | Signed in |
 | --- | --- | --- |
 | Home | A table of food, with the title and the box to write in on the plate. After the first entry it turns to the diary page, where the three entries and their badges stay | Not shown. You go straight to Today |
-| Today | None | The box, today's entries, the badge you just found and its question. Without Telegram connected, one line suggests it |
-| Food Almanac | 35 sections can be read with examples, put back and answered. A right answer puts the badge on the cover for seven days. The other 12 sections are uncut, and show only their one-line summary and first sentence | The cover holds your own badges, the examples become your meals, and you can put foods back, fill in blanks and write in the margins |
+| Today | None | The box, today's entries, the badge it brought and its question. Without Telegram connected, one line suggests it |
+| Food Almanac | All 47 sections can be read, put back and answered. A right answer puts the badge on the cover for seven days | The same book. The badges stay, the margins show when you last had something the page is about, and you can write there |
 | Chapter challenge | None | Yes |
 | Week | A summary that says it is an example | Your own |
 | Settings | None | Yes, with the small page for connecting Telegram |
 
-The example lessons and the example summary are written beforehand and need no AI, so everything but the 12 uncut sections is open to anyone.
+The lessons and the example summary are written beforehand and need no AI, so they are open to anyone.
 
 ## How friends get in: Zoe saved them a seat
 
@@ -29,10 +29,10 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 
 ## From trial to sign-in
 
-1. **Before the first entry.** Pressing Write it down on the home page brings up a small slip of paper. Nothing is sent until both boxes are ticked. In an emergency it doesn't wait for the ticks: the browser recognises it and tells them right away to call for help. The slip says three things: what they write goes to an AI provider, it's kept for seven days without an account, and it can't be found from another browser. The seven days count from the two ticks, and the page gives the date. After that, an invite link works again from the start. From the first entry on, that browser opens the diary page in place of the table. The two ticks are “I’m 18 or older” and “Send what I write to your AI provider, which sorts it into foods and feelings”. They are asked once. Someone who signs in without a trial ticks them before their first entry in Today. If they connect Telegram first, they tick them on that small page in Settings. v1 also asks for a country: outside Canada and the United States it explains that the site isn't open there yet, and the example lessons can still be read.
-2. **Three trial entries.** Each one finds a badge and can be answered, and the limit of two a day doesn't apply. Which badge it finds follows the [trial list](badge-rules.md#what-the-three-trial-entries-find). After the first entry, say how much more this dish has to teach, such as “20 more to learn from this bowl”. Say only how many, not which, to keep the surprise. The small fact about a new food comes below, and it answers the question on the card from the home page. A small line next to it says how many entries are left.
-3. **Ask them to sign in.** After three entries, or when they tap an uncut section. After a sticker in the Food Almanac, one line in the margin mentions it too. No pop-ups, and no hurry in the middle of a question.
-4. **The sign-in page.** One line, “Keep your 3 entries and 2 badges”, or “Cut open ‘Kinds of fat’” for someone coming from an uncut section. One button, “Continue with Google”, with a note below about who can see what they write. Ask Google only for the email address and account ID, and no other permission.
+1. **Before the first entry.** Pressing Write it down on the home page brings up a small slip of paper. Nothing is sent until both boxes are ticked. In an emergency it doesn't wait for the ticks: the browser recognises it and tells them right away to call for help. The slip says three things: what they write goes to an AI provider, it's kept for seven days without an account, and it can't be found from another browser. The seven days count from the two ticks, and the page gives the date. After that, an invite link works again from the start. From the first entry on, that browser opens the diary page in place of the table. The two ticks are “I’m 18 or older” and “Send what I write to your AI provider, which sorts it into foods and feelings”. They are asked once. Someone who signs in without a trial ticks them before their first entry in Today. If they connect Telegram first, they tick them on that small page in Settings. v1 also asks for a country: outside Canada and the United States it explains that the site isn't open there yet, and the Food Almanac can still be read.
+2. **Three trial entries.** Each one brings a badge and can be answered. Which badge it brings follows [the same list](badge-rules.md#one-list-from-top-to-bottom) as after signing in. After the first entry, say how much more this dish has to teach, such as “20 more to learn from this bowl”. Say only how many, not which, to keep the surprise. The small fact about a new food comes below, and it answers the question on the card from the home page. A small line next to it says how many entries are left.
+3. **Ask them to sign in.** After three entries. In the Food Almanac, one line mentions it after a sticker, and one beside the cover. No pop-ups, and no hurry in the middle of a question.
+4. **The sign-in page.** One line, “Keep your 3 entries and 2 badges”, or “Keep your 4 stickers” for someone who only read the book. One button, “Continue with Google”, with a note below about who can see what they write. Ask Google only for the email address and account ID, and no other permission.
 5. **Back on the site.** Straight to Today, with the three trial entries and their badges, and a line that says “Your 3 entries are here”. Someone who came from the Food Almanac returns to the page they were on. There is no form to fill in. The time zone is set from the browser, and Settings can change it.
 6. **Coming back later.** You stay signed in for 30 days, counted again each time you visit. Signing out is in Settings, and leads to the Sign in page that says “Open your diary”.
 
@@ -50,10 +50,10 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 | There is no connection when they write | “Not saved. Check your connection and try again.” The words stay in the box |
 | They open the link inside a chat app, where Google doesn't allow signing in | Before the first entry: “Open this in Safari or Chrome”, with a button that copies the link |
 | They sign in halfway through typing | The words are still in the box when they come back |
-| This Google account has signed in before | The three trial entries join the existing diary, each one once, and badges keep the progress they had |
+| This Google account has signed in before | The three trial entries join the existing diary, each one once, and a badge that is coloured in on either side stays coloured in |
 | They write about barely eating or making themselves vomit during the trial | Don't ask them to sign in. Show only where to get help |
 | They lose their Google account | We can't recognise them, and the diary can't be recovered. Settings reminds people that they can export it from time to time |
-| In v0, someone without an invite opens the site or taps Sign in | They can see the home page and the example lessons. The 12 uncut sections say “Sign-ups open later.”, and where the box would be it says “We’re testing with a few friends right now. Pick anything on the table.” They can't sign in. Every food on the table can be tapped, and the plate then tells one small fact about it |
+| In v0, someone without an invite opens the site or taps Sign in | They can see the home page, read the whole Food Almanac and answer its questions. Where the box would be, it says “We’re testing with a few friends right now. Pick anything on the table.” They can't sign in, and where the book would mention signing in it says “Sign-ups open later.” Every food on the table can be tapped, and the plate then tells one small fact about it |
 | An invite link is already connected to a Google account, and someone opens it again | It says “This seat is taken. Ask Zoe for one of your own.” Below is “Is it yours? Sign in”, for the same person on another phone or browser. The name doesn't show |
 | A second Google account tries to use a connected invite | “This seat is taken.” The entries of that browser's trial stay until their date |
 | The link is wrong, or its account was deleted | The page for people without an invite |

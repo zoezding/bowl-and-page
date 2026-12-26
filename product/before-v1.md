@@ -21,6 +21,7 @@ All of this has to be done before the site opens to everyone:
 | Who reviews the lessons | Someone will for v1. It is in the list above |
 | Which AI | Decided: Claude. Step 1 tests Haiku 5.5 with 50 sentences. If it isn't good enough, we use a larger Claude |
 | Free or paid | Decided: v0 is free, with no limit on entries. v1 decides whether to charge |
+| Lessons told with your own meals in v0 | Decided on 26 December: no. Everyone reads the same book, and a line in the margin says when they last had something it is about. [Maybe later](food-almanac.md#later-told-with-your-own-meals) |
 | Meal plans in v0 | Decided: no. Maybe v1 or v2 |
 | Photos in v0 | Decided: no. Maybe v1 or v2. A public site that accepts photos needs a lot more moderation |
 | The name | Decided: Bowl & Page. We own bowlandpage.com, and check the trademark once before v1 |
@@ -34,7 +35,7 @@ Zoe hasn't accepted these suggestions yet. The product pages keep the current wo
 | Where | Now | Suggested |
 | --- | --- | --- |
 | Third time lucky | The third try, without saying what counts as a try | Every choice counts as a try, so two wrong choices and then the right one find it. People can choose again right away, so hardly anyone would come back to one question three times |
-| “20 more to learn from this bowl” | Doesn't say which badges count | Count only sections that are already on the site. When step 2 goes live, this bowl has 13 |
+| “20 more to learn from this bowl” | Doesn't say which badges count | Count only sections that are already on the site. While only the small slice is live, that is 2 for this bowl. From step 2 on it’s 20 |
 | Deleting an account | Backups and the provider's records are deleted too | It leaves the site at once, the backups within seven days, and usually the AI provider within 30 days. The [privacy policy](privacy-policy.md) already says this |
 
-Four more were never formally accepted. The settled design already works that way, so the product pages do too: a section has three steps, the challenge is called Chapter challenge, past days are folds under the book, and reaching the question in a section is enough to find its badge.
+Three more were never formally accepted. The settled design already works that way, so the product pages do too: a section has three steps, the challenge is called Chapter challenge, and past days are folds under the book.

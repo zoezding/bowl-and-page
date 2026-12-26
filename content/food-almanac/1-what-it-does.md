@@ -77,7 +77,7 @@ Section 1 comes before 2 and 3, section 4 before 5, and section 6 before 7. Sect
 **Words to tap, and the margin**
 
 - **Words to tap:** starch and sugars, each with the foods you wrote. glucose links to Carbs become glucose in Level 2.
-- **Margin question, after three meals:** Which starchy food shows up most in your diary?
+- **Margin question:** Which starchy food shows up most in your diary?
 
 **Good to know when writing**
 
@@ -160,7 +160,7 @@ Section 1 comes before 2 and 3, section 4 before 5, and section 6 before 7. Sect
 **Words to tap, and the margin**
 
 - **Words to tap:** plant foods. It lists the plant foods you wrote.
-- **Margin question, after three meals:** How many different plants are in your diary so far?
+- **Margin question:** How many different plants are in your diary so far?
 
 **Good to know when writing**
 
@@ -203,7 +203,7 @@ Section 1 comes before 2 and 3, section 4 before 5, and section 6 before 7. Sect
 
 - **Words to tap:** brought most of it. It lists the protein foods you wrote.
 - **Another meal:** yes.
-- **Margin question, after three meals:** Which protein food is in your diary most mornings?
+- **Margin question:** Which protein food is in your diary most mornings?
 
 **Good to know when writing**
 
@@ -242,7 +242,7 @@ Section 1 comes before 2 and 3, section 4 before 5, and section 6 before 7. Sect
 **Words to tap, and the margin**
 
 - **Words to tap:** both. It lists the days with beans and grains.
-- **Margin question, after three meals:** Do you know a dish from home that pairs beans with a grain?
+- **Margin question:** Do you know a dish from home that pairs beans with a grain?
 
 **Good to know when writing**
 
@@ -367,7 +367,7 @@ Words in the picture: Butter; Olive oil.
 **Words to tap, and the margin**
 
 - **Words to tap:** drinks and food helps, each with what you wrote.
-- **Margin question, after three meals:** Which of your meals had a soup or something juicy?
+- **Margin question:** Which of your meals had a soup or something juicy?
 
 **Good to know when writing**
 
@@ -402,7 +402,7 @@ When a question needs an answer from the table, the right one only uses “a lot
 
 ## The chapter challenge
 
-Pick five of the eight, and use their own meals where possible. Start with the sections that don't have a date stamp yet.
+Pick five of the eight. When someone takes it again, start with the ones that weren't asked last time.
 
 | Section | Example | Answer | The other choices |
 | --- | --- | --- | --- |
@@ -436,7 +436,7 @@ Pick five of the eight, and use their own meals where possible. Start with the s
 
 - All 12 sentences give the right result, and the same sentence gives the same one ten times.
 - Every row of the food table has been checked against the Canadian Nutrient File.
-- Both versions of all eight sections read well, tried with one, two and three foods.
+- All eight sections read well.
 - No grams, no proportions, nothing about what is missing, and none of the forbidden words.
 - A friend who never studied nutrition can read it and say where the starch, protein and fat in one of their meals came from.
 

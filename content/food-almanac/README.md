@@ -1,6 +1,6 @@
 # Food Almanac
 
-The Food Almanac is a textbook written with your own meals. Its six chapters are the six levels, with 47 sections in all. One section teaches one thing, and matches one of the 47 knowledge badges.
+The Food Almanac is a small nutrition textbook that is open to everyone. Its six chapters are the six levels, with 47 sections in all. One section teaches one thing, and matches one of the 47 knowledge badges.
 
 These pages hold the text as it was written, with the reasons behind it. They are for people who write, review and build the book. The files the server reads are made from these: `content/sections/`, `content/chapters.json` and `content/questions.json`. A test checks that they say the same.
 
@@ -14,9 +14,24 @@ These pages hold the text as it was written, with the reasons behind it. They ar
 | [Level 5](5-weigh-the-evidence.md) | Weigh the evidence | 8 |
 | [Spare questions](spare-questions.md) | 94 questions for the next time, when someone left without the right answer | |
 | [Food table](foods.md) | The group and nutrients of 181 foods. Where a chapter differs, the table is right | |
-| [What each blank takes](blanks.md) | Which of their meals can be dragged into which blank | 22 so far |
+| [What each blank takes](blanks.md) | For later: which of their meals can be dragged into which blank | 22 so far |
 
 All six chapters are settled. A dietitian hasn’t reviewed them yet.
+
+## What the first version uses
+
+Every section was written twice: with an example, and with the reader's own meals. In the first version, everyone reads the same book, so only part of each page is used. The rest waits [for later](../../product/food-almanac.md#later-told-with-your-own-meals), and stays here because the words are done.
+
+| In a chapter | Used now? |
+| --- | --- |
+| With an example | Yes. This is the text of the book |
+| With your own meals; Another meal | For later |
+| Meals that fit | Yes. It says which entries bring the badge, and which one the line in the margin names |
+| Fill in the blank: Example | Yes. It is the question in the book, and in Today when a question about their own meal isn't possible |
+| Fill in the blank: Yours | Yes, only in Today, right after they wrote the meal |
+| Words to tap | Those that open an explanation, a picture or another section. Those that list the reader's own entries are for later |
+| Margin question | Yes, once the badge is coloured in, unless it says for later |
+| Opening: With your own meals | For later |
 
 What the book looks like and how it behaves is in [Food Almanac](../../product/food-almanac.md), with the other product pages.
 
@@ -39,6 +54,5 @@ These changes are suggested in the original and not accepted yet. The pages here
 | --- | --- | --- |
 | Writing rules, dietitian | Before it goes live | Before v1 opens to everyone. The product spec already says this |
 | Level 1, opening and section 1; Level 3, section 3 | “eight notes”, “its own note”, “the next note” | “pages” and “page”, now that the book isn’t called Field Notes |
-| Level 5, section 7 | Reading to the end and pressing Check in brings the outline | Reaching the question brings it. The button is gone from the design |
 
 The opening pictures of Levels 2 to 5 have sketches that aren’t here. Their rules are, under “Opening picture” in each chapter.

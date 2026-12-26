@@ -72,7 +72,7 @@
   ],
   "margin": {
     "text": "Which food shows up most weeks?",
-    "when": "Once, after four full weeks"
+    "when": "Once the badge is coloured in"
   },
   "animation": {
     "lines": [

@@ -15,7 +15,7 @@ Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one p
 - What you write: meals, how you felt, things you heard about food, and notes in the margins.
 - If Zoe invited you: your name, the line she wrote for you and up to four foods she picked. Anyone who has your invite link can see these.
 - What we work out from it: the foods in each meal, your badges, your answers and your weekly summary.
-- Health details you mention: pregnancy, an allergy, diabetes, kidney disease, or medicine for blood sugar, blood pressure or blood clots. We note these so some pages stick to general examples. You can see and delete them in Settings.
+- Health details you mention: pregnancy, an allergy, diabetes, kidney disease, or medicine for blood sugar, blood pressure or blood clots. We note these so some questions stick to general examples. You can see and delete them in Settings.
 - Your Google email address and account ID. We don’t ask Google for anything else.
 - Your time zone, usual meal times and reminder choices.
 - Your Telegram chat number, only if you connect Telegram. Your IP address, for a short time, to prevent abuse.
@@ -83,7 +83,7 @@ DigitalOcean stores it. Anthropic’s Claude reads each entry to sort it. Telegr
 
 **Your say**
 
-- We ask before your first entry goes to the AI. If you don’t agree, you can still read the book with its examples.
+- We ask before your first entry goes to the AI. If you don’t agree, you can still read the whole book.
 - You can see your data, download it and delete it in Settings.
 - You can change your mind. The diary can’t sort new entries without the AI, so taking back your agreement means you stop adding entries, or delete your account.
 - Questions go to privacy@bowlandpage.com, and we’ll answer within 30 days.

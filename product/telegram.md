@@ -10,7 +10,7 @@ The link looks like `https://t.me/<bot>?start=<code>`, and [the code can be up t
 
 **In the bot you can**
 
-- Write what you ate, how you felt or something you heard. The bot answers with what it saved and the badge it found.
+- Write what you ate, how you felt or something you heard. The bot answers with what it saved and the badge it brought.
 - Answer questions with the buttons under a message.
 - Use `/today`, `/badges`, `/week`, `/undo` and `/stop`. `/badges` sends a link to the cover of the Food Almanac.
 - Turn on questions at mealtimes, and say when you usually have breakfast, lunch and dinner. A meal you don't eat can be turned off. If nothing is written 30 minutes after the time you set, the bot asks “What did you have for lunch?” If you already wrote it, it doesn't ask.

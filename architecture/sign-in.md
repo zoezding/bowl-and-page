@@ -24,7 +24,7 @@ How someone gets from a link in a chat to a diary of their own. What they see is
 - **The three secrets of one sign-in** sit in a cookie for ten minutes. The page to come back to is chosen from a fixed list, never taken from the address.
 - **Google may take ten seconds.** After that we show the page that says it isn't answering.
 - **The first time:** the Google account goes into the `User` they already have, and the date to expire goes away.
-- **They have been here before:** the trial's entries join their old `User`. Of each badge, keep the one that is further along. If badges were stopped on either side, they stay stopped, and every `HealthNote` stays. Then the trial's `User` is deleted. All of it is one transaction.
+- **They have been here before:** the trial's entries join their old `User`. A badge that is coloured in on either side stays coloured in, with the earlier date. If badges were stopped on either side, they stay stopped, and every `HealthNote` stays. Then the trial's `User` is deleted. All of it is one transaction.
 - **We throw Google's tokens away** after use, and never read anything else of theirs.
 
 Google needs a project in Google Cloud for this button and nothing else. [It gives us the client ID and secret](https://developers.google.com/identity/openid-connect/openid-connect). The site itself doesn't run there.

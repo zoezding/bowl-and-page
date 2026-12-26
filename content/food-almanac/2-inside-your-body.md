@@ -122,7 +122,7 @@ Section 4 comes before 5 and 6, and section 6 before 7. Sections 1, 2, 3 and 8 c
 **Words to tap, and the margin**
 
 - **Words to tap:** full. It lists the meals after which they wrote they were full, in their own words. fibre. It opens one line on the [difference](https://medlineplus.gov/ency/article/002136.htm) between soluble and insoluble: “Some fibre, like the kind in oats and beans, turns to gel and slows things down. Other kinds mostly add bulk.”
-- **Margin question, after three meals:** You wrote “still full” after these three meals. What do you notice about them?
+- **Margin question, for later:** You wrote “still full” after these three meals. What do you notice about them?
 
 **Good to know when writing**
 
@@ -166,7 +166,7 @@ Words in the picture: Juice; Eggs on toast.
 **Words to tap, and the margin**
 
 - **Words to tap:** short nights and stress. They list the days when sleep or stress was written.
-- **Margin question, after three times:** You wrote “hungry” on these three days. What else was going on?
+- **Margin question, for later:** You wrote “hungry” on these three days. What else was going on?
 
 **Good to know when writing**
 
@@ -240,7 +240,7 @@ Words in the picture: Blood.
 
 > After `{Friday's rice}`, blood glucose rises, and in most people the pancreas, an organ behind the stomach, releases insulin. …
 
-- **Meals that fit:** a food with a lot of starch, once they have found section 4.
+- **Meals that fit:** a food with a lot of starch.
 - **If they mentioned diabetes or medicine for blood sugar:** use only the example, and don't write it as “your body”. Their insulin may not work this way.
 
 **Fill in the blank**
@@ -338,7 +338,7 @@ Words in the picture: blood glucose; time; Steel-cut oats; Instant oats.
 
 - **Words to tap:** many dishes. It lists the dishes like this that they wrote.
 - **Another meal:** yes.
-- **Margin question, after three meals:** Which dish from home already puts these together?
+- **Margin question:** Which dish from home already puts these together?
 
 **Good to know when writing**
 
@@ -449,7 +449,7 @@ We split a meal into these five moments ourselves. A dietitian should look at it
 
 ## The chapter challenge
 
-Pick five of the eight. Sections 3, 6 and 8 only use the example. For the rest, use their own meals where possible.
+Pick five of the eight. When someone takes it again, start with the ones that weren't asked last time.
 
 | Section | Example | Answer | The other choices |
 | --- | --- | --- | --- |
