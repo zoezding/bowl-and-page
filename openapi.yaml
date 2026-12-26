@@ -211,7 +211,7 @@ components:
         kind:
           description: Which picture it is. The page knows how to draw each.
           type: string
-          enum: [nutrients, hours]
+          enum: [nutrients, hours, glass]
         title: { type: string }
         start:
           description: What it says before anything is tapped. Without it, the first answer is open.
@@ -261,6 +261,10 @@ components:
           items: { type: integer }
         taken:
           description: The foods that the body has taken in.
+          type: array
+          items: { type: string }
+        brings:
+          description: What the magnifying glass shows. At most three.
           type: array
           items: { type: string }
     Section:

@@ -164,6 +164,10 @@ struct BookTests {
                 #expect(!ask.says.isEmpty, "\(ask.name)")
                 let named = (ask.strong ?? []) + (ask.light ?? []) + (ask.taken ?? [])
                 #expect(words.isSuperset(of: named), "\(ask.name)")
+                if let brings = ask.brings {
+                    // The glass lies over the food it is named after.
+                    #expect(words.contains(ask.name) && (1...3).contains(brings.count), "\(ask.name)")
+                }
                 if let at = ask.at {
                     #expect(at.count == figure.foods.count, "\(ask.name)")
                     #expect(at.allSatisfy { (figure.places ?? []).indices.contains($0) }, "\(ask.name)")

@@ -387,6 +387,90 @@
         "pregnancy"
       ]
     },
+    "figure": {
+      "kind": "glass",
+      "title": "Put the bowl under a magnifying glass",
+      "start": "Tap a food, and see what’s too small to see.",
+      "foods": [
+        {
+          "word": "Noodles",
+          "picture": "noodles"
+        },
+        {
+          "word": "Beef",
+          "picture": "meat"
+        },
+        {
+          "word": "Egg",
+          "picture": "eggs"
+        },
+        {
+          "word": "Bok choy",
+          "picture": "leafy-greens"
+        },
+        {
+          "word": "Soy sauce",
+          "picture": "soy-sauce"
+        }
+      ],
+      "asks": [
+        {
+          "name": "Noodles",
+          "says": [
+            "Noodles: in Canada, white flour has iron and a few B vitamins added back."
+          ],
+          "leadsTo": "whole-and-refined-grains",
+          "brings": [
+            "Iron",
+            "B vitamins"
+          ]
+        },
+        {
+          "name": "Beef",
+          "says": [
+            "Beef: some of its iron is heme iron, a form your body absorbs more easily."
+          ],
+          "leadsTo": "iron",
+          "brings": [
+            "Iron",
+            "Zinc",
+            "B vitamins"
+          ]
+        },
+        {
+          "name": "Egg",
+          "says": [
+            "Egg: one of its B vitamins, B12, is found naturally only in animal foods."
+          ],
+          "leadsTo": "energy-helpers",
+          "brings": [
+            "B vitamins"
+          ]
+        },
+        {
+          "name": "Bok choy",
+          "says": [
+            "Bok choy: its calcium counts. Spinach has calcium too, but your body can use very little of that."
+          ],
+          "leadsTo": "bones",
+          "brings": [
+            "Calcium",
+            "Vitamin C",
+            "Vitamin K"
+          ]
+        },
+        {
+          "name": "Soy sauce",
+          "says": [
+            "Soy sauce: most of the sodium people eat comes from salt added before the food reaches them."
+          ],
+          "leadsTo": "sodium-and-potassium",
+          "brings": [
+            "Sodium"
+          ]
+        }
+      ]
+    },
     "closing": [
       "You’ve gone from a whole plate down to things too small to see.",
       "The next chapter goes to the store and the kitchen, and asks what a label can tell you."

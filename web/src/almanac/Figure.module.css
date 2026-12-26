@@ -193,6 +193,114 @@
   font-weight: 600;
 }
 
+/* A magnifying glass over the foods */
+
+.table {
+  --size: 142px;
+  position: relative;
+  padding-top: calc(var(--size) + 16px);
+}
+
+.under {
+  --tall: 52px;
+  justify-content: stretch;
+  gap: 0;
+  padding: 0 0 6px;
+}
+
+.under span {
+  font-size: 14px;
+}
+
+.under button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.glass {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  /* Over the food, but never over the edge of the page */
+  left: clamp(
+    0px,
+    calc((var(--place) + 0.5) * 100% / var(--foods) - var(--size) / 2),
+    calc(100% - var(--size))
+  );
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fdfcf9;
+  box-shadow: 3px 7px 12px rgb(38 36 33 / 0.24);
+  pointer-events: none;
+  transition: left 0.5s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+/* Until someone taps, it lies there and shows nothing */
+.glass[data-over="false"] {
+  left: calc(50% - var(--size) / 2);
+  background: rgb(253 252 249 / 0.55);
+}
+
+.glass svg {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 150%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 5;
+}
+
+.glass path {
+  stroke: var(--wine);
+  stroke-linecap: round;
+  stroke-width: 9;
+  rotate: -32deg;
+  transform-origin: 50px 50px;
+}
+
+.seen {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.seen img {
+  position: absolute;
+  width: 150%;
+  max-width: none;
+  opacity: 0.2;
+}
+
+.seen span {
+  position: relative;
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* The same in words */
 
 .says {
@@ -280,6 +388,34 @@
 
   .moments span {
     padding-bottom: 0;
+  }
+
+  .table {
+    --size: calc(190 * var(--u));
+    /* Beside the title, so that the glass never lies on it */
+    padding: calc(var(--size) - 20 * var(--u)) 40px 0 29%;
+  }
+
+  .under {
+    --tall: calc(110 * var(--u));
+    padding: 0 0 calc(4 * var(--u));
+  }
+
+  .glass {
+    top: calc(-14 * var(--u));
+    left: calc(29% + (var(--place) + 0.5) * (71% - 40px) / var(--foods) - var(--size) / 2);
+  }
+
+  .glass[data-over="false"] {
+    left: calc(29% + (71% - 40px) / 2 - var(--size) / 2);
+  }
+
+  .under span {
+    font-size: 15px;
+  }
+
+  .seen {
+    font-size: calc(24 * var(--u));
   }
 
   .says {
