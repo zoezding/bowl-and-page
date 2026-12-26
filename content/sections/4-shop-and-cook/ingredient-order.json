@@ -1,0 +1,94 @@
+{
+  "id": "ingredient-order",
+  "summary": "What comes first weighs the most.",
+  "example": [
+    "Ingredients are listed by weight, from most to least, as they went into the recipe.",
+    "So the first few tell you what a food mostly is.",
+    "A granola bar that starts with oats has more oats than anything else.",
+    "Long names alone aren’t a warning: ascorbic acid is vitamin C, and sodium bicarbonate is baking soda.",
+    "Common allergens appear in the list, after the word Contains, or both.",
+    "If you have an allergy, read both every time, because recipes change."
+  ],
+  "own": {
+    "text": [
+      "Ingredients are listed by weight, from most to least, as they went into the recipe.",
+      "So the first few tell you what a food mostly is.",
+      "You wrote that {food} starts with {first}, so it has more {first} than anything else.",
+      "Long names alone aren’t a warning: ascorbic acid is vitamin C, and sodium bicarbonate is baking soda.",
+      "Common allergens appear in the list, after the word Contains, or both.",
+      "If you have an allergy, read both every time, because recipes change."
+    ],
+    "blanks": {
+      "food": "Monday’s granola bar",
+      "first": "oats"
+    },
+    "fits": [
+      "They copied a list of ingredients. Without one, they read the example."
+    ]
+  },
+  "keep": [
+    "If you have an allergy, read both every time, because recipes change."
+  ],
+  "question": {
+    "example": {
+      "text": "“Oats, sugars (honey), almonds, salt.” There’s more ____ than anything else.",
+      "answer": "oats",
+      "others": [
+        "sugars",
+        "almonds"
+      ],
+      "hint": "The list goes from most to least. Start at the beginning."
+    },
+    "own": {
+      "text": "“{ingredients}.” There’s more ____ than anything else.",
+      "blanks": {
+        "ingredients": "Oats, sugars (honey, cane sugar), almonds"
+      },
+      "answer": "oats",
+      "hint": "The list goes from most to least. Start at the beginning.",
+      "notes": [
+        "Only when they copied a list of ingredients. Ask about that one."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "ascorbic acid",
+      "opens": "Vitamin C, in the lesson Two kinds of vitamins."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Put the heaviest first. Drag the bags along the shelf."
+      },
+      {
+        "when": "Before the heaviest is at the front",
+        "text": "Heaviest first, then the next."
+      },
+      {
+        "when": "Once the heaviest is at the front",
+        "text": "Keep going."
+      },
+      {
+        "text": "Ingredients are listed by weight, most to least. The first few tell you what a food mostly is."
+      }
+    ],
+    "drawn": [
+      "Most",
+      "Less",
+      "Least"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canadian Food Inspection Agency, ingredients and allergens",
+      "url": "https://inspection.canada.ca/en/food-labels/labelling/industry/list-ingredients-and-allergens"
+    },
+    {
+      "name": "Health Canada, allergens on labels",
+      "url": "https://www.canada.ca/en/health-canada/services/food-allergies-intolerances/avoiding-allergens-food/allergen-labelling.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

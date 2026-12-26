@@ -1,0 +1,81 @@
+{
+  "id": "protein",
+  "summary": "Taken apart, then built into you.",
+  "example": [
+    "Protein is made of small units called amino acids.",
+    "Your body takes the protein you eat apart, then uses the pieces to build its own: muscle, skin, enzymes, antibodies.",
+    "It’s always repairing and replacing, so protein matters long after you’ve stopped growing.",
+    "Meat, fish, eggs, beans, nuts and dairy bring the most, but noodles and bread add some too."
+  ],
+  "own": {
+    "text": [
+      "Protein is made of small units called amino acids.",
+      "Your body takes the protein you eat apart, then uses the pieces to build its own: muscle, skin, enzymes, antibodies.",
+      "It’s always repairing and replacing, so protein matters long after you’ve stopped growing.",
+      "In {meal}, the {protein} brought most of it, and the {grain} added some too."
+    ],
+    "blanks": {
+      "meal": "Tuesday’s beef noodle soup",
+      "protein": "beef and egg",
+      "grain": "noodles"
+    },
+    "fits": [
+      "The meal has at least one protein food. Without a grain food, the sentence ends after “most of it”.",
+      "Not a meal of protein foods only, and not one whose only protein food is nuts. Neither has one food that brought most of it."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Your body takes protein apart into ____.",
+      "answer": "amino acids",
+      "others": [
+        "glucose",
+        "fibre"
+      ],
+      "hint": "Glucose comes from starch and sugar. Protein’s pieces have a different name."
+    },
+    "own": {
+      "text": "In {meal}, most of the protein came from the ____.",
+      "blanks": {
+        "meal": "Monday’s yogurt with honey and blueberries",
+        "choice": "Honey"
+      },
+      "answer": "yogurt",
+      "hint": "{choice} has almost no protein. Think of meat, fish, eggs, beans, nuts or dairy."
+    }
+  },
+  "words": [
+    {
+      "word": "brought most of it",
+      "opens": "The protein foods they have written."
+    }
+  ],
+  "margin": {
+    "text": "Which protein food is in your diary most mornings?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Tap the beads to take the protein apart."
+      },
+      {
+        "text": "Each bead is an amino acid. Tap again to put them to use."
+      },
+      {
+        "text": "Your body builds its own protein from the pieces: muscle, skin, enzymes, antibodies."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Human Nutrition, proteins in a nutshell",
+      "url": "https://pressbooks.oer.hawaii.edu/humannutrition2/chapter/6-proteins-in-a-nutshell/"
+    },
+    {
+      "name": "Nutrition textbook, functions of protein",
+      "url": "https://louis.pressbooks.pub/nutrition/?p=251"
+    }
+  ],
+  "checked": "2026-12-24"
+}

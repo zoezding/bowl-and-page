@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bowl &amp; Page, the week standing up, phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&display=swap">
+<style>
+body{margin:0}
+.wine{--ink:#262421;--act:#262421;--ask:#6e2b34;--paper:#faf9f6;--tint:#faf9f6;--field:#faf9f6;--text:#262421;--mute:#605d56;--dim:#74716a;--hover:#f0eee9;--mark:#f6ebc8;--hl:#f6ebc8;--date:#262421;--btn:#46423e;--btnfg:#faf9f6;--head:#262421;--hatch:repeating-linear-gradient(118deg,#e3cb86 0 2px,#f6ebc8 2px 4px) 0 60%/100% 74% no-repeat;--h-green:#e8e6e0;--h-yellow:#e3cb86;--h-pink:#f0eee9;--h-violet:#f0eee9;--h-orange:#f6ebc8;--h-blue:#e3cb86;--h-sky:#f0eee9;--h-deep:#d6d2c8;--t0:#d6d2c8;--t1:#e3cb86;--t2:#bdb8ac;--g0:#262421;--g1:#262421;--g2:#262421;--calm:#e8e6e0;--wa:#f0eee9;--wb:#e8e6e0;--we:#faf9f6;--desk:#faf9f6;--grid:#f0eee9;--rule:#ccc8bd;--cover:url(/_blob/779df92e202a6800f568142141853b33) 0 0/320px 320px,#f3f0e9;--on:#262421;--flood:#e3cb86;--rays:#bdb8ac;--crease:#d6d2c8;--edge:drop-shadow(0 1px 0 #ccc8bd) drop-shadow(0 -1px 0 #ccc8bd) drop-shadow(-1px 0 0 #ccc8bd);--r0:#f0eee9;--f0:#262421;--r1:#e8e6e0;--f1:#262421;--r2:#d6d2c8;--f2:#262421;--r3:#bdb8ac;--f3:#262421;--r4:#e3cb86;--f4:#262421;--r5:#6b675f;--f5:#faf9f6;--r6:#6e2b34;--f6:#faf9f6;--r7:#46423e;--f7:#faf9f6;--tn-k:#6e2b34;--tn-tab:#6e2b34;--tn-on:#faf9f6;--tn-h1:#e3cb86;--tn-h2:#f6ebc8;--tn-i1:#e3cb86;--tn-i2:#f6ebc8}
+.f-lit{--sans:Literata,Georgia,serif;--hw:500;--bw:600;--hls:-.016em;--fs:17px;--fsp:16px;--h2:42px;--h2p:27px;--nav:17px}
+.wk *{box-sizing:border-box}
+.wk a{color:var(--ink);text-underline-offset:5px}
+.wk button{font:inherit;color:inherit;cursor:pointer}
+.wk :focus-visible{outline:2px solid var(--ask);outline-offset:3px}
+.wk .page{scrollbar-width:none}
+.wk .lnk{min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:5px}
+.wk .tap{padding:0;border:0;border-bottom:2.5px dotted var(--ask);background:none;letter-spacing:inherit;line-height:1.14;text-align:left}
+.wk .tap[aria-pressed=true]{border-bottom-style:solid}
+.wk .sheet{position:absolute;inset:0;filter:drop-shadow(0 1px 0 #ccc8bd) drop-shadow(0 -1px 0 #ccc8bd)}
+.wk .row{transition:padding .35s cubic-bezier(.4,.1,.3,1)}
+.wk .meal{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s cubic-bezier(.4,.1,.3,1),opacity .25s}
+.wk .meal.shut{grid-template-rows:0fr;opacity:0}
+.wk .meal>div{min-height:0}
+.wk .meal.shut>div{overflow:hidden}
+.wk .food{position:absolute;padding:0;border:0;background:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),left .4s,opacity .25s}
+.wk .food .in{position:absolute;inset:0;transform-origin:inherit;animation:wkrise .6s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:var(--d)}
+.wk .food .pic{position:absolute;inset:0;background-size:600% 600%;background-repeat:no-repeat;filter:drop-shadow(1.3px 0 0 #fdfcf9) drop-shadow(-1.3px 0 0 #fdfcf9) drop-shadow(0 -1.3px 0 #fdfcf9) drop-shadow(2px 3px 2px rgba(38,36,33,.24))}
+.wk .food .fall{position:absolute;left:-10%;top:-10%;width:120%;height:120%;background-size:600% 600%;background-repeat:no-repeat;opacity:.32}
+.wk .food .pic:hover{transform:none}
+.wk .down{pointer-events:none}
+.wk .sun{transition:left .6s cubic-bezier(.4,.1,.3,1),top .6s cubic-bezier(.4,.1,.3,1)}.wk .drag .sun{transition:none}
+.wk input[type=range]{-webkit-appearance:none;appearance:none;background:none;margin:0;touch-action:none}
+.wk input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:48px;height:46px;background:none}
+.wk input[type=range]::-moz-range-thumb{width:48px;height:46px;background:none;border:0}
+@keyframes wkrise{from{transform:scaleY(.04);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wk *{animation:none!important;transition:none!important}}
+.wk .paperp{padding:0 0 24px}
+.wk h1{font-size:32px!important;line-height:38px!important}
+.wk .folds{filter:drop-shadow(0 1px 0 #ccc8bd) drop-shadow(0 -1px 0 #ccc8bd)}
+.wk .drow{position:relative;display:flex;align-items:center;gap:14px;min-height:134px;margin-top:-7px;padding:16px 14px 16px 8px}
+.wk .drow.thin{min-height:62px;padding-left:18px}
+.wk .drow .back{position:absolute;inset:0;background:linear-gradient(90deg,rgba(38,36,33,.06),rgba(38,36,33,0) 50%),var(--tone)}
+.wk .st{position:relative;flex:none;width:136px;height:104px}.wk .thin .st,.wk.stilled .st{display:none}.wk.stilled .drow{min-height:0;padding-left:18px}
+.wk .drow>div:last-child{position:relative}
+.wk .drow h2{margin:0 0 1px;font-size:17px;line-height:23px;font-weight:600}.wk .drow h2 span{font-weight:400;color:#565249}
+.wk .drow p{margin:0;font-size:15.5px;line-height:21px;transition:color .3s;text-wrap:pretty}
+.wk .slipf{display:inline-block;margin:3px 0 3px -2px;padding:1px 9px 2px;background:#fdfcf9;box-shadow:inset 0 0 0 1px #ccc8bd,1px 2px 3px rgba(38,36,33,.12);font-size:14.5px;line-height:19px;white-space:nowrap;rotate:-1.5deg;transition:opacity .3s}
+</style>
+</helmet>
+<div ref="{{ host }}" class="{{ cls }}" data-hour="{{ hour }}" style="{{ box }}"><div aria-hidden="true" style="{{ veil }}"><canvas ref="{{ glass }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas></div>
+<sc-if value="{{ topbar }}" hint-placeholder-val="{{ false }}"><header style="display: flex; justify-content: space-between; align-items: center; padding: 4px 20px 0"><a href="#home" onClick="{{ stay }}" style="padding: 9px 0; font-size: 21px; line-height: 26px; font-weight: 500; letter-spacing: -.015em; text-decoration: none">Bowl &amp; Page</a><a href="#signin" onClick="{{ sign }}" style="padding: 11px 0">Sign in</a></header></sc-if>
+<div class="page" role="{{ role }}" style="{{ page }}"><div class="paperp"><div style="padding: 14px 8px 0"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><h1 style="margin: 0; font-size: 31px; line-height: 36px; font-weight: 500; letter-spacing: -.016em">{{ title }}</h1><sc-if value="{{ mine }}" hint-placeholder-val="{{ true }}"><button type="button" class="lnk">Earlier</button></sc-if></div><sc-if value="{{ rest }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="height: 22px"></div></sc-if><sc-if value="{{ sample }}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; text-wrap: pretty">This one is made up, so you can see what a week looks like. Yours starts once you <a href="#signin" onClick="{{ sign }}" style="padding: 9px 0; font-weight: 600">sign in</a>.</p></sc-if>
+<sc-if value="{{ few }}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 24px; font-size: 21px; line-height: 30px; letter-spacing: -.012em; text-wrap: pretty">{{ fewText }}</p></sc-if>
+<sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><p style="margin: 6px 0 0; font-size: 20px; line-height: 30px; letter-spacing: -.012em; text-wrap: pretty"><sc-for list="{{ says }}" as="w" hint-placeholder-count="9"><sc-if value="{{ w.tap }}" hint-placeholder-val="{{ false }}"><button type="button" class="tap" onClick="{{ w.go }}" aria-pressed="{{ w.on }}">{{ w.t }}</button></sc-if><sc-if value="{{ w.plain }}" hint-placeholder-val="{{ true }}">{{ w.t }}</sc-if></sc-for></p>
+<div class="{{ sky }}" role="group" aria-label="Time of day" style="position: relative; height: 78px; margin-top: 12px"><svg viewBox="0 0 350 44" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 350px; height: 44px; overflow: visible"><path d="M20 38 Q175 -8 330 38" fill="none" stroke="#a9a498" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"></path></svg><span class="sun" aria-hidden="true" style="position: absolute; left: {{ sunX }}; top: {{ sunY }}; width: 38px; height: 38px; margin: -19px 0 0 -19px; pointer-events: none"><svg viewBox="0 0 46 46" style="display: block; width: 38px; height: 38px; overflow: visible"><sc-if value="{{ isSun }}" hint-placeholder-val="{{ true }}"><g stroke="#262421" stroke-width="2.2" stroke-linecap="round"><path d="M23 1.5v5M23 39.5v5M1.5 23h5M39.5 23h5M7.8 7.8l3.6 3.6M34.6 34.6l3.6 3.6M38.2 7.8l-3.6 3.6M11.4 34.6l-3.6 3.6" fill="none"></path><circle cx="23" cy="23" r="12.4" fill="{{ sunFill }}"></circle><path d="M14.6 27.6l9.6-13M18.8 32.4l12.8-17.4M25.4 32.8l8-10.8" stroke="{{ sunLine }}" stroke-width="2" fill="none"></path></g></sc-if><sc-if value="{{ isMoon }}" hint-placeholder-val="{{ false }}"><path d="M28.5 10.5a13.5 13.5 0 1 0 8 21.8A12 12 0 0 1 28.5 10.5Z" fill="#f6ebc8" stroke="#262421" stroke-width="2" stroke-linejoin="round"></path></sc-if></svg></span><input type="range" min="6" max="22" step="0.25" value="{{ hour }}" onChange="{{ drag }}" onPointerDown="{{ grab }}" onPointerUp="{{ drop }}" aria-label="Time of day" aria-valuetext="{{ sunSay }}" style="position: absolute; left: -4px; top: 0; width: 358px; height: 42px"><sc-for list="{{ stops }}" as="s" hint-placeholder-count="3"><button type="button" onClick="{{ s.go }}" aria-pressed="{{ s.on }}" style="position: absolute; left: {{ s.x }}; bottom: 0; width: 96px; height: 38px; margin-left: -48px; padding: 0; border: 0; background: none"><span style="color: {{ s.fg }}; background: linear-gradient(transparent 5%, {{ s.bg }} 5%, {{ s.bg }} 95%, transparent 95%); padding: 0 .3em">{{ s.t }}</span></button></sc-for></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding-bottom: 14px"><p role="status" style="margin: 0; color: var(--mute); line-height: 21px; text-wrap: pretty">{{ more }}</p><sc-if value="{{ picked }}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{ whole }}" style="flex: none">Whole week</button></sc-if></div></sc-if></div>
+<div role="group" aria-label="The week" class="folds"><sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><section class="{{ d.cls }}" aria-label="{{ d.say }}"><span class="back" aria-hidden="true" style="--tone: {{ d.tone }}; clip-path: {{ d.clip }}"></span><div class="st"><sc-for list="{{ d.foods }}" as="o" hint-placeholder-count="3"><button type="button" class="{{ o.c }}" onClick="{{ o.go }}" aria-label="{{ o.l }}" aria-hidden="{{ o.off }}" tabindex="{{ o.tab }}" style="left: {{ o.x }}; top: {{ o.y }}; width: {{ o.w }}; aspect-ratio: 1; transform-origin: {{ o.at }}; transform: {{ o.tf }}; opacity: {{ o.o }}; z-index: {{ o.z }}; --d: {{ o.d }}"><span class="in"><span class="fall" style="background-image: {{ o.sh }}; background-size: {{ o.bs }}; background-position: {{ o.p }}; transform-origin: {{ o.at2 }}; transform: {{ fall }}"></span><span class="pic" style="background-image: {{ o.u }}; background-size: {{ o.bs }}; background-position: {{ o.p }}"></span></span></button></sc-for></div><div style="min-width: 0"><h2>{{ d.wd }} <span>{{ d.n }}</span></h2><sc-for list="{{ d.meals }}" as="m" hint-placeholder-count="2"><p style="color: {{ m.fg }}">{{ m.x }}.</p><sc-if value="{{ m.has }}" hint-placeholder-val="{{ false }}"><span class="slipf" style="opacity: {{ m.fo }}">{{ m.feel }}</span></sc-if></sc-for></div></section></sc-for></div>
+<div style="padding: 24px 8px 0; display: flex; flex-direction: column; gap: 24px"><sc-if value="{{ rest }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 17px; line-height: 26px; color: var(--mute); text-wrap: pretty">Badges, questions and reminders are paused. You can turn them back on in <a href="#settings" onClick="{{ toSet }}" style="padding: 9px 0; font-weight: 600; white-space: nowrap">Settings</a>.</p></sc-if><sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><section aria-label="To notice next week" style="display: flex; flex-direction: column; align-items: flex-start"><h2 style="margin: 0 0 4px; font-size: 16px; line-height: 23px; font-weight: 600">To notice next week</h2><p style="margin: 0; font-size: 22px; line-height: 30px; letter-spacing: -.01em; color: var(--ask); text-wrap: pretty">{{ ask }}</p><p style="margin: 8px 0 0; font-size: 15.5px; line-height: 22px; color: var(--mute); text-wrap: pretty">{{ from }}</p><button type="button" class="lnk" onClick="{{ see }}">{{ seeText }}</button><sc-if value="{{ canKeep }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ keep }}" style="margin-top: 6px; height: 50px; padding: 0 22px; border: 0; background: var(--btn); color: var(--btnfg); font-weight: 600; font-size: 17px">Keep it in Today</button></sc-if><sc-if value="{{ kept }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 6px 0 0">It’s in Today until Sunday.</p><button type="button" class="lnk" onClick="{{ keep }}">Take it out</button></sc-if></section></sc-if>
+<sc-if value="{{ coloured }}" hint-placeholder-val="{{ true }}"><section aria-label="Coloured in this week"><h2 style="margin: 0 0 6px; font-size: 16px; line-height: 23px; font-weight: 600">Coloured in this week</h2><div style="display: flex; flex-wrap: wrap; gap: 6px 8px"><sc-for list="{{ stickers }}" as="b" hint-placeholder-count="5"><span role="img" aria-label="{{ b.t }}" style="width: 60px; height: 60px; background-image: {{ b.u }}; background-position: {{ b.p }}; background-size: 600% 200%; background-repeat: no-repeat"></span></sc-for></div></section></sc-if>
+<sc-if value="{{ head }}" hint-placeholder-val="{{ false }}"><section aria-label="A headline to question" style="padding: 20px 20px 22px; clip-path: polygon(0 5px, 8% 0, 19% 5px, 33% 1px, 47% 6px, 62% 1px, 78% 5px, 90% 0, 100% 5px, 99% 40%, 100% 99%, 88% calc(100% - 5px), 71% 100%, 55% calc(100% - 5px), 38% 100%, 21% calc(100% - 6px), 7% 100%, 0 calc(100% - 3px)); background: #e8e6e0"><p style="margin: 0; font-size: 15px">Made up for practice</p><p style="margin: 3px 0 10px; font-size: 26px; line-height: 1.22; font-weight: 600; letter-spacing: -.02em; text-wrap: balance">“Radishes cut the risk by a quarter”</p><sc-if value="{{ headShut }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ openHead }}" style="min-height: 46px; padding: 0 16px; border: 2px solid var(--ink); background: var(--field); font-weight: 600">From what, to what?</button></sc-if><sc-if value="{{ headOpen }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; text-wrap: pretty">From 8 in 1,000 to 6 in 1,000. A quarter is right, and so is 2 fewer in every 1,000. <a href="#notes" onClick="{{ risk }}" style="padding: 9px 0; font-weight: 600">Big or small risk</a></p></sc-if></section></sc-if>
+<sc-if value="{{ mine }}" hint-placeholder-val="{{ true }}"><button type="button" class="lnk" style="align-self: flex-start; margin-top: -10px">Save as PDF</button></sc-if></div></div></div>
+<sc-if value="{{ alone }}" hint-placeholder-val="{{ true }}"><nav aria-label="Main" style="flex: none; position: relative; z-index: 21; display: flex; justify-content: {{ spread }}; gap: 28px; padding: 4px 20px 14px"><sc-if value="{{ mine }}" hint-placeholder-val="{{ true }}"><a href="#today" onClick="{{ stay }}" style="padding: 11px 0; text-decoration: none">Today</a></sc-if><sc-if value="{{ sample }}" hint-placeholder-val="{{ false }}"><a href="#home" onClick="{{ stay }}" style="padding: 11px 0; text-decoration: none">Home</a></sc-if><a href="#notes" onClick="{{ stay }}" style="padding: 11px 0; text-decoration: none">Almanac</a><a href="#week" aria-current="page" onClick="{{ stay }}" style="padding: 11px 0; text-decoration: none"><span style="color: #faf9f6; background: linear-gradient(transparent 5%, #6e2b34 5%, #6e2b34 95%, transparent 95%); padding: 0 .3em; margin: 0 -.3em">Week</span></a><sc-if value="{{ mine }}" hint-placeholder-val="{{ true }}"><a href="#settings" onClick="{{ stay }}" style="padding: 11px 0; text-decoration: none">Settings</a></sc-if></nav></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"moment":{"editor":"enum","options":["full","morning","evening","eggs","few","sample","headline","rest"],"default":"full"},"inside":{"editor":null,"default":false},"own":{"editor":null},"say":{"editor":null},"sign":{"editor":null},"risk":{"editor":null},"settings":{"editor":null},"kept":{"editor":null},"keep":{"editor":null},"$preview":{"width":390,"height":844}}'>
+const SHEET = '/_blob/920c5bd11d9e411cc8d172a6b482b174', SHADE = '/_blob/2fe0c9baf0a5b714d24f799898d06fb8', STICK = '/_blob/4a43ec812e4258ea1fd7ba96fa7922c0', BOBA = '/_blob/dc880fa260b98ecc8380a22a98359cbd', BOBASH = '/_blob/17c0fb3b5d57ef4e91751398b578ef0d', CAN = '/_blob/e8cfbb26d83c9eeb6548cff32ec53a15', CANSH = '/_blob/5714bf415d109cc57b78f3b74a856356';
+// every food that can stand up: its place in the sheet, width over height, food group, name
+const ART = { rice: [0, 1.153, 'grain', 'Rice'], noodles: [1, .854, 'grain', 'Noodles'], bread: [2, 1.357, 'grain', 'Toast'], oats: [3, 1.075, 'grain', 'Oats'], wrap: [4, 1.233, 'grain', 'Burrito'], greens: [6, 1.031, 'veg', 'Leafy greens'], carrots: [7, .826, 'veg', 'Carrots'], mushrooms: [8, 1.192, 'veg', 'Mushrooms'], tomatoes: [9, 1.119, 'veg', 'Tomatoes'], citrus: [11, .948, 'veg', 'An orange'], berries: [12, 1.075, 'veg', 'Berries'], bananas: [13, .928, 'veg', 'Banana'], eggs: [15, .989, 'protein', 'Eggs'], meat: [16, 1.189, 'protein', 'Beef'], chicken: [17, 1.46, 'protein', 'Chicken'], fish: [18, 1.769, 'protein', 'Fish'], beans: [19, 1.004, 'protein', 'Beans and lentils'], tofu: [20, 1.415, 'protein', 'Tofu'], yogurt: [21, 1.179, 'protein', 'Yogurt'], nuts: [22, .957, 'protein', 'Nuts'], tea: [24, 1.227, '', 'Tea'], coffee: [25, .967, '', 'Coffee'], juice: [27, .767, '', 'Orange juice'], chocolate: [32, .807, '', 'Chocolate'], boba: [-1, .607, '', 'Bubble tea'], pop: [-2, .554, '', 'Pop'] };
+// what a person writes, turned into foods that can stand up. The same list as in Move-Web
+const WORDS = [[/\brice\b/, 1.153, 'rice'], [/noodle|pasta|ramen|spaghetti|\bpho\b|udon/, 0.854, 'noodles'], [/\bbread|toast|sandwich|bagel|\bbun\b/, 1.357, 'bread'], [/\boat/, 1.075, 'oats'], [/tortilla|burrito|taco/, 1.233, 'tortillas'], [/quinoa/, 0.985, 'quinoa'], [/bok choy|spinach|kale|lettuce|greens|salad|cabbage|broccoli/, 1.031, 'leafy-greens'], [/carrot|radish|beet|turnip/, 0.826, 'roots'], [/mushroom/, 1.192, 'mushrooms'], [/tomato/, 1.119, 'tomatoes'], [/pepper(?!mint)/, 0.837, 'peppers'], [/orange(?! juice)|lemon|lime\b|grapefruit|clementine/, 0.948, 'citrus'], [/berry|berries/, 1.075, 'berries'], [/banana/, 0.928, 'bananas'], [/melon/, 1.103, 'melon'], [/\begg(?!plant)/, 0.989, 'eggs'], [/\bbeef|steak|pork|\bham\b|bacon|lamb|sausage/, 1.189, 'meat'], [/chicken|turkey|duck/, 1.46, 'poultry'], [/fish|salmon|tuna|\bcod\b|shrimp/, 1.769, 'fish'], [/\bbeans?\b|lentil|chickpea|hummus/, 1.004, 'beans-and-lentils'], [/tofu/, 1.415, 'tofu'], [/yogurt|cheese/, 1.179, 'yogurt-and-cheese'], [/walnut|almond|peanut|cashew|\bnuts?\b/, 0.957, 'nuts'], [/\bwater\b/, 0.622, 'glass-of-water'], [/\btea\b/, 1.227, 'tea'], [/coffee|latte|espresso/, 0.967, 'coffee'], [/\bmilk\b/, 0.848, 'milk'], [/juice/, 0.767, 'juice'], [/soy sauce/, 0.987, 'soy-sauce'], [/olive oil/, 0.924, 'olive-oil'], [/chill?i/, 0.948, 'chilli'], [/garlic/, 0.95, 'garlic'], [/chocolate/, 0.807, 'chocolate'], [/cake|muffin/, 0.998, 'cake'], [/\bchips\b|crisps/, 0.95, 'chips'], [/ice cream/, 0.563, 'ice-cream'], [/(?<!ice )\bpop\b(?![ -]tart)|(?<!baking |club )\bsoda\b(?! water| bread| cracker)|\b(?:cola|coke)\b/, .554, 'pop']];
+WORDS.forEach(([, r, n], i) => { ART['w' + i] = [i, r, '', n[0].toUpperCase() + n.slice(1).replace(/-/g, ' ')]; });
+ART.w36 = ART.pop;
+// the dish leads: “beef noodle soup” is a bowl of noodles first
+const DISH = (i) => (i === 1 || i === 4 ? 1 : 0);
+const eaten = (x) => { const t = x.toLowerCase(); return WORDS.map((w, i) => [t.search(w[0]), i]).filter((a) => a[0] >= 0).sort((a, b) => DISH(b[1]) - DISH(a[1]) || a[0] - b[0]).slice(0, 4).map((a) => (a[1] === 24 && /bubble tea|boba/.test(t) ? 'boba' : 'w' + a[1])); };
+// a first week holds only what this person has written, on the day they wrote it
+const firstWeek = (o) => MINE.map((d) => ({ n: d.n, wd: d.wd, b: d.wd === 'Thu' ? o.b : [], m: d.wd === 'Thu' ? o.rows.map((r) => Object.assign(meal(hourOf(r.t), r.x, r.said ? [] : eaten(r.x), '', r.fx), { said: r.said })) : [] }));
+// while badges, questions and reminders are paused the paper lies flat: only the days this person wrote on, in their own words. No food standing up, no sun, no counting, no question
+const rested = (o) => MINE.filter((d) => d.n <= o.n).map((d) => ({ n: d.n, wd: d.wd, b: [], m: d.n === o.n ? o.rows.map((r) => Object.assign(meal(hourOf(r.t), r.x, [], '', r.fx), { said: r.said })).sort((a, b) => a.h - b.h) : !o.past ? [] : d.n === o.since ? [meal(21.2, 'Barely ate today', [], '')] : d.m.map((m) => Object.assign({}, m, { f: [] })) })).filter((d) => d.m.length);
+const hourOf = (t) => { const q = /(\d{1,2}):(\d\d)/.exec(t || ''); return q ? +q[1] + q[2] / 60 : 12; };
+const STICKER = { veg: [0, 'Vegetables and fruits'], grain: [1, 'Grain foods'], protein: [2, 'Protein foods'], drinks: [3, 'Drinks count'], fats: [4, 'Fats'], full: [5, 'What keeps you full'], hunger: [6, 'Hunger has many causes'], iron: [7, 'Iron'], link: [8, 'Link or cause'], bones: [9, 'Bones'], fibre: [10, 'Fibre'], plantp: [11, 'Plant proteins'] };
+// one meal: the hour, the words, the foods in the order they were written, the groups, a feeling
+const meal = (h, x, f, g, feel) => ({ h, x, f, g: g.split(' '), feel: feel || '' });
+const MINE = [
+{ n: 4, wd: 'Mon', b: ['veg'], m: [meal(12.5, 'Rice with egg and spinach', ['rice', 'eggs', 'greens'], 'grain protein veg')] },
+{ n: 5, wd: 'Tue', b: ['fats'], m: [meal(8.3, 'Avocado toast', ['bread'], 'grain veg'), meal(18.6, 'Greens and tofu, sesame oil', ['greens', 'tofu'], 'veg protein')] },
+{ n: 6, wd: 'Wed', b: ['iron', 'drinks'], m: [meal(15.5, 'Bubble tea', ['boba'], ''), meal(19, 'Steak and eggs', ['meat', 'eggs'], 'protein')] },
+{ n: 7, wd: 'Thu', b: ['grain', 'hunger'], wide: 1.36, m: [meal(8, 'Toast with butter and jam, black coffee', ['bread', 'coffee'], 'grain', 'Hungry by 10'), meal(12.2, 'Beef noodle soup with an egg and bok choy', ['noodles', 'meat', 'eggs', 'greens'], 'grain protein veg'), meal(18, 'Lentil soup with tomatoes', ['beans', 'tomatoes'], 'protein veg', 'Still full at 9')] },
+{ n: 8, wd: 'Fri', b: ['full'], m: [meal(8, 'Oatmeal with walnuts, honey and black tea', ['oats', 'nuts', 'tea'], 'grain protein', 'Still full at noon')] },
+{ n: 9, wd: 'Sat', b: ['protein', 'link'], m: [meal(9.2, 'Eggs on toast, orange juice', ['eggs', 'bread', 'juice'], 'protein grain'), Object.assign(meal(10.5, 'Read that green tea helps you live longer', [], ''), { said: true })] },
+{ n: 10, wd: 'Sun', b: [], m: [] }
+];
+const SAMPLE = [
+{ n: 4, wd: 'Mon', b: [], m: [meal(8, 'Yogurt with berries', ['yogurt', 'berries'], 'protein veg'), meal(12.5, 'Tomato soup and bread', ['tomatoes', 'bread'], 'veg grain')] },
+{ n: 5, wd: 'Tue', b: ['full'], m: [meal(12.5, 'Bean burrito', ['wrap', 'beans'], 'grain protein', 'Still full at 5'), meal(18.6, 'Salmon, rice and peas', ['fish', 'rice'], 'protein grain veg')] },
+{ n: 6, wd: 'Wed', b: ['fibre'], wide: 1.24, m: [meal(8, 'Toast with peanut butter', ['bread', 'nuts'], 'grain protein'), meal(15, 'An orange', ['citrus'], 'veg'), meal(18.8, 'Pasta with mushrooms', ['noodles', 'mushrooms'], 'grain veg')] },
+{ n: 7, wd: 'Thu', b: ['plantp'], m: [meal(12.6, 'Lentil curry with rice', ['beans', 'rice'], 'protein grain', 'Still full at 6'), meal(15.5, 'Chocolate', ['chocolate'], '')] },
+{ n: 8, wd: 'Fri', b: [], m: [meal(8.2, 'Oatmeal with banana', ['oats', 'bananas'], 'grain veg'), meal(19, 'Pizza and salad', ['greens'], 'grain veg')] },
+{ n: 9, wd: 'Sat', b: ['bones'], m: [meal(12.5, 'Dumplings', [], 'grain'), meal(18.5, 'Black bean chili', ['beans'], 'protein', 'Still full at bedtime')] },
+{ n: 10, wd: 'Sun', b: ['grain'], m: [meal(9.5, 'Eggs and toast', ['eggs', 'bread'], 'protein grain'), meal(18, 'Roast chicken and carrots', ['chicken', 'carrots'], 'protein veg')] }
+];
+// the week in one sentence. A word in brackets can be tapped, and those meals stand up
+const SAY = {
+mine: [['Eggs', 'eggs'], ' turned up on four days and ', ['toast', 'bread'], ' on three. ', ['Protein foods', 'protein'], ' were there on six, ', ['grain foods', 'grain'], ' on five, ', ['vegetables and fruits', 'veg'], ' on three.'],
+sample: [['Beans and lentils', 'beans'], ' turned up on three days. ', ['Grain foods', 'grain'], ' were there on seven, ', ['protein foods', 'protein'], ' on six, ', ['vegetables and fruits', 'veg'], ' on five.']
+};
+const MORE = {
+mine: { eggs: 'With rice, with steak, in a noodle soup and on toast.', bread: 'With avocado, with butter and jam, and under eggs.', protein: 'Eggs, tofu, steak, beef, lentils and walnuts.', grain: 'Rice, toast, noodles and oatmeal.', veg: 'Spinach, avocado, greens, bok choy and tomatoes.', am: 'Four mornings: toast on three, oatmeal on one.', noon: 'Three middays: rice with egg and spinach, a bubble tea, a noodle soup.', pm: 'Three evenings: greens and tofu, steak and eggs, lentil soup.' },
+sample: { beans: 'In a burrito, a curry and a chili.', grain: 'Bread, rice, pasta, oatmeal, pizza and dumplings.', protein: 'Yogurt, beans, salmon, peanut butter, lentils, eggs and chicken.', veg: 'Berries, tomatoes, peas, an orange, mushrooms, a banana, salad and carrots.', am: 'Four mornings: yogurt, toast, oatmeal, eggs.', noon: 'Five middays, from tomato soup to dumplings.', pm: 'Five evenings: salmon, pasta, pizza, chili, roast chicken.' }
+};
+const ASK = {
+mine: { q: 'Every breakfast you wrote down was toast or oats. How do you feel by mid-morning?', from: 'From Tuesday’s avocado toast, Thursday’s toast with jam, Friday’s oatmeal and Saturday’s eggs on toast.', see: 'See those mornings', f: 'am' },
+sample: { q: 'You stayed full after three meals with beans or lentils. Does it happen again?', from: 'From Tuesday’s burrito, Thursday’s curry and Saturday’s chili.', see: 'See those meals', f: 'beans' }
+};
+const LONG = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+const TIME = { am: 8, noon: 12.5, pm: 20.5 }, slotOf = (h) => (h < 11 ? 'am' : h < 16 ? 'noon' : 'pm'), GROUP = { protein: 1, grain: 1, veg: 1 };
+const hitMeal = (f, m) => (TIME[f] ? !m.said && slotOf(m.h) === f : GROUP[f] ? m.g.includes(f) : m.f.includes(f));
+const hitFood = (f, m, x) => (TIME[f] ? slotOf(m.h) === f : GROUP[f] ? ART[x][2] === f : x === f);
+// who stands on one day: one food for every meal, then extras, four at most
+const cast = (d, f) => {
+const all = d.m.flatMap((m, i) => m.f.filter((x) => !f || hitFood(f, m, x)).map((x, k) => ({ id: i + x, x, k })));
+const main = all.filter((o) => !o.k).slice(0, 3), more = all.filter((o) => o.k).sort((a, b) => (ART[b.x][2] ? 1 : 0) - (ART[a.x][2] ? 1 : 0) || a.k - b.k).slice(0, main.length === 3 ? 1 : main.length === 2 ? 2 : 3);
+const key = main.length * 10 + more.length; return { key, ids: [...main, ...more].map((o) => o.id) };
+};
+const list = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '');
+const NUM = ['', 'one day', 'two days', 'three days', 'four days', 'five days', 'six days', 'seven days'];
+const cell = (n, across, down) => (n % across) * 100 / (across - 1) + '% ' + Math.floor(n / across) * 100 / (down - 1) + '%';
+const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS = `precision highp float;
+uniform vec2 R;uniform float k,t,h,n,v,o;uniform vec2 m;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float leaf(vec2 p,float a,float l,float w,float s){float c=cos(a),n=sin(a);p=vec2(c*p.x+n*p.y,-n*p.x+c*p.y);p.x-=l;float f=w*(1.-p.x*p.x/(l*l))-abs(p.y);return smoothstep(-s,s,f);}
+void main(){
+vec2 p=gl_FragCoord.xy/k;p.y=R.y-p.y;
+vec2 q=(p-.5*R)/n;
+float s=clamp((h-6.)/13.,0.,1.),alt=sin(3.1416*s);
+float day=smoothstep(5.6,7.,h)*(1.-smoothstep(18.6,20.2,h));
+float lean=mix(1.05,-1.05,s),len=mix(1.35,.95,alt);
+vec2 c=vec2(mix(-.34,.3,s),mix(.06,-.04,alt));
+vec2 w=q-c;w.x+=lean*w.y*.62;w.y/=len*v;w.x/=mix(1.,1.12,alt);
+vec2 y=vec2(w.x,w.y*v+(v-1.)*.47);
+float soft=.010+.030*clamp(w.y+.5,0.,1.);
+vec2 e=vec2(.62,.47);
+float box=smoothstep(-soft,soft,e.x-abs(w.x))*smoothstep(-soft,soft,e.y-abs(w.y));
+vec2 g=abs(vec2(mod(w.x+e.x,e.x*2./3.),mod(w.y+e.y,e.y)));
+g=min(g,vec2(e.x*2./3.,e.y)-g);
+box*=smoothstep(.014-soft*.6,.014+soft,g.x)*smoothstep(.014-soft*.6,.014+soft,g.y);
+float lv=0.;
+for(int i=0;i<13;i++){
+float f=float(i),u=f/12.;
+float sw=sin(t*.9+f*.8)*.018+sin(t*.37+f)*.012;
+vec2 b=vec2(-.52+u*.62+.05*sin(f*2.1),-.44+u*u*.46+.03*cos(f*3.7));
+float an=mix(.2,1.5,fract(f*.618))+sw*4.+(mod(f,2.)<.5?-1.3:.35);
+lv=max(lv,leaf(y-b-vec2(sw,sw*.5),an,.085+.03*fract(f*.37),.034+.010*fract(f*.71),soft*.9+.008));
+}
+float sun=box*(1.-lv*.92);
+vec3 lit=mix(vec3(1.,.985,.925),vec3(1.,1.,.99),alt);lit=mix(lit,vec3(1.,.88,.72),smoothstep(.72,.96,s));
+vec3 dim=mix(vec3(.86,.885,.93),vec3(.90,.915,.935),alt);dim=mix(dim,vec3(.86,.80,.84),smoothstep(.70,.96,s));
+vec3 col=mix(dim,lit,sun);
+float d=length((q-m)*vec2(1.,1.12));
+float pool=pow(clamp(1.-d/(.92+.34*(v-1.)),0.,1.),1.15);pool=min(1.,pool*1.65);
+col=mix(mix(vec3(.80,.785,.86),vec3(1.,.94,.80),pool),col,day);
+float gr=noise(p*vec2(.55,.9))*.5+noise(p*vec2(1.7,1.3)+9.)*.5;
+col*=1.-(1.-gr)*mix(.05,.03,alt*day);
+col=min(col,1.);if(o<.5){gl_FragColor=vec4(col,1.);return;}
+// on a phone it is a see-through grey, not a blend, which costs less
+col=mix(vec3(dot(col,vec3(.3,.55,.15))),col,.62);float a=1.-min(col.r,min(col.g,col.b));
+gl_FragColor=vec4(col-(1.-a),a);
+}`;
+const glow = (cv, sway) => {
+const gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
+if (!gl) { cv.style.display = 'none'; return null; }
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
+if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.style.display = 'none'; return null; }
+gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const U = {}; if (sway) cv.style.mixBlendMode = 'multiply';
+['R', 'k', 't', 'h', 'm', 'n', 'v', 'o'].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+let W = 0, H = 0, unit = 1, seen = false, raf = 0, last = 0, drawn = 0, clock = 3, first = true;
+const h = { v: 8, to: 8 }, m = { x: 0, y: 0, tx: 0, ty: 0 };
+const paint = () => { if (!W) return; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, W, H); gl.uniform1f(U.k, 1); gl.uniform1f(U.t, clock); gl.uniform1f(U.h, h.v); gl.uniform2f(U.m, m.x, m.y); gl.uniform1f(U.n, unit); gl.uniform1f(U.v, H > W ? 1.7 : 1); gl.uniform1f(U.o, sway ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+const tick = (now) => {
+raf = 0; if (!seen) return;
+const dt = Math.min(.1, (now - last) / 1000), e = 1 - Math.exp(-dt * 5.5); last = now;
+h.v += (h.to - h.v) * e; m.x += (m.tx - m.x) * e * 1.4; m.y += (m.ty - m.y) * e * 1.4;
+const go = Math.abs(h.to - h.v) > .02 || Math.abs(m.tx - m.x) + Math.abs(m.ty - m.y) > .004, day = h.to > 5.6 && h.to < 20.2;
+if (!go) h.v = h.to;
+// leaves move slowly, so they need fewer pictures a second. At night, and on a phone, the light stops once it has settled
+if (sway && day) clock += dt;
+if (go || now - drawn > 33) { drawn = now; paint(); }
+if (go || (sway && day)) raf = requestAnimationFrame(tick);
+};
+const wake = () => { if (calm()) { h.v = h.to; m.x = m.tx; m.y = m.ty; paint(); } else if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+return {
+size(w, t) { if (w === W && t === H) return; W = w; H = t; unit = H > W ? W : Math.min(H, W * .75); cv.width = W; cv.height = H; paint(); },
+see(on) { seen = on; if (on) wake(); }, set(v) { h.to = v; if (first) { first = false; h.v = v; paint(); } wake(); },
+lamp(x, y) { m.tx = (x - W / 2) / unit; m.ty = (y - H / 2) / unit; if (h.to < 5.6 || h.to > 18.6) wake(); },
+end() { cancelAnimationFrame(raf); seen = false; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, get busy() { return !!raf; }
+};
+};
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const near = (v, a, b) => Math.min(b, Math.max(a, v));
+// where each one stands beside the words, by how many there are: [across, down to its foot, how tall]
+const SPOTS = [[], [[68, 98, 92]], [[40, 92, 70], [97, 98, 64]], [[34, 74, 58], [96, 76, 58], [64, 101, 54]], [[34, 66, 50], [97, 67, 50], [38, 101, 50], [99, 101, 50]]];
+const START = { full: {}, morning: { f: 'am', h: 8 }, evening: { f: 'pm', h: 20.5 }, eggs: { f: 'eggs' }, few: {}, sample: {}, headline: {}, rest: {} };
+
+class Component extends DCLogic {
+state = Object.assign({ f: '', h: 10.5, kept: false, headOpen: false, drag: false }, START[this.props.moment || 'full']);
+host = (n) => { this.hostEl = n; };
+glass = (n) => { this.glassEl = n; };
+componentDidMount() {
+// inside Move-Web the light is already there, and it reads the hour from data-hour
+const roof = this.hostEl.closest('.mv'), up = this.props.inside && this.hostEl.closest('main'); if (roof || up) this.glassEl.style.display = 'none';
+this.lamp = roof || up ? null : glow(this.glassEl, false); if (this.lamp) { const w = up ? up.clientWidth : this.hostEl.offsetWidth, h = up ? up.clientHeight : this.hostEl.offsetHeight; if (up) Object.assign(this.glassEl.style, { left: (w - this.hostEl.offsetWidth) / -2 + 'px', width: w + 'px', height: h + 'px' }); this.lamp.size(w, h); this.lamp.set(this.state.h); }
+this.io = new IntersectionObserver((e) => { if (this.lamp) this.lamp.see(e[e.length - 1].isIntersecting); }); this.io.observe(this.hostEl);
+}
+componentDidUpdate(p) { if (p && p.moment !== this.props.moment) this.setState(Object.assign({ f: '', h: 10.5 }, START[this.props.moment || 'full'])); if (this.lamp) this.lamp.set(this.state.h); }
+componentWillUnmount() { this.io.disconnect(); if (this.lamp) this.lamp.end(); }
+pick(f) { const on = this.state.f === f; this.setState({ f: on ? '' : f, h: on ? 10.5 : TIME[f] || 10.5 }); }
+renderVals() {
+const s = this.state, kind = this.props.moment || 'full', sample = kind === 'sample', few = kind === 'few', rest = kind === 'rest', set = sample ? 'sample' : 'mine', own = few && this.props.own, week = sample ? SAMPLE : rest ? rested(this.props.own || { n: 8, since: 7, past: true, rows: [] }) : own ? firstWeek(own) : MINE, inside = !!this.props.inside, stay = (e) => e.preventDefault(), f = few || rest ? '' : s.f;
+const seen = (d) => d.m.length > 0 && (!few || own || d.wd === 'Thu' || d.wd === 'Fri'), when = TIME[f] ? s.h : 10.5, night = when > 19;
+const days = week.map((d, i) => {
+const written = seen(d), up = written ? cast(d, f).ids : [], base = written ? cast(d, '').ids : [], foods = [];
+if (written) d.m.forEach((m, a) => m.f.forEach((x) => { const id = a + x, on = up.includes(id), was = base.includes(id), who = on ? up : base, at = Math.max(0, who.indexOf(id)), [n, r] = ART[x], [px, py, tall] = (SPOTS[who.length] || SPOTS[4])[at % 4] || SPOTS[1][0];
+if (!on && !was) return; const H = tall * Math.min(1, Math.pow(1.05 / r, .7)), S = Math.max(H, H * r), ox = H * r / S * 50, oy = H / S * 100;
+foods.push({ c: on ? 'food' : 'food down', l: ART[x][3] + ', ' + LONG[d.wd], off: !on, tab: on ? 0 : -1, x: px + 'px', y: py + 'px', w: S.toFixed(0) + 'px', at: ox.toFixed(1) + '% ' + oy.toFixed(1) + '%', at2: ((ox + 10) / 1.2).toFixed(1) + '% ' + ((oy + 10) / 1.2).toFixed(1) + '%', tf: 'translate(' + (-ox).toFixed(1) + '%, ' + (-oy).toFixed(1) + '%)' + (on ? '' : ' skewX(-24deg) scaleY(.06)'), p: n < 0 ? 'center' : cell(n, 6, 6), u: 'url(' + (n === -2 ? CAN : n < 0 ? BOBA : SHEET) + ')', sh: 'url(' + (n === -2 ? CANSH : n < 0 ? BOBASH : SHADE) + ')', bs: n < 0 ? 'contain' : '600% 600%', o: on ? 1 : 0, z: on ? 2 + Math.round(py / 20) : 1, d: 80 + i * 50 + at * 50 + 'ms', go: () => this.pick(x) }); }));
+return { cls: written ? 'drow' : 'drow thin', tone: i % 2 ? '#f0eee9' : '#e8e6e0', clip: i % 2 ? 'polygon(0 7px, 100% 0, 100% 100%, 0 calc(100% - 7px))' : 'polygon(0 0, 100% 7px, 100% calc(100% - 7px), 0 100%)', n: d.n, wd: d.wd, say: LONG[d.wd] + ', January ' + d.n + (written ? '' : ', nothing written'), foods, meals: written ? d.m.map((m) => { const open = !f || hitMeal(f, m); return { x: rest && m.feel ? m.x + '. ' + m.feel : m.x, feel: m.feel, has: !!m.feel && !rest, fg: open ? '#262421' : '#7b776d', fo: open ? 1 : .4 }; }) : [] };
+});
+const kept = this.props.keep ? !!this.props.kept : s.kept;
+const on = week.filter((d) => d.m.some((m) => hitMeal(f, m))), said = MORE[set][f], go = (x) => () => this.pick(x);
+const u = near((s.h - 6) / 16, 0, 1), X = 20 + 310 * u, Y = 38 * (1 - u) * (1 - u) - 16 * u * (1 - u) + 38 * u * u, warm = !!TIME[f];
+return {
+host: this.host, glass: this.glass, stay, sign: this.props.sign || stay, risk: this.props.risk || stay, alone: !inside, role: inside ? undefined : 'main', fewText: this.props.say || 'Two days on this page. That’s not enough to look for a pattern, so here is what you wrote.', mine: !sample, sample, few, rest, stands: !rest, toSet: this.props.settings || stay, full: !few && !rest, title: sample ? 'An example week' : 'January 4 to 10', days, coloured: week.some((d) => seen(d) && d.b.length), topbar: sample && !inside, cls: (inside ? 'wk in' : 'wk wine f-lit') + (rest ? ' stilled' : ''), box: Object.assign({ position: 'relative', boxSizing: 'border-box', background: 'var(--desk)', color: 'var(--text)', fontFamily: 'var(--sans)', fontSize: '16px', lineHeight: '23px' }, inside ? {} : { width: '390px', height: '844px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }),
+veil: inside ? { position: 'sticky', top: 0, height: 0, zIndex: 20, pointerEvents: 'none' } : { position: 'absolute', inset: 0, zIndex: 20, pointerEvents: 'none' }, page: inside ? { overflowX: 'clip', padding: '0 0 12px' } : { flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '0 12px 22px' }, spread: 'space-between',
+fall: 'skewX(' + (night ? 8 : near((13 - when) * 7, -48, 38)).toFixed(0) + 'deg) scaleY(-.22)',
+sky: s.drag ? 'drag' : '', hour: s.h, sunX: X.toFixed(1) + 'px', sunY: Y.toFixed(1) + 'px', isSun: s.h < 19, isMoon: s.h >= 19, sunFill: warm ? '#f6ebc8' : '#faf9f6', sunLine: warm ? '#d3b45f' : '#ccc8bd', sunSay: warm ? { am: 'Mornings', noon: 'Middays', pm: 'Evenings' }[f] : 'The whole day',
+drag: (e) => { const h = +e.target.value; this.setState({ h, f: slotOf(h) }); }, grab: () => this.setState({ drag: true }), drop: () => this.setState({ drag: false }),
+stops: [['am', 'Mornings', 58.8], ['noon', 'Middays', 146], ['pm', 'Evenings', 301]].map(([k, t, x]) => ({ t, x: x + 'px', on: f === k, go: go(k), fg: '#262421', bg: f === k ? '#ecd9a0' : 'transparent' })),
+says: SAY[set].map((w) => (Array.isArray(w) ? { t: w[0], tap: true, plain: false, on: f === w[1], go: go(w[1]) } : { t: w, tap: false, plain: true })),
+more: !f ? 'Tap a word, and the other days fade.' : said || ART[f][3] + ' on ' + NUM[on.length] + ': ' + list(on.map((d) => LONG[d.wd])) + '.', picked: !!f, whole: () => this.setState({ f: '', h: 10.5 }),
+ask: ASK[set].q, from: ASK[set].from, seeText: ASK[set].see, see: () => { this.setState({ f: ASK[set].f, h: TIME[ASK[set].f] || 10.5 }); const m = this.props.inside ? this.hostEl.closest('main') : this.hostEl.querySelector('.page'); if (m) m.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); }, canKeep: !sample && !kept, kept, keep: () => (this.props.keep ? this.props.keep(kept ? '' : ASK[set].q) : this.setState({ kept: !s.kept })),
+stickers: week.filter(seen).flatMap((d) => d.b).map((b) => ({ t: STICKER[b][1], u: 'url(' + STICK + ')', p: cell(STICKER[b][0], 6, 2) })),
+head: kind === 'headline', headShut: !s.headOpen, headOpen: s.headOpen, openHead: () => this.setState({ headOpen: true })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{
+  "id": "processing",
+  "summary": "Frozen peas are processed too.",
+  "example": [
+    "Processing is anything done to food before you get it: washing, freezing, milling, canning, frying.",
+    "Some of it mostly helps food keep.",
+    "Frozen vegetables have about as many vitamins as fresh ones that have been in the fridge for days.",
+    "Some of it changes a food a lot, adding salt, sugars or fat, as in sausages or cookies.",
+    "People don’t all draw the line in the same place.",
+    "So look past the word processed, and read what was added."
+  ],
+  "own": {
+    "text": [
+      "Processing is anything done to food before you get it: washing, freezing, milling, canning, frying.",
+      "Some of it mostly helps food keep, like {food}.",
+      "Frozen vegetables have about as many vitamins as fresh ones that have been in the fridge for days.",
+      "Some of it changes a food a lot, adding salt, sugars or fat, as in sausages or cookies.",
+      "People don’t all draw the line in the same place.",
+      "So look past the word processed, and read what was added."
+    ],
+    "blanks": {
+      "food": "Tuesday’s frozen peas"
+    },
+    "fits": [
+      "Their own words say that a vegetable, a fruit, beans or fish was frozen, canned or dried.",
+      "Only this half takes their food. Never name their sausages or cookies as food that was changed a lot."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Peas and sausage are both processed. To see how they differ, look at what was ____.",
+      "answer": "added",
+      "others": [
+        "advertised",
+        "on sale"
+      ],
+      "hint": "Freezing counts as processing. So does canning."
+    },
+    "own": {
+      "text": "One food in your diary that was processed mostly to help it keep is ____.",
+      "answer": "frozen peas",
+      "hint": "Freezing counts as processing. So does canning.",
+      "notes": [
+        "The answer is a frozen, canned or dried vegetable, fruit or bean. The other choices weren’t processed."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "freezing",
+      "opens": "The frozen foods they have written."
+    },
+    {
+      "word": "canning",
+      "opens": "The canned foods they have written."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Tap the pod. Each tap sends a pea to the can."
+      },
+      {
+        "text": "Washing, freezing, milling, canning, frying. All of it is processing."
+      },
+      {
+        "text": "Frozen peas are processed too."
+      },
+      {
+        "text": "Some of it mostly helps food keep."
+      },
+      {
+        "text": "Some changes a food a lot, adding salt, sugars or fat."
+      },
+      {
+        "text": "So look past the word processed, and read what was added."
+      }
+    ],
+    "drawn": [
+      "Peas, water, salt"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, highly processed foods",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/limit-highly-processed.html"
+    },
+    {
+      "name": "Fresh, stored and frozen vegetables and fruits compared, 2017",
+      "url": "https://agris.fao.org/search/ar/records/65df460263b8185d9cabee39"
+    }
+  ],
+  "checked": "2026-12-24"
+}

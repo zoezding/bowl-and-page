@@ -1,0 +1,101 @@
+{
+  "id": "patterns-over-superfoods",
+  "summary": "No single food gets the credit.",
+  "example": [
+    "Superfood isn’t a scientific word, and there’s no official list.",
+    "A blueberry is one small part of a week.",
+    "That’s why researchers often study whole patterns: what people usually eat, over months and years.",
+    "In one trial, a menu with more vegetables, fruit and low-fat dairy, and less saturated fat, lowered blood pressure within eight weeks.",
+    "No single food got the credit.",
+    "It was the mix.",
+    "And one meal, whatever it was, is one small part too."
+  ],
+  "own": {
+    "text": [
+      "Superfood isn’t a scientific word, and there’s no official list.",
+      "A blueberry is one small part of a week.",
+      "So is {food}.",
+      "That’s why researchers often study whole patterns: what people usually eat, over months and years.",
+      "In one trial, a menu with more vegetables, fruit and low-fat dairy, and less saturated fat, lowered blood pressure within eight weeks.",
+      "No single food got the credit.",
+      "It was the mix.",
+      "And one meal, whatever it was, is one small part too."
+    ],
+    "blanks": {
+      "food": "Tuesday’s smoothie"
+    },
+    "fits": [
+      "Their own words say superfood, or name a food that is often called one, such as a smoothie, acai, chia, matcha or goji.",
+      "Never judge the pattern of their own week."
+    ]
+  },
+  "keep": [
+    "And one meal, whatever it was, is one small part too."
+  ],
+  "exampleOnlyFor": [
+    "pregnancy",
+    "diabetes",
+    "kidney_disease"
+  ],
+  "question": {
+    "example": {
+      "text": "Researchers often study what people usually eat over years. That’s called a ____.",
+      "answer": "pattern",
+      "others": [
+        "superfood",
+        "serving"
+      ],
+      "hint": "Think wider than one food or one day."
+    },
+    "own": {
+      "text": "{food} is one small part of ____.",
+      "blanks": {
+        "food": "Tuesday’s smoothie"
+      },
+      "answer": "a pattern",
+      "others": [
+        "a cure",
+        "a rule"
+      ],
+      "hint": "Think wider than one food or one day."
+    }
+  },
+  "words": [
+    {
+      "word": "patterns",
+      "opens": "The groups of food they wrote in the last four weeks. A list, without comments."
+    },
+    {
+      "word": "Superfood",
+      "says": "One number can’t rank a food either. A low GI, for example, doesn’t tell you what else a food brings."
+    }
+  ],
+  "margin": {
+    "text": "Which food shows up most weeks?",
+    "when": "Once, after four full weeks"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "One blueberry, up close. Drag down to step back."
+      },
+      {
+        "text": "It’s one of nine things eaten that day. Superfood isn’t a scientific word."
+      },
+      {
+        "text": "No single food gets the credit. It’s the mix, over months and years. One meal is one small part too."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Appel and others, the DASH trial, 1997",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9099655/"
+    },
+    {
+      "name": "Harvard, superfoods",
+      "url": "https://nutritionsource.hsph.harvard.edu/superfood"
+    }
+  ],
+  "checked": "2026-12-24"
+}

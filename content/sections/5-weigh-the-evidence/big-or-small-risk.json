@@ -1,0 +1,105 @@
+{
+  "id": "big-or-small-risk",
+  "summary": "Fifty percent more than what?",
+  "example": [
+    "A headline says a food raises a risk by 50%.",
+    "It sounds like half of everyone.",
+    "But say 2 people in 10,000 got the illness before.",
+    "Fifty percent more makes it 3 in 10,000.",
+    "Both are true, and they feel very different.",
+    "So ask: from what, to what?",
+    "It works the other way too, since a small percentage of something common can be a lot of people.",
+    "If the starting number is missing, you can’t tell."
+  ],
+  "own": {
+    "text": [
+      "A headline says a food raises a risk by 50%.",
+      "It sounds like half of everyone.",
+      "But say 2 people in 10,000 got the illness before.",
+      "Fifty percent more makes it 3 in 10,000.",
+      "Both are true, and they feel very different.",
+      "So ask: from what, to what?",
+      "This week’s headline said {headline}",
+      "{change} of what?",
+      "It works the other way too, since a small percentage of something common can be a lot of people.",
+      "If the starting number is missing, you can’t tell."
+    ],
+    "blanks": {
+      "headline": "“Radishes cut the risk by a quarter.”",
+      "change": "A quarter"
+    },
+    "fits": [
+      "The headline of the week has a percentage or a fraction in it, or something they heard does.",
+      "Never look up a real risk for them. Only ask from what, to what."
+    ]
+  },
+  "keep": [
+    "It works the other way too, since a small percentage of something common can be a lot of people."
+  ],
+  "exampleOnlyFor": [
+    "pregnancy",
+    "diabetes",
+    "kidney_disease"
+  ],
+  "question": {
+    "example": {
+      "text": "The risk went from 4 in 1,000 to 6 in 1,000. A headline could call that ____.",
+      "answer": "50% higher",
+      "others": [
+        "2% higher",
+        "6% higher"
+      ],
+      "hint": "From 4 to 6 is half of 4 again. In people, it’s 2 more in every 1,000."
+    },
+    "own": {
+      "text": "This week’s headline said {headline} Which number is missing?",
+      "blanks": {
+        "headline": "“Radishes cut the risk by a quarter.”"
+      },
+      "answer": "The starting number",
+      "others": [
+        "The size of the change",
+        "None, it says it all"
+      ],
+      "hint": "It tells you how big the change is. A change from what?",
+      "notes": [
+        "Only with a headline that has a percentage or a fraction in it."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "3 in 10,000",
+      "opens": "A picture of ten thousand dots with three coloured in."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Drag the lamp closer to the mouse, then further away."
+      },
+      {
+        "when": "The lamp up close",
+        "text": "“Raises the risk by 50%.” It sounds like half of everyone."
+      },
+      {
+        "when": "The lamp further away",
+        "text": "From 2 people in 10,000 to 3 in 10,000. Same fact, further back."
+      },
+      {
+        "text": "Both are true, so ask: from what, to what? A small percentage of something common can still be a lot of people."
+      }
+    ],
+    "drawn": [
+      "+50%",
+      "2 → 3 in 10,000"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Cochrane, how risks are described, 2011",
+      "url": "https://www.cochrane.org/CD006776"
+    }
+  ],
+  "checked": "2026-12-24"
+}

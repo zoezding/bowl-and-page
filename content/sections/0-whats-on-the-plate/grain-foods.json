@@ -1,0 +1,105 @@
+{
+  "id": "grain-foods",
+  "summary": "Rice, noodles and bread are one family.",
+  "example": [
+    "Rice, noodles, bread and oats don’t look alike, but they all start as grain: the seeds of plants like rice, wheat and oats.",
+    "Flour is ground grain, so dumpling wrappers, tortillas and pizza crust belong here too.",
+    "Corn sits on the border.",
+    "Eaten as kernels, it counts as a vegetable.",
+    "Ground into cornmeal, it counts as a grain food."
+  ],
+  "own": {
+    "text": [
+      "{grain1} and {grain2} don’t look alike, but they both start as grain: the seeds of plants like rice, wheat and oats.",
+      "Flour is ground grain, so dumpling wrappers, tortillas and pizza crust belong here too.",
+      "Corn sits on the border.",
+      "Eaten as kernels, it counts as a vegetable.",
+      "Ground into cornmeal, it counts as a grain food."
+    ],
+    "blanks": {
+      "grain1": "Tuesday’s noodles",
+      "grain2": "Wednesday’s toast"
+    },
+    "fits": [
+      "They have written two different grain foods.",
+      "With only one, the first sentence is “{grain1} started as grain: the seeds of plants like rice, wheat and oats.”"
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "In a bean burrito, the part that started out in a field of grain is the ____.",
+      "answer": "tortilla",
+      "others": [
+        "beans",
+        "salsa"
+      ],
+      "hint": "Look for something made from rice, wheat or oats."
+    },
+    "own": {
+      "text": "In {meal}, the part that started out in a field of grain was the ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup",
+        "choice": "Beef",
+        "group": "a protein food"
+      },
+      "answer": "noodles",
+      "hint": "{choice} is {group}. Look for something made from rice, wheat or oats.",
+      "notes": [
+        "Never offer corn as a choice.",
+        "If glass noodles are the only grain food in the meal, ask “In {meal}, the grain food was the ____.” They aren’t made from grain."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "{grain1}",
+      "opens": "The entry it came from."
+    },
+    {
+      "word": "{grain2}",
+      "opens": "The entry it came from."
+    },
+    {
+      "word": "grain",
+      "opens": "The grain foods they have written."
+    }
+  ],
+  "margin": {
+    "text": "Rice, wheat or oats: which one turns up most in your diary?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Tap the wheat to shake out its grain."
+      },
+      {
+        "text": "Flour is ground grain. Noodles start here."
+      },
+      {
+        "text": "So does bread."
+      },
+      {
+        "text": "Tortillas and dumpling wrappers too."
+      },
+      {
+        "text": "Rice and oats grow their own grain. Rice, noodles, bread and oats are one family."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, whole grains",
+      "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/whole-grains-facts.html"
+    },
+    {
+      "name": "Health Canada, how foods are sorted for the Food Guide, 2019",
+      "url": "https://www.canada.ca/en/health-canada/services/publications/food-nutrition/2019-canada-food-guide-food-classification-system-foods-beverages-categories.html"
+    },
+    {
+      "name": "Canada’s Food Guide, whole grain foods",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/eat-variety/eat-whole-grains.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

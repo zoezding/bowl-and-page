@@ -1,0 +1,106 @@
+{
+  "id": "water",
+  "summary": "You eat it as well as drink it.",
+  "example": [
+    "Water carries nutrients around your body, keeps your temperature steady and helps carry waste out.",
+    "You lose some all day through sweat, breath and trips to the bathroom, so it needs topping up.",
+    "Drinks do most of that, and tea, coffee and milk count too.",
+    "Food helps as well.",
+    "Soup, cucumbers, oranges and even cooked rice bring water with them."
+  ],
+  "own": {
+    "text": [
+      "Water carries nutrients around your body, keeps your temperature steady and helps carry waste out.",
+      "You lose some all day through sweat, breath and trips to the bathroom, so it needs topping up.",
+      "Drinks do most of that, and {drink} counts too.",
+      "Food helps as well.",
+      "{food1} and {food2} both brought water with them."
+    ],
+    "blanks": {
+      "drink": "Wednesday’s coffee",
+      "food1": "Tuesday’s soup",
+      "food2": "Friday’s rice"
+    },
+    "fits": [
+      "They have written a drink, or a food with a lot of water. Alcohol doesn’t count."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Olive oil, cucumber, walnuts. The one that brings the most water is ____.",
+      "answer": "cucumber",
+      "others": [
+        "olive oil",
+        "walnuts"
+      ],
+      "hint": "Walnuts and olive oil hold very little water."
+    },
+    "own": {
+      "text": "In {meal}, the food that brought the most water was the ____.",
+      "blanks": {
+        "meal": "Saturday’s cucumber and walnut salad",
+        "choice": "Walnuts"
+      },
+      "answer": "cucumber",
+      "hint": "{choice} are mostly fat and hold very little water.",
+      "notes": [
+        "The other choices are only nuts and oils."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "Drinks",
+      "opens": "The drinks they have written."
+    },
+    {
+      "word": "Food helps",
+      "opens": "The foods with a lot of water they have written."
+    }
+  ],
+  "margin": {
+    "text": "Which of your meals had a soup or something juicy?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Drinks and food both bring water. Drag some in."
+      },
+      {
+        "when": "The tea",
+        "text": "Tea, coffee and milk count too."
+      },
+      {
+        "when": "The noodle soup",
+        "text": "Soup brings plenty."
+      },
+      {
+        "when": "The orange",
+        "text": "So do oranges and cucumbers."
+      },
+      {
+        "when": "The rice",
+        "text": "Even cooked rice holds water."
+      },
+      {
+        "text": "Water carries nutrients around your body and keeps your temperature steady. You eat it as well as drink it."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, water and other drinks",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/make-water-drink-choice.html"
+    },
+    {
+      "name": "UC Davis, water",
+      "url": "https://nutrition.ucdavis.edu/node/15456"
+    },
+    {
+      "name": "MedlinePlus, water",
+      "url": "https://medlineplus.gov/ency/article/002471.htm"
+    }
+  ],
+  "checked": "2026-12-24"
+}

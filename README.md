@@ -4,11 +4,15 @@ A food diary that teaches you nutrition. Write what you ate in one sentence, fin
 
 It is an early build, used by a few friends. It gives general knowledge, not medical advice.
 
+See what it will look like in [a walkthrough with pictures](design/walkthrough.md).
+
 ## What is where
 
 | Path | What it holds |
 | --- | --- |
-| `specs/` | What we are building and why. Start with [overview.md](specs/overview.md) |
+| `product/` | What Bowl & Page does, with every rule. Start with [overview.md](product/overview.md) |
+| `architecture/` | How it is built. Start with [architecture.md](architecture/architecture.md) |
+| `specs/` | What we build now, one feature at a time. Start with [roadmap.md](specs/roadmap.md) |
 | `openapi.yaml` | The one description of the HTTP API |
 | `server/` | Swift 6.4.4 server, built with Hummingbird 2 |
 | `web/` | React and TypeScript page, built with Vite |
@@ -20,7 +24,16 @@ It is an early build, used by a few friends. It gives general knowledge, not med
 
 ## Run it on your computer
 
-You need Swift 6.4.4 ([swiftly](https://www.swift.org/install/) installs it), Node 22.12 or later, and Docker. Run everything from the top folder.
+You need a Mac with macOS 15 or later, or Linux. Do this part once:
+
+| Install | How, on a Mac |
+| --- | --- |
+| Apple's command line tools | `xcode-select --install`. If you have Xcode, you have them |
+| Docker | `brew install --cask docker-desktop`, then open it and wait until it says it is running |
+| Node 22.12 or later | `brew install node` |
+| Swift 6.4.4 | Get [swiftly](https://www.swift.org/install/), run `swiftly init --skip-install`, open a new terminal, and run `swiftly install` in this folder. It reads the version from `.swift-version` |
+
+Then start the database and the server. Run everything from the top folder.
 
 ```sh
 cp .env.example .env
@@ -28,9 +41,9 @@ docker compose up -d --wait db
 swift run --package-path server App
 ```
 
-`curl -i http://127.0.0.1:8080/health` should answer `200`. The first build takes a few minutes.
+The first build takes about five minutes. Then `curl -i http://127.0.0.1:8080/health` in another terminal should answer `200`. A `503` means the server runs but can't reach the database.
 
-In a second terminal, start the page:
+To see the page, start it in a second terminal and open http://localhost:5173:
 
 ```sh
 npm --prefix web install
@@ -54,4 +67,4 @@ GitHub runs all of these on every pull request, then builds the image and checks
 
 ## How we work
 
-Specs come before code. See [specs/README.md](specs/README.md).
+Specs come before code. See [specs/README.md](specs/README.md). Everything you need to go on is in this repo: read `product/`, then `architecture/`, then the feature you want to work on.

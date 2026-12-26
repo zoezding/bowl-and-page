@@ -1,0 +1,108 @@
+{
+  "id": "needs-change",
+  "summary": "What you need can change.",
+  "example": [
+    "What a body needs isn’t fixed.",
+    "It changes with age, pregnancy, training and illness.",
+    "In pregnancy, the recommended amount of iron goes up by half.",
+    "After 50, some people absorb less vitamin B12 from food.",
+    "Long-distance runners may need more iron than their friends do.",
+    "So the same advice can fit your friend and not you.",
+    "When something big changes, ask a doctor or dietitian.",
+    "They can look at you.",
+    "This book can’t."
+  ],
+  "own": {
+    "text": [
+      "What a body needs isn’t fixed.",
+      "It changes with age, pregnancy, training and illness.",
+      "In pregnancy, the recommended amount of iron goes up by half.",
+      "After 50, some people absorb less vitamin B12 from food.",
+      "Long-distance runners may need more iron than their friends do.",
+      "You wrote that you’re {training}, so advice that fits a friend may not fit you just now.",
+      "So the same advice can fit your friend and not you.",
+      "When something big changes, ask a doctor or dietitian.",
+      "They can look at you.",
+      "This book can’t."
+    ],
+    "blanks": {
+      "training": "training for a race"
+    },
+    "fits": [
+      "Only sport and training.",
+      "Never put a pregnancy, an age or an illness in the blank, even when they wrote about it themselves."
+    ]
+  },
+  "exampleOnlyFor": [
+    "pregnancy",
+    "diabetes",
+    "kidney_disease"
+  ],
+  "question": {
+    "example": {
+      "text": "Two friends get the same advice about iron. One of them is pregnant. The advice may need to be ____.",
+      "answer": "different",
+      "others": [
+        "the same",
+        "ignored"
+      ],
+      "hint": "Pregnancy changes how much iron a body needs. So one answer won’t fit both."
+    }
+  },
+  "words": [
+    {
+      "word": "iron",
+      "opens": "The lesson Iron."
+    },
+    {
+      "word": "vitamin B12",
+      "opens": "The lesson Energy helpers."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Water the plant. Drag a drop to the pot."
+      },
+      {
+        "when": "The first time it grows",
+        "text": "One drop was enough. Now it’s bigger, try again."
+      },
+      {
+        "when": "Not enough water",
+        "text": "One isn’t enough this time."
+      },
+      {
+        "when": "The second time it grows",
+        "text": "What a body needs isn’t fixed."
+      },
+      {
+        "when": "The biggest pot, not enough water",
+        "text": "It needs more than it used to."
+      },
+      {
+        "text": "Age, pregnancy, training and illness all change it. A doctor or dietitian can look at you. This book can’t."
+      }
+    ],
+    "drawn": [
+      "It needs one",
+      "It needs two",
+      "It needs three"
+    ]
+  },
+  "sources": [
+    {
+      "name": "HealthLink BC, iron",
+      "url": "https://www.healthlinkbc.ca/healthlinkbc-files/iron-and-your-health"
+    },
+    {
+      "name": "Institute of Medicine, vitamin B12",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK114302/"
+    },
+    {
+      "name": "Alberta Health Services, iron",
+      "url": "https://www.albertahealthservices.ca/assets/info/nutrition/if-nfs-iron-and-your-health.pdf"
+    }
+  ],
+  "checked": "2026-12-24"
+}

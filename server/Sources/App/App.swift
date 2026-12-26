@@ -5,7 +5,6 @@ struct App {
     static func main() async throws {
         // The first source that has a value wins.
         let config = try await ConfigReader(providers: [
-            CommandLineArgumentsProvider(),
             EnvironmentVariablesProvider(),
             EnvironmentVariablesProvider(environmentFilePath: ".env", allowMissing: true),
         ])

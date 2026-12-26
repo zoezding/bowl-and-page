@@ -1,0 +1,97 @@
+{
+  "id": "glycemic-index",
+  "summary": "How fast one food raises blood glucose.",
+  "example": [
+    "The glycemic index, or GI, ranks foods with carbohydrate by how fast they raise blood glucose: low, medium or high.",
+    "Steel-cut oats are low and instant oats are high, though both are oats.",
+    "Smaller, softer pieces digest faster.",
+    "Cooking matters too, so pasta with some bite ranks lower than soft pasta.",
+    "GI describes one food eaten alone, and people differ.",
+    "It can’t tell you what a whole dinner did."
+  ],
+  "own": {
+    "text": [
+      "The glycemic index, or GI, ranks foods with carbohydrate by how fast they raise blood glucose: low, medium or high.",
+      "Steel-cut oats are low and instant oats are high, though both are oats.",
+      "Smaller, softer pieces digest faster.",
+      "Cooking matters too, so pasta with some bite ranks lower than soft pasta.",
+      "GI describes one food eaten alone, and people differ.",
+      "It can’t tell you what {meal} did, because you ate the {starch} with {others}."
+    ],
+    "blanks": {
+      "meal": "Tuesday’s beef noodle soup",
+      "starch": "noodles",
+      "others": "beef, egg and bok choy"
+    },
+    "fits": [
+      "The meal has a food with a lot of starch and at least two other foods.",
+      "Never call one of their foods low, medium or high. Only the oats and the pasta in the text are."
+    ]
+  },
+  "exampleOnlyFor": [
+    "diabetes",
+    "blood_sugar_medicine"
+  ],
+  "question": {
+    "example": {
+      "text": "Steel-cut oats or instant oats: the one with the lower GI is ____.",
+      "answer": "steel-cut oats",
+      "others": [
+        "instant oats"
+      ],
+      "hint": "Both are oats. One is cut into bigger pieces, so it takes longer to digest."
+    },
+    "own": {
+      "text": "GI can’t describe {meal} as a whole, because it measures foods eaten ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup"
+      },
+      "answer": "alone",
+      "others": [
+        "cold",
+        "at night"
+      ],
+      "hint": "{meal} had several foods in it. GI looks at just one."
+    }
+  },
+  "words": [
+    {
+      "word": "oats",
+      "opens": "A picture of three kinds of oats, from coarse to fine."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Drag across the oats to cut them smaller."
+      },
+      {
+        "text": "Smaller, softer pieces digest faster."
+      },
+      {
+        "text": "Instant oats raise it faster than steel-cut. GI describes one food eaten alone, not a whole dinner."
+      }
+    ],
+    "drawn": [
+      "blood glucose",
+      "time",
+      "Steel-cut oats",
+      "Instant oats"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Diabetes Canada, glycemic index",
+      "url": "https://www.diabetes.ca/resources/tools-resources/the-glycemic-index-%28gi%29"
+    },
+    {
+      "name": "MedlinePlus, glycemic index",
+      "url": "https://medlineplus.gov/ency/patientinstructions/000941.htm"
+    },
+    {
+      "name": "Diabetes Canada, glycemic index food guide",
+      "url": "https://www.diabetes.ca/DiabetesCanadaWebsite/media/Managing-My-Diabetes/Tools%20and%20Resources/glycemic-index-food-guide.pdf?ext=.pdf"
+    }
+  ],
+  "checked": "2026-12-24"
+}

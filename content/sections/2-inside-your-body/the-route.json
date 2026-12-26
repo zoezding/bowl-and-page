@@ -1,0 +1,105 @@
+{
+  "id": "the-route",
+  "summary": "Where a meal goes, and how long it takes.",
+  "example": [
+    "Your mouth starts the work, and your stomach churns the meal into a thick liquid.",
+    "That takes a few hours, longer with plenty of fat or protein.",
+    "Then comes the small intestine, a tube several times your height.",
+    "Most nutrients cross into your body there.",
+    "Sugars and amino acids go to the liver first.",
+    "What’s left, mainly water and fibre, spends most of a day in the large intestine."
+  ],
+  "own": {
+    "text": [
+      "Your mouth starts the work, and your stomach churns the meal into a thick liquid.",
+      "That takes a few hours, longer with plenty of fat or protein, like {slow}.",
+      "Then comes the small intestine, a tube several times your height.",
+      "Most nutrients cross into your body there.",
+      "Sugars and amino acids go to the liver first.",
+      "What’s left, mainly water and the fibre from the {fibre}, spends most of a day in the large intestine."
+    ],
+    "blanks": {
+      "slow": "Tuesday’s beef and egg",
+      "fibre": "bok choy"
+    },
+    "fits": [
+      "Any meal.",
+      "Without a food with fibre, the last sentence comes from the example."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Most nutrients enter your body from the ____.",
+      "answer": "small intestine",
+      "others": [
+        "stomach",
+        "large intestine"
+      ],
+      "hint": "The stomach mixes. Most of the crossing happens at the next stop."
+    },
+    "own": {
+      "text": "In {meal}, one food with fibre that travels on to the large intestine was the ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup",
+        "choice": "Beef"
+      },
+      "answer": "bok choy",
+      "hint": "Fibre comes from plants. {choice} doesn’t bring any.",
+      "notes": [
+        "A food with some fibre is right too. The other choices have none at all."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "mouth",
+      "opens": "That stop in the picture at the start of the chapter."
+    },
+    {
+      "word": "stomach",
+      "opens": "That stop in the picture at the start of the chapter."
+    },
+    {
+      "word": "small intestine",
+      "opens": "That stop in the picture at the start of the chapter."
+    },
+    {
+      "word": "large intestine",
+      "opens": "That stop in the picture at the start of the chapter."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Take the bite by the hand and follow it down."
+      },
+      {
+        "text": "Your mouth starts the work."
+      },
+      {
+        "text": "Your stomach churns the meal for a few hours, longer with plenty of fat or protein."
+      },
+      {
+        "text": "In the small intestine, most nutrients cross into your body."
+      },
+      {
+        "text": "What’s left, mainly water and fibre, spends most of a day in the large intestine."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "NIDDK, how the digestive system works",
+      "url": "https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works"
+    },
+    {
+      "name": "Human Nutrition, the digestive system",
+      "url": "https://pressbooks.oer.hawaii.edu/humannutrition2e22/chapter/2-the-digestive-system/"
+    },
+    {
+      "name": "Cal State textbook, digestion and absorption",
+      "url": "https://pressbooks.calstate.edu/nutritionandfitness/chapter/digestion/"
+    }
+  ],
+  "checked": "2026-12-24"
+}
