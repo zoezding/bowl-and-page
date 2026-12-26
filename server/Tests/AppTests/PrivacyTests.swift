@@ -21,7 +21,6 @@ struct PrivacyTests {
         let log = Log()
         let app = Application(
             router: try buildRouter(handlers: .forTests(firstBadge: true)),
-            configuration: .init(address: .hostname("127.0.0.1", port: 0)),
             logger: log.logger
         )
         try await app.test(.live) { client in
@@ -71,11 +70,7 @@ struct PrivacyTests {
         let log = Log()
         let router = Router()
         try Handlers.forTests(firstBadge: true).registerHandlers(on: router, middlewares: middlewares)
-        let app = Application(
-            router: router,
-            configuration: .init(address: .hostname("127.0.0.1", port: 0)),
-            logger: log.logger
-        )
+        let app = Application(router: router, logger: log.logger)
         let body = ByteBuffer(string: #"{"words": "\#(sentence)", "found": []}"#)
         let (status, answer) = try await app.test(.live) { client in
             try await client.execute(uri: "/api/entries", method: .post, body: body) { response in

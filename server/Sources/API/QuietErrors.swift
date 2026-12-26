@@ -1,6 +1,6 @@
 import HTTPTypes
 import Logging
-import OpenAPIRuntime
+package import OpenAPIRuntime
 
 /// Answers with the status of an error, and keeps the error itself to itself.
 ///
