@@ -77,7 +77,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 ### An empty site, live
 
-- [ ] **0.4 One description of the API.** Generate the Swift types and routes from `openapi.yaml`, as TypeScript already does, for every address in it. Add `GET /api/session`, which answers `stranger` for now. Each of the other addresses comes with the task that builds it.
+- [x] **0.4 One description of the API.** Generate the Swift types and routes from `openapi.yaml`, as TypeScript already does, for every address in it. Add `GET /api/session`, which answers `stranger` for now. Each of the other addresses comes with the task that builds it.
   - Done when: changing one field name in the YAML stops both sides from compiling.
 - [ ] **0.5 The page's frame.** React Router and TanStack Query, with empty pages for Home, Sign in, Today, Settings and the two privacy pages. Our own copy of the font, and the colours in `design/palette.css`. The server sends the built page, answers unknown addresses with `index.html` and unknown `/api` addresses with `404`, and adds the [security headers](deployment.md#what-the-browser-may-do).
   - Done when: `localhost:8080` shows Home, and reloading `/settings` still works.

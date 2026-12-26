@@ -46,7 +46,8 @@ extension Book {
 // MARK: - From the book to the API
 
 // Every field is named here, even where both sides look the same. That way a field that
-// changes its name in `openapi.yaml` stops the server from compiling.
+// changes its name in `openapi.yaml` stops the server from compiling. A new one that can
+// be missing doesn't, so remember to fill it in here.
 
 extension Components.Schemas.Chapter {
     init(_ chapter: BookChapter, in book: Book) {
@@ -75,6 +76,7 @@ extension Components.Schemas.Section {
             text: lesson.example,
             mats: (lesson.mats ?? []).map { .init($0) },
             crowd: lesson.crowd?.map { .init(count: $0.count, word: $0.word, says: $0.says) },
+            tryIt: lesson.tryIt.map { .init(text: $0.text, how: $0.how, right: $0.right) },
             rubOff: lesson.rubOff,
             words: (lesson.words ?? []).filter(\.opensSomething).map { .init($0) },
             question: question.text,
@@ -91,7 +93,9 @@ extension Components.Schemas.Mat {
             name: mat.name,
             share: mat.share,
             beside: mat.beside,
-            holds: mat.holds.map { .init(word: $0.word, picture: $0.picture, says: $0.says) }
+            holds: mat.holds.map {
+                .init(word: $0.word, picture: $0.picture, says: $0.says, practice: $0.practice)
+            }
         )
     }
 }
