@@ -1694,7 +1694,8 @@
   .inBowl {
     --tall: calc(104 * var(--u));
     min-height: calc(var(--tall) + 22px);
-    padding: 0 120px;
+    /* Beside the title, not on it */
+    padding: 0 40px 0 27%;
   }
 
   .crowd {
