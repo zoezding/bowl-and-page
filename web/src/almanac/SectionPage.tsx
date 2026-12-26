@@ -174,7 +174,7 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
             {step === "right" ? (
               <div className={styles.then} data-late="true">
                 <p>
-                  <strong>Coloured in.</strong> It stays in this browser.
+                  <strong>Coloured in.</strong> It stays in this browser. Sign-ups open later.
                 </p>
                 {onward}
                 <button type="button" className={styles.quiet} onClick={() => setStep("read")}>

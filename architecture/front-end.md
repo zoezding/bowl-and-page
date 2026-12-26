@@ -7,10 +7,10 @@ The boards in [`design/canvas/`](../design/canvas/README.md) were already writte
 ## How we write it
 
 - **Types are written once.** The API is described in `openapi.yaml`. [Swift types](https://github.com/apple/swift-openapi-generator) and [TypeScript types](https://www.npmjs.com/package/openapi-typescript) both come from it, so a change on one side only doesn't compile. TypeScript stays on 5.9, because the tool that makes the types fails with 7. We tried.
-- **As few libraries as possible.** React Router for pages, TanStack Query for data, CSS Modules for styles. No ready-made UI library: we write the look ourselves. [No animation library](decisions.md#what-we-build-with) either.
+- **As few libraries as possible.** React Router for pages, TanStack Query for data that can change, CSS Modules for styles. No ready-made UI library: we write the look ourselves. [No animation library](decisions.md#what-we-build-with) either.
 - **One set of colours,** as CSS variables in [`design/palette.css`](../design/palette.css). A colour changes in one place.
 - **We serve the font ourselves.** The design boards load Literata from Google. The site doesn't, so Google doesn't learn who visits.
-- **The book is the same for everyone.** A page of it only asks the server for three small things: whether its badge is coloured in, the line for its margin, and their note. Everything else can come from the browser's cache.
+- **The book is the same for everyone.** A page of it only asks the server for three small things: whether its badge is coloured in, the line for its margin, and their note. Everything else never changes while someone reads, so each page is asked for once, without TanStack Query.
 - **A word you can tap is a real button.** It works with a keyboard and a screen reader. When the right answer or another choice isn't among their own words, there are three buttons instead.
 - **On a phone, the question comes right under the sentence.** The right-hand page moves below the left one there, and a question on it would be out of sight.
 - **No words get lost.** What is in the box is kept in the browser's `sessionStorage`, and is still there after going to Google and back.
