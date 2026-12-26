@@ -1,9 +1,6 @@
-// A placeholder. Routes, fonts and colours arrive in task 0.5.
+import { Today } from "./today/Today";
+
+// Routes arrive in task 0.5. Until then there is one page.
 export function App() {
-  return (
-    <main>
-      <h1>Bowl &amp; Page</h1>
-      <p>Your meals have something to teach you.</p>
-    </main>
-  );
+  return <Today />;
 }

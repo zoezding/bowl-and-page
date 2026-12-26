@@ -1,0 +1,551 @@
+/* After design/screens/today/, in a simpler form. */
+
+.desk {
+  position: relative;
+  max-width: 1280px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0 40px 40px;
+  overflow: hidden;
+}
+
+.site {
+  padding: 22px 2px;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Two pages that fold in the middle */
+.book {
+  --wall: 330px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  min-height: 710px;
+  filter: drop-shadow(0 1px 0 var(--rule)) drop-shadow(0 -1px 0 var(--rule))
+    drop-shadow(1px 0 0 var(--rule)) drop-shadow(-1px 0 0 var(--rule));
+}
+
+.left,
+.right {
+  position: relative;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--fold-1) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fold-1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  padding: 30px 40px 34px 38px;
+  clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
+}
+
+.right {
+  margin-left: -1px;
+  clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 calc(100% - 14px));
+}
+
+.left::after,
+.right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.left::after {
+  background: linear-gradient(90deg, transparent 88%, rgb(38 36 33 / 0.07));
+}
+
+.right::after {
+  background: linear-gradient(90deg, rgb(38 36 33 / 0.1), transparent 16%);
+}
+
+/* Left: the day */
+.day {
+  font-size: 48px;
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  line-height: 1.15;
+}
+
+.date {
+  color: var(--text-muted);
+}
+
+.entries {
+  margin-top: 44px;
+  font-size: 38px;
+  letter-spacing: -0.012em;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  margin-right: 0.35em;
+  color: var(--text-muted);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: 0.9em;
+}
+
+.appears {
+  animation: appear 0.24s ease-out backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.learned {
+  margin: 0 -0.06em;
+  padding: 0 0.06em;
+  background: repeating-linear-gradient(118deg, var(--butter) 0 2px, var(--butter-light) 2px 4px) 0
+    60% / 100% 74% no-repeat;
+  color: inherit;
+}
+
+.sticker {
+  position: relative;
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0 0.1em 0 0.25em;
+  padding: 0;
+  border: 0;
+  background: none;
+  vertical-align: -0.32em;
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.sticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.3) rotate(-30deg);
+  }
+}
+
+.form {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 40px;
+}
+
+.box {
+  flex: 1;
+  min-width: 0;
+  max-height: 200px;
+  padding: 6px 0 8px;
+  border: 0;
+  border-bottom: 2px solid var(--text);
+  border-radius: 0;
+  background: none;
+  font-size: 27px;
+  line-height: 1.35;
+  resize: none;
+  field-sizing: content;
+}
+
+.box::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+
+.box:focus-visible {
+  outline: none;
+  border-bottom-color: var(--wine);
+  box-shadow: 0 2px 0 var(--wine);
+}
+
+.write {
+  flex: none;
+  height: 52px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--ink-wash);
+  color: var(--paper);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.write:hover {
+  background: var(--text);
+}
+
+.note {
+  min-height: 27px;
+  margin: 14px 0 28px;
+  color: var(--wine);
+  font-weight: 500;
+}
+
+.small {
+  max-width: 34em;
+  margin-top: auto;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* Right: the badge */
+.wall {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: var(--wall);
+  background: linear-gradient(var(--fold-1), var(--fold-2) 60%, var(--fold-3));
+}
+
+.spot {
+  position: relative;
+  width: 224px;
+  height: 224px;
+  margin-bottom: -4px;
+}
+
+.spot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The first path of every badge is its white base. This cuts it out like a sticker. */
+.spot > svg > path:first-child {
+  stroke: #fdfcf9;
+  stroke-width: 4;
+}
+
+.ring {
+  position: absolute;
+  inset: 18px;
+  border: 2px dashed var(--text-dim);
+  border-radius: 50%;
+}
+
+.shadow {
+  position: absolute;
+  right: -4%;
+  bottom: 0;
+  left: 10%;
+  height: 20px;
+  border-radius: 50%;
+  background: rgb(38 36 33 / 0.3);
+  filter: blur(6px);
+}
+
+.bird {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+.spot > .rays {
+  inset: -16%;
+  width: 132%;
+  height: 132%;
+  stroke: var(--wine);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  animation: shine 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes shine {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+.spot > .stamp {
+  inset: auto 0 6px auto;
+  width: 76px;
+  height: 76px;
+  transform: rotate(-14deg);
+  animation: stamp 0.34s cubic-bezier(0.5, 0, 0.8, 0.6);
+}
+
+.stamp circle {
+  fill: var(--paper);
+  stroke: var(--wine);
+  stroke-width: 2.4;
+}
+
+.stamp text {
+  fill: var(--wine);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+}
+
+.stamp .stampDay {
+  font-size: 27px;
+  letter-spacing: 0;
+}
+
+@keyframes stamp {
+  from {
+    transform: rotate(-30deg) scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* The page turns to butter after a right answer. It starts while the pencil still draws. */
+.butter {
+  position: absolute;
+  inset: var(--wall) 0 0;
+  background: var(--butter);
+  clip-path: circle(0% at 50% 0%);
+}
+
+.butter[data-on="true"] {
+  clip-path: circle(150% at 50% 0%);
+}
+
+.butter[data-slowly="true"] {
+  transition: clip-path 0.8s cubic-bezier(0.2, 0.75, 0.3, 1) 1.5s;
+}
+
+.words {
+  position: relative;
+  padding: 24px 38px 44px;
+}
+
+.words > * {
+  animation: rise 0.35s ease-out backwards;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+.words h2 {
+  font-size: 35px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+  outline: none;
+}
+
+.question {
+  margin-top: 16px;
+  font-size: 22px;
+  line-height: 1.6;
+}
+
+.gap {
+  display: inline-block;
+  width: 88px;
+  border-bottom: 2px solid currentColor;
+}
+
+.choices {
+  margin-top: 4px;
+  font-size: 22px;
+}
+
+.choices button {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  text-decoration: underline dotted var(--wine) 3px;
+  text-underline-offset: 6px;
+}
+
+.choices button:hover {
+  background: var(--butter-light);
+}
+
+.choices s {
+  color: var(--text-muted);
+  text-decoration: line-through var(--wine) 3px;
+}
+
+.hint {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.lesson {
+  margin-top: 8px;
+  font-size: 18.5px;
+}
+
+.sources {
+  margin-top: 14px;
+  color: var(--text-muted-on-butter);
+  font-size: 15px;
+}
+
+.afterButter {
+  animation: appear 0.4s ease-out 1.9s backwards;
+}
+
+/* An emergency lays the page flat */
+.flat {
+  padding: 48px 38px;
+}
+
+.emergency {
+  color: var(--wine);
+  font-size: 50px;
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  line-height: 1.2;
+}
+
+.emergency a {
+  text-decoration-thickness: 3px;
+}
+
+/* A still picture of window light, over everything */
+.light {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background: url("../../../design/canvas/pictures/window-light-web.webp") center / cover;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+@media (max-width: 860px) {
+  .desk {
+    padding: 0 16px 24px;
+  }
+
+  .site {
+    padding: 14px 2px;
+    font-size: 21px;
+  }
+
+  .book {
+    --wall: 218px;
+    display: block;
+    min-height: 0;
+  }
+
+  .left {
+    padding: 22px 20px 26px;
+    clip-path: polygon(0 0, 100% 6px, 100% calc(100% - 6px), 0 100%);
+  }
+
+  .right {
+    margin: -7px 0 0;
+    min-height: 430px;
+    clip-path: polygon(0 6px, 100% 0, 100% 100%, 0 calc(100% - 6px));
+  }
+
+  .left::after,
+  .right::after {
+    content: none;
+  }
+
+  .day {
+    font-size: 34px;
+  }
+
+  .date {
+    font-size: 15.5px;
+  }
+
+  .entries {
+    margin-top: 20px;
+    font-size: 26px;
+  }
+
+  .time {
+    font-size: 14px;
+  }
+
+  .form {
+    margin-top: 22px;
+    gap: 12px;
+  }
+
+  .box {
+    font-size: 21px;
+  }
+
+  .write {
+    height: 48px;
+    font-size: 18px;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .note {
+    margin: 8px 0 10px;
+  }
+
+  .small {
+    font-size: 13.5px;
+  }
+
+  .spot {
+    width: 176px;
+    height: 176px;
+  }
+
+  .spot > .stamp {
+    width: 64px;
+    height: 64px;
+  }
+
+  .words {
+    padding: 18px 20px 34px;
+  }
+
+  .words h2 {
+    font-size: 28px;
+  }
+
+  .question,
+  .choices {
+    font-size: 20px;
+  }
+
+  .lesson {
+    font-size: 17px;
+  }
+
+  .flat {
+    padding: 34px 20px;
+  }
+
+  .emergency {
+    font-size: 38px;
+  }
+}
+
+/* Straight to the end of every movement */
+@media (prefers-reduced-motion: reduce) {
+  .desk *,
+  .desk *::before,
+  .desk *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
