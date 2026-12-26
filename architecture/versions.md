@@ -25,7 +25,22 @@ What we looked up on 24 December 2026. `server/Package.resolved` and `web/packag
 
 The server's libraries compile together, on Linux and on a Mac. For the page we built a small example: it builds, and a misspelled field stops it from compiling.
 
-Calls to other services, such as Claude, Google and Telegram, go through [AsyncHTTPClient](https://github.com/swift-server/async-http-client).
+## Why we need each library
+
+A new one gets a line here in the pull request that adds it.
+
+| Library | Why |
+| --- | --- |
+| Hummingbird, with hummingbird-postgres and postgres-nio | The server itself, and talking to PostgreSQL |
+| [postgres-migrations](https://github.com/hummingbird-project/postgres-migrations) | Changes the tables when the server starts, and remembers what it did |
+| swift-openapi-generator, with its runtime and swift-openapi-hummingbird | Swift types and routes from `openapi.yaml` |
+| jwt-kit | Checks that a sign-in really comes from Google |
+| [AsyncHTTPClient](https://github.com/swift-server/async-http-client) | Calls Claude, Google and Telegram |
+| swift-opa | Runs the badge rules |
+| React Router and TanStack Query | Pages with their own address, and keeping what they show up to date |
+| openapi-typescript | TypeScript types from `openapi.yaml` |
+| `@fontsource-variable/literata` | Our own copy of the font, so Google doesn't learn who visits |
+| Playwright, for tests only | Walks the whole way in a real browser |
 
 ## Held back on purpose
 

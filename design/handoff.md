@@ -31,7 +31,7 @@ The colours and what they mean are in the [design guide](README.md#colours), and
 - **Light and shadows follow the visitor's own time.** The boards are fixed at noon and at night.
 - **Without an invite,** tapping a food puts one small fact on the plate.
 - **Words that have nothing to do with food:** the big words on the plate become "Not saved.", with "It is food. Save it anyway" below.
-- **An emergency:** the slip with the two ticks doesn't come. The foods fade, and the plate only has the line that asks them to call for help.
+- **An emergency:** the slip with the two ticks doesn't come. The foods fade, and the plate only has the line that asks them to call for help, with a way back to their words.
 - **Both privacy pages are linked here.** Google [asks for it](https://support.google.com/cloud/answer/13464321) when it reviews the sign-in.
 - **The two chat screens** under `invite/` only show how a link looks in a chat. Don't build them. The preview picture is 1200 × 630.
 - **Write the page as one component** for a phone and a computer. The boards have a copy for each.
@@ -79,6 +79,7 @@ Someone without an invite reads "Sign-ups open later" instead.
 
 - They are a row of folds under the book, one for each day. On a phone they run down the end of the page.
 - Tap one, and the paper turns to that day, with its sentences, foods and badges. The fold of the day you are on is wine. "Back to today" comes back.
+- The three latest earlier days with entries are there at once. Right after signing in, the day with the newest entry is open.
 - Folds aren't pulled by hand. An early version did that.
 
 ## Food Almanac

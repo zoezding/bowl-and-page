@@ -1,17 +1,20 @@
 # Working in this repo
 
-Read `product/overview.md`, `architecture/architecture.md` and `specs/constitution.md` before you change anything. Before you write code for a feature, read its spec, and the product and architecture pages that `specs/roadmap.md` lists for it.
+Read `product/overview.md`, `architecture/architecture.md` and `architecture/rules.md` before you change anything. Before you write code, find the task in `architecture/build-order.md` and read the pages it lists for that step.
 
 ## Language
 
-Specs, code, comments, commit messages, branch names and pull requests are in English, even when the conversation is not.
+Docs, code, comments, commit messages, branch names and pull requests are in English, even when the conversation is not.
 
 ## Workflow
 
-- Specs come before code. `specs/README.md` describes the steps. If the task has no spec, write one first and stop for review.
-- Do one task from `tasks.md` at a time, on its own branch. Tick it in the same pull request, once its "Done when" holds.
-- If the code has to differ from the spec, change the spec in the same pull request and say why. If that changes what people can do or how the whole thing works, change `product/` or `architecture/` too.
-- Never invent product behaviour. If a spec leaves something open, add it to "Open questions" and ask.
+- The spec of a piece of work is the description of its pull request: half a page, from the template. Don't add spec, plan or task files to the repo. There is no `specs/` folder.
+- For anything bigger than a small fix, open a draft pull request with only the description first, on an empty commit. Write the code after Zoe says yes.
+- A rule that holds after the merge goes into `product/`, `architecture/`, `design/` or `content/`, in the same pull request.
+- Do one task from `architecture/build-order.md` at a time, on its own branch, such as `0.4-api`. Tick it in the same pull request, once its "Done when" holds. When a step has no tasks yet, write its list there first and stop for review.
+- If the code has to differ from a page, change the page in the same pull request and say why.
+- Never invent product behaviour. If `product/` leaves something open, ask, or add it to "Still open" in `product/before-v1.md`.
+- Commit messages start with a verb, such as `Add invite links`. Say why in the body when it isn't obvious.
 
 ## Where things go
 
@@ -19,14 +22,12 @@ Specs, code, comments, commit messages, branch names and pull requests are in En
 | --- | --- |
 | What the whole product does, with every rule | `product/` |
 | How the whole thing is built, and why | `architecture/` |
-| What one feature adds | `specs/NNN-name/spec.md` |
-| How the work on one feature is done | `specs/NNN-name/plan.md` |
-| The order of the features, and where each one stands | `specs/roadmap.md` |
+| What we build next, and when it is done | `architecture/build-order.md` |
 | Words, lessons and foods the site shows | `content/` |
 | Which knowledge badge comes next | `policy/` |
 | How a page looks, once settled | `design/screens/`, and `design/handoff.md` for what a picture can't show |
 
-If they disagree, `product/` decides what happens, `architecture/` how it is built, `content/` the words, `design/palette.css` the colours, and the pictures the layout. If a feature's spec and `product/` disagree, ask Zoe which one is right.
+If they disagree, `product/` decides what happens, `architecture/` how it is built, `content/` the words, `design/palette.css` the colours, and the pictures the layout. If two pages disagree and you can't tell which is right, ask Zoe.
 
 ## Commands
 
@@ -36,6 +37,8 @@ Run these from the top folder.
 | --- | --- |
 | Start the database | `docker compose up -d --wait db` |
 | Start the server | `swift run --package-path server App` |
+| Test the badge rules | `opa test policy` |
+| Compile the badge rules | `policy/build.sh` |
 | Test the server | `swift test --package-path server` |
 | Start the page | `npm --prefix web run dev` |
 | Check and build the page | `npm --prefix web run build` |
@@ -44,6 +47,7 @@ Run these from the top folder.
 
 - Do not log what a user wrote, or put it in an error message or an alert.
 - Every query on user data names the user it belongs to.
+- `swift test` reads the compiled badge rules. Run `policy/build.sh` again after changing one, or it tests the old rule.
 - `web/src/api/schema.d.ts` is generated from `openapi.yaml`. Change the YAML, not the types.
 - TypeScript stays on 5.9: `openapi-typescript` 7.13 fails with TypeScript 7.
 - Pass a calendar day to PostgreSQL as text such as `2026-12-24`, never as a Swift `Date`, which can shift it by a day.

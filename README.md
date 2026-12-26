@@ -11,8 +11,7 @@ See what it will look like in [a walkthrough with pictures](design/walkthrough.m
 | Path | What it holds |
 | --- | --- |
 | `product/` | What Bowl & Page does, with every rule. Start with [overview.md](product/overview.md) |
-| `architecture/` | How it is built. Start with [architecture.md](architecture/architecture.md) |
-| `specs/` | What we build now, one feature at a time. Start with [roadmap.md](specs/roadmap.md) |
+| `architecture/` | How it is built. Start with [architecture.md](architecture/architecture.md). What comes next is in [build-order.md](architecture/build-order.md) |
 | `openapi.yaml` | The one description of the HTTP API |
 | `server/` | Swift 6.4.4 server, built with Hummingbird 2 |
 | `web/` | React and TypeScript page, built with Vite |
@@ -55,13 +54,19 @@ To find a first badge, open http://localhost:5173/first-badge and write “Beef 
 
 ## Check your work
 
+The badge rules need [OPA](https://www.openpolicyagent.org/docs/#1-download-opa), which `brew install opa` installs. GitHub uses version 1.23.0.
+
 ```sh
+opa test policy
+policy/build.sh
 swift test --package-path server
 npm --prefix web run build
 ```
 
-GitHub runs both on every pull request, then builds the image and checks `/health` against a real database.
+`policy/build.sh` compiles the badge rules for the Swift tests, so run it again whenever a rule changes.
+
+GitHub runs all of these on every pull request, then builds the image and checks `/health` against a real database.
 
 ## How we work
 
-Specs come before code. See [specs/README.md](specs/README.md). Everything you need to go on is in this repo: read `product/`, then `architecture/`, then the feature you want to work on.
+Pick the next task from the [build order](architecture/build-order.md). The description of its pull request is the spec. Everything you need for it is in this repo: `product/` says what people can do, `architecture/` how to build it, and `design/` how it looks. If something changes, change those pages in the same pull request.

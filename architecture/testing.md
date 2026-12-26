@@ -5,7 +5,11 @@
 | Badge engine | No AI and no database. One row, one test, such as the table of [21 bowls of beef noodle soup](../product/badge-rules.md#what-if-someone-always-eats-beef-noodle-soup). `opa test` checks the rules, and Swift runs the same table again | Every push |
 | Content files | [These checks](content-files.md#checks) | Every push |
 | Reading entries | With the real AI: 75 sentences from the six chapters, 28 for the unexpected cases, the 50 from step 1, and the 60 about safety | When the prompt or the model changes |
-| Trial and signing in | Every row of [When something goes wrong](../product/home-and-sign-in.md#from-trial-to-sign-in), and that two accounts can't see each other's things. Google is a stand-in | Every push |
+| Trial and signing in | Swift tests against a real PostgreSQL. A stand-in for Google signs its own answers, so our checks really run | Every push |
+| Nobody sees anyone else's things | One test signs in as B and tries every address on everything A has. A new address without a line there fails it | Every push |
+| Nothing private in logs and alerts | A test writes an odd sentence, makes errors happen, and looks for the sentence and the invite code in them | Every push |
+| Emergencies | The examples in `emergency.json`, read by the Swift tests and by the tests of the page | Every push |
+| [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong) | Every row by hand, on a real phone and a computer | Before the first invite |
 | The whole way | Playwright goes from an invite link to a right answer, on a phone and on a computer | Every pull request, from task 0.14 on |
 
 - GitHub Actions runs `swift test`, `opa test`, and checks and builds the page. Task 0.6 protects `main`, so that all of them have to pass before a merge.
