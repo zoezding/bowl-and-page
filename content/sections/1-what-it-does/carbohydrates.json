@@ -7,7 +7,7 @@
     "Starch is long chains of sugar, packed into rice, bread, noodles, potatoes and beans.",
     "Sugars are the small ones, in fruit, milk, honey and sweets.",
     "Your body breaks most of both down into glucose, a sugar your cells run on.",
-    "A third kind, fibre, doesn’t break down like that, so it gets its own page."
+    "A third kind, fibre, doesn’t break down like that, so it gets its own note."
   ],
   "own": {
     "text": [
@@ -16,7 +16,7 @@
       "Starch is long chains of sugar, packed into {starch1} and {starch2}, and into {starches} too.",
       "Sugars are the small ones, in {sweet}, {sweets}.",
       "Your body breaks most of both down into glucose, a sugar your cells run on.",
-      "A third kind, fibre, doesn’t break down like that, so it gets its own page."
+      "A third kind, fibre, doesn’t break down like that, so it gets its own note."
     ],
     "blanks": {
       "starch1": "Tuesday’s noodles",

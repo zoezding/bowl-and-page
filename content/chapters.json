@@ -42,7 +42,7 @@
         "Food carries nutrients: the things your body uses to get energy, build, repair and keep things moving.",
         "Most foods carry several at once.",
         "In rice with egg and spinach, the rice brings mainly carbohydrate, the egg brings protein and fat, and the spinach brings fibre and plenty of water.",
-        "The next eight pages go through these nutrients in turn."
+        "The next eight notes go through these nutrients in turn."
       ],
       "own": {
         "text": [
@@ -51,7 +51,7 @@
           "Food carries nutrients: the things your body uses to get energy, build, repair and keep things moving.",
           "Most foods carry several at once.",
           "In {meal}, the {grain} bring mainly carbohydrate, the {protein} bring protein and fat, and the {vegetable} brings fibre and plenty of water.",
-          "The next eight pages go through these nutrients in turn."
+          "The next eight notes go through these nutrients in turn."
         ],
         "blanks": {
           "meal": "your Tuesday beef noodle soup",

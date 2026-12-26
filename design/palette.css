@@ -1,5 +1,5 @@
 /*
-  The colours of the site: wine and butter, with an ink-wash cover.
+  The colours of the site: wine and butter, on light paper.
 
   The page is neutral. Only butter and wine carry colour, and each has one meaning:
   butter says you learned something, wine asks you to look. Every other colour
@@ -16,8 +16,11 @@
   --rule: #ccc8bd;           /* --rule   dividers and the edges of folds */
   --calm: #e8e6e0;           /* --calm   the page of a finished lesson in the Food Almanac */
 
-  /* Ink wash: the cover and main buttons, never body text */
-  --ink-wash: #46423e;       /* --cover, --btn */
+  /* Cover: laid under cover-paper.webp, with --text on it */
+  --cover: #f3f0e9;          /* --cover  the covers of the diary and the Food Almanac, and the cover's fold */
+
+  /* Ink wash: main buttons only, with --paper on it */
+  --ink-wash: #46423e;       /* --btn */
 
   /* Butter: you learned something */
   --butter: #e3cb86;         /* --flood, --tn-h1  the whole page after a right answer, pencil strokes */
@@ -30,18 +33,15 @@
   /* Wine: look here */
   --wine: #6e2b34;           /* --ask, --tn-tab  questions, the date stamp, the current tab, errors */
 
-  /* The eight folds, first to last. Folds 1 to 5 take --text, 6 to 8 take --paper */
-  --fold-1: #f0eee9;         /* --r0 */
-  --fold-2: #e8e6e0;         /* --r1 */
-  --fold-3: #d6d2c8;         /* --r2 */
-  --fold-4: #bdb8ac;         /* --r3 */
-  --fold-5: #e3cb86;         /* --r4 */
-  --fold-6: #6b675f;         /* --r5 */
-  --fold-7: #6e2b34;         /* --r6 */
-  --fold-8: #46423e;         /* --r7 */
-
-  /* Past days, nearest to today first. All take --text */
-  --past-1: #d6d2c8;         /* --t0 */
-  --past-2: #e3cb86;         /* --t1 */
-  --past-3: #bdb8ac;         /* --t2 */
+  /*
+    The folds of the Food Almanac, after its cover. Folds 1 to 5 take --text, 6 and 7 take --paper.
+    Past days use folds 2, 3 and 4, oldest first. The day you are on takes --wine.
+  */
+  --fold-1: #f0eee9;         /* --r0     What's on the plate */
+  --fold-2: #e8e6e0;         /* --r1     What it does */
+  --fold-3: #d6d2c8;         /* --r2     Inside your body */
+  --fold-4: #bdb8ac;         /* --r3     What you can't see */
+  --fold-5: #e3cb86;         /* --r4     Shop and cook */
+  --fold-6: #6b675f;         /* --r5     Weigh the evidence */
+  --fold-7: #6e2b34;         /* --r6     Foods, A to Z */
 }

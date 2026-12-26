@@ -37,6 +37,17 @@ struct ContentTests {
         }
     }
 
+    /// The lessons are made from the pages in `food-almanac/`, so a sentence that
+    /// changes in one place has to change in the other.
+    @Test(arguments: try LessonFile.all())
+    func lessonSaysWhatTheBookSays(_ file: LessonFile) throws {
+        let page = try bookPage(file.folder)
+        for sentence in [file.lesson.summary] + file.lesson.example {
+            let isInTheBook = page.contains(sentence)
+            #expect(isInTheBook, "\(sentence)")
+        }
+    }
+
     @Test(arguments: try LessonFile.all())
     func lessonQuestionsCanBeAsked(_ file: LessonFile) {
         let example = file.lesson.question.example
@@ -83,6 +94,12 @@ struct ContentTests {
         #expect(spare.values.allSatisfy { $0.count == 2 })
         #expect(questions.spare.allSatisfy { $0.others?.count == 2 && $0.hint != nil })
         #expect(questions.challenge.allSatisfy { lessons.contains($0.section) })
+
+        let page = try bookPage("spare-questions")
+        for question in questions.spare {
+            let isInTheBook = question.shown.allSatisfy { page.contains($0) }
+            #expect(isInTheBook, "\(question.id)")
+        }
 
         let all = questions.spare + questions.challenge
         #expect(Set(all.map(\.id)).count == all.count)
@@ -259,6 +276,11 @@ struct Badge: Decodable {
 }
 
 // MARK: - Helpers
+
+/// One of the pages the lessons are made from.
+private func bookPage(_ name: String) throws -> String {
+    try String(contentsOf: content.appending(path: "food-almanac/\(name).md"), encoding: .utf8)
+}
 
 /// The names of the blanks in a text, such as `meal` for `{meal}`.
 private func blankNames(in text: String) -> Set<String> {
