@@ -26,7 +26,7 @@ The order we build it in is the [roadmap](../specs/roadmap.md).
 
 Bowl & Page is a public website. You jot down what you ate and how you felt, and that finds a badge. Behind every badge is one piece of nutrition knowledge. Logging feels like keeping a diary, and learning feels like collecting badges.
 
-We are building **v0, a test with friends**: a live site, but only for people who got an invite, and all of it free. **v1** is the version that opens to everyone. What it needs is in [Before v1](before-v1.md).
+We are building **v0, a test with friends**: a live site, but only for people who got an invite, and all of it free. **v1** is the version that opens to everyone. The site is in English only. What it needs is in [Before v1](before-v1.md).
 
 **Why build it**
 
