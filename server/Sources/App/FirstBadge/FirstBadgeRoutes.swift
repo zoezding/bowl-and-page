@@ -1,7 +1,7 @@
 import Hummingbird
 
-/// The two addresses of `specs/000-first-badge`. They save nothing and log nothing
-/// that someone wrote. `openapi.yaml` describes them.
+/// The two addresses of the first badge, only there with `FIRST_BADGE=true`. They save
+/// nothing and log nothing that someone wrote. `openapi.yaml` describes them.
 func addFirstBadgeRoutes(to router: Router<AppRequestContext>, content: FirstBadgeContent) {
     router.post("/api/entries") { request, context -> EntryReply in
         let entry = try await request.decode(as: NewEntry.self, context: context)

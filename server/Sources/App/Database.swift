@@ -2,9 +2,13 @@ import Configuration
 import Logging
 import PostgresNIO
 
-func databaseConfiguration(from config: ConfigReader) throws -> PostgresClient.Configuration {
-    PostgresClient.Configuration(
-        host: try config.requiredString(forKey: "host"),
+/// Nil without a `DATABASE_HOST`. The live site has none yet, because it saves nothing.
+func databaseConfiguration(from config: ConfigReader) throws -> PostgresClient.Configuration? {
+    guard let host = config.string(forKey: "host") else {
+        return nil
+    }
+    return PostgresClient.Configuration(
+        host: host,
         port: config.int(forKey: "port", default: 5432),
         username: try config.requiredString(forKey: "user"),
         password: try config.requiredString(forKey: "password", isSecret: true),

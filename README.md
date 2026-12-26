@@ -21,6 +21,7 @@ See what it will look like in [a walkthrough with pictures](design/walkthrough.m
 | `design/` | Settled design work to build from. Not part of the site |
 | `compose.yaml` | PostgreSQL for local work |
 | `Dockerfile` | One image that holds the server and the built page |
+| `.do/app.yaml` | The settings of the live site. [How it goes online](architecture/deployment.md#putting-it-online) |
 
 ## Run it on your computer
 
@@ -50,7 +51,7 @@ npm --prefix web install
 npm --prefix web run dev
 ```
 
-Write “Beef noodle soup” on it. This part of the site needs the server but no database, so you can skip Docker if that is all you want to try.
+To find a first badge, open http://localhost:5173/first-badge and write “Beef noodle soup”. It needs the server, but no database, and the live site doesn’t have it. If your `.env` is older than this page, add `FIRST_BADGE=true` to it.
 
 ## Check your work
 

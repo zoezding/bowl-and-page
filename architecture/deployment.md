@@ -6,13 +6,27 @@
 - Tests run on every push. After a merge into `main`, App Platform builds the image and puts it online by itself. Its builds get [8 cores, 15 GB of memory and up to an hour](https://docs.digitalocean.com/products/app-platform/details/limits/), which is enough to compile Swift.
 - **The image** is built in this order: the page, the rules, then the server. The result goes into `swift:6.4.4-slim`.
 - **The settings of the site** are in `.do/app.yaml`: Toronto, 512 MB, one server, checked at `/health`, connected to the database. Keys are typed into App Platform and encrypted there.
-- **`/health`** asks the database something and only answers `200` if it replies.
+- **`/health`** asks the database something and only answers `200` if it replies. Until task 0.8 adds the database, the server also starts without `DATABASE_HOST`, writes a line in its log about it, and answers `200`.
 - **Only the app may reach the database.** That also means [a build can't](https://docs.digitalocean.com/products/app-platform/details/limits/), so tables are changed when the server starts.
 - **The smallest database takes [22 connections](https://docs.digitalocean.com/products/databases/postgresql/details/limits/).** Each server uses at most 8, so two fit during a deploy.
 - **Nothing is kept on the server's disk.** A restart empties it.
 - When the server stops, it first finishes the requests it has.
 - **Cloudflare only does DNS for bowlandpage.com,** without its proxy. App Platform [already sends its traffic through Cloudflare's network](https://docs.digitalocean.com/products/app-platform/details/limits/), so the privacy policy has to name Cloudflare.
 - There is no separate test site in v0. We test on our own computer, with PostgreSQL in Docker.
+
+### Putting it online
+
+Once, in this order. Zoe does what needs her password, her card or her yes. Correct these steps where they turn out different.
+
+1. **DigitalOcean.** Make an account and add a way to pay. The server costs [US$5 a month](https://docs.digitalocean.com/products/app-platform/details/pricing/).
+2. **The app.** Create an app from the GitHub repo `zoezding/bowl-and-page`, branch `main`. Give DigitalOcean access to this one repo only.
+3. **Its settings.** Under Settings, App Spec, upload `.do/app.yaml`. Do the same whenever that file changes, because App Platform keeps its own copy.
+4. **Look at it** at the address that ends in `ondigitalocean.app`.
+5. **The domain, at Cloudflare.** Two `CNAME` records, `@` and `www`, both to that address. Set them to "DNS only". DNSSEC has to be off, because [App Platform doesn't support it](https://docs.digitalocean.com/products/app-platform/how-to/manage-domains/). App Platform gets the certificate by itself.
+
+- **When a build fails,** the version before stays online, and Zoe gets an email.
+- **To go back,** choose an earlier version under Activity in App Platform, or revert the pull request.
+- **If building Swift takes App Platform too long or too much memory,** build the image on GitHub, which already does so for every pull request, and let App Platform fetch it.
 
 ## Settings and keys
 

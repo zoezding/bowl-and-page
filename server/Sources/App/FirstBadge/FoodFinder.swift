@@ -3,7 +3,7 @@ import Foundation
 /// Finds foods in a sentence by looking for their names.
 ///
 /// It only knows words, not what they mean: "no milk" still finds milk.
-/// In `002-log-a-meal`, Claude reads the sentence instead.
+/// From step 1 on, Claude reads the sentence instead.
 struct FoodFinder: Sendable {
     /// Where a food is in the sentence. Counted in UTF-16, the way a browser counts.
     struct Match: Equatable, Sendable {

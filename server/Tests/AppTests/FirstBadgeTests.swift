@@ -5,7 +5,7 @@ import Testing
 
 @testable import App
 
-/// The rules of `specs/000-first-badge/spec.md`, against the real `content/`.
+/// What the first badge page promises, against the real `content/`.
 @Suite
 struct FirstBadgeTests {
     private let content: FirstBadgeContent
@@ -14,7 +14,7 @@ struct FirstBadgeTests {
         content = try FirstBadgeContent(folder: repository.appending(path: "content"))
     }
 
-    // MARK: R1, which badge
+    // MARK: Which badge
 
     @Test
     func threeBowlsOfBeefNoodleSoup() throws {
@@ -69,7 +69,7 @@ struct FirstBadgeTests {
         }
     }
 
-    // MARK: R2, which foods
+    // MARK: Which foods
 
     @Test(arguments: [
         ("Beef noodle soup with an egg and bok choy", ["beef", "noodles", "broth", "egg", "bok-choy"]),
@@ -92,7 +92,7 @@ struct FirstBadgeTests {
         #expect(beef == FoodFinder.Match(food: "beef", start: 3, length: 4))
     }
 
-    // MARK: R3, the question
+    // MARK: The question
 
     @Test
     func theAnswerStaysOnTheServer() async throws {
@@ -144,7 +144,7 @@ struct FirstBadgeTests {
         }
     }
 
-    // MARK: R6, emergencies
+    // MARK: Emergencies
 
     @Test
     func anEmergencyComesFirst() {
