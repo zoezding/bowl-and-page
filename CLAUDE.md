@@ -47,6 +47,7 @@ Run these from the top folder.
 
 - Do not log what a user wrote, or put it in an error message or an alert.
 - Every query on user data names the user it belongs to.
+- `swift test` needs the database running. Start it first, or the database tests fail.
 - `swift test` reads the compiled badge rules. Run `policy/build.sh` again after changing one, or it tests the old rule.
 - `web/src/api/schema.d.ts` and the Swift module `API` are generated from `openapi.yaml` at every build. Change the YAML, not the types.
 - A new address in `openapi.yaml` stops the server from compiling until `Handlers` answers it.

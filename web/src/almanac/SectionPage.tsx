@@ -1,20 +1,22 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { answerQuestion } from "../api/server";
 import { Badge, DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { prefersStillness } from "../stillness";
+import { ActingBadge } from "./ActingBadge";
 import styles from "./Almanac.module.css";
 import { addressOfChapter, addressOfSection, useSection, type Chapter } from "./book";
 import { Crowd } from "./Crowd";
 import { Green } from "./Green";
 import { Failed, Paper, useHeading } from "./Paper";
-import { crowdAt, stopsOf } from "./reading";
-import { Choices, Mats } from "./Stage";
+import { EmptyMats, Tray, usePutBack } from "./PutBack";
+import { crowdAt, isAboutOrder, stopsOf } from "./reading";
+import { Choices, Mats, standingAt } from "./Stage";
 import { dateOf, keep, useStickers } from "./stickers";
 import { Links, PaperSlip, Sentence, type Slip } from "./Words";
 
-type Step = "read" | "question" | "right";
+type Step = "read" | "practise" | "question" | "right";
 
 interface Props {
   chapters: Chapter[];
@@ -22,7 +24,7 @@ interface Props {
   id: string;
 }
 
-/** One section: read it, answer its question, and see its badge coloured in. */
+/** One section: read it, put things back, answer its question, and see its badge coloured in. */
 export function SectionPage({ chapters, chapter, id }: Props) {
   const name = chapter.sections.find((section) => section.id === id)!.name;
   const { page: section, hasFailed, tryAgain } = useSection(id);
@@ -39,11 +41,17 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   /** The right answer, once it is given. */
   const [answer, setAnswer] = useState("");
   const [isColoured, setColoured] = useState(false);
+  /** The badge acts out its lesson: by itself after a right answer, and later when it is tapped. */
+  const [isActing, setActing] = useState(false);
   const [isBusy, setBusy] = useState(false);
+  const won = useRef<HTMLDivElement>(null);
   /** What a tapped word opened. */
   const [slip, setSlip] = useState<Slip | null>(null);
   /** The green pencil in *Colours*. It goes when someone rubs it off, or presses the button. */
   const [green, setGreen] = useState<"there" | "going" | "gone">("there");
+  /** The person someone added to the crowd in *Big or small risk*, and where. */
+  const [added, setAdded] = useState<readonly [number, number]>();
+  const putBack = usePutBack(section);
   const underGreen = useRef<HTMLSpanElement>(null);
 
   // The buttons of the last step are gone, so the keyboard needs a new place.
@@ -51,6 +59,7 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   useEffect(() => {
     if (lastStep.current === step) return;
     lastStep.current = step;
+    setActing(false);
     scrollTo(0, 0);
     words.current?.focus({ preventScroll: true });
   }, [step]);
@@ -70,6 +79,13 @@ export function SectionPage({ chapters, chapter, id }: Props) {
     }
     lastPlace.current = place;
   }, [at, hint]);
+
+  // First the stamp comes down, and then the badge begins.
+  useEffect(() => {
+    if (!isColoured) return;
+    const wait = setTimeout(() => setActing(true), prefersStillness() ? 0 : 900);
+    return () => clearTimeout(wait);
+  }, [isColoured]);
 
   const day = stickers[id];
   // The next page in the chapter that is still in pencil. After the last one it starts over.
@@ -98,10 +114,29 @@ export function SectionPage({ chapters, chapter, id }: Props) {
     }
   }
 
-  const isFinished = day !== undefined && step === "read";
+  const hasSticker = day !== undefined;
+  const isFinished = hasSticker && step === "read";
   const hasGreen = section?.rubOff !== undefined && !isFinished && green !== "gone";
   const stops = section ? stopsOf(section.text, section.mats, section.crowd) : [];
   const stop = isFinished ? { first: 0, last: Infinity } : stops[at];
+
+  // The second step has another name where there is nothing to put back.
+  const secondStep = section?.tryIt ? "Try it" : "Put it back";
+  const isPractised = section?.tryIt ? added !== undefined : putBack.isDone;
+  const practise = () => {
+    putBack.startOver();
+    setAdded(undefined);
+    setStep("practise");
+  };
+
+  // On a computer it stands beside the step, on a phone beside the buttons.
+  const all = putBack.things.length;
+  const count =
+    step === "read"
+      ? `${at + 1} of ${stops.length}`
+      : step === "practise" && all > 0
+        ? `${all - putBack.waiting.length} of ${all}`
+        : "";
 
   const onward = (
     <Link className={styles.main} to={next ? addressOfSection(next.id) : addressOfChapter(chapter.number)}>
@@ -110,7 +145,7 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   );
 
   return (
-    <main className={styles.book} data-step={step}>
+    <main className={styles.book} data-step={step} data-acting={isActing}>
       <Paper isCalm={isFinished} isButter={step === "right"} />
       <div className={styles.head} data-opening="false">
         <Link className={styles.chapter} to={addressOfChapter(chapter.number)}>
@@ -124,35 +159,60 @@ export function SectionPage({ chapters, chapter, id }: Props) {
 
       <Contents chapter={chapter} open={id} />
 
-      {step !== "right" && (
-        <div className={styles.corner}>
-          <img src={drawingOf(id, day ? "colour" : "outline")} alt="" />
-          {day && <DateStamp date={dateOf(day)} />}
-        </div>
-      )}
+      {step !== "right" &&
+        (day ? (
+          <button
+            type="button"
+            className={styles.corner}
+            aria-label={`Watch ${name}`}
+            onClick={() => setActing(true)}
+          >
+            <img src={drawingOf(id, "colour")} alt="" />
+            <DateStamp date={dateOf(day)} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={styles.corner}
+            aria-label="Go to the question"
+            onClick={() => setStep("question")}
+          >
+            <img src={drawingOf(id, "outline")} alt="" />
+          </button>
+        ))}
 
       {hasFailed && <Failed tryAgain={tryAgain} />}
 
       {section && stop && (
         <>
           <div className={styles.stage}>
-            {step === "read" && !section.crowd && (
+            {step === "read" && !isActing && !section.crowd && (
               <Mats
-                section={section}
-                stop={stop}
-                hidden={hasGreen ? section.rubOff : undefined}
+                mats={section.mats}
+                standing={standingAt(section, stop, hasGreen ? section.rubOff : undefined)}
                 pointed={pointed}
                 onPoint={setPointed}
               />
             )}
-            {step === "read" && section.crowd && (
+            {step === "practise" &&
+              (section.crowd ? (
+                <Crowd
+                  count={added ? 3 : 2}
+                  words={section.crowd[added ? 1 : 0]?.word ?? ""}
+                  added={added}
+                  onAdd={added ? undefined : setAdded}
+                />
+              ) : (
+                <EmptyMats section={section} state={putBack} />
+              ))}
+            {step === "read" && !isActing && section.crowd && (
               <Crowd {...crowdAt(section.text, section.crowd, stop)} />
             )}
             {step === "question" && (
               <Choices section={section} crossedOut={crossedOut} onChoose={choose} />
             )}
             {step === "right" && (
-              <div className={styles.won}>
+              <div ref={won} className={styles.won} data-acting={isActing}>
                 <Badge
                   id={id}
                   name={name}
@@ -161,6 +221,14 @@ export function SectionPage({ chapters, chapter, id }: Props) {
                   onColoured={() => setColoured(true)}
                 />
               </div>
+            )}
+            {isActing && (
+              <ActingBadge
+                id={id}
+                name={name}
+                round={won.current?.offsetHeight ?? 0}
+                onClose={() => setActing(false)}
+              />
             )}
           </div>
 
@@ -208,10 +276,29 @@ export function SectionPage({ chapters, chapter, id }: Props) {
                 </div>
               </>
             )}
-            {step !== "read" && <Question text={section.question} answer={answer} />}
+            {step === "practise" &&
+              (section.tryIt ? (
+                <>
+                  <p className={styles.task}>{added ? section.tryIt.right : section.tryIt.text}</p>
+                  <p className={styles.how} role="status">
+                    {!added
+                      ? section.tryIt.how
+                      : !hasSticker && "One question colours this page in."}
+                  </p>
+                </>
+              ) : (
+                <Tray
+                  state={putBack}
+                  isAboutOrder={isAboutOrder(section.mats)}
+                  isFinished={hasSticker}
+                />
+              ))}
+            {(step === "question" || step === "right") && (
+              <Question text={section.question} answer={answer} />
+            )}
             {step === "question" && (
               <>
-                <p className={styles.how}>Tap the answer.</p>
+                <p className={styles.how}>Tap the answer, or drag it into the line.</p>
                 <p className={styles.hint} role="status">
                   {hint}
                 </p>
@@ -231,28 +318,26 @@ export function SectionPage({ chapters, chapter, id }: Props) {
                 </button>
               </div>
             ) : isFinished ? (
-              <div className={styles.then}>{onward}</div>
+              <div className={styles.then}>
+                {onward}
+                <button type="button" className={styles.quiet} onClick={practise}>
+                  {secondStep} again
+                </button>
+              </div>
             ) : (
               <>
                 <ol className={styles.steps}>
-                  <li>
-                    <button
-                      type="button"
-                      aria-current={step === "read" ? "step" : undefined}
-                      onClick={() => setStep("read")}
-                    >
-                      Read
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      aria-current={step === "question" ? "step" : undefined}
-                      onClick={() => setStep("question")}
-                    >
+                  <StepButton isOpen={step === "read"} count={count} onClick={() => setStep("read")}>
+                    Read
+                  </StepButton>
+                  <StepButton isOpen={step === "practise"} count={count} onClick={practise}>
+                    {secondStep}
+                  </StepButton>
+                  {!hasSticker && (
+                    <StepButton isOpen={step === "question"} onClick={() => setStep("question")}>
                       One question
-                    </button>
-                  </li>
+                    </StepButton>
+                  )}
                 </ol>
                 <div className={styles.bar}>
                   {step === "read" ? (
@@ -269,18 +354,33 @@ export function SectionPage({ chapters, chapter, id }: Props) {
                       <button
                         type="button"
                         className={styles.main}
-                        onClick={() => (at < stops.length - 1 ? setAt(at + 1) : setStep("question"))}
+                        onClick={() => (at < stops.length - 1 ? setAt(at + 1) : practise())}
                       >
-                        Next
+                        {at < stops.length - 1 ? "Next" : secondStep}
                       </button>
                       {at > 0 && (
                         <button type="button" className={styles.quiet} onClick={() => setAt(at - 1)}>
                           Back
                         </button>
                       )}
-                      <span className={styles.count}>
-                        {at + 1} of {stops.length}
-                      </span>
+                      <span className={styles.count}>{count}</span>
+                    </>
+                  ) : step === "practise" ? (
+                    <>
+                      <button
+                        type="button"
+                        className={isPractised ? styles.main : styles.quiet}
+                        onClick={() => setStep(hasSticker ? "read" : "question")}
+                      >
+                        {hasSticker
+                          ? isPractised
+                            ? "Done"
+                            : "Stop here"
+                          : isPractised
+                            ? "One question"
+                            : "Skip to the question"}
+                      </button>
+                      <span className={styles.count}>{count}</span>
                     </>
                   ) : (
                     <button
@@ -312,6 +412,22 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   );
 }
 
+interface StepButtonProps {
+  isOpen: boolean;
+  count?: string;
+  onClick: () => void;
+  children: ReactNode;
+}
+
+const StepButton = ({ isOpen, count, onClick, children }: StepButtonProps) => (
+  <li>
+    <button type="button" aria-current={isOpen ? "step" : undefined} onClick={onClick}>
+      {children}
+    </button>
+    {isOpen && <span className={styles.count}>{count}</span>}
+  </li>
+);
+
 /** The question, with a gap where the answer goes. */
 function Question({ text, answer }: { text: string; answer: string }) {
   const [before = "", after = ""] = text.split("____");
@@ -327,7 +443,7 @@ function Question({ text, answer }: { text: string; answer: string }) {
         {answer ? (
           <mark>{answer}</mark>
         ) : (
-          <span className={styles.gap} role="img" aria-label="blank" />
+          <span className={styles.gap} data-drop="blank" role="img" aria-label="blank" />
         )}
         {stop}
       </span>

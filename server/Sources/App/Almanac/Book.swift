@@ -5,6 +5,8 @@ struct Book: Sendable {
     /// In order.
     private(set) var chapters: [BookChapter] = []
     private var sections: [String: BookSection] = [:]
+    /// The 36 foods at the back, from A to Z.
+    private(set) var foods: [BookFood] = []
 
     /// Fails if a file is missing or wrong, so a bad build stops when the server
     /// starts and not when someone turns to that page.
@@ -36,9 +38,30 @@ struct Book: Sendable {
                     name: own.first?.pageName ?? "",
                     opening: text.opening.example,
                     closing: text.closing,
-                    sections: own.map(\.id)
+                    sections: own.map(\.id),
+                    bowl: text.bowl
                 )
             )
+        }
+
+        foods = try readContent("food-facts/food-facts.json", in: folder, as: [FoodFact].self)
+            .map { fact in
+                BookFood(
+                    id: fact.id,
+                    name: fact.name,
+                    fact: fact.fact,
+                    source: fact.source,
+                    sections: sections(with: fact.id)
+                )
+            }
+            .sorted { $0.name < $1.name }
+    }
+
+    /// In the order of the book.
+    private func sections(with food: String) -> [String] {
+        chapters.flatMap(\.sections).filter { id in
+            let mats = sections[id]?.lesson.mats ?? []
+            return mats.contains { $0.holds.contains { $0.picture == food } }
         }
     }
 
@@ -63,11 +86,30 @@ struct Book: Sendable {
         var page: Int
         var opening: Opening
         var closing: [String]
+        var bowl: Bowl?
 
         struct Opening: Decodable {
             var example: [String]
         }
     }
+}
+
+/// A food at the back of the book.
+struct BookFood: Codable, Sendable {
+    var id: String
+    var name: String
+    var fact: String
+    /// Missing when everyone can see it for themselves.
+    var source: Lesson.Source?
+    /// The sections where it stands on a mat, in the order of the book.
+    var sections: [String]
+}
+
+private struct FoodFact: Decodable {
+    var id: String
+    var name: String
+    var fact: String
+    var source: Lesson.Source?
 }
 
 struct BookChapter: Sendable {
@@ -77,6 +119,26 @@ struct BookChapter: Sendable {
     var closing: [String]
     /// The ids of its sections, in order.
     var sections: [String]
+    /// The picture to play with in the first chapter.
+    var bowl: Bowl?
+}
+
+/// A bowl to take apart: its foods, and the mats they belong on.
+struct Bowl: Codable, Sendable {
+    var title: String
+    var mats: [String]
+    var foods: [Food]
+    /// What it says once the bowl is empty.
+    var done: String
+
+    struct Food: Codable, Sendable {
+        var word: String
+        var picture: String
+        /// Counted from 0.
+        var mat: Int
+        /// After the wrong mat.
+        var hint: String
+    }
 }
 
 struct BookSection: Sendable {
@@ -100,11 +162,14 @@ struct Lesson: Decodable, Sendable {
     var mats: [Mat]?
     /// *Big or small risk* has a crowd of ten thousand in place of mats.
     var crowd: [Crowd]?
+    /// What they do with that crowd, in place of putting things back on their mats.
+    var tryIt: TryIt?
     /// The sentence in *Colours* that lies under green pencil until someone rubs it off.
     var rubOff: Int?
     var question: Asked
     var words: [Word]?
     var card: Card?
+    var animation: Animation
     var sources: [Source]
 
     struct Mat: Codable, Sendable {
@@ -123,6 +188,8 @@ struct Lesson: Decodable, Sendable {
         var picture: String?
         /// The words in the text that make it stand up, when they aren't `word`.
         var says: String?
+        /// Only there to be put on a mat. It doesn't stand up while someone reads.
+        var practice: Bool?
     }
 
     /// How many people stand out from ten thousand.
@@ -131,6 +198,12 @@ struct Lesson: Decodable, Sendable {
         var word: String
         /// The words in the text that show it, when they aren't `word`.
         var says: String?
+    }
+
+    struct TryIt: Codable, Sendable {
+        var text: String
+        var how: String
+        var right: String
     }
 
     /// A word in the text that can be tapped. It has one of the last four. Without any, it opens
@@ -161,6 +234,17 @@ struct Lesson: Decodable, Sendable {
         var title: String
         var text: [String]
         var sources: [Source]
+    }
+
+    /// The words of the badge that acts out its lesson.
+    struct Animation: Decodable, Sendable {
+        var lines: [Line]
+        /// What is written in its picture.
+        var drawn: [String]?
+
+        struct Line: Decodable, Sendable {
+            var text: String
+        }
     }
 
     struct Asked: Decodable, Sendable {

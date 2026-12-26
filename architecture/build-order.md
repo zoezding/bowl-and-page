@@ -48,7 +48,7 @@ Two or three friends try the small slice. After step 2 a few more are invited. T
 
 These don't need each other, but the home page goes before the first badge, because both start the page.
 
-- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there. Running it is put off, and nothing before 1.2 needs the report.
+- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there, and so is [the first report](../server/TestData/reading-report-claude-haiku-5-5.md): Haiku 5.5 isn't good enough yet. Which model we start with is still open, and nothing before 1.2 needs to know.
   - Done when: the report is in the repo. It says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
 - [x] **0.2 Can Swift run a badge rule?** The [first nine](../product/badge-rules.md#first-nine-that-surprise) of the badge list in Rego, with their test cases in one file, and the Swift code that asks it.
   - Done when: three bowls of beef noodle soup bring Iron, Water and The route in `opa test` and in `swift test`.
@@ -77,7 +77,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 ### An empty site, live
 
-- [ ] **0.4 One description of the API.** Generate the Swift types and routes from `openapi.yaml`, as TypeScript already does, for every address in it. Add `GET /api/session`, which answers `stranger` for now. Each of the other addresses comes with the task that builds it.
+- [x] **0.4 One description of the API.** Generate the Swift types and routes from `openapi.yaml`, as TypeScript already does, for every address in it. Add `GET /api/session`, which answers `stranger` for now. Each of the other addresses comes with the task that builds it.
   - Done when: changing one field name in the YAML stops both sides from compiling.
 - [ ] **0.5 The page's frame.** React Router and TanStack Query, with empty pages for Home, Sign in, Today, Settings and the two privacy pages. Our own copy of the font, and the colours in `design/palette.css`. The server sends the built page, answers unknown addresses with `index.html` and unknown `/api` addresses with `404`, and adds the [security headers](deployment.md#what-the-browser-may-do).
   - Done when: `localhost:8080` shows Home, and reloading `/settings` still works.
@@ -206,9 +206,11 @@ It needs no account, no database and no AI, so it can go first. Every page says 
   - Done when: `foods` has a matching page on the web and on a phone.
 - [ ] **2.6 Turning paper.** One component for chapters now, and for past days and tabs later. On a phone that is too slow, it becomes a slide.
   - Done when: it runs well on Zoe's phone, and with motion turned off the page changes at once.
-- [ ] **2.7 The pictures of the first two chapters.** [Take a bowl apart](../content/food-almanac/0-whats-on-the-plate.md#opening-picture-take-a-bowl-apart), which is drawn, and [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). Design first for the second one. Their words move into `content/`.
-  - Done when: both work from the keyboard, and what the picture shows is also there in words.
-- [ ] **2.8 The badges of the first two chapters act.** 15 of the 47, one file each, [loaded only with their section](movement.md#the-badge-that-acts-by-itself).
+- [ ] **2.7a The picture of the first chapter.** [Take a bowl apart](../content/food-almanac/0-whats-on-the-plate.md#opening-picture-take-a-bowl-apart). Its words are in `content/chapters.json`.
+  - Done when: it works from the keyboard, and what the picture shows is also there in words.
+- [ ] **2.7b The picture of the second chapter.** [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). It isn't drawn, so design first. Its words move into `content/`.
+  - Done when: the same as 2.7a.
+- [ ] **2.8 The badges act.** All 47, one file each, [loaded only with their section](movement.md#the-badge-that-acts-by-itself). The scenes of the last four chapters came over from the design together with the first 15, because they all stand on the same stage.
   - Done when: each has played on a real phone, and with motion turned off its last picture shows at once.
 
 ### The book meets the diary
@@ -236,16 +238,16 @@ After signing in works.
 
 ## Step 3, what moves in the last four chapters
 
-One task for each chapter: its eight badge animations, and its picture. Until then, a right answer there colours the badge in and stamps it, and that's all. The pictures are described in `content/`, but not drawn, so design first.
+One task for each chapter: its picture. The badges of these chapters act since 2.8. The pictures are described in `content/`, but not drawn, so design first.
 
-*Done when* every one of the 47 badges acts out its lesson on a real phone.
+*Done when* the chapters each have a picture to play with.
 
 - [ ] **3.1 Inside your body.** Its picture: [move the time and see how far the meal has got](../content/food-almanac/2-inside-your-body.md#opening-picture-move-the-time-and-see-how-far-the-meal-has-got).
 - [ ] **3.2 What you can't see.** Its picture: [a bowl of noodles under a magnifying glass](../content/food-almanac/3-what-you-cant-see.md#opening-picture-a-bowl-of-noodles-under-a-magnifying-glass).
 - [ ] **3.3 Shop and cook.** Its picture: [tap this cup of noodles](../content/food-almanac/4-shop-and-cook.md#opening-picture-tap-this-cup-of-noodles).
-- [ ] **3.4 Weigh the evidence.** Only the badges. Its picture is the headline of 6.2.
+Chapter 6 has no task here. Its picture is the headline of 6.2.
 
-Each is done when all eight have played on a real phone, the picture works from the keyboard and says the same in words, and with motion turned off the end shows at once.
+Each is done when the picture works from the keyboard and says the same in words, and with motion turned off the end shows at once.
 
 ## Step 4, Telegram
 
