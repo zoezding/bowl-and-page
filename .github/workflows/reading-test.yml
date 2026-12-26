@@ -1,0 +1,35 @@
+# Sends the made-up entries to Claude and shows how well it read them.
+# It costs a little money, so it only runs when someone presses the button.
+name: Reading test
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Claude model
+        default: claude-haiku-5-5
+      runs:
+        description: Runs for each entry
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    container: swift:6.4.4
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift build --package-path server --product reading-test
+      - run: swift run --package-path server --skip-build reading-test
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          READING_MODEL: ${{ inputs.model }}
+          READING_RUNS: ${{ inputs.runs }}
+      - run: cat server/TestData/reading-report-*.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reading-report
+          path: server/TestData/reading-report-*.md
