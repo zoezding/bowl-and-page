@@ -42,8 +42,10 @@
     "own": {
       "text": "One food in your diary that your body can get vitamin A from is ____.",
       "answer": "sweet potato",
+      "hint": "Colour is the clue here. Look for something orange or dark green.",
       "notes": [
-        "The other choices are only foods without vitamin A in the food table."
+        "The other choices are only foods without vitamin A in the food table.",
+        "Never offer an orange as a wrong choice. The hint would point at it."
       ]
     }
   },

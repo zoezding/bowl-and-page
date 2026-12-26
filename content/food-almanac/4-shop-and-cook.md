@@ -291,7 +291,8 @@ Words in the picture: Crackers; Cheese; Raw steak; High in Sodium; No symbol.
 
 - **Example:** Multigrain, whole wheat, whole grain. The words that promise the whole kernel are ____. The answer is whole grain.
 - **Yours:** To find out whether `{Wednesday's whole wheat toast}` was whole grain, you’d check the ____. The answer is ingredient list. The other two choices are colour and price.
-- **When wrong:** “Multi means many. It tells you how many grains, not how much of each one is left.”
+- **When wrong, the example:** “Multi means many. It tells you how many grains, not how much of each one is left.”
+- **When wrong, yours:** “The front of a package only hints, and so do the colour and the price. Turn it over.”
 
 **Words to tap, and the margin**
 
@@ -381,8 +382,9 @@ Words in the picture: Peas, water, salt
 **Fill in the blank**
 
 - **Example:** Cooked rice goes into the fridge within ____. The answer is two hours. The other two choices are six hours and a day.
-- **Yours:** `{Tuesday's leftover curry}` is best eaten or frozen within ____. The answer is two to three days.
-- **When wrong:** “Room temperature is where germs grow fast. The limit is two hours.”
+- **Yours:** `{Tuesday's leftover curry}` is best eaten or frozen within ____. The answer is two to three days. The other two choices are one week and two weeks.
+- **When wrong, the example:** “Room temperature is where germs grow fast. The limit is two hours.”
+- **When wrong, yours:** “It’s shorter than that. To keep leftovers longer, freeze them.”
 
 **Words to tap, and the margin**
 
@@ -457,16 +459,16 @@ The first version is only about Canada. A version for the United States has to c
 
 Pick five of the eight. Most questions in this chapter use made-up labels, because we don't know what is on the package someone has.
 
-| Section | Example | Answer |
-| --- | --- | --- |
-| 1 | Is the serving size a recommendation? | No, it’s what people typically eat in one sitting |
-| 2 | Sodium 28%: a little or a lot in one serving? | A lot |
-| 3 | “Oats, sugars (honey), almonds.” What is there most of? | Oats |
-| 4 | Where do you look for added sugars on a Canadian label? | In the brackets after Sugars |
-| 5 | A cheese has no “High in” symbol. Does that mean it’s low in saturated fat? | No, most cheeses don’t have to show it |
-| 6 | Multigrain bread: is it always whole grain? | No |
-| 7 | Are frozen peas processed? | Yes |
-| 8 | Fried rice sat on the counter overnight. It smells fine. Is it safe? | No |
+| Section | Example | Answer | The other choices |
+| --- | --- | --- | --- |
+| 1 | Is the serving size a recommendation? | No, it’s what people typically eat in one sitting | Yes, it’s how much Health Canada says to eat / Yes, it’s the most you can eat in one day |
+| 2 | Sodium 28%: a little or a lot in one serving? | A lot | A little |
+| 3 | “Oats, sugars (honey), almonds.” What is there most of? | Oats | Sugars / Almonds |
+| 4 | Where do you look for added sugars on a Canadian label? | In the brackets after Sugars | After the word Contains / On the Sugars line of the table |
+| 5 | A cheese has no “High in” symbol. Does that mean it’s low in saturated fat? | No, most cheeses don’t have to show it | Yes, no symbol always means low / Yes, the symbol covers every food |
+| 6 | Multigrain bread: is it always whole grain? | No | Yes |
+| 7 | Are frozen peas processed? | Yes | No |
+| 8 | Fried rice sat on the counter overnight. It smells fine. Is it safe? | No | Yes |
 
 ## Sentences to test with
 

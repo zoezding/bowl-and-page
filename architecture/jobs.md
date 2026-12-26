@@ -1,0 +1,15 @@
+# Background jobs
+
+A small loop in the server looks at the database now and then, and does whatever is due. It runs in the same program as the page. We don't use swift-jobs.
+
+| Job | When | Step |
+| --- | --- | --- |
+| Delete trials, sign-ins and one-time codes that ran out | Every hour | 0 |
+| Try again to sort an entry | After 15 seconds, 1 minute, 5 minutes and 30 minutes, then every hour. After 24 hours it stops and tells Zoe. Time when the AI's monthly budget is used up doesn't count, and sorting goes on once there is budget again | 1 |
+| Look at what the AI cost | Once a day. Tells Zoe when it's a lot more than usual | 1 |
+| Questions from the bot | Every 5 minutes, see who is due. If they still have an entry that isn't sorted, wait | 4 |
+| Weekly summaries | Every hour, see for whom it's past 7:00 on Monday morning and last week's isn't made yet. If the server was down for an hour, nobody is missed | 5 |
+
+## Two servers at once
+
+During a deploy, the old and the new server run side by side for a short while. Before anything is sent to a person, the server first writes a row in `BotPrompt` or `WeeklySummary`. Only the server that got the row sends it, so nobody gets a message twice. Cleaning up twice does no harm.

@@ -1,0 +1,109 @@
+# Privacy policy
+
+The home page and the sign-in page have two links, Privacy policy and Your health data. They open the two pages below.
+
+This is the short version for v0. It follows how the site is built, and a lawyer hasn't written or checked it. A lawyer revises it before v1.
+
+---
+
+## Page 1: Privacy policy
+
+Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one person in Canada, and for now it’s a small test with friends. You need to be 18 or older to use it.
+
+**What we keep**
+
+- What you write: meals, how you felt, things you heard about food, and notes in the margins.
+- If Zoe invited you: your name, the line she wrote for you and up to four foods she picked. Anyone who has your invite link can see these.
+- What we work out from it: the foods in each meal, your badges, your answers and your weekly summary.
+- Health details you mention: pregnancy, an allergy, diabetes, kidney disease, or medicine for blood sugar, blood pressure or blood clots. We note these so some pages stick to general examples. You can see and delete them in Settings.
+- Your Google email address and account ID. We don’t ask Google for anything else.
+- Your time zone, usual meal times and reminder choices.
+- Your Telegram chat number, only if you connect Telegram. Your IP address, for a short time, to prevent abuse.
+
+**What we use it for**
+
+To run your diary, and nothing else. We don’t sell it, show ads, use tracking tools, or use it to train AI.
+
+**Who else sees it**
+
+| Who | What they get | Why |
+| --- | --- | --- |
+| DigitalOcean | Everything above, on a server and database in Toronto | It hosts the site |
+| Anthropic, which makes Claude | Each entry you write, but not your email, your account or your earlier entries. Once a week, a short list of facts from your week | Claude sorts entries into meals and feelings, and writes your weekly summary |
+| Google | That you signed in to Bowl & Page | Sign-in |
+| Telegram | What you and our bot send each other. These chats aren’t end-to-end encrypted | Only if you connect it |
+| Zoe | Could see entries while fixing a problem, and doesn’t read them otherwise. She gets a Telegram message with your name when you write your first entry, but not what you wrote. Once a week she looks at food words our list doesn’t know yet and how often each one came up, without names or the rest of the entry | Zoe runs the server |
+
+Some of these companies may handle data outside Canada, including in the US. We’d also share information if the law required it.
+
+**How long we keep it**
+
+- If you haven’t signed in, seven days.
+- If you have, until you delete it. Deleted entries and accounts leave the site right away, and leave our backups within seven more days.
+- Anthropic [usually deletes entries within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data). It can keep them longer if they’re flagged as breaking its rules, or if the law requires it.
+- Telegram keeps its own copy of your chat. You can delete that in Telegram.
+
+**What you can do**
+
+- Fix or delete any entry.
+- Download everything in Settings.
+- Disconnect Telegram in Settings, or send /stop to the bot.
+- Delete your account and all your records in Settings.
+- Ask us anything at privacy@bowlandpage.com. We’ll answer within 30 days. If you’re not happy with the answer, you can contact the [Privacy Commissioner of Canada](https://www.priv.gc.ca/en/).
+
+**Cookies**
+
+We use cookies only to remember your invite and keep your diary open for you. Your browser also holds a half-written entry so it isn’t lost. That’s all.
+
+**If something goes wrong or changes**
+
+If your information is ever exposed, we’ll email you what happened and what you can do. If we change this page in a way that matters, we’ll tell you on the site first.
+
+---
+
+## Page 2: Your health data
+
+What you eat and how you feel can say a lot about your health, so we treat all of it as health data.
+
+**What counts**
+
+Your meals and feelings, any condition or medicine you mention, and what we work out from them, such as badges and weekly summaries.
+
+**Where it comes from**
+
+Only from you, on this site or through our Telegram bot.
+
+**Why we collect it**
+
+To keep your diary, choose what to teach you next, write your weekly summary, and show ways to get help when an entry sounds serious.
+
+**Who gets it**
+
+DigitalOcean stores it. Anthropic’s Claude reads each entry to sort it. Telegram carries it if you connect the bot. Nobody else gets it, and we never sell it.
+
+**Your say**
+
+- We ask before your first entry goes to the AI. If you don’t agree, you can still read the book with its examples.
+- You can see your data, download it and delete it in Settings.
+- You can change your mind. The diary can’t sort new entries without the AI, so taking back your agreement means you stop adding entries, or delete your account.
+- Questions go to privacy@bowlandpage.com, and we’ll answer within 30 days.
+
+---
+
+## Before the first invite
+
+Zoe has to:
+
+- [ ] Set up privacy@bowlandpage.com and forward it to her own mailbox. If she uses another address, both pages change.
+- [ ] Read the three promises made in her name: she doesn't normally read what friends write, she answers within 30 days, and she emails people if their data is exposed.
+- [ ] Say whether the pages should name her as Zoe.
+- [ ] Check both pages against the finished site.
+
+## Still open
+
+One suggestion hasn't been accepted: naming Cloudflare.
+
+- In the table of page 1, a row after DigitalOcean: “Cloudflare | Whatever passes between you and the site | DigitalOcean uses its network to deliver the site”.
+- On page 2, after “DigitalOcean stores it.”: “It passes through Cloudflare’s network on the way there.”
+
+[Privacy](privacy-and-safety.md#privacy) already says that the sign-in page names Cloudflare, so the two should agree before the first invite.

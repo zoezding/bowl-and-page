@@ -51,7 +51,12 @@
       "blanks": {
         "food": "Tuesday’s leftover curry"
       },
-      "answer": "two to three days"
+      "answer": "two to three days",
+      "others": [
+        "one week",
+        "two weeks"
+      ],
+      "hint": "It’s shorter than that. To keep leftovers longer, freeze them."
     }
   },
   "words": [

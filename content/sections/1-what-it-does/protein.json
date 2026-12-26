@@ -37,9 +37,11 @@
     "own": {
       "text": "In {meal}, most of the protein came from the ____.",
       "blanks": {
-        "meal": "Monday’s yogurt with honey and blueberries"
+        "meal": "Monday’s yogurt with honey and blueberries",
+        "choice": "Honey"
       },
-      "answer": "yogurt"
+      "answer": "yogurt",
+      "hint": "{choice} has almost no protein. Think of meat, fish, eggs, beans, nuts or dairy."
     }
   },
   "words": [
