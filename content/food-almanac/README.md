@@ -14,6 +14,7 @@ These pages hold the text as it was written, with the reasons behind it. They ar
 | [Level 5](5-weigh-the-evidence.md) | Weigh the evidence | 8 |
 | [Spare questions](spare-questions.md) | 94 questions for the next time, when someone left without the right answer | |
 | [Food table](foods.md) | The group and nutrients of 181 foods. Where a chapter differs, the table is right | |
+| [What each blank takes](blanks.md) | Which of their meals can be dragged into which blank | 22 so far |
 
 All six chapters are settled. A dietitian hasn’t reviewed them yet.
 
