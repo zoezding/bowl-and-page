@@ -28,6 +28,41 @@
         ]
       }
     },
+    "bowl": {
+      "title": "Take a noodle bowl apart",
+      "mats": [
+        "Grain foods",
+        "Protein foods",
+        "Vegetables and fruits"
+      ],
+      "foods": [
+        {
+          "word": "Noodles",
+          "picture": "noodles",
+          "mat": 0,
+          "hint": "Noodles are made from wheat. Try grain foods."
+        },
+        {
+          "word": "Beef",
+          "picture": "meat",
+          "mat": 1,
+          "hint": "Beef comes from an animal, like fish and eggs do. Try protein foods."
+        },
+        {
+          "word": "Egg",
+          "picture": "eggs",
+          "mat": 1,
+          "hint": "Eggs sit with meat, fish and beans. Try protein foods."
+        },
+        {
+          "word": "Bok choy",
+          "picture": "leafy-greens",
+          "mat": 2,
+          "hint": "Bok choy is a leafy green. Try vegetables and fruits."
+        }
+      ],
+      "done": "That’s the bowl, taken apart."
+    },
     "closing": [
       "You can now look at a dish and name its parts.",
       "The next chapter asks what those parts do once you’ve eaten them."

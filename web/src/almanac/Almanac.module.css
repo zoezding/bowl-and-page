@@ -496,6 +496,25 @@
   background: none;
 }
 
+/* A bowl to take apart */
+
+.bowl .mats {
+  flex-wrap: nowrap;
+}
+
+.bowl .mat {
+  min-width: 0;
+}
+
+.inBowl {
+  --tall: clamp(56px, 11svh, 84px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  min-height: calc(var(--tall) + 30px);
+  padding: 0 8px 8px;
+}
+
 /* The answers */
 
 .choices {
@@ -1660,6 +1679,22 @@
 
   .said .how {
     margin-top: 2px;
+  }
+
+  .bowl {
+    grid-area: 2 / 1 / auto / span 2;
+    align-self: end;
+    padding: 0 38px calc(15 * var(--u));
+  }
+
+  .bowl .mats {
+    --tall: calc(74 * var(--u));
+  }
+
+  .inBowl {
+    --tall: calc(104 * var(--u));
+    min-height: calc(var(--tall) + 22px);
+    padding: 0 120px;
   }
 
   .crowd {
