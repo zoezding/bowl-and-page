@@ -9,6 +9,7 @@ Ideas, drafts and versions we didn't pick stay on the design canvas. A design co
 | File | What it shows | Used for |
 | --- | --- | --- |
 | [`screens/`](screens/README.md) | A picture of every settled state, on the web and on a phone | The feature that builds the page |
+| [`walkthrough.md`](walkthrough.md) | The whole site in 18 of those pictures, with the badges | Showing someone what Bowl & Page is |
 | [`canvas/`](canvas/README.md) | The code those pictures were drawn with, one file per board | Looking up sizes, timings and movement |
 | `palette.css` | Every colour, as CSS variables | The whole site |
 | `palette.svg` | The same colours as a picture | |

@@ -4,6 +4,8 @@ A food diary that teaches you nutrition. Write what you ate in one sentence, fin
 
 It is an early build, used by a few friends. It gives general knowledge, not medical advice.
 
+See what it will look like in [a walkthrough with pictures](design/walkthrough.md).
+
 ## What is where
 
 | Path | What it holds |
