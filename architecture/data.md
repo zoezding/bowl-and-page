@@ -1,0 +1,49 @@
+# Data
+
+17 tables. All of them hang on `User`, so deleting an account deletes everything.
+
+We write SQL by hand with [PostgresNIO](https://github.com/vapor/postgres-nio), without an ORM. The steps that change tables are kept in the code with [postgres-migrations](https://github.com/hummingbird-project/postgres-migrations), and run when the server starts.
+
+The names below are the ones we use when we talk about them. In SQL they are plural and lower case: `UserBadge` is `user_badges`.
+
+| Table | What it holds | Step |
+| --- | --- | --- |
+| `User` | Google account ID, email, time zone, mealtimes, which reminders are on, and whether the Telegram suggestion was put away. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. Someone who isn't signed in also has a date to expire | 0 |
+| `Session` | The hash of a sign-in cookie, and when it runs out | 0 |
+| `Invite` | The hash of the code, who it's for, the line for them, four foods, and the `User` it connected to | 0 |
+| `Entry` | The original words and their id. Whether they came from the page or Telegram, and which question of the bot they answer. The language and the safety result. Its state, how often we tried, when to try next and when to give up. The day in their time zone, and which version of the prompt read it | 0, sorting from 1 |
+| `Meal` | Its `Entry`, the dish, when it was eaten, and the time zone at that moment | 1 |
+| `MealFood` | One food in a meal: its id, the word in the entry, where that word starts, and whether it's still undecided | 1 |
+| `Feeling` | The words, the kind, the time, and the meal it belongs to | 1 |
+| `Claim` | The words, the food it's about, and whether it tells people to avoid it | 1 |
+| `HealthNote` | A condition or medicine someone mentioned, and the entry it came from. Some lessons then [only use the example](../product/privacy-and-safety.md#safety) | 1 |
+| `UserBadge` | How far they are, which entry found it, the day they got it right, which is the date on the stamp, and whether they marked it "I don't eat this" | 2 |
+| `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | 2 |
+| `UserSection` | Which meal this section uses, what they wrote in the margin, and whether they read it | 2 |
+| `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
+| `WeeklySummary` | Which week, the facts code worked out, the final text, whether it was read, and whether its question stays in Today | 5 |
+| `TelegramLink` | The Telegram chat number, the hash of the one-time code and when it runs out, and how many days in a row they didn't answer | 4 |
+| `BotPrompt` | Which meal we asked about on which day, so each meal is asked about once | 4 |
+| `Usage` | How often we called the AI each day and what it cost. No content | 1 |
+
+Two things that look like tables are not:
+
+- **Badges, sections, questions and foods are files** in [`content/`](content-files.md).
+- **There is no table for trials.** Someone who isn't signed in is a `User` without a Google account who expires after seven days. That way nothing has to be moved when they sign in.
+
+The columns of the first four are in the [plan of `001-foundation`](../specs/001-foundation/plan.md#data).
+
+## What the database itself makes sure of
+
+- A Google account ID appears once, and so does an invite code.
+- The id of an `Entry` appears once for each place it can come from.
+- A person has at most one row in `UserBadge` for each badge.
+- Deleting a `User` deletes everything that hangs on it.
+
+## Rules
+
+- **Undoing an entry** deletes the `Entry`. Its meals, feelings and any badge that isn't coloured in go with it. A coloured badge stays. If a weekly summary used the entry, that summary is made again.
+- **Editing an entry** only changes what we sorted out of it, never the original words. Badges they already have aren't taken back or picked again. If the entry found no knowledge badge the first time, such as "Leftovers", we pick once more after they fill it in.
+- **A time is saved twice:** the real moment, and the time zone at that moment. After someone moves to another time zone, an old breakfast is still a breakfast.
+- **Never hand PostgreSQL a Swift `Date` for a calendar day.** PostgresNIO sends it as a moment, and that can be a day off. Send text such as `2026-12-24`, let the database turn it into a date, and keep a test that crosses midnight.
+- **Every query names its person.** Someone else's id answers `404`.

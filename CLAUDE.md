@@ -1,6 +1,6 @@
 # Working in this repo
 
-Read `specs/overview.md` and `specs/constitution.md` before you change anything, and the spec of the feature you are working on before you write code for it.
+Read `product/overview.md`, `architecture/architecture.md` and `specs/constitution.md` before you change anything. Before you write code for a feature, read its spec, and the product and architecture pages that `specs/roadmap.md` lists for it.
 
 ## Language
 
@@ -10,21 +10,23 @@ Specs, code, comments, commit messages, branch names and pull requests are in En
 
 - Specs come before code. `specs/README.md` describes the steps. If the task has no spec, write one first and stop for review.
 - Do one task from `tasks.md` at a time, on its own branch. Tick it in the same pull request, once its "Done when" holds.
-- If the code has to differ from the spec, change the spec in the same pull request and say why.
+- If the code has to differ from the spec, change the spec in the same pull request and say why. If that changes what people can do or how the whole thing works, change `product/` or `architecture/` too.
 - Never invent product behaviour. If a spec leaves something open, add it to "Open questions" and ask.
 
 ## Where things go
 
 | What | Where |
 | --- | --- |
-| What people can do | `specs/NNN-name/spec.md` |
-| How one feature is built | `specs/NNN-name/plan.md` |
-| A technical choice every feature shares | `specs/architecture.md` |
+| What the whole product does, with every rule | `product/` |
+| How the whole thing is built, and why | `architecture/` |
+| What one feature adds | `specs/NNN-name/spec.md` |
+| How the work on one feature is done | `specs/NNN-name/plan.md` |
+| The order of the features, and where each one stands | `specs/roadmap.md` |
 | Words, lessons and foods the site shows | `content/` |
 | Which knowledge badge comes next | `policy/` |
 | How a page looks, once settled | `design/screens/` |
 
-If they disagree, the spec decides what happens, `design/palette.css` decides the colours, and the pictures decide the layout.
+If they disagree, `product/` decides what happens, `architecture/` how it is built, `content/` the words, `design/palette.css` the colours, and the pictures the layout. If a feature's spec and `product/` disagree, ask Zoe which one is right.
 
 ## Commands
 

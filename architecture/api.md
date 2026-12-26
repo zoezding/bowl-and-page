@@ -1,0 +1,39 @@
+# API
+
+`openapi.yaml` is written first, then the code on both sides. Everything is under `/api`, except signing in, invites and Telegram, which answer with pages and redirects or are called by Telegram.
+
+This is the whole plan. Once an address is in `openapi.yaml`, that file says exactly what goes in and out.
+
+| Address | What it does | Step |
+| --- | --- | --- |
+| `GET /invite/{code}` | Opens an invite link | 0 |
+| `GET /auth/google`, `GET /auth/google/callback` | Signs in | 0 |
+| `POST /auth/logout` | Signs out | 0 |
+| `GET /api/session` | Who this browser is: no invite, an invite, a seat that's taken, on trial, or signed in. The site asks this first and then decides which page to show | 0 |
+| `GET`, `PATCH /api/settings` | Reads and changes settings, turns stopped badges back on, and shows the `HealthNote` rows | 0 |
+| `GET /api/export` | Downloads every record as JSON | 0 |
+| `DELETE /api/account` | Deletes the account and every record | 0 |
+| `POST /api/entries` | Writes an entry. `200` when it's sorted, `202` while it still is | 0, which only saves the words |
+| `GET /api/days`, `GET /api/days/{date}` | Today and the last three days with entries. Older ones come one at a time, when someone taps them | 0, older days in 2 |
+| `GET`, `PATCH`, `DELETE /api/entries/{id}` | Reads, edits or undoes one entry | 1 |
+| `POST /api/answers` | Answers a question or skips it, and says whether it was right, with a hint. After a wrong answer they can choose again right away. Only someone who left without the right one gets a different question next time | 2 |
+| `GET /api/badges` | How far every badge is. The cover, the contents of each chapter and the back of the book all use it | 2 |
+| `PATCH /api/badges/{id}` | Marks a food badge "I don't eat this", or takes that back | 2 |
+| `GET /api/foods/{id}` | A food at the back of the book: the days they wrote it, the sections they can read, and how many they haven't found | 2 |
+| `GET /api/sections/{section}` | One section with its blanks filled. For someone signed out, the 12 uncut ones only send their title, one line and first sentence. The full text never reaches the browser | 2 |
+| `PATCH /api/sections/{section}` | Remembers that they reached the question, uses another meal, or saves a note in the margin | 2 |
+| `POST /api/challenges/{chapter}` | Starts a challenge with five questions, or asks for every badge of the chapter they don't have, one after another | 2 |
+| `PATCH /api/challenges/{chapter}` | Saves how the big stamp was pressed. Pressing it again uses this too | 2 |
+| `POST`, `DELETE /api/telegram` | Gets a code to connect, or disconnects | 4 |
+| `POST /telegram/webhook` | Receives messages from Telegram | 4 |
+| `GET /api/weeks/{date}` | The summary of one week | 5 |
+| `PATCH /api/weeks/{date}` | Keeps this week's question in Today, or takes it away. After Sunday it goes by itself | 5 |
+
+## Rules
+
+- **A question never comes with its answer.** The server decides whether a choice is right.
+- **The generated code doesn't know who is asking.** A middleware finds out and hands it on with a `TaskLocal`. The [README of swift-openapi-hummingbird](https://github.com/hummingbird-project/swift-openapi-hummingbird) shows how.
+- **Every query names its person,** and someone else's id answers `404`. One test signs in as B and tries every address on everything A has. A new address gets a line there.
+- The page for printing is part of the front end, and uses the addresses above.
+
+Which answers refuse an entry, and with what code, is in the [plan of `001-foundation`](../specs/001-foundation/plan.md#api).

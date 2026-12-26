@@ -52,7 +52,7 @@ The rule takes the foods, feelings and claims in an entry and the badges already
 | --- | --- | --- |
 | 181 foods make the schema too complex | The first request fails with `Schema is too complex for compilation.` | Claude answers in words, and code matches them to the food list |
 | swift-opa lacks something our rule needs, or changes before 1.0 | The shared test cases run on every pull request | Its version is pinned. After three days, a Swift function takes over |
-| Libraries ask for versions that clash | A one-off build with all of them, on Linux and on a Mac | We drop or replace one, and change `specs/architecture.md` |
+| Libraries ask for versions that clash | A one-off build with all of them, on Linux and on a Mac | We drop or replace one, and change `architecture/decisions.md` |
 | The test costs more than expected | The report adds up the tokens | 500 short requests to Haiku 5.5 should stay under one US dollar |
 
 ## Tests
@@ -70,4 +70,4 @@ The rule takes the foods, feelings and claims in an entry and the badges already
 
 - **Rule 3, AI sorts and code decides.** Claude only says which food, feeling or claim the words mean. It never picks a badge.
 - **Rule 6, every entry is health data.** The report holds entries, but only made-up ones.
-- **Rule 10, stay small.** `swift-opa` and `async-http-client` are both in `specs/architecture.md` or come with a choice made there.
+- **Rule 10, stay small.** `swift-opa` and `async-http-client` are both in `architecture/decisions.md` or come with a choice made there.
