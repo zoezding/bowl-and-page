@@ -39,7 +39,8 @@ struct Book: Sendable {
                     opening: text.opening.example,
                     closing: text.closing,
                     sections: own.map(\.id),
-                    bowl: text.bowl
+                    bowl: text.bowl,
+                    figure: text.figure
                 )
             )
         }
@@ -87,6 +88,7 @@ struct Book: Sendable {
         var opening: Opening
         var closing: [String]
         var bowl: Bowl?
+        var figure: Figure?
 
         struct Opening: Decodable {
             var example: [String]
@@ -121,6 +123,36 @@ struct BookChapter: Sendable {
     var sections: [String]
     /// The picture to play with in the first chapter.
     var bowl: Bowl?
+    /// The picture to play with in the other chapters.
+    var figure: Figure?
+}
+
+/// A picture where every tap brings one answer.
+struct Figure: Codable, Sendable {
+    /// Which picture it is, such as `nutrients`. The page knows how to draw each.
+    var kind: String
+    var title: String
+    /// What it says before anything is tapped.
+    var start: String
+    var foods: [Food]
+    var asks: [Ask]
+
+    struct Food: Codable, Sendable {
+        var word: String
+        var picture: String
+    }
+
+    /// Something to tap, and what it says.
+    struct Ask: Codable, Sendable {
+        var name: String
+        /// The same as the picture shows, in words.
+        var says: [String]
+        /// The section that tells more.
+        var leadsTo: String?
+        /// The foods that bring a lot of it, and those that bring some.
+        var strong: [String]?
+        var light: [String]?
+    }
 }
 
 /// A bowl to take apart: its foods, and the mats they belong on.

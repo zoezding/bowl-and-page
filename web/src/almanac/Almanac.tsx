@@ -84,7 +84,12 @@ function Book({ chapters }: { chapters: Chapter[] }) {
         ) : id ? (
           <SectionPage key={id} chapters={chapters} chapter={chapter!} id={id} />
         ) : (
-          <ChapterPage key={open} chapter={chapter!} following={chapters[open + 1]} />
+          <ChapterPage
+            key={open}
+            chapter={chapter!}
+            following={chapters[open + 1]}
+            names={new Map(chapters.flatMap(({ sections }) => sections.map(({ id, name }) => [id, name])))}
+          />
         )}
       </TurningPage>
       <Folds chapters={chapters} open={open} />

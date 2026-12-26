@@ -1,0 +1,114 @@
+/*
+  The pictures to play with at the start of a chapter. Like the rest of the book:
+  first a phone, and a computer at the end.
+*/
+
+.stage {
+  padding: 0 8px;
+}
+
+.foods {
+  --tall: clamp(64px, 13svh, 96px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  gap: 4px;
+  margin: 0;
+  padding: 18px 0 6px;
+  list-style: none;
+}
+
+/* Pencil, then a light colour, then all of it */
+
+.foods img {
+  transition: opacity 0.3s, filter 0.3s;
+}
+
+.foods [data-brings="none"] img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.foods [data-brings="some"] img {
+  opacity: 0.8;
+  filter: saturate(0.5);
+}
+
+.foods [data-brings="a lot"] img {
+  filter: saturate(1.1) drop-shadow(2px 4px 3px rgb(38 36 33 / 0.26));
+}
+
+.foods li > * {
+  translate: none !important;
+}
+
+/* The mat with everything that can be tapped */
+
+.asks {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 2px 14px;
+  padding: 14px 18px 12px;
+}
+
+.asks::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(38 36 33 / 0.1), rgb(38 36 33 / 0) 40%), #dcd8ce;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+}
+
+.asks button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.asks button[aria-pressed="false"]:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.asks button[aria-pressed="true"] {
+  background: linear-gradient(var(--wine) 0 0) 50% / 100% 26px no-repeat;
+  color: var(--paper);
+}
+
+/* The same in words */
+
+.says {
+  min-height: 3.9em;
+  font-size: 20px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* A computer */
+
+@media (min-width: 861px) and (min-height: 540px) {
+  .stage {
+    grid-area: 2 / 1 / auto / span 2;
+    align-self: end;
+    padding: 0 38px calc(15 * var(--u));
+  }
+
+  .foods {
+    --tall: calc(150 * var(--u));
+    padding: 0 90px calc(12 * var(--u));
+  }
+
+  .asks {
+    padding: calc(6 * var(--u)) 60px;
+  }
+
+  .says {
+    min-height: 0;
+    font-size: calc(28 * var(--u));
+  }
+}

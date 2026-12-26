@@ -39,7 +39,7 @@ sections/
 
 A lesson's file name is its badge's `id`, such as `0-whats-on-the-plate/grain-foods.json`. [`sections/README.md`](sections/README.md) says what is in a file.
 
-In `chapters.json`, the book uses the opening under `example`, and `closing`. `own` and `closingWithOwnMeals` are [for later](../product/food-almanac.md#later-told-with-your-own-meals). The first chapter also has a `bowl`: the words of its picture to play with.
+In `chapters.json`, the book uses the opening under `example`, and `closing`. `own` and `closingWithOwnMeals` are [for later](../product/food-almanac.md#later-told-with-your-own-meals). The picture to play with is under `bowl` in the first chapter and under `figure` in the others: what stands there, what can be tapped, and what each tap says. A sentence there only says what a lesson already says, because the sources are with the lessons.
 
 ## Questions
 
