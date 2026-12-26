@@ -37,6 +37,8 @@ Run these from the top folder.
 | --- | --- |
 | Start the database | `docker compose up -d --wait db` |
 | Start the server | `swift run --package-path server App` |
+| Test the badge rules | `opa test policy` |
+| Compile the badge rules | `policy/build.sh` |
 | Test the server | `swift test --package-path server` |
 | Start the page | `npm --prefix web run dev` |
 | Check and build the page | `npm --prefix web run build` |
@@ -45,6 +47,7 @@ Run these from the top folder.
 
 - Do not log what a user wrote, or put it in an error message or an alert.
 - Every query on user data names the user it belongs to.
+- `swift test` reads the compiled badge rules. Run `policy/build.sh` again after changing one, or it tests the old rule.
 - `web/src/api/schema.d.ts` is generated from `openapi.yaml`. Change the YAML, not the types.
 - TypeScript stays on 5.9: `openapi-typescript` 7.13 fails with TypeScript 7.
 - Pass a calendar day to PostgreSQL as text such as `2026-12-24`, never as a Swift `Date`, which can shift it by a day.

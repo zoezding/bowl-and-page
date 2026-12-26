@@ -1,0 +1,304 @@
+{
+  "trial_cases": [
+    {
+      "name": "first bowl of beef noodle soup",
+      "input": {
+        "foods": [
+          "beef",
+          "noodles",
+          "broth",
+          "egg",
+          "bok-choy"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "iron"
+    },
+    {
+      "name": "second bowl of beef noodle soup",
+      "input": {
+        "foods": [
+          "beef",
+          "noodles",
+          "broth",
+          "egg",
+          "bok-choy"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": [
+          "iron"
+        ]
+      },
+      "badge": "water"
+    },
+    {
+      "name": "third bowl of beef noodle soup",
+      "input": {
+        "foods": [
+          "beef",
+          "noodles",
+          "broth",
+          "egg",
+          "bok-choy"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": [
+          "iron",
+          "water"
+        ]
+      },
+      "badge": "the-route"
+    },
+    {
+      "name": "still hungry after toast",
+      "input": {
+        "foods": [
+          "bread"
+        ],
+        "feelings": [
+          "hungry"
+        ],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "hunger-has-many-causes"
+    },
+    {
+      "name": "slept badly, nothing eaten yet",
+      "input": {
+        "foods": [],
+        "feelings": [
+          "slept_badly"
+        ],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "hunger-has-many-causes"
+    },
+    {
+      "name": "full after beans, so the feeling comes first",
+      "input": {
+        "foods": [
+          "beans"
+        ],
+        "feelings": [
+          "full"
+        ],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "what-keeps-you-full"
+    },
+    {
+      "name": "something they heard about green tea",
+      "input": {
+        "foods": [],
+        "feelings": [],
+        "has_claim": true,
+        "found": []
+      },
+      "badge": "link-or-cause"
+    },
+    {
+      "name": "tofu and rice",
+      "input": {
+        "foods": [
+          "tofu",
+          "rice"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "iron"
+    },
+    {
+      "name": "a cup of tea",
+      "input": {
+        "foods": [
+          "tea"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "water"
+    },
+    {
+      "name": "toast with butter",
+      "input": {
+        "foods": [
+          "bread",
+          "butter"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "fats"
+    },
+    {
+      "name": "cheese and crackers",
+      "input": {
+        "foods": [
+          "cheese",
+          "crackers"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "bones"
+    },
+    {
+      "name": "roast carrots and chicken",
+      "input": {
+        "foods": [
+          "carrots",
+          "chicken"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "colours"
+    },
+    {
+      "name": "chicken and rice, nothing special",
+      "input": {
+        "foods": [
+          "chicken",
+          "rice"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "the-route"
+    },
+    {
+      "name": "milk counts as a drink before it counts for bones",
+      "input": {
+        "foods": [
+          "milk"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "water"
+    },
+    {
+      "name": "milk again brings bones",
+      "input": {
+        "foods": [
+          "milk"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": [
+          "water"
+        ]
+      },
+      "badge": "bones"
+    },
+    {
+      "name": "a feeling whose badge is already found falls through to the food",
+      "input": {
+        "foods": [
+          "beef"
+        ],
+        "feelings": [
+          "hungry"
+        ],
+        "has_claim": false,
+        "found": [
+          "hunger-has-many-causes"
+        ]
+      },
+      "badge": "iron"
+    },
+    {
+      "name": "a glass of wine brings nothing",
+      "input": {
+        "foods": [
+          "beer-or-wine"
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": null
+    },
+    {
+      "name": "a meal of something we do not recognise is still a meal",
+      "input": {
+        "foods": [
+          null
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "the-route"
+    },
+    {
+      "name": "wine with something we do not recognise is a meal",
+      "input": {
+        "foods": [
+          "beer-or-wine",
+          null
+        ],
+        "feelings": [],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": "the-route"
+    },
+    {
+      "name": "a stretch and an early night bring nothing",
+      "input": {
+        "foods": [],
+        "feelings": [
+          "other"
+        ],
+        "has_claim": false,
+        "found": []
+      },
+      "badge": null
+    },
+    {
+      "name": "all nine found",
+      "input": {
+        "foods": [
+          "beef",
+          "noodles",
+          "broth",
+          "egg",
+          "bok-choy"
+        ],
+        "feelings": [
+          "hungry",
+          "full"
+        ],
+        "has_claim": true,
+        "found": [
+          "hunger-has-many-causes",
+          "what-keeps-you-full",
+          "link-or-cause",
+          "iron",
+          "water",
+          "fats",
+          "bones",
+          "colours",
+          "the-route"
+        ]
+      },
+      "badge": null
+    }
+  ]
+}
