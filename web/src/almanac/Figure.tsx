@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import styles from "./Almanac.module.css";
 import { addressOfSection, type Chapter } from "./book";
 import figure from "./Figure.module.css";
+import { Hours } from "./Hours";
 import { Nutrients } from "./Nutrients";
 
 type Drawn = NonNullable<Chapter["figure"]>;
@@ -16,6 +17,7 @@ export interface FigureProps {
 
 const kinds: Record<Drawn["kind"], (props: FigureProps) => React.ReactNode> = {
   nutrients: Nutrients,
+  hours: Hours,
 };
 
 interface Props {
@@ -27,7 +29,7 @@ interface Props {
 
 /** A picture to play with, and under it the same in words. */
 export function Figure({ drawn, names, onClose }: Props) {
-  const [name, setName] = useState<string>();
+  const [name, setName] = useState(drawn.start ? undefined : drawn.asks[0]?.name);
   const now = drawn.asks.find((ask) => ask.name === name);
   const Picture = kinds[drawn.kind];
 
@@ -50,6 +52,7 @@ export function Figure({ drawn, names, onClose }: Props) {
             <p key={sentence}>{sentence}</p>
           ))}
         </div>
+        {drawn.note && <p className={figure.note}>{drawn.note}</p>}
         <div className={styles.more}>
           {now?.leadsTo && (
             <Link className={styles.quiet} to={addressOfSection(now.leadsTo)}>

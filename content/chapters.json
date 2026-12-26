@@ -232,6 +232,119 @@
         ]
       }
     },
+    "figure": {
+      "kind": "hours",
+      "title": "Move the time and follow the bowl",
+      "note": "The times are rough. They differ from person to person and from meal to meal.",
+      "foods": [
+        {
+          "word": "Noodles",
+          "picture": "noodles"
+        },
+        {
+          "word": "Beef",
+          "picture": "meat"
+        },
+        {
+          "word": "Bok choy",
+          "picture": "leafy-greens"
+        }
+      ],
+      "places": [
+        "Mouth",
+        "Stomach",
+        "Small intestine",
+        "Large intestine"
+      ],
+      "asks": [
+        {
+          "name": "The first bite",
+          "says": [
+            "Noodles: your teeth and saliva start the work.",
+            "Beef: chewed into small pieces, and that’s all so far.",
+            "Bok choy: chewed small too.",
+            "Blood glucose: where it was before the meal."
+          ],
+          "leadsTo": "the-route",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "taken": []
+        },
+        {
+          "name": "One hour",
+          "says": [
+            "Noodles: the first of them have left the stomach. Their starch is turning into glucose.",
+            "Beef: still being churned.",
+            "Bok choy: still being churned.",
+            "Blood glucose: in most people, about at its highest. That rise is normal."
+          ],
+          "leadsTo": "carbs-become-glucose",
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "taken": []
+        },
+        {
+          "name": "Three hours",
+          "says": [
+            "Noodles: more of their glucose passes into your blood.",
+            "Beef: it took longer. Now its protein is taken apart into amino acids.",
+            "Bok choy: its vitamins pass into your body. Its fibre stays whole and moves on.",
+            "Blood glucose: drifting back down, and maybe not all the way yet."
+          ],
+          "leadsTo": "the-route",
+          "at": [
+            2,
+            2,
+            2
+          ],
+          "taken": []
+        },
+        {
+          "name": "Eight hours",
+          "says": [
+            "Noodles: taken in. Your cells used some of the glucose and stored some.",
+            "Beef: taken in, mostly as amino acids and fat.",
+            "Bok choy: its fibre is in the large intestine, where it feeds some of the bacteria.",
+            "Blood glucose: about where it began, unless you’ve eaten since."
+          ],
+          "leadsTo": "insulin",
+          "at": [
+            2,
+            2,
+            3
+          ],
+          "taken": [
+            "Noodles",
+            "Beef"
+          ]
+        },
+        {
+          "name": "The next day",
+          "says": [
+            "Noodles: between meals, your liver lets some of the stored glucose back out.",
+            "Beef: some of its amino acids are part of you now, in muscle and skin.",
+            "Bok choy: what’s left of its fibre is on its way out.",
+            "Blood glucose: it has gone up and down with other meals since."
+          ],
+          "leadsTo": "the-route",
+          "at": [
+            2,
+            2,
+            3
+          ],
+          "taken": [
+            "Noodles",
+            "Beef"
+          ]
+        }
+      ]
+    },
     "closing": [
       "You’ve followed a meal from the first bite to the last of the fibre, and seen that food is only part of how you feel.",
       "The next chapter looks for what you can’t see at all: vitamins and minerals."
