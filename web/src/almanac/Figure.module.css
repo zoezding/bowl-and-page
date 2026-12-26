@@ -772,4 +772,16 @@
   .package {
     padding-left: 8px;
   }
+
+  .news {
+    padding-left: 10px;
+  }
+
+  .asks[data-long="true"] {
+    padding-inline: 20px;
+  }
+
+  .asks[data-long="true"] button {
+    padding: 0 2px;
+  }
 }
