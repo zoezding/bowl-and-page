@@ -97,7 +97,8 @@ struct BookFood: Codable, Sendable {
     var id: String
     var name: String
     var fact: String
-    var source: Lesson.Source
+    /// Missing when everyone can see it for themselves.
+    var source: Lesson.Source?
     /// The sections where it stands on a mat, in the order of the book.
     var sections: [String]
 }
@@ -106,7 +107,7 @@ private struct FoodFact: Decodable {
     var id: String
     var name: String
     var fact: String
-    var source: Lesson.Source
+    var source: Lesson.Source?
 }
 
 struct BookChapter: Sendable {
