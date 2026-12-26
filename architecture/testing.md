@@ -10,7 +10,7 @@
 | Nothing private in logs and alerts | A test writes an odd sentence, makes errors happen, and looks for the sentence and the invite code in them | Every push |
 | Emergencies | The examples in `emergency.json`, read by the Swift tests and by the tests of the page | Every push |
 | [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong) | Every row by hand, on a real phone and a computer | Before the first invite |
-| The whole way | Playwright goes from an invite link to a right answer, on a phone and on a computer | Every pull request, from task 0.14 on |
+| The whole way | Playwright goes from an invite link to a right answer, on a phone and on a computer | Every pull request, from task S.4 on |
 
 - GitHub Actions runs `swift test`, `opa test`, and checks and builds the page. Task 0.6 protects `main`, so that all of them have to pass before a merge.
 - The 75 sentences are under "Sentences to test with" in each chapter of [`content/food-almanac/`](../content/food-almanac/README.md). The 28 are two for each case in [Entries](../product/entries.md#when-an-entry-is-something-unexpected).
