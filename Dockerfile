@@ -5,6 +5,10 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY openapi.yaml /src/openapi.yaml
 COPY web/ ./
+# The page takes its colours and drawings from here
+COPY design/palette.css /src/design/palette.css
+COPY design/canvas/pictures/window-light-web.webp /src/design/canvas/pictures/
+COPY content/badges/ /src/content/badges/
 RUN npm run build
 
 # Build the server
@@ -22,6 +26,7 @@ RUN useradd --system --create-home --home-dir /app bowl
 WORKDIR /app
 COPY --from=server --chown=bowl:bowl /src/App ./App
 COPY --from=web --chown=bowl:bowl /src/web/dist ./public
+COPY --chown=bowl:bowl content/ ./content/
 USER bowl
 ENV HTTP_HOST=0.0.0.0 HTTP_PORT=8080
 EXPOSE 8080

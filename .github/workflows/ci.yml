@@ -49,13 +49,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t bowl-and-page .
-      - name: Start it next to a database and check /health
+      - name: Write a meal. This needs no database
         run: |
-          docker compose up -d --wait db
           docker run -d --name app --network host \
             -e DATABASE_HOST=127.0.0.1 -e DATABASE_USER=bowl \
             -e DATABASE_PASSWORD=local-only -e DATABASE_NAME=bowl_and_page \
             bowl-and-page
+          curl --fail --retry 15 --retry-delay 1 --retry-all-errors \
+            --json '{"words": "Beef noodle soup", "found": []}' \
+            http://127.0.0.1:8080/api/entries | tee reply.json
+          jq --exit-status '.badge.id == "iron"' reply.json
+      - name: Start a database next to it and check /health
+        run: |
+          docker compose up -d --wait db
           curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health
       - if: failure()
         run: docker logs app

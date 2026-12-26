@@ -1,4 +1,5 @@
 import Configuration
+import Foundation
 import Hummingbird
 import Logging
 import PostgresNIO
@@ -21,6 +22,10 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     let router = buildRouter {
         await canReach(postgres, logger: logger)
     }
+
+    // Run from the top folder of the repo, "content" is where it should be.
+    let folder = URL(filePath: config.string(forKey: "content.path", default: "content"))
+    addFirstBadgeRoutes(to: router, content: try FirstBadgeContent(folder: folder))
 
     var app = Application(
         router: router,
