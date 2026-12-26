@@ -305,7 +305,7 @@
 
 .package {
   display: grid;
-  grid-template-columns: clamp(108px, 31vw, 124px) minmax(0, 1fr);
+  grid-template-columns: clamp(116px, 31vw, 124px) minmax(0, 1fr);
   gap: 10px;
   padding: 4px 6px 0;
 }
@@ -369,7 +369,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  width: 92px;
+  width: 88px;
   margin-top: auto;
   padding: 3px 5px;
   border: 1.5px solid #1a1a1a;
