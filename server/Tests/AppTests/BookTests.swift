@@ -89,13 +89,17 @@ struct BookTests {
     @Test
     func answersOnlyWhatIsOpen() async throws {
         try await withBook { client in
-            #expect(try await answer("tortilla", to: "grain-foods", with: client) == .ok)
-            #expect(try await answer("rice", to: "grain-foods", with: client) == .unprocessableContent)
-            #expect(try await answer("beef", to: "iron", with: client) == .notFound)
+            let right = try await answer("tortilla", to: "grain-foods", with: client)
+            let unknown = try await answer("rice", to: "grain-foods", with: client)
+            let closed = try await answer("beef", to: "iron", with: client)
+            #expect(right == .ok)
+            #expect(unknown == .unprocessableContent)
+            #expect(closed == .notFound)
         }
         // The first badge asks about chapters that aren't open yet.
         try await withBook(alsoAnswers: ["iron"]) { client in
-            #expect(try await answer("beef", to: "iron", with: client) == .ok)
+            let status = try await answer("beef", to: "iron", with: client)
+            #expect(status == .ok)
         }
     }
 
