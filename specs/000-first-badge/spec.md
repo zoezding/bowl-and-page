@@ -35,6 +35,8 @@ This is a simple version of those pictures. The page has no tabs, no past days a
 - **R6.** An emergency is looked for before anything else. It brings the one fixed reply, and no badge.
 - **R7.** With reduced motion turned on, every movement goes straight to its end.
 - **R8.** Everything works from the keyboard.
+- **R9.** On a computer the whole page fits the window, from 540 pixels high, so nobody scrolls to see a badge arrive. The pictures are 900 high, but a 13-inch laptop shows about 650. Only a day or a lesson that is too long scrolls, inside its own page.
+- **R10.** On a phone, the first sentence, its badge and the question fit one screen. After that, the page moves to the badge by itself.
 
 ## When things go wrong
 

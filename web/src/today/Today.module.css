@@ -18,11 +18,11 @@
 
 /* Two pages that fold in the middle */
 .book {
-  --wall: 330px;
+  /* How high the badge's wall is. Everything on the wall follows it. */
+  --wall: clamp(170px, 34dvh, 330px);
   position: relative;
   display: grid;
-  grid-template-columns: 3fr 2fr;
-  min-height: 780px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
   filter: drop-shadow(0 1px 0 var(--rule)) drop-shadow(0 -1px 0 var(--rule))
     drop-shadow(1px 0 0 var(--rule)) drop-shadow(-1px 0 0 var(--rule));
 }
@@ -40,7 +40,7 @@
   display: flex;
   flex-direction: column;
   grid-area: 1 / 1;
-  padding: 30px 40px 110px 38px;
+  padding: clamp(18px, 3.3dvh, 30px) 40px 84px 38px;
   clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
 }
 
@@ -68,7 +68,7 @@
 
 /* Left: the day */
 .day {
-  font-size: 48px;
+  font-size: clamp(36px, 5.4dvh, 48px);
   font-weight: 500;
   letter-spacing: -0.016em;
   line-height: 1.15;
@@ -79,11 +79,16 @@
 }
 
 .entries {
-  margin-top: 44px;
-  font-size: 38px;
+  margin-top: clamp(14px, 4dvh, 44px);
+  font-size: clamp(30px, 4.6dvh, 38px);
   letter-spacing: -0.012em;
   line-height: 1.32;
   overflow-wrap: anywhere;
+}
+
+/* The longer the day, the smaller its words, but never smaller than this */
+.entries[data-long="true"] {
+  font-size: 26px;
 }
 
 .time {
@@ -141,7 +146,7 @@
   display: flex;
   align-items: flex-end;
   gap: 14px;
-  margin-top: 40px;
+  margin-top: clamp(16px, 3.6dvh, 40px);
 }
 
 .box {
@@ -187,7 +192,7 @@
 
 .note {
   min-height: 27px;
-  margin: 14px 0 28px;
+  margin-top: 10px;
   color: var(--wine);
   font-weight: 500;
 }
@@ -197,8 +202,8 @@
   z-index: 1;
   grid-area: 1 / 1;
   align-self: end;
-  max-width: 36em;
-  padding: 0 40px 34px 38px;
+  max-width: 40em;
+  padding: 0 40px 24px 38px;
   color: var(--text-muted);
   font-size: 15px;
 }
@@ -214,8 +219,8 @@
 
 .spot {
   position: relative;
-  width: 224px;
-  height: 224px;
+  width: calc(var(--wall) * 0.68);
+  height: calc(var(--wall) * 0.68);
   margin-bottom: -4px;
 }
 
@@ -235,7 +240,7 @@
 
 .ring {
   position: absolute;
-  inset: 18px;
+  inset: 8%;
   border: 2px dashed var(--text-dim);
   border-radius: 50%;
 }
@@ -279,9 +284,9 @@
 }
 
 .spot > .stamp {
-  inset: auto 0 6px auto;
-  width: 76px;
-  height: 76px;
+  inset: auto 0 3% auto;
+  width: 34%;
+  height: 34%;
   transform: rotate(-14deg);
   animation: stamp 0.34s cubic-bezier(0.5, 0, 0.8, 0.6);
 }
@@ -330,7 +335,7 @@
 
 .words {
   position: relative;
-  padding: 24px 38px 44px;
+  padding: clamp(12px, 2.6dvh, 24px) 34px 30px;
 }
 
 .words > * {
@@ -345,7 +350,7 @@
 }
 
 .words h2 {
-  font-size: 35px;
+  font-size: clamp(28px, 3.9dvh, 35px);
   font-weight: 500;
   letter-spacing: -0.012em;
   line-height: 1.25;
@@ -353,9 +358,9 @@
 }
 
 .question {
-  margin-top: 16px;
-  font-size: 22px;
-  line-height: 1.6;
+  margin-top: clamp(8px, 1.8dvh, 16px);
+  font-size: clamp(20px, 2.5dvh, 22px);
+  line-height: 1.55;
 }
 
 .gap {
@@ -366,7 +371,7 @@
 
 .choices {
   margin-top: 4px;
-  font-size: 22px;
+  font-size: clamp(20px, 2.5dvh, 22px);
 }
 
 .choices button {
@@ -393,12 +398,13 @@
 }
 
 .lesson {
-  margin-top: 8px;
-  font-size: 18.5px;
+  margin-top: 6px;
+  font-size: clamp(16px, 2.1dvh, 18.5px);
+  line-height: 1.5;
 }
 
 .sources {
-  margin-top: 14px;
+  margin-top: clamp(6px, 1.4dvh, 14px);
   color: var(--text-muted-on-butter);
   font-size: 15px;
 }
@@ -435,30 +441,96 @@
   pointer-events: none;
 }
 
+/*
+  On a computer the book is as high as the window, so nobody has to scroll to
+  see a badge arrive. When a day or a lesson is too long for its page, only that
+  part scrolls.
+*/
+@media (min-width: 861px) and (min-height: 540px) {
+  .desk {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-bottom: 20px;
+  }
+
+  .site {
+    flex: none;
+    padding: clamp(9px, 2dvh, 22px) 2px;
+  }
+
+  .book {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    max-height: 860px;
+  }
+
+  .left,
+  .right {
+    min-height: 0;
+  }
+
+  .entries {
+    min-height: 0;
+    /* Room for the outline of a focused badge, which the edge would cut off */
+    margin-inline: -6px;
+    padding: 0 6px 6px;
+    overflow-y: auto;
+  }
+
+  .form,
+  .note {
+    flex: none;
+  }
+
+  .right {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wall {
+    flex: none;
+  }
+
+  .words {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* A narrower window makes a lesson longer, so its badge gives up some height */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .book {
+    --wall: clamp(150px, 27dvh, 330px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 860px) {
   .desk {
     padding: 0 16px 24px;
   }
 
   .site {
-    padding: 14px 2px;
-    font-size: 21px;
+    padding: 8px 2px;
+    font-size: 19px;
   }
 
   .book {
-    --wall: 218px;
+    --wall: clamp(150px, 23dvh, 218px);
     display: block;
-    min-height: 0;
   }
 
   .left {
-    padding: 22px 20px 20px;
+    padding: 14px 20px 8px;
     clip-path: polygon(0 0, 100% 6px, 100% calc(100% - 6px), 0 100%);
   }
 
   .right {
     margin: -7px 0 0;
-    min-height: 430px;
+    min-height: calc(var(--wall) + 200px);
     clip-path: polygon(0 6px, 100% 0, 100% 100%, 0 calc(100% - 6px));
   }
 
@@ -468,16 +540,23 @@
   }
 
   .day {
-    font-size: 34px;
+    display: inline;
+    margin-right: 0.35em;
+    font-size: 28px;
   }
 
   .date {
-    font-size: 15.5px;
+    display: inline;
+    font-size: 15px;
   }
 
   .entries {
-    margin-top: 20px;
-    font-size: 26px;
+    margin-top: 8px;
+    font-size: 25px;
+  }
+
+  .entries[data-long="true"] {
+    font-size: 21px;
   }
 
   .time {
@@ -485,7 +564,7 @@
   }
 
   .form {
-    margin-top: 22px;
+    margin-top: 12px;
     gap: 12px;
   }
 
@@ -503,7 +582,8 @@
   }
 
   .note {
-    margin: 8px 0 10px;
+    min-height: 14px;
+    margin-top: 6px;
   }
 
   .small {
@@ -513,26 +593,21 @@
   }
 
   .spot {
-    width: 176px;
-    height: 176px;
-  }
-
-  .spot > .stamp {
-    width: 64px;
-    height: 64px;
+    width: calc(var(--wall) * 0.8);
+    height: calc(var(--wall) * 0.8);
   }
 
   .words {
-    padding: 18px 20px 34px;
+    padding: 10px 20px 24px;
   }
 
   .words h2 {
-    font-size: 28px;
+    font-size: 26px;
   }
 
   .question,
   .choices {
-    font-size: 20px;
+    font-size: 19px;
   }
 
   .lesson {

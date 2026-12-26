@@ -53,6 +53,7 @@ None.
 | R2, R3, R6 | `FirstBadgeTests` |
 | R1, against the real image | CI writes “Beef noodle soup” to the image before there is a database |
 | R4, R5, R7, R8 | By hand in a browser, at web and phone size |
+| R9, R10 | Measured in a browser at 14 window sizes |
 
 ## Constitution check
 

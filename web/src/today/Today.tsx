@@ -23,6 +23,8 @@ export interface Entry {
 }
 
 const LONGEST = 500;
+/** From this many letters on, a day is written smaller. */
+const LONG_DAY = 160;
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long" });
 const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "long" });
 
@@ -39,6 +41,7 @@ export function Today() {
 
   const desk = useRef<HTMLDivElement>(null);
   const bird = useRef<HTMLImageElement>(null);
+  const day = useRef<HTMLParagraphElement>(null);
   const sentenceEnd = useRef<HTMLSpanElement>(null);
   const badgeSpot = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -58,6 +61,8 @@ export function Today() {
   // The badge pops out of the sentence and flies to its page.
   useLayoutEffect(() => {
     if (!arriving) return;
+    // On a long day the newest words are at the bottom.
+    day.current?.scrollTo({ top: day.current.scrollHeight });
     const arrived = () => setArrivingId(null);
     if (prefersStillness()) {
       arrived();
@@ -160,6 +165,7 @@ export function Today() {
     }
   }
 
+  const letters = entries.reduce((sum, entry) => sum + entry.words.length, 0);
   const now = entries[0]?.writtenAt ?? new Date();
 
   return (
@@ -172,7 +178,7 @@ export function Today() {
           <p className={styles.date}>{fullDate.format(now)}</p>
 
           {entries.length > 0 && (
-            <p className={styles.entries}>
+            <p ref={day} className={styles.entries} data-long={letters > LONG_DAY}>
               {entries.map((entry) => (
                 <Sentence
                   key={entry.id}
