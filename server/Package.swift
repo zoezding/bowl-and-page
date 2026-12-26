@@ -59,7 +59,9 @@ let package = Package(
             dependencies: [
                 "API",
                 "App",
+                .product(name: "Configuration", package: "swift-configuration"),
                 .product(name: "HummingbirdTesting", package: "hummingbird"),
+                .product(name: "PostgresNIO", package: "postgres-nio"),
             ]
         ),
         .target(

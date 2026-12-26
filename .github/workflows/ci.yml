@@ -17,6 +17,19 @@ jobs:
     runs-on: ubuntu-latest
     container: swift:6.4.4
     timeout-minutes: 30
+    # The same as in compose.yaml. The tests reach it by its name, "db".
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: bowl
+          POSTGRES_PASSWORD: local-only
+          POSTGRES_DB: bowl_and_page
+        options: >-
+          --health-cmd "pg_isready -U bowl -d bowl_and_page"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
@@ -34,6 +47,8 @@ jobs:
         working-directory: server
       - run: swift test --skip-build
         working-directory: server
+        env:
+          DATABASE_HOST: db
 
   web:
     runs-on: ubuntu-latest

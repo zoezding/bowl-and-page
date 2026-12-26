@@ -48,7 +48,7 @@ Two or three friends try the small slice. After step 2 a few more are invited. T
 
 These don't need each other, but the home page goes before the first badge, because both start the page.
 
-- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there. Running it is put off, and nothing before 1.2 needs the report.
+- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there, and so is [the first report](../server/TestData/reading-report-claude-haiku-5-5.md): Haiku 5.5 isn't good enough yet. Which model we start with is still open, and nothing before 1.2 needs to know.
   - Done when: the report is in the repo. It says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
 - [x] **0.2 Can Swift run a badge rule?** The [first nine](../product/badge-rules.md#first-nine-that-surprise) of the badge list in Rego, with their test cases in one file, and the Swift code that asks it.
   - Done when: three bowls of beef noodle soup bring Iron, Water and The route in `opa test` and in `swift test`.
