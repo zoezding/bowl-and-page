@@ -20,7 +20,7 @@ Zoe, its owner, first wrote this in Chinese. Since 26 December 2026 these pages 
 | [Privacy policy](privacy-policy.md) | The two privacy pages of the site |
 | [Before v1](before-v1.md) | What has to be done before it opens to everyone, and what is still undecided |
 
-The order we build it in is the [roadmap](../specs/roadmap.md).
+What comes first and what comes next is in the [build order](../architecture/build-order.md).
 
 ## What this is
 
@@ -86,7 +86,7 @@ Every settled state has a picture in [`design/screens/`](../design/screens/READM
 
 ## Words we use
 
-Use the same word in specs, code and on the site.
+Use the same word on these pages, in the code and on the site.
 
 | Word | What it means |
 | --- | --- |
