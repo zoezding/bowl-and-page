@@ -76,25 +76,32 @@ struct ContentTests {
 
     /// Something stands up when the text reaches it, so its words have to be in the text.
     @Test(arguments: try LessonFile.all())
-    func matsBelongToTheText(_ file: LessonFile) {
-        // The other chapters get their mats when they open.
-        #expect(file.lesson.mats != nil || !file.folder.hasPrefix("0-"))
+    func whatStandsUpIsInTheText(_ file: LessonFile) {
+        let lesson = file.lesson
+        let things = (lesson.mats ?? []).flatMap(\.holds)
+        let crowd = lesson.crowd ?? []
+        // The second step is to put them back, or to try something with the crowd.
+        #expect(!things.isEmpty || (!crowd.isEmpty && lesson.tryIt != nil))
 
-        let sentences = file.lesson.example.map { $0.lowercased() }
-        for thing in (file.lesson.mats ?? []).flatMap(\.holds) {
-            let words = (thing.says ?? thing.word).lowercased()
-            #expect(sentences.contains { $0.contains(words) }, "\(words)")
+        let sentences = lesson.example.map { $0.lowercased() }
+        for words in things.map({ $0.says ?? $0.word }) + crowd.map({ $0.says ?? $0.word }) {
+            #expect(sentences.contains { $0.contains(words.lowercased()) }, "\(words)")
         }
+        // Two of the same word on one page would be the same thing twice.
+        #expect(Set(things.map(\.word)).count == things.count)
+    }
 
+    /// A drawing on a mat, or for each choice of a question, is a file of the page.
+    @Test(arguments: try LessonFile.all())
+    func everyDrawingIsThere(_ file: LessonFile) {
         let question = file.lesson.question.example
         if let pictures = question.pictures {
             let choices = [question.answer].compactMap { $0 } + (question.others ?? [])
             #expect(Set(pictures.keys) == Set(choices))
         }
 
-        let used = (file.lesson.mats ?? []).flatMap(\.holds).compactMap(\.picture)
-            + (question.pictures.map { Array($0.values) } ?? [])
-        for name in used {
+        let onMats = (file.lesson.mats ?? []).flatMap(\.holds).compactMap(\.picture)
+        for name in onMats + (question.pictures.map { Array($0.values) } ?? []) {
             let picture = content.deletingLastPathComponent().appending(path: "web/src/pictures/\(name).webp")
             #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(name)")
         }
@@ -191,6 +198,8 @@ struct Lesson: Decodable, Sendable {
     let own: OwnText?
     let keep: [String]?
     let mats: [Mat]?
+    let crowd: [Crowd]?
+    let tryIt: TryIt?
     let question: LessonQuestions
     let words: [TappableWord]?
     let margin: Margin?
@@ -213,6 +222,8 @@ struct Lesson: Decodable, Sendable {
         texts += [margin?.text, card?.title].compactMap { $0 } + (card?.text ?? [])
         texts += animation.lines.map(\.text) + (animation.drawn ?? [])
         texts += (mats ?? []).flatMap { [$0.name] + $0.holds.map(\.word) }
+        texts += (crowd ?? []).map(\.word)
+        texts += [tryIt?.text, tryIt?.how, tryIt?.right].compactMap { $0 }
         return texts
     }
 
@@ -242,6 +253,18 @@ struct Lesson: Decodable, Sendable {
             let picture: String?
             let says: String?
         }
+    }
+
+    struct Crowd: Decodable, Sendable {
+        let count: Int
+        let word: String
+        let says: String?
+    }
+
+    struct TryIt: Decodable, Sendable {
+        let text: String
+        let how: String
+        let right: String
     }
 
     struct TappableWord: Decodable, Sendable {
@@ -315,9 +338,27 @@ struct Chapter: Decodable {
     let opening: Opening
     let closing: [String]
     let closingWithOwnMeals: [String]?
+    let bowl: Bowl?
 
     var shown: [String] {
-        opening.example + opening.own.text + closing + (closingWithOwnMeals ?? [])
+        var texts = opening.example + opening.own.text + closing + (closingWithOwnMeals ?? [])
+        if let bowl {
+            texts += [bowl.title, bowl.done] + bowl.mats + bowl.foods.flatMap { [$0.word, $0.hint] }
+        }
+        return texts
+    }
+
+    struct Bowl: Decodable {
+        let title: String
+        let mats: [String]
+        let foods: [Food]
+        let done: String
+
+        struct Food: Decodable {
+            let word: String
+            let mat: Int
+            let hint: String
+        }
     }
 
     struct Opening: Decodable {

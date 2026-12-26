@@ -32,6 +32,37 @@
     "diabetes",
     "kidney_disease"
   ],
+  "mats": [
+    {
+      "name": "Showed up together",
+      "holds": [
+        {
+          "word": "more berries",
+          "picture": "berries"
+        },
+        {
+          "word": "slower memory loss",
+          "says": "lost memory"
+        }
+      ]
+    },
+    {
+      "name": "Could also be why",
+      "holds": [
+        {
+          "word": "moving more",
+          "says": "move more"
+        },
+        {
+          "word": "smoking less",
+          "says": "smoke less"
+        },
+        {
+          "word": "more money"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Tea drinkers in a study slept better. The study found a ____.",

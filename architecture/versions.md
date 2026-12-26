@@ -10,6 +10,7 @@ What we looked up on 24 December 2026. `server/Package.resolved` and `web/packag
 | postgres-nio | 1.33 |
 | jwt-kit | 5.9 |
 | swift-openapi-generator | 1.14 |
+| swift-openapi-runtime | 1.13 |
 | swift-openapi-hummingbird | 2.1 |
 | swift-opa | 0.0.13 |
 | OPA, which compiles the rules | 1.23 |

@@ -1,6 +1,6 @@
 # API
 
-`openapi.yaml` is written first, then the code on both sides. Everything is under `/api`, except signing in, invites and Telegram, which answer with pages and redirects or are called by Telegram.
+An address is written into `openapi.yaml` first, then the code on both sides. It comes in the task that builds it, because every address there needs an answer in Swift. Everything is under `/api`, except signing in, invites and Telegram, which answer with pages and redirects or are called by Telegram.
 
 This is the whole plan. Once an address is in `openapi.yaml`, that file says exactly what goes in and out.
 
@@ -19,10 +19,12 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `POST /api/answers` | Answers a question or skips it, from Today or from the book, and says whether it was right, with a hint. After a wrong answer they can choose again right away. Only someone who left without the right one gets a different question next time | The small slice, from the book in 2 |
 | `GET /api/badges` | Which badges are coloured in, with their dates, and the latest question a meal brought that is still open. The cover, the contents of each chapter and the back of the book all use it | 2 |
 | `PATCH /api/badges/{id}` | Marks a food badge "I don't eat this", or takes that back | 2 |
-| `GET /api/foods/{id}` | A food at the back of the book: the days they wrote it, and the sections it turns up in | 2 |
-| `GET /api/chapters/{chapter}` | The opening and closing text of a chapter, and its sections in order. The same for everyone | 2 |
+| `GET /api/foods` | The 36 foods at the back of the book, each with its small fact and the sections it turns up in. The same for everyone | 2 |
+| `GET /api/foods/{id}` | The days they wrote one of those foods | 2 |
+| `GET /api/chapters` | The six chapters, each with its opening and closing text and its sections in order. The same for everyone | 2 |
 | `GET /api/sections/{section}` | The text of one section. It is the same for everyone and needs no sign-in, so browsers may keep it. The answer to its question isn't in it | 2 |
 | `GET`, `PATCH /api/margins/{section}` | Their own margin of a section: the latest entry that fits it, and what they wrote there. `PATCH` saves the note | 2 |
+| `GET /api/animations/{section}` | What a badge says while it acts out its lesson. The same for everyone | 2 |
 | `POST /api/challenges/{chapter}` | Starts a challenge with five questions | 2 |
 | `PATCH /api/challenges/{chapter}` | Saves how the big stamp was pressed. Pressing it again uses this too | 2 |
 | `POST`, `DELETE /api/telegram` | Gets a code to connect, or disconnects | 4 |
@@ -33,6 +35,8 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 ## Rules
 
 - **A question never comes with its answer.** The server decides whether a choice is right.
+- **An error never carries what someone wrote.** The generated code puts the whole request into its errors. `QuietErrors` in `server/Sources/API/` answers with the status alone, and only the kind of error goes into the log.
+- **A body has a limit,** 2 MB for now. The generated code has none, so `BodyLimit` reads the body before it.
 - **The generated code doesn't know who is asking.** A middleware finds out and hands it on with a `TaskLocal`. The [README of swift-openapi-hummingbird](https://github.com/hummingbird-project/swift-openapi-hummingbird) shows how.
 - **Every query names its person,** and someone else's id answers `404`. One test signs in as B and tries every address on everything A has. A new address gets a line there.
 - **A `POST`, `PATCH` or `DELETE` that doesn't come from our own address is refused.**

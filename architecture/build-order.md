@@ -77,7 +77,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 ### An empty site, live
 
-- [ ] **0.4 One description of the API.** Write the `/api` addresses of step 0 in `openapi.yaml`, and generate the Swift types and routes from it, as TypeScript already does. Start with `GET /api/session`, which answers `stranger` for now.
+- [x] **0.4 One description of the API.** Generate the Swift types and routes from `openapi.yaml`, as TypeScript already does, for every address in it. Add `GET /api/session`, which answers `stranger` for now. Each of the other addresses comes with the task that builds it.
   - Done when: changing one field name in the YAML stops both sides from compiling.
 - [ ] **0.5 The page's frame.** React Router and TanStack Query, with empty pages for Home, Sign in, Today, Settings and the two privacy pages. Our own copy of the font, and the colours in `design/palette.css`. The server sends the built page, answers unknown addresses with `index.html` and unknown `/api` addresses with `404`, and adds the [security headers](deployment.md#what-the-browser-may-do).
   - Done when: `localhost:8080` shows Home, and reloading `/settings` still works.
@@ -196,7 +196,7 @@ It needs no account, no database and no AI, so it can go first. Every page says 
 
 - [ ] **2.1 The first chapter.** Its opening and its seven sections: read, answer, colour in. It is the test of what a section feels like. Home gets a link to the book, and stickers stay in the browser until there is a database.
   - Done when: Zoe has read all seven and coloured in all seven badges, on her computer and on her phone, and says whether it is fun.
-- [ ] **2.2 The other 40 sections.** The other five openings and closing lines, the words to tap, and the green that rubs off in *Colours*. The mats, and what stands on them, move from the design code [into `sections/`](content-files.md#english-that-still-sits-in-the-design-code).
+- [ ] **2.2 The other 40 sections.** The other five openings and closing lines, the folds that lead to each chapter, the words to tap, and the green that rubs off in *Colours*.
   - Done when: a test opens all 47, finds a drawing or a card for everything that stands up, and answers every question. Zoe has read each chapter once.
 - [ ] **2.3 Put it back.** The second step, with the two sections that are about an order, “Try it” in *Big or small risk*, and the numbers to practise with in *% Daily Value*.
   - Done when: all 47 can be done by dragging, by tapping and from the keyboard, and “Skip to the question” always works.
@@ -206,9 +206,11 @@ It needs no account, no database and no AI, so it can go first. Every page says 
   - Done when: `foods` has a matching page on the web and on a phone.
 - [ ] **2.6 Turning paper.** One component for chapters now, and for past days and tabs later. On a phone that is too slow, it becomes a slide.
   - Done when: it runs well on Zoe's phone, and with motion turned off the page changes at once.
-- [ ] **2.7 The pictures of the first two chapters.** [Take a bowl apart](../content/food-almanac/0-whats-on-the-plate.md#opening-picture-take-a-bowl-apart), which is drawn, and [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). Design first for the second one. Their words move into `content/`.
-  - Done when: both work from the keyboard, and what the picture shows is also there in words.
-- [ ] **2.8 The badges of the first two chapters act.** 15 of the 47, one file each, [loaded only with their section](movement.md#the-badge-that-acts-by-itself).
+- [ ] **2.7a The picture of the first chapter.** [Take a bowl apart](../content/food-almanac/0-whats-on-the-plate.md#opening-picture-take-a-bowl-apart). Its words are in `content/chapters.json`.
+  - Done when: it works from the keyboard, and what the picture shows is also there in words.
+- [ ] **2.7b The picture of the second chapter.** [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). It isn't drawn, so design first. Its words move into `content/`.
+  - Done when: the same as 2.7a.
+- [ ] **2.8 The badges act.** All 47, one file each, [loaded only with their section](movement.md#the-badge-that-acts-by-itself). The scenes of the last four chapters came over from the design together with the first 15, because they all stand on the same stage.
   - Done when: each has played on a real phone, and with motion turned off its last picture shows at once.
 
 ### The book meets the diary
@@ -236,16 +238,16 @@ After signing in works.
 
 ## Step 3, what moves in the last four chapters
 
-One task for each chapter: its eight badge animations, and its picture. Until then, a right answer there colours the badge in and stamps it, and that's all. The pictures are described in `content/`, but not drawn, so design first.
+One task for each chapter: its picture. The badges of these chapters act since 2.8. The pictures are described in `content/`, but not drawn, so design first.
 
-*Done when* every one of the 47 badges acts out its lesson on a real phone.
+*Done when* the chapters each have a picture to play with.
 
 - [ ] **3.1 Inside your body.** Its picture: [move the time and see how far the meal has got](../content/food-almanac/2-inside-your-body.md#opening-picture-move-the-time-and-see-how-far-the-meal-has-got).
 - [ ] **3.2 What you can't see.** Its picture: [a bowl of noodles under a magnifying glass](../content/food-almanac/3-what-you-cant-see.md#opening-picture-a-bowl-of-noodles-under-a-magnifying-glass).
 - [ ] **3.3 Shop and cook.** Its picture: [tap this cup of noodles](../content/food-almanac/4-shop-and-cook.md#opening-picture-tap-this-cup-of-noodles).
-- [ ] **3.4 Weigh the evidence.** Only the badges. Its picture is the headline of 6.2.
+Chapter 6 has no task here. Its picture is the headline of 6.2.
 
-Each is done when all eight have played on a real phone, the picture works from the keyboard and says the same in words, and with motion turned off the end shows at once.
+Each is done when the picture works from the keyboard and says the same in words, and with motion turned off the end shows at once.
 
 ## Step 4, Telegram
 

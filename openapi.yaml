@@ -1,5 +1,6 @@
-# The one description of our HTTP API.
-# TypeScript types are generated from it now; Swift types follow in task 0.4.
+# The one description of our HTTP API. The TypeScript types, the Swift types and the Swift
+# routes are made from it at every build, so an address here needs an answer in
+# server/Sources/App/Handlers.swift. The plan for the others is architecture/api.md.
 openapi: 3.1.0
 info:
   title: Bowl & Page API
@@ -14,6 +15,16 @@ paths:
           description: Up, and the database answered.
         "503":
           description: Up, but the database did not answer in time.
+  /api/session:
+    get:
+      operationId: getSession
+      summary: Who is this browser? The site asks this first, and then decides which page to show.
+      responses:
+        "200":
+          description: For now, everyone is a stranger.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Session" }
   /api/entries:
     post:
       operationId: writeEntry
@@ -29,25 +40,34 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EntryReply" }
+        "404":
+          description: The first badge is off, as on the live site.
         "422":
           description: More than 500 characters.
-  /api/chapters/{chapter}:
+  /api/chapters:
     get:
-      operationId: getChapter
-      summary: The opening of a chapter, and its sections in order. The same for everyone.
-      parameters:
-        - name: chapter
-          in: path
-          required: true
-          schema: { type: integer }
+      operationId: getChapters
+      summary: The six chapters of the Food Almanac, with their sections in order. The same for everyone.
       responses:
         "200":
-          description: The chapter.
+          description: The chapters, in order.
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Chapter" }
-        "404":
-          description: There is no such chapter, or it isn't open yet.
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Chapter" }
+  /api/foods:
+    get:
+      operationId: getFoods
+      summary: The 36 foods at the back of the book, from A to Z. The same for everyone.
+      responses:
+        "200":
+          description: The foods, in alphabetical order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Food" }
   /api/sections/{section}:
     get:
       operationId: getSection
@@ -65,7 +85,24 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Section" }
         "404":
-          description: There is no such section, or its chapter isn't open yet.
+          description: There is no such section.
+  /api/animations/{section}:
+    get:
+      operationId: getAnimation
+      summary: What a badge says while it acts out its section. The page asks for it once the badge is coloured in.
+      parameters:
+        - name: section
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The words, in the order the scene knows them.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Animation" }
+        "404":
+          description: There is no such section.
   /api/answers:
     post:
       operationId: answerQuestion
@@ -82,11 +119,19 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AnswerReply" }
         "404":
-          description: There is no such badge, or its chapter isn't open yet.
+          description: There is no such badge.
         "422":
           description: The question has no such choice.
 components:
   schemas:
+    Session:
+      type: object
+      required: [who]
+      properties:
+        who:
+          description: No invite, an invite, a seat that is taken, on trial, or signed in.
+          type: string
+          enum: [stranger, guest, taken, trial, member]
     NewEntry:
       type: object
       required: [words, found]
@@ -134,7 +179,9 @@ components:
       type: object
       required: [number, name, opening, closing, sections]
       properties:
-        number: { type: integer }
+        number:
+          description: Counted from 0. Readers see one more.
+          type: integer
         name: { type: string }
         opening:
           description: One sentence each.
@@ -146,15 +193,42 @@ components:
           items: { type: string }
         sections:
           type: array
-          items:
-            type: object
-            required: [id, name]
-            properties:
-              id: { type: string }
-              name: { type: string }
+          items: { $ref: "#/components/schemas/SectionTitle" }
+        bowl: { $ref: "#/components/schemas/Bowl" }
+    SectionTitle:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+    Bowl:
+      description: The picture to play with in the first chapter. Its foods go onto its mats.
+      type: object
+      required: [title, mats, foods, done]
+      properties:
+        title: { type: string }
+        mats:
+          type: array
+          items: { type: string }
+        foods:
+          type: array
+          items: { $ref: "#/components/schemas/BowlFood" }
+        done: { type: string }
+    BowlFood:
+      type: object
+      required: [word, picture, mat, hint]
+      properties:
+        word: { type: string }
+        picture: { type: string }
+        mat:
+          description: Counted from 0.
+          type: integer
+        hint:
+          description: After the wrong mat.
+          type: string
     Section:
       type: object
-      required: [id, chapter, name, summary, text, mats, question, choices, sources]
+      required: [id, chapter, name, summary, text, mats, words, question, choices, sources]
       properties:
         id:
           description: The same as its badge.
@@ -169,6 +243,18 @@ components:
         mats:
           type: array
           items: { $ref: "#/components/schemas/Mat" }
+        crowd:
+          description: Ten thousand people in place of mats, and how many of them stand out.
+          type: array
+          items: { $ref: "#/components/schemas/Crowd" }
+        tryIt: { $ref: "#/components/schemas/TryIt" }
+        rubOff:
+          description: The sentence, counted from 0, that lies under green pencil until someone rubs it off.
+          type: integer
+        words:
+          description: The words that can be tapped. Each has one of `says`, `table`, `leadsTo` and `page`.
+          type: array
+          items: { $ref: "#/components/schemas/Word" }
         question:
           description: The gap is written as four underscores.
           type: string
@@ -176,9 +262,44 @@ components:
           description: In alphabetical order, so the place of a choice gives nothing away.
           type: array
           items: { $ref: "#/components/schemas/Choice" }
+        card: { $ref: "#/components/schemas/Card" }
         sources:
           type: array
           items: { $ref: "#/components/schemas/Source" }
+    TryIt:
+      description: What to do with a crowd, in place of putting things back on their mats.
+      type: object
+      required: [text, how, right]
+      properties:
+        text: { type: string }
+        how: { type: string }
+        right:
+          description: Once it is done.
+          type: string
+    Animation:
+      type: object
+      required: [spoken, written]
+      properties:
+        spoken:
+          type: array
+          items: { type: string }
+        written:
+          description: What is written in the picture. Some have blanks, such as `{grams}`.
+          type: array
+          items: { type: string }
+    Food:
+      type: object
+      required: [id, name, fact, sections]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        fact: { type: string }
+        # Missing when everyone can see it for themselves.
+        source: { $ref: "#/components/schemas/Source" }
+        sections:
+          description: The ids of the sections it turns up in, in the order of the book.
+          type: array
+          items: { type: string }
     Mat:
       type: object
       required: [name, holds]
@@ -204,6 +325,53 @@ components:
         says:
           description: The words in the text that make it stand up, when they aren't `word`.
           type: string
+        practice:
+          description: Only there to be put on a mat. It doesn't stand up while someone reads.
+          type: boolean
+    Crowd:
+      type: object
+      required: [count, word]
+      properties:
+        count: { type: integer }
+        word: { type: string }
+        says:
+          description: The words in the text that show it, when they aren't `word`.
+          type: string
+    Word:
+      type: object
+      required: [word]
+      properties:
+        word: { type: string }
+        says: { type: string }
+        table:
+          type: array
+          items: { $ref: "#/components/schemas/TableRow" }
+        leadsTo:
+          description: The ids of other sections.
+          type: array
+          items: { type: string }
+        page:
+          description: The address of a page on another site.
+          type: string
+    TableRow:
+      type: object
+      required: [words, means, section]
+      properties:
+        words: { type: string }
+        means: { type: string }
+        section: { type: string }
+    Card:
+      description: A small extra text.
+      type: object
+      required: [title, text, sources]
+      properties:
+        title: { type: string }
+        text:
+          type: array
+          items: { type: string }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/Source" }
     Choice:
       type: object
       required: [word]

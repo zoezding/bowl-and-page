@@ -161,10 +161,8 @@ struct FirstBadgeTests {
         }
     }
 
-    private func app() -> some ApplicationProtocol {
-        let router = buildRouter { true }
-        addFirstBadgeRoutes(to: router, content: content)
-        return Application(router: router)
+    private func app() throws -> some ApplicationProtocol {
+        Application(router: try buildRouter(handlers: .forTests(firstBadge: true)))
     }
 }
 

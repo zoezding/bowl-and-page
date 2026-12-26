@@ -17,6 +17,8 @@ FROM swift:6.4.4 AS server
 WORKDIR /src/server
 COPY server/Package.swift server/Package.resolved* ./
 RUN swift package resolve
+# Sources/API links to it
+COPY openapi.yaml /src/openapi.yaml
 COPY server/ ./
 RUN swift build -c release --product App \
     && cp "$(swift build -c release --show-bin-path)/App" /src/App

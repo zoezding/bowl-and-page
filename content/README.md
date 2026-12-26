@@ -12,8 +12,8 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Step 0 |
 | `foods.json` | Every food we recognise, its group, nutrients and other names | Step 1 |
 | `replies.json` | Every other fixed reply, with the safety messages | Step 1 |
-| [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now. The site shows those of the first chapter |
-| `chapters.json` | How each of the six chapters opens and closes | Here now. The site shows the first |
+| [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now, and on the site |
+| `chapters.json` | How each of the six chapters opens and closes | Here now, and on the site |
 | [`food-almanac/`](food-almanac/README.md) | The text of the book as it was written: six chapters, 94 spare questions, the food table and the writing rules | Here now |
 | `questions.json` | Spare questions and chapter challenge questions | Here now. The site asks them in step 2 |
 | `headlines.json` | Made-up headlines for practice | Step 6 |
@@ -39,7 +39,7 @@ sections/
 
 A lesson's file name is its badge's `id`, such as `0-whats-on-the-plate/grain-foods.json`. [`sections/README.md`](sections/README.md) says what is in a file.
 
-In `chapters.json`, the book uses the opening under `example`, and `closing`. `own` and `closingWithOwnMeals` are [for later](../product/food-almanac.md#later-told-with-your-own-meals).
+In `chapters.json`, the book uses the opening under `example`, and `closing`. `own` and `closingWithOwnMeals` are [for later](../product/food-almanac.md#later-told-with-your-own-meals). The first chapter also has a `bowl`: the words of its picture to play with.
 
 ## Questions
 

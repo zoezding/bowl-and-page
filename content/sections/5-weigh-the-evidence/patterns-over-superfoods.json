@@ -37,6 +37,38 @@
     "diabetes",
     "kidney_disease"
   ],
+  "mats": [
+    {
+      "name": "One small part",
+      "holds": [
+        {
+          "word": "a blueberry",
+          "picture": "berries"
+        },
+        {
+          "word": "one meal"
+        }
+      ]
+    },
+    {
+      "name": "The mix",
+      "holds": [
+        {
+          "word": "vegetables",
+          "picture": "leafy-greens"
+        },
+        {
+          "word": "fruit",
+          "picture": "citrus",
+          "says": "vegetables, fruit"
+        },
+        {
+          "word": "low-fat dairy",
+          "picture": "milk"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Researchers often study what people usually eat over years. That’s called a ____.",

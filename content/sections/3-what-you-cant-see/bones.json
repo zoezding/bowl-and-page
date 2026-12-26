@@ -34,6 +34,50 @@
   "exampleOnlyFor": [
     "pregnancy"
   ],
+  "mats": [
+    {
+      "name": "Bring calcium",
+      "holds": [
+        {
+          "word": "yogurt",
+          "picture": "yogurt-and-cheese"
+        },
+        {
+          "word": "bok choy",
+          "picture": "leafy-greens"
+        },
+        {
+          "word": "milk",
+          "picture": "milk"
+        },
+        {
+          "word": "tofu set with calcium",
+          "picture": "tofu"
+        }
+      ]
+    },
+    {
+      "name": "Very little you can use",
+      "holds": [
+        {
+          "word": "spinach"
+        }
+      ]
+    },
+    {
+      "name": "Vitamin D comes from",
+      "holds": [
+        {
+          "word": "sunlight on skin",
+          "says": "sunlight"
+        },
+        {
+          "word": "milk it’s added to",
+          "says": "added to milk"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "The vitamin that helps you absorb calcium is vitamin ____.",

@@ -39,6 +39,47 @@
   "exampleOnlyFor": [
     "pregnancy"
   ],
+  "mats": [
+    {
+      "name": "Iodine",
+      "holds": [
+        {
+          "word": "your thyroid"
+        },
+        {
+          "word": "seafood",
+          "picture": "fish"
+        },
+        {
+          "word": "dairy",
+          "picture": "milk"
+        },
+        {
+          "word": "table salt"
+        }
+      ]
+    },
+    {
+      "name": "Zinc",
+      "holds": [
+        {
+          "word": "wounds heal"
+        },
+        {
+          "word": "meat",
+          "picture": "meat"
+        },
+        {
+          "word": "beans",
+          "picture": "beans-and-lentils"
+        },
+        {
+          "word": "nuts",
+          "picture": "nuts"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "In Canada, the mineral added to table salt is ____.",
