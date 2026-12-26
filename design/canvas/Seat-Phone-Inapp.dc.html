@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bowl &amp; Page: opened inside a chat app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&display=swap">
+<style>
+body{margin:0}
+.ia{font-family:Literata,Georgia,serif;font-size:17px;line-height:25px;color:#262421}
+.ia button{font:inherit;color:inherit;border:0;cursor:pointer}
+.ia :focus-visible{outline:3px solid #e3cb86;outline-offset:3px}
+@keyframes ris{from{transform:translateY(100%)}}.ia .slip{animation:ris .4s 1.2s cubic-bezier(.2,.9,.3,1) backwards}
+@media (prefers-reduced-motion:reduce){.ia .slip{animation:none}}
+</style>
+</helmet>
+<div class="ia" style="position: relative; width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column">
+<div style="flex: none; height: 52px; display: flex; align-items: center; background: #fff; box-shadow: 0 1px 0 #dcdfe4; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 20px; color: #16181c; position: relative; z-index: 2"><a href="Seat-Chat-Phone.dc.html" aria-label="Close" style="width: 48px; height: 48px; display: grid; place-items: center; color: inherit"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></a><span style="flex: 1; text-align: center">bowlandpage.com</span><button type="button" aria-label="More" style="width: 48px; height: 48px; display: grid; place-items: center; background: none; padding: 0"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button></div>
+<div style="flex: 1; min-height: 0; overflow: hidden; isolation: isolate; position: relative; z-index: 1"><dc-import name="Seat-Phone" hold="{{ yes }}" hint-size="390px,844px"></dc-import></div>
+<section class="slip" aria-label="Open this in your browser" style="position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 22px 20px 26px; background: #faf9f6; box-shadow: 0 -1px 0 #ccc8bd, 0 -18px 50px rgba(38,36,33,.28)"><h1 style="margin: 0; font-size: 25px; line-height: 30px; font-weight: 500; letter-spacing: -.018em">Open this in Safari or Chrome</h1><p style="margin: 8px 0 0; text-wrap: pretty">You can’t sign in with Google from inside a chat app, and what you write here would stay behind.</p><button type="button" onClick="{{ copy }}" style="display: block; margin-top: 16px; height: 50px; padding: 0 24px; background: #46423e; color: #faf9f6; font-weight: 600; font-size: 18px">{{ label }}</button><p role="status" style="margin: 12px 0 0; font-size: 16px; line-height: 23px; color: #605d56; text-wrap: pretty">{{ next }}</p></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { done: false };
+  renderVals() { return { yes: true, label: this.state.done ? 'Copied' : 'Copy the link', next: this.state.done ? 'Now paste it into Safari or Chrome. Your seat is still there.' : 'Or use the menu above, if it can open your browser.',
+    copy: () => { try { navigator.clipboard.writeText('https://bowlandpage.com/invite/7k2q9m').catch(() => {}); } catch (e) {} this.setState({ done: true }); } }; }
+}
+</script>
+</body>
+</html>
