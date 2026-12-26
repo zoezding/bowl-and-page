@@ -31,7 +31,7 @@ Ten things to know before writing it:
 
 ### Order
 
-Section 3 comes before 4, and Fats in Level 1 before section 1. The rest can come at any time.
+Section 4 builds on 3, and section 1 on Fats in Level 1. The rest stand alone. Every page is open, and none waits for another.
 
 ### Canada first
 
