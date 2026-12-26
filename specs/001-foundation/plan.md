@@ -30,7 +30,7 @@ Two files in `content/` start with this feature, and both sides read them:
 | File | What it holds |
 | --- | --- |
 | `emergency.json` | The one reply, the phrases that bring it up, and example sentences that should and shouldn't match |
-| `table.json` | The 16 foods on the table: `id`, name, picture, and the small fact |
+| `table.json` | The 16 foods on the table: `id`, name and picture. The small fact of each comes from `food-facts/food-facts.json` |
 
 The two text pages live in `content/pages/` as plain HTML, so we need no library to show them.
 
