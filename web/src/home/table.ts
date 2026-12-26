@@ -7,10 +7,8 @@ import type { Places } from "./places";
 // moves. So React draws the elements once, and this moves them.
 
 export interface Parts {
-  /** Two shadows, and its opening. */
-  bowl: HTMLElement[];
-  /** Its outside: the foot, the wall, a shade over the wall, and a line around it. */
-  walls: SVGPathElement[];
+  /** Two shadows, the rim, and the plate itself. */
+  plate: HTMLElement[];
   foods: HTMLElement[];
   shadows: HTMLElement[];
   cards: HTMLElement[];
@@ -32,7 +30,7 @@ interface View {
   cos: number;
   zoom: number;
   distance: number;
-  /** The middle of the table on the screen, now and from above. */
+  /** The middle of the plate on the screen, now and from above. */
   x: number;
   y: number;
   fromAboveY: number;
@@ -49,8 +47,6 @@ interface Goal extends Point {
   turn: number;
   /** 0 is lying on the table, 1 is standing up like cardboard. */
   upright: number;
-  /** How far above the table: in the bowl, it is as high as its opening. */
-  up: number;
   isServed: boolean;
 }
 
@@ -74,7 +70,6 @@ interface Piece {
   y: Spring;
   size: Spring;
   upright: Spring;
-  up: Spring;
   wobble: Spring;
   lift: Spring;
   card: Spring;
@@ -101,31 +96,6 @@ function pull(spring: Spring, to: number, stiffness: number, damping: number, se
   spring.at += spring.speed * seconds;
 }
 
-/** How far a food hangs above the table when its `lift` is 1. */
-const LIFT = 74;
-
-/** How high the ring is that the bowl stands on. */
-const FOOT = 24;
-
-/** The outline of a round thing on the screen: the tightest line around all its points. */
-function outline(points: Point[]) {
-  const sorted = points.toSorted((a, b) => a.x - b.x || a.y - b.y);
-  const half = (some: Point[]) => {
-    const line: Point[] = [];
-    for (const point of some) {
-      while (line.length > 1) {
-        const [a, b] = line.slice(-2) as [Point, Point];
-        if ((b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x) > 0) break;
-        line.pop();
-      }
-      line.push(point);
-    }
-    return line;
-  };
-  const all = [...half(sorted), ...half(sorted.toReversed())];
-  return `M${all.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
-}
-
 const isOver = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
 export class Table {
@@ -143,8 +113,6 @@ export class Table {
   private tip = { at: 0, to: 0 };
   /** The hour that the shadows show. When the page opens it runs up to the visitor's own. */
   private sun: { at: number; from: number; since: number };
-  /** How far the deepest part of the bowl shows from the middle of its opening. */
-  private bottom = 0;
   private hasBegun = false;
   private hasEnded = false;
   private frame = 0;
@@ -161,7 +129,7 @@ export class Table {
   ) {
     this.sun = { at: hour, from: hour, since: 0 };
     this.pieces = places.foods.map(({ food, width }) => {
-      const goal: Goal = { x: 0, y: 0, size: 1, turn: 0, upright: 0, up: 0, isServed: false };
+      const goal: Goal = { x: 0, y: 0, size: 1, turn: 0, upright: 0, isServed: false };
       return {
         food,
         height: width * foods[food].ratio,
@@ -173,7 +141,6 @@ export class Table {
         y: still(0),
         size: still(1),
         upright: still(0),
-        up: still(0),
         wobble: still(0),
         lift: still(0),
         card: still(0),
@@ -234,18 +201,15 @@ export class Table {
         : isSeated
           ? place.seatedWidth / place.width
           : this.share;
-      const inBowl = {
+      const onPlate = {
         x: 0,
-        y: isSeated
-          ? places.bowl.closer + places.served.fromChair
-          : places.served.fromAbove + (piece.height * size) / 2,
+        y: isSeated ? places.served.fromChair : places.served.fromAbove + (piece.height * size) / 2,
       };
       const goal: Goal = {
-        ...(isServed ? inBowl : this.homeOf(i, to)),
+        ...(isServed ? onPlate : this.homeOf(i, to)),
         size,
         turn: place.tilt * (isSeated ? 0.22 : isServed ? 0.6 : 1),
         upright: to,
-        up: isServed ? places.bowl.height : 0,
         isServed,
       };
       piece.leavesAt = isSittingDown ? now + 90 + Math.abs(goal.x) * 0.55 + (i % 3) * 45 : 0;
@@ -257,7 +221,6 @@ export class Table {
       piece.y = still(goal.y);
       piece.size = still(goal.size);
       piece.upright = still(goal.upright);
-      piece.up = still(goal.up);
       piece.wobble = still(0);
       piece.card = still(0);
       piece.turn = goal.turn;
@@ -329,12 +292,12 @@ export class Table {
     }
   }
 
-  /** Picks a food up until the pointer lets go. `serve` puts it in the bowl, or takes it out. */
+  /** Picks a food up until the pointer lets go. `serve` puts it on the plate, or takes it off. */
   hold(event: PointerEvent, i: number, serve: () => void) {
     if (event.button) return;
     const piece = this.pieces[i]!;
     const element = this.parts.foods[i]!;
-    const start = this.see(piece.x.at, piece.y.at, piece.up.at);
+    const start = this.see(piece.x.at, piece.y.at);
     let far = 0;
     let hasLooked = false;
     element.setPointerCapture(event.pointerId);
@@ -348,10 +311,10 @@ export class Table {
       const x = (now.clientX - event.clientX) / this.fit;
       const y = (now.clientY - event.clientY) / this.fit;
       far = Math.max(far, Math.hypot(x, y));
-      const spot = this.onTable(start.x + x, start.y + y, piece.up.at);
+      const spot = this.onTable(start.x + x, start.y + y);
       piece.x.at = spot.x;
       piece.y.at = spot.y;
-      // Lifted with nothing in the bowl yet: a look at the card under it.
+      // Lifted with nothing on the plate yet: a look at the card under it.
       if (!hasLooked && far > 60) {
         hasLooked = true;
         if (!this.served) piece.spot = this.spotFor(i);
@@ -367,11 +330,13 @@ export class Table {
       piece.isHeld = false;
       piece.isFalling = far > 6;
       this.lastDrop = Date.now();
-      const isInBowl = this.isOverBowl(piece);
-      if (far < 6 || isInBowl !== (this.served === piece.food)) {
+      const { x, y, upright, size } = piece;
+      const middle = y.at - ((1 - upright.at) * piece.height * size.at) / 2;
+      const isOnPlate = Math.hypot(x.at, middle) < this.places.plate.radius;
+      if (far < 6 || isOnPlate !== (this.served === piece.food)) {
         serve();
       } else {
-        if (!isInBowl) piece.putAt[this.lean.to] = { x: piece.x.at, y: piece.y.at };
+        if (!isOnPlate) piece.putAt[this.lean.to] = { x: x.at, y: y.at };
         this.aim(this.lean.to === 1, this.served);
       }
     };
@@ -394,7 +359,7 @@ export class Table {
 
   private viewFrom(lean: number, tip: number): View {
     const { width, height } = this;
-    const { screen, middle, chair } = this.places;
+    const { screen, plate, chair } = this.places;
     const fit = Math.min(width / screen.width, height / screen.height);
     const angle = (chair.tip + tip) * lean * degree;
     return {
@@ -404,8 +369,8 @@ export class Table {
       zoom: 1 + (chair.zoom * clamp(fit, chair.leastZoom, 1.18) - 1) * lean,
       distance: chair.distance,
       x: width / 2,
-      y: (height * (middle.fromAbove + (middle.fromChair - middle.fromAbove) * lean)) / 100,
-      fromAboveY: (height * middle.fromAbove) / 100,
+      y: (height * (plate.fromAbove + (plate.fromChair - plate.fromAbove) * lean)) / 100,
+      fromAboveY: (height * plate.fromAbove) / 100,
     };
   }
 
@@ -417,28 +382,14 @@ export class Table {
     return { x: view.x + view.zoom * shift + scale * (x - shift), y: view.y + scale * down, scale };
   }
 
-  /** And back: which point of the table, or of a plane above it, is under this point of the screen. */
-  private onTable(x: number, y: number, up = 0): Point {
-    const { sin, cos, zoom, distance, ...view } = this.view;
+  /** And back: which point of the table is under this point of the screen. */
+  private onTable(x: number, y: number): Point {
+    const { view } = this;
     const shift = this.shift.at;
-    const down = (y - view.y) / zoom;
-    const tableY = (down * (distance - up * cos) + distance * up * sin) / (distance * cos + down * sin);
-    const scale = distance / (distance - tableY * sin - up * cos);
-    return { x: (x - view.x - zoom * shift) / (zoom * scale) + shift, y: tableY };
-  }
-
-  /** Would this food land in the bowl? Its wall counts too, because people aim at what they see. */
-  private isOverBowl({ seen, upright, lift, height, size }: Piece) {
-    if (!seen) return false;
-    const { bowl } = this.places;
-    const opening = this.see(0, bowl.closer * this.lean.at, bowl.height);
-    // While you hold a food, its picture hangs a little above the point where it would land.
-    const lying = ((1 - upright.at) * height * size.at) / 2;
-    const middle = seen.y - (lying + lift.at * LIFT) * seen.scale;
-    const across = (seen.x - opening.x) / (bowl.radius * opening.scale);
-    const wall = middle > opening.y ? bowl.height * this.view.sin * 0.8 : 0;
-    const down = (middle - opening.y) / ((bowl.radius * this.view.cos + wall) * opening.scale);
-    return Math.hypot(across, down) < 1;
+    const down = (y - view.y) / view.zoom;
+    const tableY = (down * view.distance) / (view.distance * view.cos + down * view.sin);
+    const scale = view.distance / (view.distance - tableY * view.sin);
+    return { x: (x - view.x - view.zoom * shift) / (view.zoom * scale) + shift, y: tableY };
   }
 
   /** Where a food rests: from above (0), or from the chair (1). */
@@ -455,7 +406,7 @@ export class Table {
     return {
       x: (place.above[0] - 0.5) * this.width - Math.sin(place.tilt * degree) * half,
       y:
-        (place.above[1] - this.places.middle.fromAbove / 100) * this.height +
+        (place.above[1] - this.places.plate.fromAbove / 100) * this.height +
         Math.cos(place.tilt * degree) * half,
     };
   }
@@ -619,7 +570,7 @@ export class Table {
     const isWaiting = now < piece.leavesAt;
     const goal = isWaiting ? piece.before : piece.goal;
     const cardGoal = piece.spot && piece.isHeld && this.lean.at === this.lean.to ? 1 : 0;
-    const { x, y, size, upright, up, wobble, lift, card } = piece;
+    const { x, y, size, upright, wobble, lift, card } = piece;
 
     // Springs need small steps.
     const steps = Math.max(1, Math.ceil(seconds / 0.012));
@@ -631,7 +582,6 @@ export class Table {
       }
       pull(size, goal.size, 120, 18, dt);
       pull(upright, goal.upright, 150, 13, dt);
-      pull(up, goal.up, 95, 17, dt);
       pull(wobble, 0, 120, 5.2, dt);
       pull(card, cardGoal, 170, 17, dt);
       pull(lift, piece.isHeld ? 0.55 : 0, 150, 17, dt);
@@ -648,7 +598,7 @@ export class Table {
 
     return (
       isWaiting ||
-      Math.abs(goal.x - x.at) + Math.abs(goal.y - y.at) + Math.abs(goal.up - up.at) > 0.4 ||
+      Math.abs(goal.x - x.at) + Math.abs(goal.y - y.at) > 0.4 ||
       Math.abs(x.speed) + Math.abs(y.speed) > 3 ||
       Math.abs(goal.size - size.at) > 0.002 ||
       Math.abs(goal.upright - upright.at) + Math.abs(upright.speed) * 0.1 > 0.002 ||
@@ -664,7 +614,7 @@ export class Table {
 
   private draw() {
     const { view } = this;
-    this.drawBowl();
+    this.drawPlate();
     this.light?.lieOn(
       [view.sin, view.cos, view.zoom, view.distance],
       [view.x, view.y, view.fromAboveY, this.shift.at],
@@ -683,50 +633,30 @@ export class Table {
     return { side: across - 0.5, low: 1 - Math.sin(Math.PI * across) };
   }
 
-  private drawBowl() {
-    const [far, near, opening] = this.parts.bowl as [HTMLElement, HTMLElement, HTMLElement];
+  private drawPlate() {
+    const [far, near, rim, top] = this.parts.plate as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
     const { view, sunlight } = this;
-    const { radius, foot, height, closer } = this.places.bowl;
     const shift = this.shift.at;
     const lean = this.lean.at;
+    const up = 15 * lean;
     const camera =
       `translate(${view.zoom * shift}px, ${view.y - view.fromAboveY}px) scale(${view.zoom}) ` +
       `perspective(${view.distance}px) rotateX(${view.angle}rad)`;
-    const at = (up: number) => `${camera} translate3d(${-shift}px, ${closer * lean}px, ${up}px)`;
-
-    // The wall throws a wide, soft shadow, and the foot a small, dark one.
-    const x = sunlight ? sunlight.side * 90 : 0;
-    const y = sunlight ? 14 + 26 * sunlight.low : 16;
-    far.style.transform = `${at(0)} translate(${x}px, ${y}px) scale(0.94)`;
-    near.style.transform = `${at(0)} translate(${x * 0.2}px, ${y * 0.3}px) scale(${(foot * 1.16) / radius})`;
-    far.style.opacity = sunlight ? "0.2" : "0.28";
-    near.style.opacity = "0.34";
-
-    opening.style.transform = at(height);
-    // From the chair you look at the far side of the inside, and its bottom is nearer to you.
-    // In steps, because each new number paints it again.
-    const bottom = Math.round((height * 0.86 * view.sin) / view.cos / 4) * 4;
-    if (bottom !== this.bottom) {
-      this.bottom = bottom;
-      opening.style.setProperty("--bottom", `${bottom}px`);
-    }
-
-    const ring = (r: number, up: number) =>
-      Array.from({ length: 40 }, (_, i): Point => {
-        const turn = (i / 20) * Math.PI;
-        return this.see(Math.cos(turn) * r, closer * lean + Math.sin(turn) * r, up);
-      });
-    const ringAt = (part: number) => {
-      const wide = 1 - (1 - part) ** 1.75;
-      return ring(foot + (radius - foot) * wide ** 0.8, FOOT + (height - FOOT) * part);
-    };
-    const wall = outline([0, 0.03, 0.08, 0.16, 0.26, 0.38, 0.52, 0.68, 0.84, 1].flatMap(ringAt));
-    const [under, side, shade, line] = this.parts.walls;
-    under!.setAttribute("d", outline([...ring(foot * 1.05, 0), ...ring(foot, FOOT)]));
-    side!.setAttribute("d", wall);
-    shade!.setAttribute("d", wall);
-    // Only the half towards you: the rest is behind the bowl.
-    line!.setAttribute("d", `M${ringAt(0.66).slice(0, 21).map(({ x, y }) => `${x} ${y}`).join("L")}`);
+    const at = (height: number) => `${camera} translate3d(${-shift}px, 0, ${height}px)`;
+    const x = sunlight ? sunlight.side * 34 : 0;
+    const y = sunlight ? 7 + 9 * sunlight.low : 7.5;
+    const long = 1 + lean * 1.3;
+    far.style.transform = `${at(0)} translate(${x * 1.5 * long}px, ${(y * 1.5 + 14) * long}px)`;
+    near.style.transform = `${at(0)} translate(${x * 0.5 * long}px, ${(y * 0.5 + 3) * long}px)`;
+    far.style.opacity = near.style.opacity = sunlight ? "0.17" : "0.24";
+    rim.style.transform = `${at(up * 0.3)} scale(0.975)`;
+    rim.style.opacity = `${lean}`;
+    top.style.transform = at(up);
   }
 
   private drawFood(piece: Piece, i: number) {
@@ -737,7 +667,7 @@ export class Table {
     const lean = this.lean.at;
     const lift = piece.lift.at;
     const upright = piece.upright.at;
-    const seen = this.see(piece.x.at, piece.y.at, piece.up.at);
+    const seen = this.see(piece.x.at, piece.y.at, goal.isServed ? 15 * lean : 0);
     const scale = seen.scale * piece.size.at;
     const turn = `rotate(${piece.turn}deg)`;
     const wobble = `rotate(${piece.wobble.at}rad)`;
@@ -745,7 +675,7 @@ export class Table {
 
     const leanBack = view.angle / degree - upright * (view.angle / degree + 7 * lean);
     food.style.transform =
-      `translate(${seen.x}px, ${seen.y - lift * LIFT * seen.scale}px) scale(${scale * (1 + lift * 0.07)}) ` +
+      `translate(${seen.x}px, ${seen.y - lift * 74 * seen.scale}px) scale(${scale * (1 + lift * 0.07)}) ` +
       `${wobble} perspective(900px) rotateX(${leanBack}deg) ${turn}`;
     food.style.opacity = `${piece.opacity}`;
     const layer = piece.y.at / 4 + (upright < 0.5 ? (i % 3) + (goal.isServed ? 200 : 0) : 0);

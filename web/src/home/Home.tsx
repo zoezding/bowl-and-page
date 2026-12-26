@@ -64,16 +64,13 @@ function TableOfFood({ places }: { places: Places }) {
       home.style.setProperty("--fit", `${Math.min(1, size)}`);
     };
     fit();
-    const all = <Part extends Element = HTMLElement>(part: string) => [
-      ...home.querySelectorAll<Part>(`[data-part="${part}"]`),
-    ];
+    const all = (part: string) => [...home.querySelectorAll<HTMLElement>(`[data-part="${part}"]`)];
     const hour = hourNow();
     const light = Light.over(home, places === web);
     const made = new Table(
       home,
       {
-        bowl: all("bowl"),
-        walls: all<SVGPathElement>("wall"),
+        plate: all("plate"),
         foods: all("food"),
         shadows: all("shadow"),
         cards: all("card"),
@@ -134,27 +131,10 @@ function TableOfFood({ places }: { places: Places }) {
       >
         <header className={styles.name}>Bowl &amp; Page</header>
         <main>
-          <div data-part="bowl" className={styles.farShadow} />
-          <div data-part="bowl" className={styles.nearShadow} />
-          <svg className={styles.walls} aria-hidden="true">
-            <defs>
-              <linearGradient id="bowl-side">
-                <stop offset="0" stopColor="#e3ddd1" />
-                <stop offset="0.24" stopColor="#fbf9f5" />
-                <stop offset="0.6" stopColor="#f1ede5" />
-                <stop offset="1" stopColor="#cfc8ba" />
-              </linearGradient>
-              <linearGradient id="bowl-shade" x2="0" y2="1">
-                <stop offset="0.62" stopColor="#8b8371" stopOpacity="0" />
-                <stop offset="1" stopColor="#8b8371" stopOpacity="0.42" />
-              </linearGradient>
-            </defs>
-            <path data-part="wall" fill="#bdb5a4" />
-            <path data-part="wall" fill="url(#bowl-side)" />
-            <path data-part="wall" fill="url(#bowl-shade)" />
-            <path data-part="wall" fill="none" stroke="#bdb5a4" strokeWidth="3" />
-          </svg>
-          <div data-part="bowl" className={styles.opening} />
+          <div data-part="plate" className={styles.farShadow} aria-hidden="true" />
+          <div data-part="plate" className={styles.nearShadow} aria-hidden="true" />
+          <div data-part="plate" className={styles.rim} aria-hidden="true" />
+          <div data-part="plate" className={styles.plate} />
 
           <div className={styles.shadows} aria-hidden="true">
             {places.foods.map((place) => (

@@ -15,7 +15,7 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `ticks` | The two ticks before the first entry | [picture](home/ticks-web.webp) | [picture](home/ticks-phone.webp) |
 | `emergency` | An emergency typed on the home page | [picture](home/emergency-web.webp) | [picture](home/emergency-phone.webp) |
 | `no-invite` | No invite: one line where you would type | [picture](home/no-invite-web.webp) | [picture](home/no-invite-phone.webp) |
-| `no-invite-food` | No invite, a food picked: one fact in the bowl | [picture](home/no-invite-food-web.webp) | [picture](home/no-invite-food-phone.webp) |
+| `no-invite-food` | No invite, a food picked: one fact on the plate | [picture](home/no-invite-food-web.webp) | [picture](home/no-invite-food-phone.webp) |
 | `not-saved` | Not about food, so not saved. The words stay | [picture](home/not-saved-web.webp) | [picture](home/not-saved-phone.webp) |
 | `elsewhere` | For v1: outside Canada and the United States | [picture](home/elsewhere-web.webp) |  |
 

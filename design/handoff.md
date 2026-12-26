@@ -9,7 +9,7 @@ The [pictures](screens/README.md) show the layout, and the [boards](canvas/READM
 - **The name is Bowl & Page,** on Home, on Sign in and at the top of every page. Always with &, never with "and".
 - **There are four tabs:** Today, Almanac, Week and Settings. The current one is wine. Signed out, there are Almanac, Week and Sign in.
 - **Today and the Food Almanac are one pop-up book.** What you ate stands up from the paper, and the words are below it. Settings and the Telegram page use the same folded paper.
-- **A bowl stands in the middle of the signed-out home page.** It was a plate until 26 December 2026, and most of its pictures and the canvas still show one: only those of someone without an invite are new. Bowls and plates belong to that page, and nowhere else. The one exception is the badge and the animation of *The plate picture*, because that section is about the plate in Canada's Food Guide.
+- **Plates belong to the signed-out home page, and nowhere else.** The one exception is the badge and the animation of *The plate picture*, because that section is about the plate in Canada's Food Guide.
 - **Whatever you can drag also has a button or a tap,** and works from the keyboard.
 - **If someone turned motion off, show the end at once.** That includes the name tag, turning paper, the foods that stand up and the stamp.
 - **Leave the moment after writing a meal alone.** The sentence appears, the outline flies out, the question comes. Zoe settled it as it is, so its layout, words and order stay, whatever changes around it.
@@ -27,11 +27,11 @@ The colours and what they mean are in the [design guide](README.md#colours), and
 ## Home
 
 - **After the first entry,** Home turns into the first page of the diary, as in `today/trial-first`.
-- **The edge of the bowl holds up to five foods.** More than that only go into the sentence.
+- **The edge of the plate holds up to five foods.** More than that only go into the sentence.
 - **Light and shadows follow the visitor's own time.** The boards are fixed at noon and at night.
-- **Without an invite,** tapping a food stands it in the bowl, right above one small fact.
-- **Words that have nothing to do with food:** the big words in the bowl become "Not saved.", with "It is food. Save it anyway" below.
-- **An emergency:** the slip with the two ticks doesn't come. The foods fade, and the bowl only has the line that asks them to call for help, with a way back to their words.
+- **Without an invite,** tapping a food puts one small fact on the plate.
+- **Words that have nothing to do with food:** the big words on the plate become "Not saved.", with "It is food. Save it anyway" below.
+- **An emergency:** the slip with the two ticks doesn't come. The foods fade, and the plate only has the line that asks them to call for help, with a way back to their words.
 - **Both privacy pages are linked here.** Google [asks for it](https://support.google.com/cloud/answer/13464321) when it reviews the sign-in.
 - **The two chat screens** under `invite/` only show how a link looks in a chat. Don't build them. The preview picture is 1200 × 630.
 - **Write the page as one component** for a phone and a computer. The boards have a copy for each.

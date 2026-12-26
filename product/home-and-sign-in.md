@@ -6,7 +6,7 @@ Everyone opens the same address. Signed out, you see the home page. Signed in, y
 
 | Page | Signed out | Signed in |
 | --- | --- | --- |
-| Home | A table of food, with the title and the box to write in, in the bowl. After the first entry it turns to the diary page, where the three entries and their badges stay | Not shown. You go straight to Today |
+| Home | A table of food, with the title and the box to write in on the plate. After the first entry it turns to the diary page, where the three entries and their badges stay | Not shown. You go straight to Today |
 | Today | None | The box, today's entries, the badge you just found and its question. Without Telegram connected, one line suggests it |
 | Food Almanac | 35 sections can be read with examples, put back and answered. A right answer puts the badge on the cover for seven days. The other 12 sections are uncut, and show only their one-line summary and first sentence | The cover holds your own badges, the examples become your meals, and you can put foods back, fill in blanks and write in the margins |
 | Chapter challenge | None | Yes |
@@ -20,8 +20,8 @@ The example lessons and the example summary are written beforehand and need no A
 The pictures are in [`design/screens/`](../design/screens/README.md), under `invite/`.
 
 1. **Send a link.** Zoe runs a command with the friend's name, one line for them, and up to four foods they like. It gives her a link, and she sends it in a chat herself. The chat shows a preview titled “Ming, Zoe saved you a seat”, with a picture that is the same for every friend.
-2. **Open it.** It is the same table as the home page, with a name tag on the bowl and Zoe's line to them. The four foods they like are closest to the bowl.
-3. **Sit down.** They tap “Sit down”. The table lies flat, the foods stand up one after another, the name tag moves behind the bowl, and the bowl asks “What did you eat last?” From there it goes on as in [From trial to sign-in](#from-trial-to-sign-in).
+2. **Open it.** It is the same table as the home page, with a name tag on the plate and Zoe's line to them. The four foods they like are closest to the plate.
+3. **Sit down.** They tap “Sit down”. The table lies flat, the foods stand up one after another, the name tag moves behind the plate, and the plate asks “What did you eat last?” From there it goes on as in [From trial to sign-in](#from-trial-to-sign-in).
 4. **After signing in.** The name tag is taped beside the date on the first page of the diary. Tapping it shows the line again.
 5. **Zoe hears about it.** When the friend writes their first entry, Zoe gets “Ming sat down.” in Telegram. It doesn't say what they wrote.
 
@@ -53,11 +53,7 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 | This Google account has signed in before | The three trial entries join the existing diary, each one once, and badges keep the progress they had |
 | They write about barely eating or making themselves vomit during the trial | Don't ask them to sign in. Show only where to get help |
 | They lose their Google account | We can't recognise them, and the diary can't be recovered. Settings reminds people that they can export it from time to time |
-<<<<<<< HEAD
 | In v0, someone without an invite opens the site or taps Sign in | They can see the home page and the example lessons. The 12 uncut sections say “Sign-ups open later.”, and where the box would be it says “We’re testing with a few friends right now. Pick anything on the table.” They can't sign in. Every food on the table can be tapped, and the plate then tells one small fact about it |
-=======
-| In v0, someone without an invite opens the site or taps Sign in | They can see the home page and the example lessons. The 12 uncut sections say “Sign-ups open later.”, and where the box would be it says “We’re testing with a few friends right now.” They can't sign in. Every food on the table can be tapped, and the bowl then tells one small fact about it |
->>>>>>> 7e4fb60 (Put a bowl on the table in place of the plate)
 | An invite link is already connected to a Google account, and someone opens it again | It says “This seat is taken. Ask Zoe for one of your own.” Below is “Is it yours? Sign in”, for the same person on another phone or browser. The name doesn't show |
 | A second Google account tries to use a connected invite | “This seat is taken.” The entries of that browser's trial stay until their date |
 | The link is wrong, or its account was deleted | The page for people without an invite |
@@ -76,7 +72,7 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 
 It uses the coloured version. The pictures are in [`design/screens/`](../design/screens/README.md), under `home/` and `invite/`.
 
-- **Writing a meal:** type in the bowl, or put a food in it and the sentence writes itself. Take the food off again and the word goes. A food you type jumps into the bowl by itself.
+- **Writing a meal:** type on the plate, or put a food on it and the sentence writes itself. Take the food off again and the word goes. A food you type jumps onto the plate by itself.
 - **Foods:** they are the drawings of the food badges, as paper cut-outs. A short word list in the page recognises which food you wrote, without AI. Nothing is sent or saved before you press Write it down.
 - **Light:** the same as the light on the paper, using the visitor's local time. By day it's the shadow of a window and leaves, at night a lamp that follows the pointer on a computer. On a phone the light moves to the present time and stops, and doesn't follow a finger.
 - **After you write:** it turns to the diary page and carries on with the moment described above. The outline flies out of the sentence, and then comes the question.
@@ -91,9 +87,9 @@ Home has four movements of its own, also chosen by Zoe.
 | Daybreak when you open it | The light moves from early morning to the visitor's present time and the foods land on the table, in about two and a half seconds. At night, it gets dark and the lamp comes on | Nothing extra |
 
 - **When it sits down:** with a name tag, tap “Sit down” or any food. Without a name tag, or without an invite, it sits down by itself after about two seconds, and you can already type. If the seat is taken, or the page is open inside a chat app, it doesn't sit down.
-- **Only show the card that Today will answer:** go by the first food in the sentence. A dish such as beef noodle soup counts as noodles. If the first food isn't on the table, such as tofu, no card shows. While the bowl is still empty, picking up a food gives a glimpse of its question.
+- **Only show the card that Today will answer:** go by the first food in the sentence. A dish such as beef noodle soup counts as noodles. If the first food isn't on the table, such as tofu, no card shows. While the plate is still empty, picking up a food gives a glimpse of its question.
 - **A card never covers words:** not the title, the box, the buttons, the name tag or the header. If there is no free space, it waits.
-- **The questions are written beforehand.** There are 16, with the food facts under `content/`, and AI writes none of them. Without an invite, tapping a food shows the answer in the bowl, with no card.
+- **The questions are written beforehand.** There are 16, with the food facts under `content/`, and AI writes none of them. Without an invite, tapping a food shows the answer on the plate, with no card.
 - **The moment from writing a meal to its question doesn't change.**
 - If someone turned motion off in their system, the page starts already seated, and the light stays at the present time.
 - **It fits in the window, so nobody has to scroll.** In a low window everything gets smaller together, down to three quarters. Only below that, such as on a phone held sideways, does it scroll.

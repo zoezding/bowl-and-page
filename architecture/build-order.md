@@ -87,7 +87,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 ### The pages
 
-They follow the pictures, on the web and on a phone. The pictures show the finished site, so leave out what belongs to a later step and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to the Food Almanac, Week and example pages. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light wait for step 2, and so does putting foods in the bowl by hand. Until then the box says "What did you eat?".
+They follow the pictures, on the web and on a phone. The pictures show the finished site, so leave out what belongs to a later step and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to the Food Almanac, Week and example pages. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light wait for step 2, and so does putting foods on the plate by hand. Until then the box says "What did you eat?".
 
 - [ ] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`.
   - Done when: every Home and Invites picture has a matching page, and each food works from the keyboard.

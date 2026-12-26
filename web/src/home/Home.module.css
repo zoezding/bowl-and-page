@@ -11,7 +11,7 @@
 
 .home {
   --fit: 1; /* Home.tsx makes this smaller in a low window */
-  --size: 448px;
+  --size: 604px;
   --middle: 53%;
   --middle-seated: 60%;
   --paper-grain: url("./pictures/paper.webp") 0 0 / 320px 320px;
@@ -54,11 +54,12 @@
   pointer-events: none;
 }
 
-/* The bowl: two shadows, its outside, and its opening */
+/* The plate: two shadows, its rim from the side, and the plate itself */
 
 .farShadow,
 .nearShadow,
-.opening {
+.rim,
+.plate {
   position: absolute;
   left: 50%;
   top: var(--middle);
@@ -72,48 +73,45 @@
 .farShadow,
 .nearShadow {
   background: #2b2a35;
+  opacity: 0.17;
 }
 
 .farShadow {
-  filter: blur(26px);
+  filter: blur(24px);
 }
 
 .nearShadow {
-  filter: blur(12px);
+  filter: blur(6px);
 }
 
-/* table.ts draws these */
-.walls {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.rim {
+  background: #cbc5b8;
+  opacity: 0;
 }
 
-.opening {
+.plate {
   background:
-    /* The lip */
+    linear-gradient(
+      150deg,
+      rgb(255 255 255 / 0.55),
+      rgb(255 255 255 / 0) 45%,
+      rgb(120 112 98 / 0.07)
+    ),
     radial-gradient(
       closest-side,
-      transparent 0 95%,
-      rgb(139 131 113 / 0.5) 95.6%,
-      #f6f3ed 96.4%,
-      #fffefd 98.2%,
-      #e6e1d6 100%
-    ),
-    /* The side towards the window is in its own shade */
-    linear-gradient(155deg, rgb(120 112 98 / 0.2), rgb(120 112 98 / 0) 46%),
-    /* Deep inside it is darker, and `--bottom` says where that is */
-    radial-gradient(
-      circle at 50% calc(50% + var(--bottom, 0px)),
-      #ded7c8 calc(var(--size) * 0.1),
-      #ebe5da calc(var(--size) * 0.34),
-      #f8f5ef calc(var(--size) * 0.68),
-      #fdfcf9 var(--size)
+      #fefdfb 0 77%,
+      #efece5 79%,
+      #e9e5dd 79.8%,
+      #faf8f4 81.4%,
+      #fdfcf9 88%,
+      #fbf9f5 96.8%,
+      #fffefd 98.4%,
+      #dcd7cd 100%
     );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9);
 }
 
-/* The words in the bowl */
+/* The words on the plate */
 
 .words {
   position: absolute;
@@ -130,13 +128,11 @@
 }
 
 .seated .words {
-  top: calc(var(--middle-seated) - 62px);
+  top: calc(var(--middle-seated) + 24px);
 }
 
-/* Right under the food, however long the fact is */
 .seated.served .words {
-  top: calc(var(--middle-seated) - 74px);
-  transform: none;
+  top: calc(var(--middle-seated) + 62px);
   transition: none;
 }
 
@@ -168,8 +164,8 @@
 }
 
 .fact {
-  /* Wide enough for three lines. A fourth would run over the edge of the bowl */
-  margin: 0 -18px;
+  max-width: 430px;
+  margin: 0 auto;
   font-size: 38px;
   line-height: 43px;
   letter-spacing: -0.024em;
@@ -287,7 +283,7 @@
   }
 
   .home {
-    --size: 282px;
+    --size: 360px;
     --middle: 45.5%;
     --middle-seated: 49%;
   }
@@ -304,11 +300,11 @@
   }
 
   .seated .words {
-    top: calc(var(--middle-seated) - 21px);
+    top: calc(var(--middle-seated) + 8px);
   }
 
   .seated.served .words {
-    top: calc(var(--middle-seated) - 26px);
+    top: calc(var(--middle-seated) + 44px);
   }
 
   .title {
@@ -329,7 +325,6 @@
   }
 
   .fact {
-    margin: 0;
     font-size: 24px;
     line-height: 29px;
   }
