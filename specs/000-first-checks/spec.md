@@ -25,25 +25,6 @@ Nobody who visits the site will notice this work. The person in this spec is the
 - **R7.** Rego and Swift read the same file of test cases, so they can't drift apart.
 - **R8.** If the rule doesn't run in Swift within three working days, we write it as a Swift function and keep the test cases.
 - **R9.** Every library we plan to use compiles together with the others, on Linux and on a Mac.
-- **R10.** A trial entry brings the first badge in the table below that fits it and hasn't been found yet. If none is left, the rule brings nothing. The order that takes over from there belongs to `003-badges`.
-
-## The trial's badges
-
-Someone without an account only writes three entries, so these nine badges are the surprising ones. None needs another one first.
-
-| The entry has | It brings |
-| --- | --- |
-| Hungry again soon, slept badly, or stressed | Hunger has many causes |
-| Very full | What keeps you full |
-| Something they heard about food | Link or cause |
-| Beef, beans or tofu | Iron |
-| Soup, a drink, cucumber or orange | Water |
-| Butter, oil, nuts, avocado or salmon | Fats |
-| Milk, yogurt or cheese | Bones |
-| Carrots, sweet potato, squash, spinach or kale | Colours |
-| Any other meal, even of foods we don't recognise | The route |
-
-An alcoholic drink is written down like anything else, but never brings a badge. Which food `id` belongs to which row is in `policy/badges.rego`.
 
 ## When things go wrong
 

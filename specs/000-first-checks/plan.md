@@ -63,7 +63,7 @@ The rule takes the foods, feelings and claims in an entry and the badges already
 | R2 | A test that the report and the errors never hold the key |
 | R3, R4 | Tests of the scoring, with answers written by hand |
 | R5 | The report |
-| R6, R7, R10 | `policy/testdata/trial.json`, read by `opa test` and `swift test` |
+| R6, R7 | `policy/testdata/trial.json`, read by `opa test` and `swift test` |
 | R9 | The one-off build, with its versions listed in the pull request |
 
 ## Constitution check

@@ -2,7 +2,7 @@
 
 Rego rules that pick the next knowledge badge for an entry.
 
-For now there is one rule, `trial_badge`: what the three entries of someone without an account bring. Its order comes from [the first checks](../specs/000-first-checks/spec.md#the-trials-badges). The rule for people with an account comes with `003-badges`.
+For now there is one rule, `trial_badge`: what the three entries of someone without an account bring. Its order is in [Badge rules](../product/badge-rules.md#what-the-three-trial-entries-find). The rule for people with an account comes in step 2 of the [build order](../architecture/build-order.md).
 
 ## What goes here
 
@@ -33,7 +33,7 @@ For now there is one rule, `trial_badge`: what the three entries of someone with
 | `has_claim` | Whether they wrote something they heard about food |
 | `found` | The `id` of each badge they already have |
 
-`003-badges` will also need the lessons that are live and the day each badge was found.
+Step 2 will also need the lessons that are live and the day each badge was found.
 
 In Swift, `BadgeRules` in `server/` asks the rule. [swift-opa](https://github.com/open-policy-agent/swift-opa) can't read Rego directly, so `build.sh` compiles it first.
 
