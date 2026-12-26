@@ -85,7 +85,7 @@ The pictures show the finished site, so many hold things from later features. Se
 - **R14.** Pressing twice, or sending again after a bad connection, saves one entry.
 - **R15.** Words that aren't saved yet stay in the box, also after going to Google and back.
 - **R16.** The time zone comes from the browser and can be changed in Settings. A new day starts at midnight in that time zone. Changing it leaves earlier entries on the day they were written.
-- **R17.** The three latest earlier days with entries sit closed beside the open one. A tap opens a day. Just after signing in, the day of the newest entry is open.
+- **R17.** The three latest earlier days with entries sit closed below the open one, as folds. A tap opens a day. Just after signing in, the day of the newest entry is open.
 
 ### Safety
 
@@ -108,7 +108,7 @@ The pictures show the finished site, so many hold things from later features. Se
 
 ### Reading the pictures
 
-- **R28.** Leave out what belongs to a later feature, and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to Field Notes, Week and example pages. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light wait for `003-badges`.
+- **R28.** Leave out what belongs to a later feature, and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to the Food Almanac, Week and example pages. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light wait for `003-badges`.
 
 ## When things go wrong
 
@@ -127,8 +127,8 @@ The pictures show the finished site, so many hold things from later features. Se
 ## Not included
 
 - Finding foods, feelings and times, undo and edit, the reply to words that have nothing to do with food, and every help message except the emergency one: `002-log-a-meal`.
-- Badges, questions, movement, light that follows the hour, and reaching days older than the three beside today: `003-badges`.
-- Field Notes, Telegram logging and Week: `004`, `006` and `007`.
+- Badges, questions, movement, light that follows the hour, and reaching days older than the three below today: `003-badges`.
+- The Food Almanac, Telegram logging and Week: `004`, `006` and `007`.
 - Asking which country someone is in, sign-ups without an invite, email, and trial limits for each network address or day: `008-open-to-everyone`. In v0 each invite already stops at three entries.
 
 ## Done when

@@ -79,11 +79,11 @@ These follow the pictures in the spec, on the web and on a phone. Each one adds 
 - [ ] **0.14a Home and the invite** (R2, R6, R10, R12, R13, R18, R28)
   - The table with its 16 foods and `content/table.json`. The name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice.
   - Without an invite: tap a food, read its fact.
-  - The pictures of the foods and the preview come from the design canvas.
+  - The pictures of the foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`.
   - Done when: every Home and Invite picture in the spec has a matching page, and each food works from the keyboard.
 
 - [ ] **0.14b The diary page** (R9, R10, R13, R15, R17, R27, R28)
-  - Today, the trial's page, the name tag on page one, the ticks for someone who signed in without a trial, and three closed days beside the open one.
+  - Today, the trial's page, the name tag on page one, the ticks for someone who signed in without a trial, and three closed days below the open one.
   - Done when: entries written on Monday are found and opened on Wednesday, right after signing in.
 
 - [ ] **0.14c Sign in, Settings and the two text pages** (R16, R20, R22, R27, R28)

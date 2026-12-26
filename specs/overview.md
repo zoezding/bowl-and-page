@@ -54,6 +54,6 @@ Use the same word in specs, code and on the site.
 | Chapter | One of the six parts of the Food Almanac. `badges.json` calls it `page` |
 | Review | A question about a badge you already have, some days later |
 | Page challenge | Five questions about one chapter |
-| Invite | A link Zoe makes for one friend. It opens the table with a name tag: their name and a line from her |
 | Trial | Up to three entries without an account, kept for seven days |
 | Uncut section | One of the 12 sections you can only read in full after signing in |
+| Invite | A link Zoe makes for one friend. It opens the table with a name tag: their name and a line from her |
