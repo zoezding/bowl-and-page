@@ -53,11 +53,7 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 | This Google account has signed in before | The three trial entries join the existing diary, each one once, and badges keep the progress they had |
 | They write about barely eating or making themselves vomit during the trial | Don't ask them to sign in. Show only where to get help |
 | They lose their Google account | We can't recognise them, and the diary can't be recovered. Settings reminds people that they can export it from time to time |
-<<<<<<< HEAD
-| In v0, someone without an invite opens the site or taps Sign in | They can see the home page and the example lessons. The 12 uncut sections say “Sign-ups open later.”, and where the box would be it says “We’re testing with a few friends right now. Pick anything on the table.” They can't sign in. Every food on the table can be tapped, and the plate then tells one small fact about it |
-=======
-| In v0, someone without an invite opens the site or taps Sign in | They can see the home page and the example lessons. The 12 uncut sections say “Sign-ups open later.”, and where the box would be it says “We’re testing with a few friends right now.” They can't sign in. Every food on the table can be tapped, and the bowl then tells one small fact about it |
->>>>>>> 7e4fb60 (Put a bowl on the table in place of the plate)
+| In v0, someone without an invite opens the site or taps Sign in | They can see the home page and the example lessons. The 12 uncut sections say “Sign-ups open later.”, and where the box would be it says “We’re testing with a few friends right now. Pick anything on the table.” They can't sign in. Every food on the table can be tapped, and the bowl then tells one small fact about it |
 | An invite link is already connected to a Google account, and someone opens it again | It says “This seat is taken. Ask Zoe for one of your own.” Below is “Is it yours? Sign in”, for the same person on another phone or browser. The name doesn't show |
 | A second Google account tries to use a connected invite | “This seat is taken.” The entries of that browser's trial stay until their date |
 | The link is wrong, or its account was deleted | The page for people without an invite |
