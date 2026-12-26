@@ -16,7 +16,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `POST /api/entries` | Writes an entry. `200` when it's sorted, `202` while it still is | 0, which only saves the words |
 | `GET /api/days`, `GET /api/days/{date}` | Today and the last three days with entries. Older ones come one at a time, when someone taps them | 0, older days in 2 |
 | `GET`, `PATCH`, `DELETE /api/entries/{id}` | Reads, edits or undoes one entry | 1 |
-| `POST /api/answers` | Answers a question or skips it, and says whether it was right, with a hint. After a wrong answer they can choose again right away. Only someone who left without the right one gets a different question next time | 2 |
+| `POST /api/answers` | Answers a question or skips it, and says whether it was right, with a hint. After a wrong answer they can choose again right away, and only someone who left without the right one gets a different question next time. Zoe still has to [say yes to that](../product/before-v1.md#still-open) | 2 |
 | `GET /api/badges` | How far every badge is. The cover, the contents of each chapter and the back of the book all use it | 2 |
 | `PATCH /api/badges/{id}` | Marks a food badge "I don't eat this", or takes that back | 2 |
 | `GET /api/foods/{id}` | A food at the back of the book: the days they wrote it, the sections they can read, and how many they haven't found | 2 |
