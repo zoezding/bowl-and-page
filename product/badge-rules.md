@@ -1,8 +1,8 @@
 # Badge rules
 
-One dish can keep finding new badges because every food has a line of badges waiting behind it. This page says how that line is ordered, and how food badges and hidden badges are given. How to earn a badge and take a challenge is in the [product spec](README.md).
+One dish can keep finding new badges because every food has a line of badges waiting behind it. This page says how that line is ordered, and how food badges and hidden badges are given. How to earn a badge and take a challenge is in [Badges](badges.md).
 
-The rules are written in Rego in `policy/`. What each section needs from a meal is in the food table, `content/food-almanac/foods.md`.
+The rules are written in Rego in `policy/`, and [Badge engine](../architecture/badge-engine.md) says how they run. What each section needs from a meal is in [the food table](../content/food-almanac/foods.md#which-section-uses-which-column).
 
 ## What if someone always eats beef noodle soup?
 
@@ -41,7 +41,7 @@ After 21, this bowl has nothing new for now. It can tell an old section again, o
 1. If the person wrote a feeling, look for a badge about that feeling first.
 2. Only choose a badge whose earlier ones have been found. For example, Insulin comes after Carbs become glucose.
 3. Once signed in, surprising and basic badges take turns, starting with a surprising one. Look at which kind the last meal found, and give the other kind this time. If nothing of that kind fits, give the other.
-4. **Surprising:** go through the nine sections of [the trial list](#what-the-three-trial-entries-find) first, then the 12 uncut sections in the product spec. Take the first one from the top that fits. What fits is under “Meals that fit” in each section. All other badges are basic.
+4. **Surprising:** go through the nine sections of [the trial list](#what-the-three-trial-entries-find) first, then [the 12 uncut sections](food-almanac.md#the-12-uncut-sections). Take the first one from the top that fits. What fits is under “Meals that fit” in each section. All other badges are basic.
 5. **Basic:** the lowest chapter comes first. Within a chapter, start with the food that hasn't come up for the longest time. If two are equal, the order is grains, protein foods, vegetables and fruits, soups and drinks, whole dishes. If they are still equal, follow the order in the book.
 
 ## What the three trial entries find
@@ -68,13 +68,13 @@ Someone who isn't signed in writes only three entries. So they don't follow the 
 
 You get one the first time you write that food. If an entry has several new foods, give the badge of the first one in the sentence. The others wait until they are written again.
 
-Sweets and snacks have badges too, the same size as those of vegetables. All 36 are at the back of the Food Almanac, in Foods, A to Z, in alphabetical order. The list is in the product spec, under [The 36 food badges](README.md#the-36-food-badges).
+Sweets and snacks have badges too, the same size as those of vegetables. All 36 are at the back of the Food Almanac, in Foods, A to Z, in alphabetical order. The list is [The 36 food badges](badges.md#the-36-food-badges).
 
-The sentence that comes with each food badge is in [`content/food-facts/`](../../content/food-facts/README.md).
+The sentence that comes with each food badge is in [`content/food-facts/`](../content/food-facts/README.md).
 
 ## Hidden badges
 
-They have no empty place. A hidden badge appears on the cover of the Food Almanac once you have it, and opening it says what it was for. The list of 17 is in the product spec, under [The 17 hidden badges](README.md#the-17-hidden-badges).
+They have no empty place. A hidden badge appears on the cover of the Food Almanac once you have it, and opening it says what it was for. The list is [The 17 hidden badges](badges.md#the-17-hidden-badges).
 
 ## Why not levels to unlock?
 
