@@ -1,0 +1,44 @@
+# Content files
+
+Lessons, questions, foods and replies are files in [`content/`](../content/README.md). The server reads them when it starts. A guide for the people who write them is in that folder, and says which files are there already.
+
+The lessons, questions and foods were written as pages first, in [`content/food-almanac/`](../content/food-almanac/README.md), with the reasons behind them. The files below are made from those pages.
+
+| File | What it holds |
+| --- | --- |
+| `sections/` | 47 sections. Each has its one line, two versions of the text, the blank, the meals that fit, its sources, and the date they were checked. Also its mats and what stands on them, the words of its animation, and the health notes that keep someone on the example |
+| `chapters.json` | How each of the six chapters opens and closes |
+| `questions.json` | 94 spare questions and 45 challenge questions |
+| `foods.json` | 181 foods, one line each. The notes in the [food table](../content/food-almanac/foods.md) become fixed fields, such as dark green, counts as a bean, fat you can see, or whole grain. Badges and questions depend on them |
+| `badges/badges.json` | 100 badges: chapter, drawings, and the badges that must come first |
+| `food-facts/food-facts.json` | One small fact for each of the 36 food badges, and the 16 questions on the home page |
+| `headlines.json` | Made-up headlines, one for each week. It needs 12 and has 6 so far |
+| `replies.json` | Every fixed reply. Their words are in [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Safety messages](../product/safety-messages.md) |
+| `emergency.json` | The emergency line, the words that bring it up, and sentences to test them with. The browser and the server read the same file |
+| `table.json` | The 16 foods on the table of the home page |
+| `pages/` | Privacy policy and Your health data, as plain HTML, so we need no library to show them |
+
+Which section looks for what in a meal is in [Which section uses which column](../content/food-almanac/foods.md#which-section-uses-which-column). The badge engine follows it.
+
+## English that still sits in the design code
+
+These words are written into the code of `design/canvas/Notes-Web.dc.html` and `Act.dc.html`. The site has to read them from `sections/`. Otherwise one changed sentence means several changed files, and a dietitian never sees all the words.
+
+| Name in the code | What it holds | In `sections/` yet? |
+| --- | --- | --- |
+| `FIT` | The blanks of each text | Yes, as `own` |
+| `Act` | The words in the animations | Yes, as `animation` |
+| `MAP` | The mats, and which sentence makes a food stand up | Not yet |
+
+## Checks
+
+They run on every push, and nothing goes live while one fails.
+
+- All 47 sections have a badge, two spare questions, a source and a checked date.
+- An example is at most 80 words and the one line at most 10. The text with their own meals can run a little longer. None of the words we never use appears.
+- Every question has its other choices, and a hint for a wrong answer.
+- The right answer and the other choices of every question agree with the food table.
+- Every blank has an example that fills it.
+- The examples and the spare questions say the same as the pages in `food-almanac/`.
+
+When a fact in a lesson changes, one sentence says what changed. The note about updates in the margin of the book comes from there.

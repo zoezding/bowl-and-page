@@ -4,11 +4,14 @@ A food diary that teaches you nutrition. Write what you ate in one sentence, fin
 
 It is an early build, used by a few friends. It gives general knowledge, not medical advice.
 
+See what it will look like in [a walkthrough with pictures](design/walkthrough.md).
+
 ## What is where
 
 | Path | What it holds |
 | --- | --- |
-| `specs/` | What we are building and why. Start with [overview.md](specs/overview.md) |
+| `product/` | What Bowl & Page does, with every rule. Start with [overview.md](product/overview.md) |
+| `architecture/` | How it is built. Start with [architecture.md](architecture/architecture.md). What comes next is in [build-order.md](architecture/build-order.md) |
 | `openapi.yaml` | The one description of the HTTP API |
 | `server/` | Swift 6.4.4 server, built with Hummingbird 2 |
 | `web/` | React and TypeScript page, built with Vite |
@@ -48,13 +51,19 @@ npm --prefix web run dev
 
 ## Check your work
 
+The badge rules need [OPA](https://www.openpolicyagent.org/docs/#1-download-opa), which `brew install opa` installs. GitHub uses version 1.23.0.
+
 ```sh
+opa test policy
+policy/build.sh
 swift test --package-path server
 npm --prefix web run build
 ```
 
-GitHub runs both on every pull request, then builds the image and checks `/health` against a real database.
+`policy/build.sh` compiles the badge rules for the Swift tests, so run it again whenever a rule changes.
+
+GitHub runs all of these on every pull request, then builds the image and checks `/health` against a real database.
 
 ## How we work
 
-Specs come before code. See [specs/README.md](specs/README.md).
+Pick the next task from the [build order](architecture/build-order.md). The description of its pull request is the spec. Everything you need for it is in this repo: `product/` says what people can do, `architecture/` how to build it, and `design/` how it looks. If something changes, change those pages in the same pull request.

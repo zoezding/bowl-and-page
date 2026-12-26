@@ -8,10 +8,13 @@ Ideas, drafts and versions we didn't pick stay on the design canvas. A design co
 
 | File | What it shows | Used for |
 | --- | --- | --- |
-| [`screens/`](screens/README.md) | Every page, on the web and on a phone | The feature that builds the page |
+| [`screens/`](screens/README.md) | A picture of every settled state, on the web and on a phone | The feature that builds the page |
+| [`walkthrough.md`](walkthrough.md) | The whole site in 18 of those pictures, with the badges | Showing someone what Bowl & Page is |
+| [`handoff.md`](handoff.md) | What the pictures can't show: what happens when you touch something, how many, how fast, and the edge cases | The feature that builds the page |
+| [`canvas/`](canvas/README.md) | The code those pictures were drawn with, one file per board | Looking up sizes, timings and movement |
 | `palette.css` | Every colour, as CSS variables | The whole site |
 | `palette.svg` | The same colours as a picture | |
-| `cover-paper.webp` | A fine paper grain, 640 × 640, see-through | Laid over `--ink-wash` on the cover, tiled at 320 px |
+| `cover-paper.webp` | A fine paper grain, 640 × 640, see-through | Laid over `--cover` on the two covers, and on name tags. Tiled at 320 px |
 | `motion/PencilBadge.jsx` | A pencil outline being coloured in, stroke by stroke | A right answer |
 | `motion/cart.js` | A cart of iron that rolls once you fit two orange slices | After the badge *Vitamin C helps iron* is coloured in |
 | `motion/glass.js` | Two hourglasses that run at different speeds | After the badge *What keeps you full* is coloured in |
@@ -31,10 +34,10 @@ Text needs a contrast of at least 4.5 to 1. These pairs fall short, so don't use
 
 | Don't put | On | Contrast | Use instead |
 | --- | --- | --- | --- |
-| `--text-muted` | `--butter`, `--fold-5`, `--past-2` | 4.1 | `--text-muted-on-butter` |
-| `--text-muted` | `--fold-3`, `--past-1` | 4.4 | `--text` |
-| `--text-muted` | `--fold-4`, `--past-3` | 3.3 | `--text` |
-| `--text-dim` | Anything but `--paper` | 4.2 or less | `--text-muted` or `--text` |
+| `--text-muted` | `--butter`, `--fold-5` | 4.1 | `--text-muted-on-butter` |
+| `--text-muted` | `--fold-3` | 4.4 | `--text` |
+| `--text-muted` | `--fold-4` | 3.3 | `--text` |
+| `--text-dim` | Anything but `--paper` | 4.3 or less | `--text-muted` or `--text` |
 
 The site uses one typeface, [Literata](https://fonts.google.com/specimen/Literata).
 
@@ -48,7 +51,7 @@ Then open http://localhost:8000. Drag things, or press Tab and use Enter and the
 
 ## Before you use this code
 
-It was written to try an idea, not to ship. Take the behaviour and the numbers from it, then write it again in TypeScript for the feature's spec. Three things have to survive:
+It was written to try an idea, not to ship. Take the behaviour and the numbers from it, then write it again in TypeScript. Three things have to survive:
 
 - With reduced motion turned on, the end state shows at once.
 - Everything you can drag also works from the keyboard.

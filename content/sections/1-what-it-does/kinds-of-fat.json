@@ -1,0 +1,100 @@
+{
+  "id": "kinds-of-fat",
+  "summary": "Why butter is solid and olive oil pours.",
+  "example": [
+    "Fats are mixtures, named for what they have most of.",
+    "Olive oil, nuts, avocado and salmon are mostly unsaturated.",
+    "Butter, cheese and coconut oil are mostly saturated.",
+    "One clue: at room temperature, saturated fats tend to be solid, and unsaturated ones pour.",
+    "Over the years, eating mostly unsaturated fats in place of saturated ones can lower the risk of heart disease.",
+    "One unsaturated family, omega-3, has to come from food, such as fish, walnuts and flaxseed."
+  ],
+  "own": {
+    "text": [
+      "Fats are mixtures, named for what they have most of.",
+      "The fat in {unsaturated} is mostly unsaturated, like {likeUnsaturated}.",
+      "The {saturated} is mostly saturated, like {likeSaturated}.",
+      "One clue: at room temperature, saturated fats tend to be solid, and unsaturated ones pour.",
+      "Over the years, eating mostly unsaturated fats in place of saturated ones can lower the risk of heart disease.",
+      "One unsaturated family, omega-3, has to come from food, such as fish, walnuts and flaxseed."
+    ],
+    "blanks": {
+      "unsaturated": "Sunday’s salmon",
+      "likeUnsaturated": "olive oil",
+      "saturated": "butter on Wednesday’s toast",
+      "likeSaturated": "cheese"
+    },
+    "fits": [
+      "They have written a food that is clearly one kind. The other half comes from the example.",
+      "Eggs and beef have plenty of both, so they aren’t used here.",
+      "If they wrote olive oil, compare with nuts or avocado. If they wrote cheese, compare with coconut oil."
+    ]
+  },
+  "keep": [
+    "Over the years",
+    "can lower the risk"
+  ],
+  "question": {
+    "example": {
+      "text": "Butter is solid on the counter and olive oil pours. The one that’s mostly saturated is ____.",
+      "answer": "butter",
+      "others": [
+        "olive oil"
+      ],
+      "hint": "Think of it at room temperature. Does it set, or does it pour?"
+    },
+    "own": {
+      "text": "The fat in {food} was mostly ____.",
+      "blanks": {
+        "food": "Sunday’s salmon"
+      },
+      "answer": "unsaturated",
+      "others": [
+        "saturated"
+      ],
+      "hint": "Fish oil pours, even when it’s cold.",
+      "notes": [
+        "For any food but fish, use the example’s hint."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "{unsaturated}",
+      "opens": "The entry it came from."
+    },
+    {
+      "word": "{saturated}",
+      "opens": "The entry it came from."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Tip the board. Drag either end down."
+      },
+      {
+        "text": "Butter is mostly saturated fat, which tends to be solid. Olive oil is mostly unsaturated, and it pours."
+      }
+    ],
+    "drawn": [
+      "Butter",
+      "Olive oil"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, fats",
+      "url": "https://www.canada.ca/en/health-canada/services/nutrients/fats.html"
+    },
+    {
+      "name": "NIH, omega-3",
+      "url": "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer"
+    },
+    {
+      "name": "HealthLink BC, solid and liquid fats",
+      "url": "https://healthlinkbc.ca/node/11583"
+    }
+  ],
+  "checked": "2026-12-24"
+}

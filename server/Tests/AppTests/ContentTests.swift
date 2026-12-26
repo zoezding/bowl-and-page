@@ -1,0 +1,356 @@
+import Foundation
+import Testing
+
+/// Reads the lessons, chapters and questions in `content/`, and checks the
+/// rules in `content/README.md`.
+@Suite
+struct ContentTests {
+    @Test
+    func everyKnowledgeBadgeHasALesson() throws {
+        let expected = try Badge.knowledge().map { "\($0.page ?? -1)/\($0.id)" }
+        let found = try LessonFile.all().map { "\($0.folder.prefix(1))/\($0.name)" }
+        #expect(found.sorted() == expected.sorted())
+    }
+
+    @Test(arguments: try LessonFile.all())
+    func lessonFollowsTheRules(_ file: LessonFile) {
+        let lesson = file.lesson
+        #expect(lesson.id == file.name)
+        #expect(wordCount(lesson.summary) <= 10)
+        #expect(!lesson.sources.isEmpty)
+        let sources = lesson.sources + (lesson.card?.sources ?? [])
+        #expect(sources.allSatisfy { $0.url.hasPrefix("https://") })
+        let hasDate = lesson.checked.wholeMatch(of: /\d{4}-\d{2}-\d{2}/) != nil
+        #expect(hasDate)
+
+        // Without a text for their own meal, everyone reads the example.
+        let example = lesson.example.joined(separator: " ")
+        let ownText = lesson.own?.text.joined(separator: " ") ?? example
+        let own = filled(ownText, with: lesson.own?.blanks ?? [:])
+        #expect(wordCount(example) <= 80)
+        #expect(blankNames(in: ownText) == Set((lesson.own?.blanks ?? [:]).keys))
+        for words in lesson.keep ?? [] {
+            #expect(example.contains(words))
+            #expect(own.contains(words))
+        }
+        for tappable in lesson.words ?? [] {
+            #expect([example, ownText, own].contains { $0.contains(tappable.word) }, "\(tappable.word)")
+        }
+    }
+
+    /// The lessons are made from the pages in `food-almanac/`, so a sentence that
+    /// changes in one place has to change in the other.
+    @Test(arguments: try LessonFile.all())
+    func lessonSaysWhatTheBookSays(_ file: LessonFile) throws {
+        let page = try bookPage(file.folder)
+        for sentence in [file.lesson.summary, file.lesson.question.example.text] + file.lesson.example {
+            let isInTheBook = page.contains(sentence)
+            #expect(isInTheBook, "\(sentence)")
+        }
+    }
+
+    @Test(arguments: try LessonFile.all())
+    func lessonQuestionsCanBeAsked(_ file: LessonFile) {
+        let example = file.lesson.question.example
+        #expect(example.answer != nil)
+        #expect(example.others?.isEmpty == false)
+        #expect(example.hint != nil)
+
+        // In one question any choice is right, and in the other a wrong answer
+        // shows what they wrote that day. The rest need a hint.
+        let own = file.lesson.question.own
+        if let own, own.choices == nil {
+            #expect(own.answer != nil)
+            #expect(own.hint != nil || file.name == "hunger-has-many-causes")
+        }
+
+        for question in [example, own].compactMap({ $0 }) {
+            #expect(question.text.contains("____") || question.text.hasSuffix("?"))
+            let text = [question.text, question.hint, question.says].compactMap { $0 }.joined(separator: " ")
+            #expect(blankNames(in: text) == Set((question.blanks ?? [:]).keys))
+            if let answer = question.answer {
+                #expect(!(question.others ?? []).contains(answer))
+            }
+        }
+    }
+
+    @Test(arguments: try LessonFile.all())
+    func movingPictureHasItsWords(_ file: LessonFile) {
+        let animation = file.lesson.animation
+        let text = (animation.lines.map(\.text) + (animation.drawn ?? [])).joined(separator: " ")
+        #expect(!animation.lines.isEmpty)
+        #expect(blankNames(in: text) == Set((animation.blanks ?? [:]).keys))
+    }
+
+    @Test
+    func wordsInHeadlinesLeadToALesson() throws {
+        let files = try LessonFile.all()
+        let lessons = Set(files.map(\.name))
+        let rows = files.flatMap { $0.lesson.words ?? [] }.flatMap { $0.table ?? [] }
+        #expect(!rows.isEmpty)
+        #expect(rows.allSatisfy { lessons.contains($0.section) })
+    }
+
+    @Test
+    func everyChapterOpensAndCloses() throws {
+        let chapters = try Chapter.all()
+        #expect(chapters.map(\.page) == Array(0...5))
+        for chapter in chapters {
+            #expect(wordCount(chapter.opening.example.joined(separator: " ")) <= 80)
+            let own = chapter.opening.own
+            #expect(blankNames(in: own.text.joined(separator: " ")) == Set(own.blanks.keys))
+            #expect(!chapter.closing.isEmpty)
+        }
+    }
+
+    @Test
+    func everyLessonHasTwoSpareQuestions() throws {
+        let questions = try Questions.all()
+        let lessons = Set(try LessonFile.all().map(\.name))
+
+        let spare = Dictionary(grouping: questions.spare, by: \.section)
+        #expect(Set(spare.keys) == lessons)
+        #expect(spare.values.allSatisfy { $0.count == 2 })
+        #expect(questions.spare.allSatisfy { $0.others?.count == 2 && $0.hint != nil })
+
+        let page = try bookPage("spare-questions")
+        for question in questions.spare {
+            let isInTheBook = question.shown.allSatisfy { page.contains($0) }
+            #expect(isInTheBook, "\(question.id)")
+        }
+
+        let all = questions.spare + questions.challenge
+        #expect(Set(all.map(\.id)).count == all.count)
+        for question in all {
+            #expect(!(question.others ?? []).contains(question.answer), "\(question.id)")
+        }
+    }
+
+    /// A challenge question is one row in the table of its chapter.
+    @Test
+    func everyChallengeQuestionIsInItsChapter() throws {
+        let files = try LessonFile.all()
+        for question in try Questions.all().challenge {
+            let file = try #require(files.first { $0.name == question.section }, "\(question.id)")
+            let others = question.others ?? []
+            #expect(!others.isEmpty, "\(question.id)")
+
+            let row = "| \(question.text) | \(question.answer) | \(others.joined(separator: " / ")) |"
+            let isInTheBook = try bookPage(file.folder).contains(row)
+            #expect(isInTheBook, "\(question.id)")
+        }
+    }
+
+    @Test
+    func readersNeverSeeAWordWeDoNotUse() throws {
+        let questions = try Questions.all()
+        let shown =
+            try LessonFile.all().flatMap(\.lesson.shown)
+            + Chapter.all().flatMap(\.shown)
+            + (questions.spare + questions.challenge).flatMap(\.shown)
+        let unwanted = /\b(healthy|unhealthy|good|bad|should|guilty|too much|too little)\b/.ignoresCase()
+        for text in shown {
+            let isClean = !text.contains(unwanted)
+            #expect(isClean, "\(text)")
+        }
+    }
+}
+
+// MARK: - What the files hold
+
+struct Lesson: Decodable, Sendable {
+    let id: String
+    let summary: String
+    let example: [String]
+    let own: OwnText?
+    let keep: [String]?
+    let question: LessonQuestions
+    let words: [TappableWord]?
+    let margin: Margin?
+    let card: Card?
+    let animation: Animation
+    let sources: [Source]
+    let checked: String
+
+    /// Every text in the lesson that a reader can see.
+    var shown: [String] {
+        var texts = [summary] + example + (own?.text ?? [])
+        for question in [question.example, question.own].compactMap({ $0 }) {
+            texts += [question.text, question.answer, question.hint, question.says].compactMap { $0 }
+            texts += (question.others ?? []) + (question.choices ?? [])
+        }
+        for word in words ?? [] {
+            texts += [word.says].compactMap { $0 }
+            texts += (word.table ?? []).flatMap { [$0.words, $0.means] }
+        }
+        texts += [margin?.text, card?.title].compactMap { $0 } + (card?.text ?? [])
+        texts += animation.lines.map(\.text) + (animation.drawn ?? [])
+        return texts
+    }
+
+    struct LessonQuestions: Decodable, Sendable {
+        let example: LessonQuestion
+        let own: LessonQuestion?
+    }
+
+    struct LessonQuestion: Decodable, Sendable {
+        let text: String
+        let blanks: [String: String]?
+        let answer: String?
+        let others: [String]?
+        let hint: String?
+        /// For a question where every choice is right, and what shows after one.
+        let choices: [String]?
+        let says: String?
+    }
+
+    struct TappableWord: Decodable, Sendable {
+        let word: String
+        let says: String?
+        let table: [Row]?
+
+        struct Row: Decodable, Sendable {
+            let words: String
+            let means: String
+            let section: String
+        }
+    }
+
+    struct Margin: Decodable, Sendable {
+        let text: String
+    }
+
+    struct Card: Decodable, Sendable {
+        let title: String
+        let text: [String]
+        let sources: [Source]
+    }
+
+    struct Animation: Decodable, Sendable {
+        let lines: [Line]
+        let drawn: [String]?
+        let blanks: [String: String]?
+
+        struct Line: Decodable, Sendable {
+            let text: String
+        }
+    }
+
+    struct Source: Decodable, Sendable {
+        let name: String
+        let url: String
+    }
+}
+
+/// A text told with someone's own meal, and an example for each of its blanks.
+struct OwnText: Decodable, Sendable {
+    let text: [String]
+    let blanks: [String: String]
+}
+
+/// A lesson and where its file is.
+struct LessonFile: Sendable, CustomTestStringConvertible {
+    let folder: String
+    let name: String
+    let lesson: Lesson
+
+    var testDescription: String { name }
+
+    static func all() throws -> [LessonFile] {
+        let sections = content.appending(path: "sections")
+        let paths = try FileManager.default.subpathsOfDirectory(atPath: sections.path(percentEncoded: false))
+        return try paths.filter { $0.hasSuffix(".json") }.sorted().map { path in
+            let file = sections.appending(path: path)
+            return LessonFile(
+                folder: file.deletingLastPathComponent().lastPathComponent,
+                name: file.deletingPathExtension().lastPathComponent,
+                lesson: try JSONDecoder().decode(Lesson.self, from: Data(contentsOf: file))
+            )
+        }
+    }
+}
+
+struct Chapter: Decodable {
+    let page: Int
+    let opening: Opening
+    let closing: [String]
+    let closingWithFewMeals: [String]?
+
+    var shown: [String] {
+        opening.example + opening.own.text + closing + (closingWithFewMeals ?? [])
+    }
+
+    struct Opening: Decodable {
+        let example: [String]
+        let own: OwnText
+    }
+
+    static func all() throws -> [Chapter] {
+        try JSONDecoder().decode([Chapter].self, from: Data(contentsOf: content.appending(path: "chapters.json")))
+    }
+}
+
+struct Questions: Decodable {
+    let spare: [Question]
+    let challenge: [Question]
+
+    struct Question: Decodable {
+        let id: String
+        let section: String
+        let text: String
+        let answer: String
+        let others: [String]?
+        let hint: String?
+
+        var shown: [String] {
+            [text, answer] + (others ?? []) + [hint].compactMap { $0 }
+        }
+    }
+
+    static func all() throws -> Questions {
+        try JSONDecoder().decode(Questions.self, from: Data(contentsOf: content.appending(path: "questions.json")))
+    }
+}
+
+struct Badge: Decodable {
+    let id: String
+    let kind: String
+    let page: Int?
+
+    static func knowledge() throws -> [Badge] {
+        let file = content.appending(path: "badges/badges.json")
+        return try JSONDecoder().decode([Badge].self, from: Data(contentsOf: file)).filter { $0.kind == "knowledge" }
+    }
+}
+
+// MARK: - Helpers
+
+/// One of the pages the lessons are made from.
+private func bookPage(_ name: String) throws -> String {
+    try String(contentsOf: content.appending(path: "food-almanac/\(name).md"), encoding: .utf8)
+}
+
+/// The names of the blanks in a text, such as `meal` for `{meal}`.
+private func blankNames(in text: String) -> Set<String> {
+    Set(text.matches(of: /\{(\w+)\}/).map { String($0.1) })
+}
+
+private func filled(_ text: String, with blanks: [String: String]) -> String {
+    var text = text
+    for (name, example) in blanks {
+        text = text.replacingOccurrences(of: "{\(name)}", with: example)
+    }
+    return text
+}
+
+private func wordCount(_ text: String) -> Int {
+    text.split(separator: " ").count
+}
+
+/// The `content` folder, found from where this file is.
+private let content = URL(filePath: #filePath)
+    .deletingLastPathComponent()  // AppTests
+    .deletingLastPathComponent()  // Tests
+    .deletingLastPathComponent()  // server
+    .deletingLastPathComponent()
+    .appending(path: "content")

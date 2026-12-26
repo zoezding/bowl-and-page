@@ -1,0 +1,37 @@
+# The path of an entry
+
+What happens after someone writes a sentence. We save their words first and ask the AI second, so nothing is lost when the AI is down.
+
+```mermaid
+flowchart TD
+    receive["<b>A sentence arrives</b><br/>It has an id, so sending it again saves it once"]
+    urgent["<b>Look for an emergency</b><br/>Code checks a word list and doesn't wait for the AI"]
+    save["<b>Save the words</b><br/>Marked as still being sorted"]
+    ai["<b>Ask Claude to sort it</b><br/>For at most 10 seconds"]
+    check["<b>Check what Claude hands back</b><br/>Is the shape right, and are the words really in the sentence?"]
+    kind["<b>See which case it is</b><br/>An ordinary entry goes on"]
+    badge["<b>Pick a badge and a question</b><br/>With no new badge, give one of the other replies in order"]
+    done["<b>Save it all together and answer</b><br/>Meals, feelings and badges are saved all at once, or not at all"]
+
+    receive --> urgent --> save --> ai --> check --> kind --> badge --> done
+
+    urgent -- "Emergency" --> call["Tell them right away to call for help.<br/>No badge, no question"]
+    ai -- "Slow or failed" --> later["Answer “Saved. Still sorting it out.”<br/>and try again in the background"]
+    kind -- "Unrelated, unreadable<br/>or a question" --> drop["Delete the words,<br/>and say clearly that nothing was saved"]
+    kind -- "Vomiting on purpose,<br/>barely eating and the like" --> care["Stop badges and reminders,<br/>and show where to get help"]
+
+    style done stroke-width:3px
+```
+
+The order of the other replies is in [Badges](../product/badges.md#when-there-is-no-new-badge). Every case, with its example and its answer, is in [Entries](../product/entries.md#when-an-entry-is-something-unexpected).
+
+## Rules
+
+- **The sender makes the id.** The page makes a UUID for every entry, and Telegram has its `update_id`. The database refuses a second one, so pressing twice saves one entry.
+- **The `Entry` table is the queue.** The page, Telegram and the background loop all call the same `processEntry(id)`. It claims the entry before it works on it, so nothing is sorted twice and no badge is given twice. The loop looks for entries that are due every 5 seconds.
+- **We look for an emergency twice.** First code checks an English word list, which also works when the AI is down. For other languages we rely on the AI, in the field [`safety`](ai.md#what-claude-hands-back). On the home page, nothing may be sent before the two ticks, so the browser first checks the same English list itself. Then nothing is saved, and the words stay in the box. After the ticks, an emergency entry is saved like any other, and the message never waits for that.
+- **A day follows the person's time zone and changes at midnight.** The limit of two new knowledge badges a day counts the day something was written, not the day it was eaten. The diary and Week do the opposite: they use the day it was eaten. An entry that isn't sorted yet sits on the day it was written.
+- **One person's badges are given one at a time.** Picking a badge and saving it happen in one transaction, which first locks that person's row in `User`. `UserBadge` can hold only one row for each person and badge. Even if the page and Telegram each send an entry at the same moment, nobody gets more than two a day.
+- **A late answer.** After 10 seconds we answer the person. The call to the AI isn't cancelled, and may take up to 30 seconds. The page asks every 3 seconds for at most a minute. After that, the result shows the next time they open the site. In Telegram, the bot sends it as a second message.
+
+When and how often we try again is in [Background jobs](jobs.md).

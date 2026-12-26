@@ -1,0 +1,49 @@
+# Deployment
+
+## Going live
+
+- One repo holds `server/`, `web/`, `policy/`, `content/`, `openapi.yaml` and one `Dockerfile`.
+- Tests run on every push. After a merge into `main`, App Platform builds the image and puts it online by itself. Its builds get [8 cores, 15 GB of memory and up to an hour](https://docs.digitalocean.com/products/app-platform/details/limits/), which is enough to compile Swift.
+- **The image** is built in this order: the page, the rules, then the server. The result goes into `swift:6.4.4-slim`.
+- **The settings of the site** are in `.do/app.yaml`: Toronto, 512 MB, one server, checked at `/health`, connected to the database. Keys are typed into App Platform and encrypted there.
+- **`/health`** asks the database something and only answers `200` if it replies.
+- **Only the app may reach the database.** That also means [a build can't](https://docs.digitalocean.com/products/app-platform/details/limits/), so tables are changed when the server starts.
+- **The smallest database takes [22 connections](https://docs.digitalocean.com/products/databases/postgresql/details/limits/).** Each server uses at most 8, so two fit during a deploy.
+- **Nothing is kept on the server's disk.** A restart empties it.
+- When the server stops, it first finishes the requests it has.
+- **Cloudflare only does DNS for bowlandpage.com,** without its proxy. App Platform [already sends its traffic through Cloudflare's network](https://docs.digitalocean.com/products/app-platform/details/limits/), so the privacy policy has to name Cloudflare.
+- There is no separate test site in v0. We test on our own computer, with PostgreSQL in Docker.
+
+## Settings and keys
+
+The server reads them from environment variables only. `.env.example` lists them, and no key is ever in the repo. [Why not from the command line](versions.md#held-back-on-purpose).
+
+## What the browser may do
+
+The server sends these with every page:
+
+- A content security policy that only lets the page load things from our own address.
+- `Referrer-Policy: same-origin`, so an invite link never reaches another site.
+
+## Accounts Zoe has to open
+
+| Account | For |
+| --- | --- |
+| GitHub | The repo. It's there, and public |
+| DigitalOcean | The server, and the smallest managed PostgreSQL in Toronto |
+| Cloudflare | bowlandpage.com, and mail to privacy@bowlandpage.com |
+| Google Cloud | One project for signing in, with two return addresses: one on bowlandpage.com and one on localhost |
+| Claude API | Start with the smallest amount, and set the cap of US$10 a month |
+| Telegram | A test bot from @BotFather, for messages about errors. The one for friends comes in step 4 |
+
+## Backups and deleting
+
+- The database can [go back to any moment in the last 7 days](https://docs.digitalocean.com/products/databases/postgresql/details/limits/). That makes a new database next to the old one.
+- **Practise it once before the first invite.** Write an entry, note the time, delete it, and restore to just before. Let your own IP address in for a moment to look. Write down the steps and how long they took, never the address of the database. Then delete the extra database, because it costs money.
+- **What the privacy policy promises:** after someone deletes their account, it's gone from the site at once. Backups hold it for up to 7 more days, and the AI provider usually deletes it within 30 days. We can't remove single records from either of those two.
+
+## Hearing about errors
+
+- **The log** has a request number, the method, the shape of the address such as `/invite/{code}`, the status and how long it took. Never what someone wrote. It is our own, because Hummingbird's writes the whole address, with invite codes and Google's one-time codes in it.
+- **The test bot tells Zoe** when something fails, when the AI suddenly costs a lot more, and when an entry couldn't be sorted for 24 hours. A message has the kind of error, the address it happened at and the request number, and nothing anyone wrote. The same error is sent at most once an hour.
+- **A free outside service** opens `/health` every 5 minutes and tells her when the site is down.

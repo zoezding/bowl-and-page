@@ -1,0 +1,109 @@
+{
+  "id": "protein-foods",
+  "summary": "Meat, yes. Also eggs, beans and yogurt.",
+  "example": [
+    "This group is bigger than meat.",
+    "In Canada’s Food Guide, fish, eggs, tofu, lentils, nuts, milk, yogurt and cheese are all protein foods.",
+    "Dried beans are here too, while green beans and fresh peas count as vegetables.",
+    "Other countries draw the lines a little differently.",
+    "The United States, for example, gives dairy a group of its own.",
+    "The foods are the same.",
+    "Only the lines move."
+  ],
+  "own": {
+    "text": [
+      "This group is bigger than meat.",
+      "Yours so far: {foods}.",
+      "In Canada’s Food Guide, {others} are protein foods too.",
+      "Dried beans are here too, while green beans and fresh peas count as vegetables.",
+      "Other countries draw the lines a little differently.",
+      "The United States, for example, gives dairy a group of its own.",
+      "The foods are the same.",
+      "Only the lines move."
+    ],
+    "blanks": {
+      "foods": "beef, egg and lentils",
+      "others": "fish, tofu, nuts, milk, yogurt and cheese"
+    },
+    "fits": [
+      "They have written at least one protein food.",
+      "{others} is the list in the example, without the foods they have written."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Toast with peanut butter and jam. The one that shares a group with yogurt is the ____.",
+      "answer": "peanut butter",
+      "others": [
+        "jam",
+        "toast"
+      ],
+      "hint": "Think of meat, fish, eggs, beans, nuts or dairy."
+    },
+    "own": {
+      "text": "One food in {meal} that shares a group with {alike} is the ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup",
+        "alike": "yogurt",
+        "choice": "Noodles",
+        "group": "a grain food"
+      },
+      "answer": "beef",
+      "hint": "{choice} are {group}. Think of meat, fish, eggs, beans, nuts or dairy.",
+      "notes": [
+        "When a meal has two protein foods, both are right, but only one is among the choices.",
+        "If the meal has yogurt, {alike} is a protein food they didn’t write in it, such as lentils."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "Yours so far",
+      "opens": "The protein foods they have written."
+    }
+  ],
+  "margin": {
+    "text": "Which of these come from plants, and which from animals?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "What else goes in this pan? Drag them in."
+      },
+      {
+        "text": "Tofu counts."
+      },
+      {
+        "text": "Dried beans and lentils count."
+      },
+      {
+        "text": "Nuts count, peanuts too."
+      },
+      {
+        "text": "Milk, yogurt and cheese count."
+      },
+      {
+        "text": "Fish counts."
+      },
+      {
+        "text": "Meat, yes. Also fish, eggs, tofu, beans, nuts, milk, yogurt and cheese."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, protein foods",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/eat-variety/eat-proteins.html"
+    },
+    {
+      "name": "Health Canada, how foods are sorted for the Food Guide, 2019",
+      "url": "https://www.canada.ca/en/health-canada/services/publications/food-nutrition/2019-canada-food-guide-food-classification-system-foods-beverages-categories.html"
+    },
+    {
+      "name": "USDA MyPlate, beans and peas",
+      "url": "https://myplate.gov/eat-healthy/protein-foods/beans-and-peas"
+    }
+  ],
+  "checked": "2026-12-24"
+}

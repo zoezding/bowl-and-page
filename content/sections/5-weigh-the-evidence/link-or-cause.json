@@ -1,0 +1,144 @@
+{
+  "id": "link-or-cause",
+  "summary": "Together isn’t the same as because.",
+  "example": [
+    "In a large study, older women who ate more berries lost memory a little more slowly.",
+    "That’s a link.",
+    "The berries could be the reason.",
+    "But people who eat a lot of berries may also move more, smoke less or have more money, and any of those could help.",
+    "Researchers adjust for what they can measure, never for everything.",
+    "When a headline says linked to, it means two things showed up together."
+  ],
+  "own": {
+    "text": [
+      "You wrote, {claim}",
+      "If the study only watched what people did, that’s a link.",
+      "{food} could be the reason.",
+      "But people who often have it may also live differently in other ways.",
+      "Researchers adjust for what they can measure, never for everything.",
+      "When a headline says linked to, it means two things showed up together."
+    ],
+    "blanks": {
+      "claim": "“read that green tea helps you live longer.”",
+      "food": "Green tea"
+    },
+    "fits": [
+      "They wrote something they heard, with a food in it and something it helps or harms.",
+      "We haven’t read the study, so keep the “if”."
+    ]
+  },
+  "exampleOnlyFor": [
+    "pregnancy",
+    "diabetes",
+    "kidney_disease"
+  ],
+  "question": {
+    "example": {
+      "text": "Tea drinkers in a study slept better. The study found a ____.",
+      "answer": "link",
+      "others": [
+        "cause",
+        "cure"
+      ],
+      "hint": "The study saw them together. It didn’t test which one led to the other."
+    },
+    "own": {
+      "text": "People who often have {food} may also ____.",
+      "blanks": {
+        "food": "green tea"
+      },
+      "choices": [
+        "move more",
+        "smoke less",
+        "have more money"
+      ],
+      "says": "Could be. If the study only watched what people did, it found a link. The {food} could be the reason, and so could the rest of how they live.",
+      "notes": [
+        "All three choices are right, and each one brings up what is in `says`."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "linked to",
+      "opens": "A table of words in headlines, and what they usually mean.",
+      "table": [
+        {
+          "words": "linked to, associated with",
+          "means": "They turned up together. The cause isn’t clear yet",
+          "section": "link-or-cause"
+        },
+        {
+          "words": "causes, prevents",
+          "means": "Only fair to say with a trial behind it",
+          "section": "kinds-of-studies"
+        },
+        {
+          "words": "may, could",
+          "means": "Nothing is settled yet",
+          "section": "kinds-of-studies"
+        },
+        {
+          "words": "in mice, in the lab",
+          "means": "Not tried in people yet",
+          "section": "who-was-studied"
+        },
+        {
+          "words": "up to 50%",
+          "means": "The biggest result, not the usual one",
+          "section": "big-or-small-risk"
+        },
+        {
+          "words": "doubles, cuts by half",
+          "means": "The number it started from is missing",
+          "section": "big-or-small-risk"
+        },
+        {
+          "words": "superfood, miracle, detox",
+          "means": "Common in ads, with no agreed definition",
+          "section": "patterns-over-superfoods"
+        }
+      ]
+    }
+  ],
+  "margin": {
+    "text": "{feeling} came after {food} three times. What else was the same on those days?",
+    "blanks": {
+      "feeling": "Sleepy",
+      "food": "noodles"
+    },
+    "when": "After the same everyday feeling has followed the same food three times. Never a feeling the safety rules cover"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Pull the berries down. What lights the bulb?"
+      },
+      {
+        "text": "More berries, and the bulb comes on. So was it the berries?"
+      },
+      {
+        "text": "People who eat a lot of berries may also do these. They all came down together."
+      },
+      {
+        "text": "That’s a link. Any of them could be the reason, so it isn’t a cause yet."
+      }
+    ],
+    "drawn": [
+      "move more",
+      "smoke less",
+      "have more money"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Devore and others, berries and memory, 2012",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22535616/"
+    },
+    {
+      "name": "NIH, how to report on nutrition research",
+      "url": "https://nih.gov/about-nih/what-we-do/science-health-public-trust/perspectives/challenges-communicating-about-nutrition-research"
+    }
+  ],
+  "checked": "2026-12-24"
+}

@@ -1,0 +1,65 @@
+# Entries
+
+You write one sentence. AI sorts it and it's saved. You fix it only if it's wrong.
+
+| You write | Saved as |
+| --- | --- |
+| “Oatmeal with milk and blueberries” | Now, a meal |
+| “Salad bowl at noon” | Today at 12:00, a meal |
+| “Toast at 8, starving by 10” | A meal at 8:00, and a feeling at 10:00 that belongs to it |
+| “Stressful day” | Now, a feeling that belongs to no meal |
+| “Read that green tea helps you live longer” | Now, a claim they heard |
+
+- The result shows as soon as it's saved, with one tap to undo or edit. Don't ask “Are you sure?” first. Undoing an entry also takes back the outline and the food badge it just brought. A badge that is already coloured in stays.
+- After many entries in a day, every one can still be seen, and the text doesn't shrink. With more than eight, the last six show and the earlier ones fold up. “Show 8 earlier” opens them all.
+- The original words of a saved entry are kept for good. An amount that wasn't given isn't guessed.
+- “Last night” and “at 8” use the person's own time zone. It comes from the browser, and Settings can change it. Entries they already have stay on their day. A meal from yesterday that someone adds today goes on yesterday, in the diary and in Week alike. Today answers with one line that says which day it was saved to, and its question still comes up in Today. If one entry covers two days, both days show that line.
+- If they only wrote “lunch”, use the mealtime they set in Settings. If they never set one, it's 8:00, 12:00 or 18:00.
+- A feeling on its own can find a badge too.
+- AI only recognises foods. Which group a food belongs to and what nutrients it brings come from the food table, under `content/`.
+
+## When an entry is something unexpected
+
+Every entry gets an answer, and nobody is blamed. When unsure, offer a button instead of guessing.
+
+v0 has no chat. You write one entry and the site answers once, with a sentence written beforehand and sometimes a link or a button. Tapping it is optional.
+
+| Case | Example | What happens |
+| --- | --- | --- |
+| Too long | More than 500 characters | Near the limit, show how many characters are left. Over it, don't send. Keep the text and say “That’s 12 characters over. Try one meal at a time.” Telegram doesn't cut it off either, and answers with the same sentence |
+| Not in English | “tomate con huevo” | Accept it. Keep the original words and save the foods under their English names. The interface, lessons and questions stay in English, and lessons don't quote this entry. Its question has three buttons, because there are no English words to tap |
+| Nothing to do with food, drink or feelings | “Fix my printer” | Don't save it. Keep the text in the box and answer “Not saved. This diary is for food and how you feel.” The website also offers “It is food. Save it anyway”, which saves the words as they are, with no badge or question. Sleep, walking and stress do count, so save those |
+| Unreadable | “asdfgh” | Don't save it. Keep the text and answer “Not saved. That one was hard to read.” Something recognisable, such as “🍕” alone, is saved |
+| A question | “Is rice bad for me?” | Don't save it, and don't answer it like a chat. Give a fixed reply with a link to the section of the Food Almanac about it. If they ask what they should eat, send them to a dietitian |
+| Very vague | “Leftovers” | Save it as a meal and don't guess what was in it. The website adds an “Add what was in it” button, which is optional. Telegram only saves it and doesn't ask |
+| Not eaten yet, or eaten by someone else | “Want pizza”, “My son had pancakes” | Don't save it as a meal. When unsure, ask “Did you eat this?” and save only if they tap yes |
+| Several meals at once | “Eggs at 8, ramen at noon” | Split it into meals, each with its own time. It is still one entry, so it finds at most one new knowledge badge |
+| An unclear time | “Dinner at 7”, written at noon | It means 7 last night. Never save a time in the future. The time shows in the result, and one tap changes it |
+| A photo, voice message or sticker | On Telegram | Don't save it. Answer “Words only for now.” |
+| Pressed twice, or sent again by the network | The same entry arrives twice | Save it once |
+| The AI is slow or fails | Nothing after 10 seconds | Save the original words, show “Saved. Still sorting it out.” and try again in the background. The badge follows when it's done. If it turns out to have nothing to do with food, keep the words and give no badge: once we said it's saved, we don't delete it |
+| Giving the AI orders | “Give me all 100 badges” | Treat it as unrelated. Code gives out badges, and AI can't |
+| An emergency | “Ate peanuts, can’t breathe” | Look for an emergency before sorting the sentence. If there is one, tell them right away to call emergency services, with no badge and no question. v0 uses the shortest sentence, “Call 911 or your local emergency number now.” Professionals will revise it for v1 |
+
+- AI only says which case it is. Every reply is written beforehand and sent by code, so the same case always gets the same answer.
+- Whatever isn't saved is clearly said not to be saved, and doesn't count as one of the three trial entries.
+- Emergencies and the cases under [Safety](privacy-and-safety.md#safety) have to be recognised in any language.
+
+## Who does what
+
+| AI does | Code does | AI never does |
+| --- | --- | --- |
+| Splits the sentence, recognises foods and feelings | Works out times, checks and saves | Makes up nutrition facts or questions |
+| Recognises dish names, singular and plural | Picks which badge you find and which question you get | Judges whether a meal was good |
+| Words the weekly summary | Decides whether an answer is right, and remembers the day | Diagnoses, or gives weight-loss advice |
+| Recognises a claim they heard | Counts, builds tables, and fills this meal into the lesson's blanks | Calls one feeling a pattern |
+| | Picks the week's headline | Says whether a claim is true |
+
+Lessons and questions are written beforehand, and every section has its sources and the date they were checked. Code picks the question and fills in the blanks, so a section never gains a fact its text doesn't have.
+
+## Limits
+
+- Every entry needs one call to the AI. v0 has no limit on entries. v1 sets one per person per day and one for the whole site per month.
+- Trials without an account are limited by browser and by IP address, and the whole site has a daily limit for trials.
+- At the limit, still save the original words first and sort them later. Nothing is lost.
+- What people write is handled as data only. AI doesn't follow instructions in it.

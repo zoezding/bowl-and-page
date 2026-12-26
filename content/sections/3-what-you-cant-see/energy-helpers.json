@@ -1,0 +1,96 @@
+{
+  "id": "energy-helpers",
+  "summary": "B vitamins help. They aren’t the fuel.",
+  "example": [
+    "Some drinks and pills say B vitamins give you energy.",
+    "Not directly.",
+    "Energy comes from carbohydrate, fat and protein.",
+    "B vitamins help your cells release it, the way a key starts a car but isn’t the fuel.",
+    "Whole grains, meat, eggs, beans and greens all bring some.",
+    "One of them, B12, is found naturally only in animal foods.",
+    "If you don’t eat those, look for foods with B12 added, and ask a dietitian or doctor about it."
+  ],
+  "own": {
+    "text": [
+      "Some drinks and pills say B vitamins give you energy.",
+      "Not directly.",
+      "Energy comes from carbohydrate, fat and protein.",
+      "B vitamins help your cells release it, the way a key starts a car but isn’t the fuel.",
+      "{food1}, {food2} and {food3} all brought some.",
+      "One of them, B12, is found naturally only in animal foods.",
+      "If you don’t eat those, look for foods with B12 added, and ask a dietitian or doctor about it."
+    ],
+    "blanks": {
+      "food1": "Monday’s oatmeal",
+      "food2": "Tuesday’s egg",
+      "food3": "Thursday’s lentils"
+    },
+    "fits": [
+      "They have written at least one food with a lot of B vitamins. Name up to three.",
+      "The two sentences about B12 are the same for everyone. Days without meat don’t mean someone is short of it."
+    ]
+  },
+  "keep": [
+    "One of them, B12, is found naturally only in animal foods.",
+    "If you don’t eat those, look for foods with B12 added, and ask a dietitian or doctor about it."
+  ],
+  "exampleOnlyFor": [
+    "pregnancy"
+  ],
+  "question": {
+    "example": {
+      "text": "B vitamins help your cells release energy from ____.",
+      "answer": "food",
+      "others": [
+        "water",
+        "sleep"
+      ],
+      "hint": "Water and sleep matter too, but neither one is the fuel."
+    },
+    "own": {
+      "text": "One food in {meal} that brings B12 naturally is the ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup",
+        "choice": "Bok choy"
+      },
+      "answer": "beef",
+      "hint": "B12 is found naturally only in animal foods. {choice} is a plant.",
+      "notes": [
+        "The other choices are only plant foods."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "foods with B12 added",
+      "opens": "Examples: nutritional yeast, fortified soy milk and some breakfast cereals."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Strike the match on the B box, then take it to the bread."
+      },
+      {
+        "text": "B vitamins help your cells release energy. They aren’t the fuel."
+      },
+      {
+        "text": "The energy comes from carbohydrate, fat and protein. If you don’t eat animal foods, look for foods with B12 added."
+      }
+    ],
+    "drawn": [
+      "B"
+    ]
+  },
+  "sources": [
+    {
+      "name": "MTSU textbook, water-soluble vitamins",
+      "url": "https://mtsu.pressbooks.pub/nutrition2/chapter/8-4-water-soluble-vitamins/"
+    },
+    {
+      "name": "NIH, vitamin B12",
+      "url": "https://ods.od.nih.gov/factsheets/vitaminb12-consumer/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

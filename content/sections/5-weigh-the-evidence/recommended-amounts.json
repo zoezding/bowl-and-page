@@ -1,0 +1,72 @@
+{
+  "id": "recommended-amounts",
+  "summary": "Set for groups, not for you.",
+  "example": [
+    "Recommended amounts are written for groups of people.",
+    "They’re set high on purpose, to cover about 97 people in 100, so most people need less.",
+    "They describe a usual day over time, so one day below doesn’t mean you’re short of anything.",
+    "The daily value on labels is rougher still: one number, usually taken from the group that needs the most.",
+    "For iron, it’s more than twice the amount recommended for adult men."
+  ],
+  "question": {
+    "example": {
+      "text": "A recommended amount covers about 97 people in 100. So most people need ____.",
+      "answer": "less",
+      "others": [
+        "more",
+        "exactly that"
+      ],
+      "hint": "It’s set high enough for nearly everyone. That leaves most people with room to spare."
+    }
+  },
+  "words": [
+    {
+      "word": "daily value",
+      "opens": "The lesson % Daily Value."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Drag the line until it covers almost everyone."
+      },
+      {
+        "when": "Before the line reaches half",
+        "text": "Everyone needs a slightly different amount."
+      },
+      {
+        "when": "Past half",
+        "text": "Half are covered here. Recommended amounts go further."
+      },
+      {
+        "text": "That’s where it’s set: high on purpose, to cover about 97 people in 100. Most people need less."
+      }
+    ],
+    "drawn": [
+      "{covered} in 100",
+      "need this much or less"
+    ],
+    "blanks": {
+      "covered": "50"
+    }
+  },
+  "sources": [
+    {
+      "name": "Health Canada, questions about recommended amounts",
+      "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/questions-answers.html"
+    },
+    {
+      "name": "Health Canada, how daily values are set",
+      "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/public-involvement-partnerships/technical-consultation-proposed-changes-daily-values-use-nutrition-labelling/consultation.html"
+    },
+    {
+      "name": "Health Canada, table of daily values",
+      "url": "https://www.canada.ca/en/health-canada/services/technical-documents-labelling-requirements/table-daily-values/nutrition-labelling.html"
+    },
+    {
+      "name": "HealthLink BC, iron",
+      "url": "https://www.healthlinkbc.ca/healthlinkbc-files/iron-and-your-health"
+    }
+  ],
+  "checked": "2026-12-24"
+}

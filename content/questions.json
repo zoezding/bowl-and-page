@@ -1,0 +1,1479 @@
+{
+  "spare": [
+    {
+      "id": "vegetables-and-fruits-1",
+      "section": "vegetables-and-fruits",
+      "text": "Frozen berries, orange juice, corn on the cob. Which one isn’t in this group?",
+      "answer": "Orange juice",
+      "others": [
+        "Frozen berries",
+        "Corn on the cob"
+      ],
+      "hint": "Frozen and fresh both count. Look for the one you’d pour."
+    },
+    {
+      "id": "vegetables-and-fruits-2",
+      "section": "vegetables-and-fruits",
+      "text": "You make mashed potatoes. Which group do the potatoes belong to?",
+      "answer": "Vegetables and fruits",
+      "others": [
+        "Grain foods",
+        "Protein foods"
+      ],
+      "hint": "They’re starchy, but they aren’t made from grain."
+    },
+    {
+      "id": "grain-foods-1",
+      "section": "grain-foods",
+      "text": "Why is a dumpling wrapper a grain food?",
+      "answer": "It’s made from flour",
+      "others": [
+        "It’s boiled in water",
+        "It’s thin and soft"
+      ],
+      "hint": "Think about what’s in the dough."
+    },
+    {
+      "id": "grain-foods-2",
+      "section": "grain-foods",
+      "text": "What do rice, wheat and oats have in common?",
+      "answer": "They’re all seeds",
+      "others": [
+        "They’re all roots",
+        "They’re all leaves"
+      ],
+      "hint": "Before milling, each one could sprout."
+    },
+    {
+      "id": "protein-foods-1",
+      "section": "protein-foods",
+      "text": "Yogurt, jam, bread. Which one is a protein food in Canada’s Food Guide?",
+      "answer": "Yogurt",
+      "others": [
+        "Jam",
+        "Bread"
+      ],
+      "hint": "In Canada’s Food Guide, dairy foods sit with the protein foods."
+    },
+    {
+      "id": "protein-foods-2",
+      "section": "protein-foods",
+      "text": "Dried beans are protein foods. What are green beans?",
+      "answer": "Vegetables",
+      "others": [
+        "Protein foods",
+        "Grain foods"
+      ],
+      "hint": "They’re picked young and eaten pod and all, more like broccoli than lentils."
+    },
+    {
+      "id": "oils-sauces-and-spreads-1",
+      "section": "oils-sauces-and-spreads",
+      "text": "Jam, hummus, butter. Which spread is also a protein food?",
+      "answer": "Hummus",
+      "others": [
+        "Jam",
+        "Butter"
+      ],
+      "hint": "One of these is made from chickpeas."
+    },
+    {
+      "id": "oils-sauces-and-spreads-2",
+      "section": "oils-sauces-and-spreads",
+      "text": "Which group does tomato sauce belong to?",
+      "answer": "Vegetables and fruits",
+      "others": [
+        "Grain foods",
+        "Protein foods"
+      ],
+      "hint": "Look at what it’s mostly made of."
+    },
+    {
+      "id": "drinks-count-1",
+      "section": "drinks-count",
+      "text": "Almond milk, fortified soy milk, black tea. Which one brings a protein food?",
+      "answer": "Fortified soy milk",
+      "others": [
+        "Almond milk",
+        "Black tea"
+      ],
+      "hint": "Almond milk has much less protein, so it stays a drink."
+    },
+    {
+      "id": "drinks-count-2",
+      "section": "drinks-count",
+      "text": "You drink a glass of apple juice. How does your diary sort it?",
+      "answer": "As a drink",
+      "others": [
+        "As a fruit",
+        "As a protein food"
+      ],
+      "hint": "Canada’s Food Guide doesn’t count juice as fruit."
+    },
+    {
+      "id": "taking-a-dish-apart-1",
+      "section": "taking-a-dish-apart",
+      "text": "Take a cheese and tomato pizza apart. What’s the grain food?",
+      "answer": "The crust",
+      "others": [
+        "The cheese",
+        "The tomato"
+      ],
+      "hint": "Look for the part made from flour."
+    },
+    {
+      "id": "taking-a-dish-apart-2",
+      "section": "taking-a-dish-apart",
+      "text": "Chocolate doesn’t fit any of the three groups. What do you do with it in your diary?",
+      "answer": "Write it down anyway",
+      "others": [
+        "Leave it out",
+        "Call it a protein food"
+      ],
+      "hint": "A food doesn’t need a group to count."
+    },
+    {
+      "id": "the-plate-picture-1",
+      "section": "the-plate-picture",
+      "text": "What does the plate picture show?",
+      "answer": "Proportions",
+      "others": [
+        "How much to eat",
+        "What order to eat in"
+      ],
+      "hint": "It shows how the parts compare. It doesn’t give amounts."
+    },
+    {
+      "id": "the-plate-picture-2",
+      "section": "the-plate-picture",
+      "text": "Which drink sits beside the plate in the picture?",
+      "answer": "Water",
+      "others": [
+        "Milk",
+        "Juice"
+      ],
+      "hint": "It’s the one that comes from the tap."
+    },
+    {
+      "id": "carbohydrates-1",
+      "section": "carbohydrates",
+      "text": "Starch is made of long chains of what?",
+      "answer": "Sugar",
+      "others": [
+        "Protein",
+        "Water"
+      ],
+      "hint": "Honey is full of the same small units."
+    },
+    {
+      "id": "carbohydrates-2",
+      "section": "carbohydrates",
+      "text": "What does your body mainly use carbohydrates for?",
+      "answer": "Energy",
+      "others": [
+        "Building muscle",
+        "Carrying oxygen"
+      ],
+      "hint": "Muscle is protein’s job, and oxygen is iron’s."
+    },
+    {
+      "id": "whole-and-refined-grains-1",
+      "section": "whole-and-refined-grains",
+      "text": "Which part do brown rice and white rice both keep?",
+      "answer": "The starchy middle",
+      "others": [
+        "The bran outside",
+        "The germ that sprouts"
+      ],
+      "hint": "Refining takes off the bran and the germ."
+    },
+    {
+      "id": "whole-and-refined-grains-2",
+      "section": "whole-and-refined-grains",
+      "text": "In Canada, what is added back to white flour?",
+      "answer": "Iron and some vitamins",
+      "others": [
+        "All of the fibre",
+        "The bran and the germ"
+      ],
+      "hint": "Some of what was lost goes back in, but not the fibre."
+    },
+    {
+      "id": "fibre-1",
+      "section": "fibre",
+      "text": "Your body can’t digest fibre. Where does it travel on to?",
+      "answer": "The large intestine",
+      "others": [
+        "The muscles",
+        "The blood"
+      ],
+      "hint": "It isn’t broken down like starch, so it goes further along."
+    },
+    {
+      "id": "fibre-2",
+      "section": "fibre",
+      "text": "Grilled chicken, an orange, a glass of milk. Which one brings fibre?",
+      "answer": "The orange",
+      "others": [
+        "The chicken",
+        "The milk"
+      ],
+      "hint": "Fibre comes from plants. Meat and milk don’t bring any."
+    },
+    {
+      "id": "protein-1",
+      "section": "protein",
+      "text": "What does your body mainly do with amino acids?",
+      "answer": "Builds its own protein",
+      "others": [
+        "Stores them as starch",
+        "Turns them into fibre"
+      ],
+      "hint": "They’re building pieces, for muscle, skin, enzymes and antibodies."
+    },
+    {
+      "id": "protein-2",
+      "section": "protein",
+      "text": "You stopped growing years ago. Does protein still matter?",
+      "answer": "Yes, your body keeps repairing itself",
+      "others": [
+        "No, it’s only for people still growing",
+        "Only if you lift weights most days"
+      ],
+      "hint": "Skin and muscle don’t last forever."
+    },
+    {
+      "id": "plant-proteins-1",
+      "section": "plant-proteins",
+      "text": "Wheat is lower in lysine, an amino acid. Which food has plenty?",
+      "answer": "Lentils",
+      "others": [
+        "White rice",
+        "Olive oil"
+      ],
+      "hint": "Grains run lower in it. Beans and their cousins have more."
+    },
+    {
+      "id": "plant-proteins-2",
+      "section": "plant-proteins",
+      "text": "Lentils at lunch, rice at dinner. Do they still cover for each other?",
+      "answer": "Yes, they can be in different meals",
+      "others": [
+        "No, they need the same plate",
+        "Only if you add meat"
+      ],
+      "hint": "It’s what you eat over the day that counts."
+    },
+    {
+      "id": "fats-1",
+      "section": "fats",
+      "text": "What does fat help form around every cell?",
+      "answer": "A thin wall",
+      "others": [
+        "A layer of starch",
+        "A coat of fibre"
+      ],
+      "hint": "It’s what separates the inside of a cell from the outside."
+    },
+    {
+      "id": "fats-2",
+      "section": "fats",
+      "text": "Butter is easy to see. Which of these has fat tucked inside?",
+      "answer": "Walnuts",
+      "others": [
+        "An apple",
+        "White rice"
+      ],
+      "hint": "It looks dry, and it comes in a shell."
+    },
+    {
+      "id": "kinds-of-fat-1",
+      "section": "kinds-of-fat",
+      "text": "At room temperature, coconut oil is often solid. What does that hint at?",
+      "answer": "It’s mostly saturated",
+      "others": [
+        "It’s mostly unsaturated",
+        "It’s mostly omega-3"
+      ],
+      "hint": "Saturated fats tend to set. Unsaturated ones tend to pour."
+    },
+    {
+      "id": "kinds-of-fat-2",
+      "section": "kinds-of-fat",
+      "text": "Omega-3 has to come from food. Which of these brings some?",
+      "answer": "Walnuts",
+      "others": [
+        "White rice",
+        "Honey"
+      ],
+      "hint": "Look for a fish or a nut."
+    },
+    {
+      "id": "water-1",
+      "section": "water",
+      "text": "Tea, coffee, milk. Which of them count toward your water?",
+      "answer": "All three",
+      "others": [
+        "Only the tea",
+        "None of them"
+      ],
+      "hint": "Drinks with something in them still bring water."
+    },
+    {
+      "id": "water-2",
+      "section": "water",
+      "text": "Which of these is one of water’s jobs in your body?",
+      "answer": "Keeping your temperature steady",
+      "others": [
+        "Making vitamins",
+        "Turning fibre into energy"
+      ],
+      "hint": "Think of sweating on a hot day. That’s water at work."
+    },
+    {
+      "id": "the-route-1",
+      "section": "the-route",
+      "text": "What does your stomach mostly do?",
+      "answer": "Churns food and lets it out slowly",
+      "others": [
+        "Takes in most of the nutrients",
+        "Soaks up the last of the water"
+      ],
+      "hint": "Most of the crossing into your body happens at the next stop."
+    },
+    {
+      "id": "the-route-2",
+      "section": "the-route",
+      "text": "Where does a meal spend the most time?",
+      "answer": "The large intestine",
+      "others": [
+        "The mouth",
+        "The stomach"
+      ],
+      "hint": "What’s left of the meal spends most of a day there."
+    },
+    {
+      "id": "what-keeps-you-full-1",
+      "section": "what-keeps-you-full",
+      "text": "What starts the feeling of being full?",
+      "answer": "Your stomach stretching",
+      "others": [
+        "Vitamins reaching your blood",
+        "Fibre leaving your body"
+      ],
+      "hint": "Your stomach senses how much is in it and tells your brain."
+    },
+    {
+      "id": "what-keeps-you-full-2",
+      "section": "what-keeps-you-full",
+      "text": "An orange, or a glass of orange juice. Which tends to hold you longer?",
+      "answer": "The orange",
+      "others": [
+        "The juice",
+        "Neither, they’re the same"
+      ],
+      "hint": "A drink tends to leave the stomach sooner."
+    },
+    {
+      "id": "hunger-has-many-causes-1",
+      "section": "hunger-has-many-causes",
+      "text": "You’re hungry soon after lunch. What does that tell you?",
+      "answer": "Not much, hunger has many causes",
+      "others": [
+        "You ate the wrong thing at lunch",
+        "Something is wrong with you"
+      ],
+      "hint": "Food is one cause among several. Sleep, stress and long gaps count too."
+    },
+    {
+      "id": "hunger-has-many-causes-2",
+      "section": "hunger-has-many-causes",
+      "text": "What can stress do to appetite?",
+      "answer": "Raise it or lower it",
+      "others": [
+        "Only raise it",
+        "Only lower it"
+      ],
+      "hint": "It goes either way. Some people lose their appetite, others want more."
+    },
+    {
+      "id": "carbs-become-glucose-1",
+      "section": "carbs-become-glucose",
+      "text": "You eat rice. In most people, when does blood glucose peak?",
+      "answer": "About an hour later",
+      "others": [
+        "With the first bite",
+        "The next morning"
+      ],
+      "hint": "Starch has to be taken apart first, and that takes a while."
+    },
+    {
+      "id": "carbs-become-glucose-2",
+      "section": "carbs-become-glucose",
+      "text": "Blood glucose rises after a meal, then drifts back down. In most people, what is that?",
+      "answer": "Normal",
+      "others": [
+        "A warning sign",
+        "Very rare"
+      ],
+      "hint": "It’s energy being delivered."
+    },
+    {
+      "id": "insulin-1",
+      "section": "insulin",
+      "text": "Which organ releases insulin?",
+      "answer": "The pancreas",
+      "others": [
+        "The stomach",
+        "The large intestine"
+      ],
+      "hint": "It sits behind the stomach."
+    },
+    {
+      "id": "insulin-2",
+      "section": "insulin",
+      "text": "What usually happens to insulin between meals?",
+      "answer": "It falls",
+      "others": [
+        "It turns into glucose",
+        "It moves to the stomach"
+      ],
+      "hint": "Less glucose is arriving, so there’s less to signal."
+    },
+    {
+      "id": "glycemic-index-1",
+      "section": "glycemic-index",
+      "text": "What does GI rank foods by?",
+      "answer": "How fast they raise blood glucose",
+      "others": [
+        "How many vitamins they have",
+        "How long they keep"
+      ],
+      "hint": "The G stands for glycemic. It’s about glucose in the blood."
+    },
+    {
+      "id": "glycemic-index-2",
+      "section": "glycemic-index",
+      "text": "Pasta with some bite, or the same pasta cooked soft. Which ranks lower?",
+      "answer": "Pasta with some bite",
+      "others": [
+        "Soft pasta",
+        "Neither, they’re the same"
+      ],
+      "hint": "Softer pieces digest faster."
+    },
+    {
+      "id": "eating-foods-together-1",
+      "section": "eating-foods-together",
+      "text": "What do protein and fat tend to do to your stomach?",
+      "answer": "Slow it down",
+      "others": [
+        "Speed it up",
+        "Nothing at all"
+      ],
+      "hint": "That’s why glucose arrives more gradually."
+    },
+    {
+      "id": "eating-foods-together-2",
+      "section": "eating-foods-together",
+      "text": "Rice with fish and greens tends to raise blood glucose less than rice alone. By how much?",
+      "answer": "It varies by person and by meal",
+      "others": [
+        "By half, for everyone",
+        "By the same amount every time"
+      ],
+      "hint": "Studies show averages. People differ, and so do meals."
+    },
+    {
+      "id": "moving-after-a-meal-1",
+      "section": "moving-after-a-meal",
+      "text": "In small studies, when did a walk make blood glucose rise less?",
+      "answer": "Soon after eating",
+      "others": [
+        "Just before the meal",
+        "The next morning"
+      ],
+      "hint": "Working muscles take glucose up while it’s arriving."
+    },
+    {
+      "id": "moving-after-a-meal-2",
+      "section": "moving-after-a-meal",
+      "text": "You take insulin and want to start walking after dinner. What comes first?",
+      "answer": "Asking your care team",
+      "others": [
+        "Buying new shoes",
+        "Nothing, just go"
+      ],
+      "hint": "Insulin and walking can both lower blood glucose."
+    },
+    {
+      "id": "two-kinds-of-vitamins-1",
+      "section": "two-kinds-of-vitamins",
+      "text": "You boil greens in plenty of water. Which vitamin leaches out easily?",
+      "answer": "Vitamin C",
+      "others": [
+        "Vitamin K",
+        "Vitamin A"
+      ],
+      "hint": "The other two dissolve in fat, not water."
+    },
+    {
+      "id": "two-kinds-of-vitamins-2",
+      "section": "two-kinds-of-vitamins",
+      "text": "Why can large doses of vitamin A from pills build up?",
+      "answer": "Your body can store it",
+      "others": [
+        "It turns into sugar",
+        "It sticks to fibre"
+      ],
+      "hint": "It dissolves in fat, so it doesn’t wash out easily."
+    },
+    {
+      "id": "energy-helpers-1",
+      "section": "energy-helpers",
+      "text": "Which vitamin is found naturally only in animal foods?",
+      "answer": "Vitamin B12",
+      "others": [
+        "Vitamin C",
+        "Vitamin K"
+      ],
+      "hint": "Plants don’t bring this one unless it’s been added."
+    },
+    {
+      "id": "energy-helpers-2",
+      "section": "energy-helpers",
+      "text": "Someone eats no animal foods. Where could they get B12?",
+      "answer": "Foods with B12 added",
+      "others": [
+        "A big bowl of spinach",
+        "A glass of tap water"
+      ],
+      "hint": "It isn’t found naturally in plants, and it isn’t in tap water."
+    },
+    {
+      "id": "iron-1",
+      "section": "iron",
+      "text": "What does iron help your red blood cells carry?",
+      "answer": "Oxygen",
+      "others": [
+        "Sugar",
+        "Water"
+      ],
+      "hint": "They pick it up in your lungs and take it everywhere else."
+    },
+    {
+      "id": "iron-2",
+      "section": "iron",
+      "text": "You’ve been tired all week. What can check your iron?",
+      "answer": "A blood test",
+      "others": [
+        "A food diary",
+        "The colour of your tongue"
+      ],
+      "hint": "Tiredness has many causes. A diary can’t tell them apart."
+    },
+    {
+      "id": "vitamin-c-helps-iron-1",
+      "section": "vitamin-c-helps-iron",
+      "text": "You’re making a tofu stir-fry. Which would help your body take up the iron?",
+      "answer": "Red peppers in the same pan",
+      "others": [
+        "A glass of water beside it",
+        "A spoonful of oil on top"
+      ],
+      "hint": "Look for vitamin C. Oil and water don’t bring any."
+    },
+    {
+      "id": "vitamin-c-helps-iron-2",
+      "section": "vitamin-c-helps-iron",
+      "text": "Lentils at lunch, an orange at dinner. Does the orange help with the lentils’ iron?",
+      "answer": "Not much, they work best in one meal",
+      "others": [
+        "Yes, any time on the same day",
+        "Only if the orange comes first"
+      ],
+      "hint": "This pair works differently from beans and grains."
+    },
+    {
+      "id": "bones-1",
+      "section": "bones",
+      "text": "Spinach, yogurt, bok choy. Which one has calcium your body can use very little of?",
+      "answer": "Spinach",
+      "others": [
+        "Yogurt",
+        "Bok choy"
+      ],
+      "hint": "The other two bring calcium your body can use."
+    },
+    {
+      "id": "bones-2",
+      "section": "bones",
+      "text": "Why is vitamin D added to milk in Canada?",
+      "answer": "Few foods have it, and sunlight isn’t reliable",
+      "others": [
+        "It makes the milk taste a little sweeter",
+        "It keeps the milk fresh for longer"
+      ],
+      "hint": "It isn’t about taste. Think about where vitamin D comes from."
+    },
+    {
+      "id": "sodium-and-potassium-1",
+      "section": "sodium-and-potassium",
+      "text": "Where does most of the sodium in food come from?",
+      "answer": "Salt added before it reaches you",
+      "others": [
+        "Fruit and vegetables as they grow",
+        "The water that comes from your tap"
+      ],
+      "hint": "Think of soup, bread, cheese and sauces."
+    },
+    {
+      "id": "sodium-and-potassium-2",
+      "section": "sodium-and-potassium",
+      "text": "A friend with kidney disease wants to try a salt substitute. What comes first?",
+      "answer": "Asking a doctor",
+      "others": [
+        "Trying it for a week",
+        "Using it only at dinner"
+      ],
+      "hint": "Many contain potassium, which can be risky with kidney disease."
+    },
+    {
+      "id": "colours-1",
+      "section": "colours",
+      "text": "Dark leafy greens have beta-carotene. Why don’t they look orange?",
+      "answer": "The green hides it",
+      "others": [
+        "It’s only in the roots",
+        "It turns green in water"
+      ],
+      "hint": "It’s in the leaf, not just the root."
+    },
+    {
+      "id": "colours-2",
+      "section": "colours",
+      "text": "Cauliflower is pale. Does it bring vitamins?",
+      "answer": "Yes, vitamin C for one",
+      "others": [
+        "No, pale foods have none",
+        "Only once it’s roasted"
+      ],
+      "hint": "Colour is a clue, not a code."
+    },
+    {
+      "id": "small-but-needed-1",
+      "section": "small-but-needed",
+      "text": "What does your thyroid need to make its hormones?",
+      "answer": "Iodine",
+      "others": [
+        "Iron",
+        "Calcium"
+      ],
+      "hint": "It’s the mineral added to table salt in Canada."
+    },
+    {
+      "id": "small-but-needed-2",
+      "section": "small-but-needed",
+      "text": "Which of these does zinc help with?",
+      "answer": "Healing wounds",
+      "others": [
+        "Carrying oxygen",
+        "Turning food orange"
+      ],
+      "hint": "Oxygen is iron’s job, and colour comes from pigments."
+    },
+    {
+      "id": "serving-size-1",
+      "section": "serving-size",
+      "text": "One yogurt label says “Per 3/4 cup.” Another says “Per 1/2 cup.” How do you compare them?",
+      "answer": "Look at the same amount of each",
+      "others": [
+        "Compare the numbers as printed",
+        "Pick the smaller cup"
+      ],
+      "hint": "Each number belongs to its own serving size."
+    },
+    {
+      "id": "serving-size-2",
+      "section": "serving-size",
+      "text": "Which numbers in the nutrition facts table go with the serving size?",
+      "answer": "All of them",
+      "others": [
+        "Only the first one",
+        "Only the percentages"
+      ],
+      "hint": "The serving size sets the amount for the whole table."
+    },
+    {
+      "id": "daily-value-1",
+      "section": "daily-value",
+      "text": "Fibre 4%. In one serving, is that a little or a lot?",
+      "answer": "A little",
+      "others": [
+        "A lot",
+        "You can’t tell"
+      ],
+      "hint": "The cut-offs in Canada are 5% and 15%. This one is under both."
+    },
+    {
+      "id": "daily-value-2",
+      "section": "daily-value",
+      "text": "What are the percentages most useful for?",
+      "answer": "Comparing two foods",
+      "others": [
+        "Adding up your day",
+        "Setting your own target"
+      ],
+      "hint": "It’s one number for everyone, so it isn’t a target for you."
+    },
+    {
+      "id": "ingredient-order-1",
+      "section": "ingredient-order",
+      "text": "“Sugars (cane sugar), wheat flour, cocoa.” Which is there least of?",
+      "answer": "Cocoa",
+      "others": [
+        "Wheat flour",
+        "Sugars"
+      ],
+      "hint": "The list runs from the most to the least. Look at the end."
+    },
+    {
+      "id": "ingredient-order-2",
+      "section": "ingredient-order",
+      "text": "You see “ascorbic acid” in a list of ingredients. What is it?",
+      "answer": "Vitamin C",
+      "others": [
+        "A kind of sugar",
+        "A kind of salt"
+      ],
+      "hint": "A long name isn’t a warning by itself. Oranges have it too."
+    },
+    {
+      "id": "sugars-other-names-1",
+      "section": "sugars-other-names",
+      "text": "Molasses, ascorbic acid, baking soda. Which one is a sugar?",
+      "answer": "Molasses",
+      "others": [
+        "Ascorbic acid",
+        "Baking soda"
+      ],
+      "hint": "It goes in the brackets after Sugars, with honey and maple syrup."
+    },
+    {
+      "id": "sugars-other-names-2",
+      "section": "sugars-other-names",
+      "text": "Plain yogurt has a number for sugars but none in its ingredients. Where do they come from?",
+      "answer": "The milk",
+      "others": [
+        "The container",
+        "A mistake on the label"
+      ],
+      "hint": "The table counts every sugar, even ones nobody added."
+    },
+    {
+      "id": "the-high-in-symbol-1",
+      "section": "the-high-in-symbol",
+      "text": "Which three things can the symbol tell you about?",
+      "answer": "Saturated fat, sugars and sodium",
+      "others": [
+        "Fibre, protein and iron",
+        "Salt, colours and flavours"
+      ],
+      "hint": "You’ll find fibre and iron on the back, not in this symbol."
+    },
+    {
+      "id": "the-high-in-symbol-2",
+      "section": "the-high-in-symbol",
+      "text": "A frozen pizza has the symbol. What does that mean?",
+      "answer": "It’s high in at least one of three things",
+      "others": [
+        "It needs to be eaten by today",
+        "It’s past its best before date"
+      ],
+      "hint": "It tells you what’s inside. The choice is still yours."
+    },
+    {
+      "id": "front-of-package-claims-1",
+      "section": "front-of-package-claims",
+      "text": "Fruit snacks say “No added sugar.” Could they still be high in sugar?",
+      "answer": "Yes, fruit has its own",
+      "others": [
+        "No, it means no sugar at all",
+        "Only if they’re organic"
+      ],
+      "hint": "“No added” only tells you about what was put in."
+    },
+    {
+      "id": "front-of-package-claims-2",
+      "section": "front-of-package-claims",
+      "text": "In Canada, what may be missing from 100% whole wheat bread?",
+      "answer": "Part of the wheat kernel",
+      "others": [
+        "All of the starch",
+        "The wheat itself"
+      ],
+      "hint": "That’s why it isn’t always whole grain."
+    },
+    {
+      "id": "processing-1",
+      "section": "processing",
+      "text": "Washing, freezing, canning. Which of these is processing?",
+      "answer": "All three",
+      "others": [
+        "Only canning",
+        "None of them"
+      ],
+      "hint": "Anything done to food before you get it counts."
+    },
+    {
+      "id": "processing-2",
+      "section": "processing",
+      "text": "Frozen broccoli, or fresh broccoli after days in the fridge. Which has more vitamins?",
+      "answer": "They’re about the same",
+      "others": [
+        "The fresh, by far",
+        "The frozen, by far"
+      ],
+      "hint": "Freezing mostly helps food keep."
+    },
+    {
+      "id": "food-safety-1",
+      "section": "food-safety",
+      "text": "What kind of container cools leftovers faster?",
+      "answer": "A shallow one",
+      "others": [
+        "A deep one",
+        "One with thick walls"
+      ],
+      "hint": "Food that’s spread out loses heat more quickly."
+    },
+    {
+      "id": "food-safety-2",
+      "section": "food-safety",
+      "text": "You’re reheating curry. How hot does it need to get?",
+      "answer": "74°C",
+      "others": [
+        "40°C",
+        "60°C"
+      ],
+      "hint": "Germs grow fast between 4°C and 60°C. Reheating goes well past that."
+    },
+    {
+      "id": "link-or-cause-1",
+      "section": "link-or-cause",
+      "text": "A headline says a food is “linked to” deeper sleep. What does that tell you?",
+      "answer": "The two showed up together",
+      "others": [
+        "The food caused it",
+        "It was proven twice"
+      ],
+      "hint": "It doesn’t say which one led to the other."
+    },
+    {
+      "id": "link-or-cause-2",
+      "section": "link-or-cause",
+      "text": "Ice cream sales and sunburns both go up in July. What explains it?",
+      "answer": "Sunny weather",
+      "others": [
+        "Ice cream causes sunburn",
+        "Sunburn makes people buy ice cream"
+      ],
+      "hint": "A third thing can push both up at once."
+    },
+    {
+      "id": "kinds-of-studies-1",
+      "section": "kinds-of-studies",
+      "text": "Researchers ask 50,000 people what they eat and follow them for ten years. What kind of study is it?",
+      "answer": "One that watches",
+      "others": [
+        "A randomized trial",
+        "A taste test"
+      ],
+      "hint": "Nobody was told what to eat."
+    },
+    {
+      "id": "kinds-of-studies-2",
+      "section": "kinds-of-studies",
+      "text": "Why let a coin toss decide who eats what?",
+      "answer": "So the groups start out alike",
+      "others": [
+        "So the study costs less to run",
+        "So nobody knows who took part"
+      ],
+      "hint": "A difference at the end then points to the food."
+    },
+    {
+      "id": "who-was-studied-1",
+      "section": "who-was-studied",
+      "text": "A study in mice finds something new. What is it most useful for?",
+      "answer": "An idea to test in people",
+      "others": [
+        "Advice for everyone",
+        "Proof that it works in people"
+      ],
+      "hint": "Mice aren’t people."
+    },
+    {
+      "id": "who-was-studied-2",
+      "section": "who-was-studied",
+      "text": "“Thirty young men, three weeks.” What does this leave open?",
+      "answer": "What happens after years",
+      "others": [
+        "How many took part",
+        "How long it lasted"
+      ],
+      "hint": "The number and the length are given. The long run isn’t."
+    },
+    {
+      "id": "big-or-small-risk-1",
+      "section": "big-or-small-risk",
+      "text": "A risk goes from 1 in 10,000 to 2 in 10,000. What could a headline say?",
+      "answer": "“Doubles the risk”",
+      "others": [
+        "“Raises the risk by 1%”",
+        "“Cuts the risk in half”"
+      ],
+      "hint": "Compare two with one, even though both are small."
+    },
+    {
+      "id": "big-or-small-risk-2",
+      "section": "big-or-small-risk",
+      "text": "“Cuts the risk by a third.” What do you ask first?",
+      "answer": "A third of what?",
+      "others": [
+        "Which brand is it?",
+        "Where can I buy it?"
+      ],
+      "hint": "Without the starting number, you can’t tell how big it is."
+    },
+    {
+      "id": "patterns-over-superfoods-1",
+      "section": "patterns-over-superfoods",
+      "text": "Who decides which foods are superfoods?",
+      "answer": "Nobody, there’s no official list",
+      "others": [
+        "Health Canada, once a year",
+        "A panel of food scientists"
+      ],
+      "hint": "It isn’t a scientific word."
+    },
+    {
+      "id": "patterns-over-superfoods-2",
+      "section": "patterns-over-superfoods",
+      "text": "In one trial, a whole menu lowered blood pressure. Which food gets the credit?",
+      "answer": "None of them, it was the mix",
+      "others": [
+        "The vegetables, by themselves",
+        "The low-fat dairy, by itself"
+      ],
+      "hint": "The whole menu changed at once."
+    },
+    {
+      "id": "supplements-1",
+      "section": "supplements",
+      "text": "A bottle says “natural.” What does that tell you about safety?",
+      "answer": "Not much",
+      "others": [
+        "It’s safe for everyone",
+        "It won’t affect medicines"
+      ],
+      "hint": "Some natural products change how medicines work."
+    },
+    {
+      "id": "supplements-2",
+      "section": "supplements",
+      "text": "What does an NPN on the label mean?",
+      "answer": "Health Canada has licensed it",
+      "others": [
+        "Everyone needs it",
+        "It has no side effects"
+      ],
+      "hint": "It says the product was checked. It doesn’t say you need it."
+    },
+    {
+      "id": "recommended-amounts-1",
+      "section": "recommended-amounts",
+      "text": "One day you’re below a recommended amount. What does that mean?",
+      "answer": "Not much, it’s about what’s usual",
+      "others": [
+        "You’re short of that nutrient",
+        "You need to take a supplement"
+      ],
+      "hint": "The numbers describe what’s usual, not one day."
+    },
+    {
+      "id": "recommended-amounts-2",
+      "section": "recommended-amounts",
+      "text": "Who are recommended amounts written for?",
+      "answer": "Groups of people",
+      "others": [
+        "You in particular",
+        "Athletes only"
+      ],
+      "hint": "They’re set to cover about 97 people in 100."
+    },
+    {
+      "id": "needs-change-1",
+      "section": "needs-change",
+      "text": "Age, training, illness. Which can change what a body needs?",
+      "answer": "All three",
+      "others": [
+        "Only illness",
+        "None of them"
+      ],
+      "hint": "What a body needs isn’t fixed."
+    },
+    {
+      "id": "needs-change-2",
+      "section": "needs-change",
+      "text": "After 50, some people absorb less of one vitamin from food. Which one?",
+      "answer": "Vitamin B12",
+      "others": [
+        "Vitamin C",
+        "Vitamin K"
+      ],
+      "hint": "It’s the one found naturally only in animal foods."
+    }
+  ],
+  "challenge": [
+    {
+      "id": "challenge-0-1",
+      "section": "protein-foods",
+      "text": "Which group do lentils belong to?",
+      "answer": "Protein foods",
+      "others": [
+        "Vegetables and fruits",
+        "Grain foods"
+      ]
+    },
+    {
+      "id": "challenge-0-2",
+      "section": "protein-foods",
+      "text": "Rice, tofu, noodles, bread. Which one is the odd one out?",
+      "answer": "Tofu",
+      "others": [
+        "Rice",
+        "Noodles",
+        "Bread"
+      ]
+    },
+    {
+      "id": "challenge-0-3",
+      "section": "taking-a-dish-apart",
+      "text": "How many groups are in a cheese and tomato sandwich?",
+      "answer": "Three",
+      "others": [
+        "Two",
+        "Four"
+      ]
+    },
+    {
+      "id": "challenge-0-4",
+      "section": "grain-foods",
+      "text": "Corn on the cob: vegetable or grain food?",
+      "answer": "Vegetable",
+      "others": [
+        "Grain food"
+      ]
+    },
+    {
+      "id": "challenge-0-5",
+      "section": "the-plate-picture",
+      "text": "Which two parts of the plate are the same size?",
+      "answer": "Whole grain foods and protein foods",
+      "others": [
+        "Vegetables and grain foods",
+        "Vegetables and protein foods"
+      ]
+    },
+    {
+      "id": "challenge-1-1",
+      "section": "carbohydrates",
+      "text": "Rice, salmon, butter. Which one brings mostly starch?",
+      "answer": "Rice",
+      "others": [
+        "Salmon",
+        "Butter"
+      ]
+    },
+    {
+      "id": "challenge-1-2",
+      "section": "whole-and-refined-grains",
+      "text": "What does a refined grain lose?",
+      "answer": "The bran and germ",
+      "others": [
+        "The starchy middle",
+        "Nothing but its colour"
+      ]
+    },
+    {
+      "id": "challenge-1-3",
+      "section": "fibre",
+      "text": "Lentils, an apple, an egg. Which one has no fibre?",
+      "answer": "The egg",
+      "others": [
+        "The lentils",
+        "The apple"
+      ]
+    },
+    {
+      "id": "challenge-1-4",
+      "section": "protein",
+      "text": "What is protein made of?",
+      "answer": "Amino acids",
+      "others": [
+        "Chains of sugar",
+        "Bran and germ"
+      ]
+    },
+    {
+      "id": "challenge-1-5",
+      "section": "plant-proteins",
+      "text": "Which food covers for beans: rice or butter?",
+      "answer": "Rice",
+      "others": [
+        "Butter"
+      ]
+    },
+    {
+      "id": "challenge-1-6",
+      "section": "fats",
+      "text": "Vitamins A, D, E and K need something to be absorbed well. What is it?",
+      "answer": "Fat",
+      "others": [
+        "Fibre",
+        "Starch"
+      ]
+    },
+    {
+      "id": "challenge-1-7",
+      "section": "kinds-of-fat",
+      "text": "Olive oil or butter: which is mostly unsaturated?",
+      "answer": "Olive oil",
+      "others": [
+        "Butter"
+      ]
+    },
+    {
+      "id": "challenge-1-8",
+      "section": "water",
+      "text": "Does a bowl of soup count toward the water you take in?",
+      "answer": "Yes",
+      "others": [
+        "No"
+      ]
+    },
+    {
+      "id": "challenge-2-1",
+      "section": "the-route",
+      "text": "Where do most nutrients enter your body?",
+      "answer": "The small intestine",
+      "others": [
+        "The stomach",
+        "The large intestine"
+      ]
+    },
+    {
+      "id": "challenge-2-2",
+      "section": "what-keeps-you-full",
+      "text": "Eggs or jam: which tends to slow your stomach down?",
+      "answer": "Eggs",
+      "others": [
+        "Jam"
+      ]
+    },
+    {
+      "id": "challenge-2-3",
+      "section": "hunger-has-many-causes",
+      "text": "Besides food, name one thing that can change how hungry you feel.",
+      "answer": "Sleep",
+      "others": [
+        "The colour of your plate",
+        "The day of the week"
+      ]
+    },
+    {
+      "id": "challenge-2-4",
+      "section": "carbs-become-glucose",
+      "text": "What does the starch in bread turn into?",
+      "answer": "Glucose",
+      "others": [
+        "Amino acids",
+        "Fibre"
+      ]
+    },
+    {
+      "id": "challenge-2-5",
+      "section": "insulin",
+      "text": "What tells your cells to take glucose in?",
+      "answer": "Insulin",
+      "others": [
+        "Fibre",
+        "Iron"
+      ]
+    },
+    {
+      "id": "challenge-2-6",
+      "section": "glycemic-index",
+      "text": "Can GI tell you what a whole dinner did?",
+      "answer": "No, it describes one food eaten alone",
+      "others": [
+        "Yes, it was made for whole meals",
+        "Yes, but only for cooked dinners"
+      ]
+    },
+    {
+      "id": "challenge-2-7",
+      "section": "eating-foods-together",
+      "text": "Rice alone, or rice with chicken and vegetables: after which does blood glucose tend to rise less?",
+      "answer": "Rice with chicken and vegetables",
+      "others": [
+        "Rice alone"
+      ]
+    },
+    {
+      "id": "challenge-2-8",
+      "section": "moving-after-a-meal",
+      "text": "What do working muscles take up from your blood?",
+      "answer": "Glucose",
+      "others": [
+        "Fibre",
+        "Starch"
+      ]
+    },
+    {
+      "id": "challenge-3-1",
+      "section": "two-kinds-of-vitamins",
+      "text": "Which vitamins need fat to be absorbed well: B and C, or A, D, E and K?",
+      "answer": "A, D, E and K",
+      "others": [
+        "B and C"
+      ]
+    },
+    {
+      "id": "challenge-3-2",
+      "section": "energy-helpers",
+      "text": "Do B vitamins give you energy themselves?",
+      "answer": "No, they help you use the energy in food",
+      "others": [
+        "Yes, they are your body’s main fuel",
+        "Yes, but only the ones that come in pills"
+      ]
+    },
+    {
+      "id": "challenge-3-3",
+      "section": "iron",
+      "text": "Beef or spinach: whose iron is easier to absorb?",
+      "answer": "Beef",
+      "others": [
+        "Spinach"
+      ]
+    },
+    {
+      "id": "challenge-3-4",
+      "section": "vitamin-c-helps-iron",
+      "text": "What in lentil soup with tomatoes helps you absorb the iron?",
+      "answer": "The vitamin C in the tomatoes",
+      "others": [
+        "The fibre in the lentils",
+        "The sodium in the broth"
+      ]
+    },
+    {
+      "id": "challenge-3-5",
+      "section": "bones",
+      "text": "Name a food with calcium that isn’t milk or cheese.",
+      "answer": "Bok choy",
+      "others": [
+        "White rice",
+        "An apple"
+      ]
+    },
+    {
+      "id": "challenge-3-6",
+      "section": "sodium-and-potassium",
+      "text": "Where does most of the sodium in a bowl of ramen come from?",
+      "answer": "The broth",
+      "others": [
+        "The egg",
+        "The green onions"
+      ]
+    },
+    {
+      "id": "challenge-3-7",
+      "section": "colours",
+      "text": "What can your body turn the orange in carrots into?",
+      "answer": "Vitamin A",
+      "others": [
+        "Vitamin C",
+        "Vitamin K"
+      ]
+    },
+    {
+      "id": "challenge-3-8",
+      "section": "small-but-needed",
+      "text": "What is added to table salt in Canada?",
+      "answer": "Iodine",
+      "others": [
+        "Iron",
+        "Vitamin D"
+      ]
+    },
+    {
+      "id": "challenge-4-1",
+      "section": "serving-size",
+      "text": "Is the serving size a recommendation?",
+      "answer": "No, it’s what people typically eat in one sitting",
+      "others": [
+        "Yes, it’s how much Health Canada says to eat",
+        "Yes, it’s the most you can eat in one day"
+      ]
+    },
+    {
+      "id": "challenge-4-2",
+      "section": "daily-value",
+      "text": "Sodium 28%: a little or a lot in one serving?",
+      "answer": "A lot",
+      "others": [
+        "A little"
+      ]
+    },
+    {
+      "id": "challenge-4-3",
+      "section": "ingredient-order",
+      "text": "“Oats, sugars (honey), almonds.” What is there most of?",
+      "answer": "Oats",
+      "others": [
+        "Sugars",
+        "Almonds"
+      ]
+    },
+    {
+      "id": "challenge-4-4",
+      "section": "sugars-other-names",
+      "text": "Where do you look for added sugars on a Canadian label?",
+      "answer": "In the brackets after Sugars",
+      "others": [
+        "After the word Contains",
+        "On the Sugars line of the table"
+      ]
+    },
+    {
+      "id": "challenge-4-5",
+      "section": "the-high-in-symbol",
+      "text": "A cheese has no “High in” symbol. Does that mean it’s low in saturated fat?",
+      "answer": "No, most cheeses don’t have to show it",
+      "others": [
+        "Yes, no symbol always means low",
+        "Yes, the symbol covers every food"
+      ]
+    },
+    {
+      "id": "challenge-4-6",
+      "section": "front-of-package-claims",
+      "text": "Multigrain bread: is it always whole grain?",
+      "answer": "No",
+      "others": [
+        "Yes"
+      ]
+    },
+    {
+      "id": "challenge-4-7",
+      "section": "processing",
+      "text": "Are frozen peas processed?",
+      "answer": "Yes",
+      "others": [
+        "No"
+      ]
+    },
+    {
+      "id": "challenge-4-8",
+      "section": "food-safety",
+      "text": "Fried rice sat on the counter overnight. It smells fine. Is it safe?",
+      "answer": "No",
+      "others": [
+        "Yes"
+      ]
+    },
+    {
+      "id": "challenge-5-1",
+      "section": "link-or-cause",
+      "text": "Blueberry eaters remember more. What else could explain it?",
+      "answer": "They may also live differently in other ways",
+      "others": [
+        "Nothing, so it has to be the berries",
+        "Nothing, because the study was large"
+      ]
+    },
+    {
+      "id": "challenge-5-2",
+      "section": "kinds-of-studies",
+      "text": "What can a trial show that a survey can’t?",
+      "answer": "Whether the food itself made the difference",
+      "others": [
+        "What thousands of people usually eat",
+        "Which foods people say they like most"
+      ]
+    },
+    {
+      "id": "challenge-5-3",
+      "section": "who-was-studied",
+      "text": "Twelve athletes, two weeks. Who does it apply to?",
+      "answer": "Those athletes, and maybe not you",
+      "others": [
+        "Everyone who likes to exercise",
+        "Everyone, if the result was strong"
+      ]
+    },
+    {
+      "id": "challenge-5-4",
+      "section": "big-or-small-risk",
+      "text": "“Raises the risk by 50%.” Which number is missing?",
+      "answer": "The starting number",
+      "others": [
+        "The size of the change",
+        "None, it says it all"
+      ]
+    },
+    {
+      "id": "challenge-5-5",
+      "section": "patterns-over-superfoods",
+      "text": "Why do studies look at whole diets, not one berry?",
+      "answer": "One food is a small part of what people eat",
+      "others": [
+        "Single foods have no nutrients in them",
+        "Studies of one food are not allowed"
+      ]
+    },
+    {
+      "id": "challenge-5-6",
+      "section": "supplements",
+      "text": "You take a daily medicine. Who do you ask before starting a supplement?",
+      "answer": "A pharmacist or doctor",
+      "others": [
+        "A friend who takes one",
+        "The website that sells it"
+      ]
+    },
+    {
+      "id": "challenge-5-7",
+      "section": "recommended-amounts",
+      "text": "Is the daily value your personal target?",
+      "answer": "No, it’s one number set for labels",
+      "others": [
+        "Yes, it’s worked out for your age",
+        "Yes, everyone needs exactly that much"
+      ]
+    },
+    {
+      "id": "challenge-5-8",
+      "section": "needs-change",
+      "text": "Whose needs might differ from the label’s?",
+      "answer": "Someone who is pregnant, for example",
+      "others": [
+        "Nobody’s, the label fits everyone",
+        "Only people who don’t read labels"
+      ]
+    }
+  ]
+}

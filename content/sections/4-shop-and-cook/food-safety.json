@@ -1,0 +1,102 @@
+{
+  "id": "food-safety",
+  "summary": "Two hours, then the fridge.",
+  "example": [
+    "Germs that make people sick grow fast between 4°C and 60°C, and room temperature is in between.",
+    "So put cooked food in the fridge within two hours, in shallow containers so it cools quickly.",
+    "Eat leftovers within two to three days or freeze them, and reheat them to 74°C.",
+    "Keep raw meat, fish and eggs away from food that’s ready to eat.",
+    "Best before is about freshness in an unopened package, not safety.",
+    "Smell can’t tell you."
+  ],
+  "own": {
+    "text": [
+      "Germs that make people sick grow fast between 4°C and 60°C, and room temperature is in between.",
+      "So put cooked food in the fridge within two hours, in shallow containers so it cools quickly.",
+      "That goes for {food} too.",
+      "Eat leftovers within two to three days or freeze them, and reheat them to 74°C.",
+      "Keep raw meat, fish and eggs away from food that’s ready to eat.",
+      "Best before is about freshness in an unopened package, not safety.",
+      "Smell can’t tell you."
+    ],
+    "blanks": {
+      "food": "Tuesday’s leftover curry"
+    },
+    "fits": [
+      "They wrote about leftovers, or about a pot of food they cooked."
+    ]
+  },
+  "keep": [
+    "between 4°C and 60°C",
+    "within two hours",
+    "in shallow containers",
+    "within two to three days or freeze them",
+    "reheat them to 74°C",
+    "Keep raw meat, fish and eggs away from food that’s ready to eat.",
+    "in an unopened package, not safety",
+    "Smell can’t tell you."
+  ],
+  "question": {
+    "example": {
+      "text": "Cooked rice goes into the fridge within ____.",
+      "answer": "two hours",
+      "others": [
+        "six hours",
+        "a day"
+      ],
+      "hint": "Room temperature is where germs grow fast. The limit is two hours."
+    },
+    "own": {
+      "text": "{food} is best eaten or frozen within ____.",
+      "blanks": {
+        "food": "Tuesday’s leftover curry"
+      },
+      "answer": "two to three days",
+      "others": [
+        "one week",
+        "two weeks"
+      ],
+      "hint": "It’s shorter than that. To keep leftovers longer, freeze them."
+    }
+  },
+  "words": [
+    {
+      "word": "74°C",
+      "opens": "Health Canada’s table of temperatures for different foods."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Dinner’s over. Get the leftovers to the fridge before the hands reach two hours."
+      },
+      {
+        "when": "In the fridge in time",
+        "text": "Germs grow fast between 4°C and 60°C. Eat leftovers within two to three days, and reheat them to 74°C."
+      },
+      {
+        "when": "Past two hours",
+        "text": "That’s past two hours. Smell can’t tell you if it’s still safe. Start over and beat the clock."
+      }
+    ],
+    "drawn": [
+      "60°C",
+      "4°C"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, leftovers",
+      "url": "https://www.canada.ca/content/canadasite/en/health-canada/services/general-food-safety-tips/food-safety-tips-leftovers.html"
+    },
+    {
+      "name": "Health Canada, handling food at home",
+      "url": "https://www.canada.ca/en/health-canada/services/general-food-safety-tips/safe-food-handling-home.html"
+    },
+    {
+      "name": "Health Canada, dates on food",
+      "url": "https://www.canada.ca/en/health-canada/services/general-food-safety-tips/how-read-food-date-labels-packaging.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

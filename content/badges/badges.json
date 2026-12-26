@@ -747,13 +747,13 @@
     "empty": "empty-food.svg"
   },
   {
-    "id": "water-food",
-    "name": "Glass of water",
+    "id": "pop",
+    "name": "Pop",
     "kind": "food",
     "page": null,
     "pageName": null,
-    "alt": "A glass of water with ice",
-    "colour": "colour/water-food.svg",
+    "alt": "A can of pop with a striped straw",
+    "colour": "colour/pop.svg",
     "empty": "empty-food.svg"
   },
   {
@@ -875,5 +875,158 @@
     "alt": "An ice cream cone",
     "colour": "colour/ice-cream.svg",
     "empty": "empty-food.svg"
+  },
+  {
+    "id": "first-line",
+    "name": "First line",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A pencil writing the first line on a page",
+    "colour": "colour/first-line.svg"
+  },
+  {
+    "id": "how-it-felt",
+    "name": "How it felt",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A speech bubble with a heart in it",
+    "colour": "colour/how-it-felt.svg"
+  },
+  {
+    "id": "same-again",
+    "name": "Same again",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "Five identical bowls in a stack",
+    "colour": "colour/same-again.svg"
+  },
+  {
+    "id": "one-bowl-six-pages",
+    "name": "One bowl, six pages",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A bowl with six coloured page tabs sticking out",
+    "colour": "colour/one-bowl-six-pages.svg"
+  },
+  {
+    "id": "time-traveller",
+    "name": "Time traveller",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A pocket watch with an arrow turning back",
+    "colour": "colour/time-traveller.svg"
+  },
+  {
+    "id": "fixed-it",
+    "name": "Fixed it",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "An eraser rubbing out a line of writing",
+    "colour": "colour/fixed-it.svg"
+  },
+  {
+    "id": "second-look",
+    "name": "Second look",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A pair of glasses resting on an open book",
+    "colour": "colour/second-look.svg"
+  },
+  {
+    "id": "third-time-lucky",
+    "name": "Third time lucky",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "Three darts, the third in the bullseye",
+    "colour": "colour/third-time-lucky.svg"
+  },
+  {
+    "id": "not-today",
+    "name": "Not today",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A cat asleep on a cushion",
+    "colour": "colour/not-today.svg"
+  },
+  {
+    "id": "took-it-apart",
+    "name": "Took it apart",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "Five different foods on one skewer",
+    "colour": "colour/took-it-apart.svg"
+  },
+  {
+    "id": "hello-bot",
+    "name": "Hello, bot",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A small robot waving",
+    "colour": "colour/hello-bot.svg"
+  },
+  {
+    "id": "read-the-label",
+    "name": "Read the label",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A jar whose label unrolls to show the small print",
+    "colour": "colour/read-the-label.svg"
+  },
+  {
+    "id": "headline-hunter",
+    "name": "Headline hunter",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A fish wrapped in a newspaper",
+    "colour": "colour/headline-hunter.svg"
+  },
+  {
+    "id": "a-week-in-words",
+    "name": "A week in words",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A calendar page with something written on all seven days",
+    "colour": "colour/a-week-in-words.svg"
+  },
+  {
+    "id": "welcome-back",
+    "name": "Welcome back",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A swallow flying back to its nest",
+    "colour": "colour/welcome-back.svg"
+  },
+  {
+    "id": "page-turned",
+    "name": "Page turned",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "A full page of the badge book being turned",
+    "colour": "colour/page-turned.svg"
+  },
+  {
+    "id": "the-last-page",
+    "name": "The last page",
+    "kind": "hidden",
+    "page": null,
+    "pageName": null,
+    "alt": "The badge book, closed, with a star on the cover",
+    "colour": "colour/the-last-page.svg"
   }
 ]

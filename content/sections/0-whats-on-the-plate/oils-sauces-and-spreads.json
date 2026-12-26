@@ -1,0 +1,89 @@
+{
+  "id": "oils-sauces-and-spreads",
+  "summary": "Small things that are part of the meal.",
+  "example": [
+    "Butter on toast, sesame oil on noodles, soy sauce, jam, salad dressing.",
+    "The Food Guide plate has no section for them, but they’re part of the meal, so write them down too.",
+    "A few spreads belong to other groups: peanut butter and hummus are protein foods, and avocado goes with vegetables and fruits.",
+    "So does tomato sauce, because it’s mostly tomatoes."
+  ],
+  "own": {
+    "text": [
+      "{spread1}, {spread2}.",
+      "The Food Guide plate has no section for them, but they’re part of the meal, so write them down too.",
+      "A few spreads belong to other groups: peanut butter and hummus are protein foods, and avocado goes with vegetables and fruits.",
+      "So does tomato sauce, because it’s mostly tomatoes."
+    ],
+    "blanks": {
+      "spread1": "The jam on Wednesday’s toast",
+      "spread2": "the soy sauce on Friday’s rice"
+    },
+    "fits": [
+      "They have written at least one oil, sauce or spread.",
+      "With only one, the first sentence is “Take {spread1}.”"
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Toast, butter, a boiled egg. The Food Guide plate has no section for the ____.",
+      "answer": "butter",
+      "others": [
+        "toast",
+        "egg"
+      ],
+      "hint": "Look for something you spread, pour or drizzle."
+    },
+    "own": {
+      "text": "Of everything on {meal}, the Food Guide plate has no section for the ____.",
+      "blanks": {
+        "meal": "Wednesday’s toast",
+        "choice": "Egg",
+        "group": "a protein food"
+      },
+      "answer": "butter",
+      "hint": "{choice} is {group}. Look for something you spread, pour or drizzle.",
+      "notes": [
+        "The other choices are only grain foods, protein foods, vegetables and fruits.",
+        "If they have never written a spread, ask the example."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "{spread1}",
+      "opens": "The entry it came from."
+    },
+    {
+      "word": "{spread2}",
+      "opens": "The entry it came from."
+    }
+  ],
+  "margin": {
+    "text": "Sauces are easy to forget. You can add one to any meal.",
+    "when": "Only once"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Pick up the knife and butter the toast."
+      },
+      {
+        "text": "Butter on toast, sesame oil on noodles, soy sauce, jam."
+      },
+      {
+        "text": "It’s a small thing, and it’s part of the meal. Write it down too."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, the plate",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/eating-support/cooking/make-healthy-meals-plate.html"
+    },
+    {
+      "name": "Health Canada, how foods are sorted for the Food Guide, 2019",
+      "url": "https://www.canada.ca/en/health-canada/services/publications/food-nutrition/2019-canada-food-guide-food-classification-system-foods-beverages-categories.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

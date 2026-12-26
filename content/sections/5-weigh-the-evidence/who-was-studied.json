@@ -1,0 +1,97 @@
+{
+  "id": "who-was-studied",
+  "summary": "Twelve athletes aren’t everyone.",
+  "example": [
+    "In one trial, twenty adults lived in a research centre for four weeks, so everything they ate could be measured.",
+    "That’s careful work, and it tells you about those twenty people in that month.",
+    "It can’t tell you about children, or about the next ten years.",
+    "So look for three things: how many people, what kind of people, and for how long.",
+    "A finding from a few young athletes, or from mice, may not fit you."
+  ],
+  "own": {
+    "text": [
+      "In one trial, twenty adults lived in a research centre for four weeks, so everything they ate could be measured.",
+      "That’s careful work, and it tells you about those twenty people in that month.",
+      "It can’t tell you about children, or about the next ten years.",
+      "So look for three things in {claim}: how many people, what kind of people, and for how long.",
+      "If the headline doesn’t say, that’s worth noticing.",
+      "A finding from a few young athletes, or from mice, may not fit you."
+    ],
+    "blanks": {
+      "claim": "“green tea helps you live longer”"
+    },
+    "fits": [
+      "They wrote something they heard, or it is the headline of the week.",
+      "Never compare the study with their own age, sex or body. Write “may not fit you”, and don’t say why."
+    ]
+  },
+  "exampleOnlyFor": [
+    "pregnancy",
+    "diabetes",
+    "kidney_disease"
+  ],
+  "question": {
+    "example": {
+      "text": "Twelve athletes, two weeks. This can tell us about ____.",
+      "answer": "those athletes",
+      "others": [
+        "everyone",
+        "older adults"
+      ],
+      "hint": "Start with who was there. Then ask how far it stretches."
+    },
+    "own": {
+      "text": "{study} This can tell us about ____.",
+      "blanks": {
+        "study": "Twelve athletes, two weeks."
+      },
+      "answer": "those athletes",
+      "others": [
+        "everyone",
+        "older adults"
+      ],
+      "hint": "Start with who was there. Then ask how far it stretches.",
+      "notes": [
+        "The study is the one in this week’s headline."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "mice",
+      "says": "Animal studies give ideas to test. They don’t tell you what happens in people."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "A study starts with someone. Tap people to ask them in."
+      },
+      {
+        "when": "With two or three people",
+        "text": "{count} people. Careful work, but it tells you about those {count}."
+      },
+      {
+        "when": "With four to eight people",
+        "text": "What kind of people? All ages, or only young athletes?"
+      },
+      {
+        "text": "Ask how many people, what kind, and for how long. A few athletes, or mice, may not fit you."
+      }
+    ],
+    "blanks": {
+      "count": "2"
+    }
+  },
+  "sources": [
+    {
+      "name": "Hall and others, a trial in a research centre, 2019",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31105044/"
+    },
+    {
+      "name": "NIH, about that trial",
+      "url": "https://www.nih.gov/news-events/nih-research-matters/eating-highly-processed-foods-linked-weight-gain"
+    }
+  ],
+  "checked": "2026-12-24"
+}
