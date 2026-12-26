@@ -6,10 +6,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { Link } from "react-router";
+import { pictureOf } from "../pictures";
 import { foods, type FoodId } from "./foods";
 import styles from "./Home.module.css";
 import { calm, Light } from "./light";
-import { pictureOf } from "../pictures";
 import { phone, type Places, web } from "./places";
 import { Table } from "./table";
 
@@ -125,6 +126,9 @@ function TableOfFood({ places }: { places: Places }) {
         onPointerMove={(event) => table.current?.follow(event.nativeEvent)}
       >
         <header className={styles.name}>Bowl &amp; Page</header>
+        <nav className={styles.pages} aria-label="Pages">
+          <Link to="/almanac">Almanac</Link>
+        </nav>
         <main>
           <div data-part="plate" className={styles.farShadow} aria-hidden="true" />
           <div data-part="plate" className={styles.nearShadow} aria-hidden="true" />

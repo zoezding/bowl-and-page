@@ -1,0 +1,70 @@
+import { Link } from "react-router";
+import { drawingOf } from "../badges/drawings";
+import { DateStamp } from "../badges/Badge";
+import styles from "./Almanac.module.css";
+import type { Chapter } from "./book";
+import { Paper, useHeading } from "./Paper";
+import { dateOf, useStickers } from "./stickers";
+
+/** How a chapter opens. Its badges are its contents. */
+export function ChapterPage({ chapter }: { chapter: Chapter }) {
+  const stickers = useStickers();
+  const heading = useHeading(chapter.name);
+  const { sections } = chapter;
+  const count = sections.filter(({ id }) => stickers[id]).length;
+  const next = sections.find(({ id }) => !stickers[id]);
+
+  return (
+    <main className={styles.book}>
+      <Paper />
+      <div className={styles.head} data-opening="true">
+        <h1 ref={heading} tabIndex={-1}>
+          {chapter.name}
+        </h1>
+        <p className={styles.summary}>
+          {count === 0
+            ? `${sections.length} pages to read.`
+            : next
+              ? `${count} of ${sections.length} coloured in.`
+              : `All ${count} coloured in.`}
+        </p>
+      </div>
+
+      <nav className={styles.shelf} aria-label="Contents">
+        {sections.map(({ id, name }) => {
+          const day = stickers[id];
+          return (
+            <Link key={id} to={`/almanac/${id}`}>
+              <span className={styles.standing}>
+                <img src={drawingOf(id, day ? "colour" : "outline")} alt="" />
+                {day && <DateStamp date={dateOf(day)} />}
+              </span>
+              {name}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className={styles.said}>
+        <p className={styles.text}>{chapter.opening.join(" ")}</p>
+      </div>
+      <div className={styles.side}>
+        {next ? (
+          <div className={styles.then}>
+            <p>
+              <strong>Next, {next.name}.</strong>
+            </p>
+            <Link className={styles.main} to={`/almanac/${next.id}`}>
+              Open that page
+            </Link>
+          </div>
+        ) : (
+          <div className={styles.then}>
+            <p>{chapter.closing.join(" ")}</p>
+            <p>It isn’t open yet.</p>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
