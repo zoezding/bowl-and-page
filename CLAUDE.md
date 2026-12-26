@@ -24,7 +24,7 @@ Specs, code, comments, commit messages, branch names and pull requests are in En
 | The order of the features, and where each one stands | `specs/roadmap.md` |
 | Words, lessons and foods the site shows | `content/` |
 | Which knowledge badge comes next | `policy/` |
-| How a page looks, once settled | `design/screens/` |
+| How a page looks, once settled | `design/screens/`, and `design/handoff.md` for what a picture can't show |
 
 If they disagree, `product/` decides what happens, `architecture/` how it is built, `content/` the words, `design/palette.css` the colours, and the pictures the layout. If a feature's spec and `product/` disagree, ask Zoe which one is right.
 
