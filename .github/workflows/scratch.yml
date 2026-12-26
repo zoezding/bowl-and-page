@@ -52,6 +52,12 @@ jobs:
           }
           console.log("sections", ids.length, "coloured in", done, "answers sent", tries);
           console.log("stickers kept", await page.evaluate(() => Object.keys(JSON.parse(localStorage["bowl-and-page.stickers"])).length));
+          let words = 0;
+          for (const id of ids) { const r = await fetch(site + "/api/animations/" + id); if (r.ok && (await r.json()).spoken.length) words++; }
+          const foods = await (await fetch(site + "/api/foods")).json();
+          await page.goto(site + "/almanac/foods/bananas"); await page.getByText(foods[0].fact).first().waitFor();
+          await page.goto(site + "/almanac/cover"); await page.waitForTimeout(1500);
+          console.log("animations", words, "foods", foods.length, "bowl", chapters[0].bowl.foods.length);
           console.log("errors in the browser", errors.length, errors.slice(0, 5));
           await browser.close();
           JS
