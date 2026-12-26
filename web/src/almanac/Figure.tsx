@@ -4,6 +4,7 @@ import styles from "./Almanac.module.css";
 import { addressOfSection, type Chapter } from "./book";
 import figure from "./Figure.module.css";
 import { Glass } from "./Glass";
+import { Headline } from "./Headline";
 import { Hours } from "./Hours";
 import { Nutrients } from "./Nutrients";
 import { Package } from "./Package";
@@ -22,6 +23,7 @@ const kinds: Record<Drawn["kind"], (props: FigureProps) => React.ReactNode> = {
   hours: Hours,
   glass: Glass,
   package: Package,
+  headline: Headline,
 };
 
 interface Props {

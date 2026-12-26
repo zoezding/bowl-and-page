@@ -351,6 +351,7 @@ struct Chapter: Decodable {
             texts += figure.foods.map(\.word) + (figure.places ?? [])
             texts += figure.asks.flatMap { [$0.name] + $0.says + ($0.brings ?? []) }
             texts += figure.package?.words ?? []
+            texts += [figure.headline?.text, figure.headline?.after].compactMap { $0 }
         }
         return texts
     }
@@ -375,6 +376,7 @@ struct Chapter: Decodable {
         let foods: [Food]
         let places: [String]?
         let package: App.Figure.Package?
+        let headline: App.Figure.Headline?
         let asks: [Ask]
 
         struct Food: Decodable {
