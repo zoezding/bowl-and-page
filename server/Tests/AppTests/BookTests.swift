@@ -119,7 +119,7 @@ struct BookTests {
 
     // MARK: Pages
 
-    @Test(arguments: ["/almanac", "/almanac/chapters/6", "/almanac/iron"])
+    @Test(arguments: ["/almanac", "/almanac/cover", "/almanac/chapters/6", "/almanac/iron"])
     func everyPageOfTheBookIsTheSameFile(_ address: String) async throws {
         try await withBook { client in
             try await client.execute(uri: address, method: .get) { response in
