@@ -15,7 +15,7 @@ The boards in [`design/canvas/`](../design/canvas/README.md) were already writte
 - **On a phone, the question comes right under the sentence.** The right-hand page moves below the left one there, and a question on it would be out of sight.
 - **No words get lost.** What is in the box is kept in the browser's `sessionStorage`, and is still there after going to Google and back.
 - **Badges are used as SVG,** with no other copies for the page. A coloured one is 15 KB on average and an outline 20 KB. The colouring animation needs the strokes inside them.
-- **Any address outside `/api` that we don't know answers with `index.html`,** so reloading `/settings` works.
+- **Any address outside `/api` that we don't know answers with `index.html`,** so reloading `/settings` works. A file that is gone still answers `404`. The addresses of the pages are in `web/src/App.tsx`.
 
 ## The facts on the home page
 

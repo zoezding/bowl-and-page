@@ -80,14 +80,19 @@ jobs:
           grep --quiet --ignore-case "^content-security-policy:" page.txt
           script=$(grep --only-matching '/assets/index-[^"]*\.js' page.txt)
           curl --fail --head "http://127.0.0.1:8081$script" | grep --ignore-case "^cache-control:.*immutable"
+          curl --fail http://127.0.0.1:8081/settings --output settings.html
+          grep --quiet "<title>Bowl &amp; Page</title>" settings.html
       - name: The live site must not have the first badge
         run: |
-          page=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8081/first-badge)
+          # Every address answers with the page, so look for this one among those the page knows.
+          curl --fail "http://127.0.0.1:8081$(grep --only-matching '/assets/index-[^"]*\.js' page.txt)" --output page.js
+          grep --quiet /health-data page.js
+          if grep --quiet /first-badge page.js; then exit 1; fi
           entry=$(curl --silent --output /dev/null --write-out '%{http_code}' \
             --json '{"words": "Beef noodle soup", "found": []}' http://127.0.0.1:8081/api/entries)
           answer=$(curl --silent --output /dev/null --write-out '%{http_code}' \
             --json '{"badge": "iron", "choice": "meat"}' http://127.0.0.1:8081/api/answers)
-          test "$page $entry $answer" = "404 404 404"
+          test "$entry $answer" = "404 404"
       - name: Turn the first badge on, and write a meal
         run: |
           docker run -d --name first-badge --publish 8082:8080 -e FIRST_BADGE=true bowl-and-page

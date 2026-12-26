@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
+import { EmptyPage } from "./frame/EmptyPage";
 import { Home } from "./home/Home";
 
 const Almanac = lazy(() =>
@@ -17,6 +18,11 @@ export const App = () => (
     <Suspense>
       <Routes>
         <Route path="/almanac/:section?" element={<Almanac />} />
+        <Route path="/sign-in" element={<EmptyPage title="Sign in" />} />
+        <Route path="/today" element={<EmptyPage title="Today" />} />
+        <Route path="/settings" element={<EmptyPage title="Settings" />} />
+        <Route path="/privacy" element={<EmptyPage title="Privacy policy" />} />
+        <Route path="/health-data" element={<EmptyPage title="Your health data" />} />
         {FirstBadge && <Route path="/first-badge" element={<FirstBadge />} />}
         <Route path="*" element={<Home />} />
       </Routes>

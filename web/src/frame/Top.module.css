@@ -1,0 +1,44 @@
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 656px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 0 8px;
+}
+
+.name {
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.tab {
+  display: inline-block;
+  padding: 0 5px;
+  font-size: 17px;
+  line-height: 24px;
+  text-decoration: none;
+}
+
+.tab[aria-current="page"] {
+  background: var(--wine);
+  color: var(--paper);
+}
+
+@media (min-width: 861px) and (min-height: 540px) {
+  .top {
+    flex: none;
+    max-width: 1200px;
+    /* In the book, --u makes it shrink with the window */
+    min-height: calc(70 * var(--u, 1px));
+    padding: 0 2px;
+  }
+
+  .name {
+    font-size: 24px;
+  }
+}

@@ -30,7 +30,7 @@ You need a Mac with macOS 15 or later, or Linux. Do this part once:
 | --- | --- |
 | Apple's command line tools | `xcode-select --install`. If you have Xcode, you have them |
 | Docker | `brew install --cask docker-desktop`, then open it and wait until it says it is running |
-| Node 22.12 or later | `brew install node` |
+| Node 22.22 or later | `brew install node` |
 | Swift 6.4.4 | Get [swiftly](https://www.swift.org/install/), run `swiftly init --skip-install`, open a new terminal, and run `swiftly install` in this folder. It reads the version from `.swift-version` |
 
 Then start the database and the server. Run everything from the top folder.
@@ -49,6 +49,8 @@ To see the page, start it in a second terminal and open http://localhost:5173:
 npm --prefix web install
 npm --prefix web run dev
 ```
+
+http://localhost:8080 shows the page as the live site would. Build it first, and again after each change: `npm --prefix web run build`.
 
 The Food Almanac is at http://localhost:5173/almanac. It needs the server too, because the server checks the answers.
 
