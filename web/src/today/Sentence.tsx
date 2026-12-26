@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { drawingOf } from "./drawings";
+import { drawingOf } from "../badges/drawings";
 import { timingOf } from "./motion";
 import type { Entry } from "./Today";
 import styles from "./Today.module.css";

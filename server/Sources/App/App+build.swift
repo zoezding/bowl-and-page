@@ -21,18 +21,25 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
         logger.notice("No DATABASE_HOST, so running without a database")
     }
 
-    let router = buildRouter(pageFolder: config.string(forKey: "page.folder", default: "public")) {
+    let pageFolder = config.string(forKey: "page.folder", default: "public")
+    let router = buildRouter(pageFolder: pageFolder) {
         guard let postgres else {
             return true
         }
         return await canReach(postgres, logger: logger)
     }
 
+    // Run from the top folder of the repo, "content" is where it should be.
+    let content = URL(filePath: config.string(forKey: "content.path", default: "content"))
+    let book = try Book(folder: content)
+
     // Off on the live site, because it can't recognise signs of a hard time yet.
-    if config.bool(forKey: "first.badge", default: false) {
-        // Run from the top folder of the repo, "content" is where it should be.
-        let folder = URL(filePath: config.string(forKey: "content.path", default: "content"))
-        addFirstBadgeRoutes(to: router, content: try FirstBadgeContent(folder: folder))
+    let hasFirstBadge = config.bool(forKey: "first.badge", default: false)
+    // The first badge asks questions of chapters that aren't open yet.
+    addBookRoutes(to: router, book: book, alsoAnswers: hasFirstBadge ? TrialBadge.all : [])
+    addBookPages(to: router, book: book, pageFolder: pageFolder)
+    if hasFirstBadge {
+        addFirstBadgeRoutes(to: router, content: try FirstBadgeContent(folder: content, book: book))
     }
 
     var app = Application(

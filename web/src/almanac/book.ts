@@ -1,0 +1,49 @@
+import { useEffect, useState } from "react";
+import { get, type Schemas } from "../api/server";
+
+export type Chapter = Schemas["Chapter"];
+export type Section = Schemas["Section"];
+export type Mat = Schemas["Mat"];
+
+// The book is the same for everyone, so each page of it is only asked for once.
+const pages = new Map<string, Promise<unknown>>();
+
+function read<Page>(address: string): Promise<Page> {
+  let page = pages.get(address);
+  if (!page) {
+    page = get<Page>(address);
+    pages.set(address, page);
+    // Ask again next time.
+    page.catch(() => pages.delete(address));
+  }
+  return page as Promise<Page>;
+}
+
+const addressOf = (section: string) => `/api/sections/${section}`;
+
+/** Reads the sections of a chapter ahead, so turning a page doesn't wait. */
+export const readAhead = (chapter: Chapter) =>
+  chapter.sections.forEach(({ id }) => read(addressOf(id)).catch(() => {}));
+
+export const useChapter = (number: number) => usePage<Chapter>(`/api/chapters/${number}`);
+export const useSection = (id: string) => usePage<Section>(addressOf(id));
+
+function usePage<Page>(address: string) {
+  const [page, setPage] = useState<Page | null>(null);
+  const [hasFailed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+
+  useEffect(() => {
+    let wanted = true;
+    setFailed(false);
+    read<Page>(address).then(
+      (page) => wanted && setPage(page),
+      () => wanted && setFailed(true),
+    );
+    return () => {
+      wanted = false;
+    };
+  }, [address, tries]);
+
+  return { page, hasFailed, tryAgain: () => setTries((count) => count + 1) };
+}

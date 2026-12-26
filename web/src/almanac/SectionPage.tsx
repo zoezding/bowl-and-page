@@ -1,0 +1,308 @@
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
+import { answerQuestion } from "../api/server";
+import { Badge, DateStamp } from "../badges/Badge";
+import { drawingOf } from "../badges/drawings";
+import { prefersStillness } from "../stillness";
+import styles from "./Almanac.module.css";
+import { useSection, type Chapter, type Section } from "./book";
+import { Failed, Paper, useHeading } from "./Paper";
+import { stopsOf } from "./reading";
+import { Choices, Mats } from "./Stage";
+import { dateOf, keep, useStickers } from "./stickers";
+
+type Step = "read" | "question" | "right";
+
+/** One section: read it, answer its question, and see its badge coloured in. */
+export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
+  const name = chapter.sections.find((section) => section.id === id)!.name;
+  const { page: section, hasFailed, tryAgain } = useSection(id);
+  const stickers = useStickers();
+  const heading = useHeading(name);
+  const words = useRef<HTMLDivElement>(null);
+
+  const [step, setStep] = useState<Step>("read");
+  /** Which of the reading stops they are at. */
+  const [at, setAt] = useState(0);
+  const [pointed, setPointed] = useState<number | null>(null);
+  const [crossedOut, setCrossedOut] = useState<string[]>([]);
+  const [hint, setHint] = useState("");
+  /** The right answer, once it is given. */
+  const [answer, setAnswer] = useState("");
+  const [isColoured, setColoured] = useState(false);
+  const [isBusy, setBusy] = useState(false);
+
+  // The buttons of the last step are gone, so the keyboard needs a new place.
+  const lastStep = useRef(step);
+  useEffect(() => {
+    if (lastStep.current === step) return;
+    lastStep.current = step;
+    scrollTo(0, 0);
+    words.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  // On a phone the words are longer than the window, so bring the ones that matter into view:
+  // the last sentence of this stop, or the hint after a wrong answer.
+  const lastPlace = useRef("");
+  useEffect(() => {
+    const place = `${at} ${hint}`;
+    if (lastPlace.current && lastPlace.current !== place) {
+      const parts = words.current?.querySelectorAll('[data-now="true"], [role="status"]');
+      const behavior = prefersStillness() ? "auto" : "smooth";
+      parts?.[parts.length - 1]?.scrollIntoView({ block: "nearest", behavior });
+    }
+    lastPlace.current = place;
+  }, [at, hint]);
+
+  const day = stickers[id];
+  // The next page in the chapter that is still in pencil. After the last one it starts over.
+  const place = chapter.sections.findIndex((section) => section.id === id);
+  const others = [...chapter.sections.slice(place + 1), ...chapter.sections.slice(0, place)];
+  const next = others.find((section) => !stickers[section.id]);
+
+  async function choose(choice: string) {
+    if (isBusy) return;
+    setBusy(true);
+    try {
+      const reply = await answerQuestion({ badge: id, choice });
+      if (reply.right) {
+        setAnswer(choice);
+        setHint("");
+        setStep("right");
+        keep(id);
+      } else {
+        setCrossedOut([...crossedOut, choice]);
+        setHint(reply.hint ?? "");
+      }
+    } catch {
+      setHint("The server isn’t answering. Try that answer again in a moment.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const isFinished = day !== undefined && step === "read";
+  const stops = section ? stopsOf(section.text, section.mats) : [];
+  const stop = isFinished ? { first: 0, last: Infinity } : stops[at];
+
+  const onward = (
+    <Link className={styles.main} to={next ? `/almanac/${next.id}` : "/almanac"}>
+      {next ? "Next page" : "Back to the chapter"}
+    </Link>
+  );
+
+  return (
+    <main className={styles.book} data-step={step}>
+      <Paper isCalm={isFinished} isButter={step === "right"} />
+      <div className={styles.head} data-opening="false">
+        <Link className={styles.chapter} to="/almanac">
+          {chapter.name}
+        </Link>
+        <h1 ref={heading} tabIndex={-1}>
+          {name}
+        </h1>
+        <p className={styles.summary}>{step === "read" && section?.summary}</p>
+      </div>
+
+      <Contents chapter={chapter} open={id} />
+
+      {step !== "right" && (
+        <div className={styles.corner}>
+          <img src={drawingOf(id, day ? "colour" : "outline")} alt="" />
+          {day && <DateStamp date={dateOf(day)} />}
+        </div>
+      )}
+
+      {hasFailed && <Failed tryAgain={tryAgain} />}
+
+      {section && stop && (
+        <>
+          <div className={styles.stage}>
+            {step === "read" && (
+              <Mats section={section} stop={stop} pointed={pointed} onPoint={setPointed} />
+            )}
+            {step === "question" && (
+              <Choices section={section} crossedOut={crossedOut} onChoose={choose} />
+            )}
+            {step === "right" && (
+              <div className={styles.won}>
+                <Badge
+                  id={id}
+                  name={name}
+                  coloured={isColoured ? "already" : "now"}
+                  date={dateOf(day!)}
+                  onColoured={() => setColoured(true)}
+                />
+              </div>
+            )}
+          </div>
+
+          <div ref={words} className={styles.said} tabIndex={-1}>
+            {step === "read" && (
+              <>
+                <p className={styles.text} data-pointed={pointed !== null}>
+                  {section.text.map((sentence, index) => (
+                    <Fragment key={index}>
+                      <span
+                        data-now={isFinished || (index >= stop.first && index <= stop.last)}
+                        data-pointed={index === pointed && index <= stop.last}
+                        onPointerEnter={(event) =>
+                          event.pointerType === "mouse" && setPointed(index)
+                        }
+                        onPointerLeave={() => setPointed(null)}
+                      >
+                        {sentence}
+                      </span>{" "}
+                    </Fragment>
+                  ))}
+                </p>
+                <Sources section={section} />
+              </>
+            )}
+            {step !== "read" && <Question text={section.question} answer={answer} />}
+            {step === "question" && (
+              <>
+                <p className={styles.how}>Tap the answer.</p>
+                <p className={styles.hint} role="status">
+                  {hint}
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className={styles.side}>
+            {step === "right" ? (
+              <div className={styles.then} data-late="true">
+                <p>
+                  <strong>Coloured in.</strong> It stays in this browser. Sign-ups open later.
+                </p>
+                {onward}
+                <button type="button" className={styles.quiet} onClick={() => setStep("read")}>
+                  Back to the page
+                </button>
+              </div>
+            ) : isFinished ? (
+              <div className={styles.then}>{onward}</div>
+            ) : (
+              <>
+                <ol className={styles.steps}>
+                  <li>
+                    <button
+                      type="button"
+                      aria-current={step === "read" ? "step" : undefined}
+                      onClick={() => setStep("read")}
+                    >
+                      Read
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      aria-current={step === "question" ? "step" : undefined}
+                      onClick={() => setStep("question")}
+                    >
+                      One question
+                    </button>
+                  </li>
+                </ol>
+                <div className={styles.bar}>
+                  {step === "read" ? (
+                    <>
+                      <button
+                        type="button"
+                        className={styles.main}
+                        onClick={() => (at < stops.length - 1 ? setAt(at + 1) : setStep("question"))}
+                      >
+                        Next
+                      </button>
+                      {at > 0 && (
+                        <button type="button" className={styles.quiet} onClick={() => setAt(at - 1)}>
+                          Back
+                        </button>
+                      )}
+                      <span className={styles.count}>
+                        {at + 1} of {stops.length}
+                      </span>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.quiet}
+                      onClick={() => {
+                        setAt(0);
+                        setStep("read");
+                      }}
+                    >
+                      Read it again
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </main>
+  );
+}
+
+/** The question, with a gap where the answer goes. */
+function Question({ text, answer }: { text: string; answer: string }) {
+  const [before = "", after = ""] = text.split("____");
+  // The gap stays on one line with the word before it and the full stop after it.
+  const word = before.trimEnd().split(" ").at(-1)!;
+  const start = before.slice(0, before.lastIndexOf(word));
+  const [stop] = /^\S*/.exec(after)!;
+  return (
+    <p className={styles.question}>
+      {start}
+      <span className={answer ? undefined : styles.together}>
+        {word}{" "}
+        {answer ? (
+          <mark>{answer}</mark>
+        ) : (
+          <span className={styles.gap} role="img" aria-label="blank" />
+        )}
+        {stop}
+      </span>
+      {after.slice(stop.length)}
+    </p>
+  );
+}
+
+/** The other pages of the chapter, as small badges. */
+function Contents({ chapter, open }: { chapter: Chapter; open: string }) {
+  const stickers = useStickers();
+  return (
+    <nav className={styles.contents} aria-label="Contents">
+      <Link className={styles.quiet} to="/almanac">
+        Contents
+      </Link>
+      {chapter.sections.map(({ id, name }) => (
+        <Link
+          key={id}
+          to={`/almanac/${id}`}
+          title={name}
+          aria-label={name}
+          aria-current={id === open ? "page" : undefined}
+        >
+          <img src={drawingOf(id, stickers[id] ? "colour" : "outline")} alt="" />
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+const Sources = ({ section }: { section: Section }) => (
+  <details className={styles.sources}>
+    <summary>Sources</summary>
+    {section.sources.map((source, index) => (
+      <Fragment key={source.url}>
+        {index > 0 && " · "}
+        <a href={source.url} target="_blank" rel="noreferrer">
+          {source.name}
+        </a>
+      </Fragment>
+    ))}
+  </details>
+);

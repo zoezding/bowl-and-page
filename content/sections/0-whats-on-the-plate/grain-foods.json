@@ -25,6 +25,47 @@
       "With only one, the first sentence is “{grain1} started as grain: the seeds of plants like rice, wheat and oats.”"
     ]
   },
+  "mats": [
+    {
+      "name": "Grain foods",
+      "holds": [
+        {
+          "word": "rice",
+          "picture": "rice",
+          "says": "Rice, noodles"
+        },
+        {
+          "word": "noodles",
+          "picture": "noodles",
+          "says": "Rice, noodles"
+        },
+        {
+          "word": "oats",
+          "picture": "oats",
+          "says": "Rice, noodles"
+        },
+        {
+          "word": "tortillas",
+          "picture": "tortillas"
+        },
+        {
+          "word": "pizza crust"
+        },
+        {
+          "word": "cornmeal"
+        }
+      ]
+    },
+    {
+      "name": "Vegetables",
+      "holds": [
+        {
+          "word": "corn kernels",
+          "says": "Eaten as kernels"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "In a bean burrito, the part that started out in a field of grain is the ____.",
