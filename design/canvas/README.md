@@ -21,6 +21,33 @@ Most boards are a few lines long. They open one of the files below in one state.
 - `/_blob/<id>` is a picture. [`pictures.json`](pictures.json) says which file each id is.
 - `data-props`, near the end of a file, lists the states it can show.
 
+## Names in the code
+
+What the pages do is in the [handoff](../handoff.md). This is where to find it.
+
+| Part | File | Names |
+| --- | --- | --- |
+| The three steps of a section | `Notes-*` | `LES`. `MAP` has the mats, what stands on them, and which sentence talks about it. States: `read`, `readend`, `put`, `putheld`, `putmiss`, `putdone`, `ask`, `askfood`, `rest`, `route`, `risk`, `riskput`, `salt` |
+| A section that pulls open | `Notes-*` | `PEEL` |
+| A meal dragged into the text | `Notes-*` | `MEAL`. `FIT` has the blanks and what fits, `MINE` the texts told with their own meals |
+| The green that rubs off | `Notes-*` | `RUB`. `GREEN` has the sentence it covers |
+| Turning to another chapter | `Notes-*` | `TURN` |
+| A badge that acts by itself | `Act`, called from `Notes-*` | `acting` and `fresh` |
+| Turning to a past day | `Day-*` | `TURN`. State: `past` |
+| The question kept from last week | `Book-*` | States: `keep`, `keepdone` |
+| Help messages, and badges stopped | `Book-*` | States: `helpeat`, `helpdizzy`, `helpout`, `paused` |
+| Uncut, for someone without an invite | `Book-*` | State: `uncutlater` |
+| The table of food | `Seat-*` | `Stage`. `SEATS` is where each food stands, `RIM` the places on the edge of the plate, `ASK` the 16 questions, `lead` which question shows, `ALSO` the words it knows |
+| An invite | `Seat-*` | `guest` is the name, `line` Zoe's line, `near` the four foods, `taken` a seat that's taken, `hold` a chat app's own browser. In `Book-*` the states are `seat`, `taken` and `seated` |
+| The stamp of a chapter | `Stamp` | |
+| The light | `Move-*` | `Seat-*` has the same code and a few lines more, for the table lying flat |
+
+- **`Notes` is the Food Almanac.** The files kept its old name, and so did the address `#notes`.
+- **`Book-*` calls the other files.** Its own copy of the lessons is old, and is only used for the names of sections on Sign in and in the challenge.
+- **The state `review` in `Book-*` is old.** Nothing needs reviewing any more. Don't build it.
+- **`-Web` and `-Phone` are copies.** Where both hold the same code, the site needs one component.
+- **On the boards, 17 of the 22 sections can swap a meal.** *Whole and refined grains* and *Bones* can't, only because the sample diary has too few foods for them.
+
 ## Before you use this code
 
 It was written to try ideas, not to ship. Take the behaviour, sizes and timings from it, and write the feature again in TypeScript from its spec. These have to survive:

@@ -22,7 +22,7 @@ Specs, code, comments, commit messages, branch names and pull requests are in En
 | A technical choice every feature shares | `specs/architecture.md` |
 | Words, lessons and foods the site shows | `content/` |
 | Which knowledge badge comes next | `policy/` |
-| How a page looks, once settled | `design/screens/` |
+| How a page looks, once settled | `design/screens/`, and `design/handoff.md` for what a picture can't show |
 
 If they disagree, the spec decides what happens, `design/palette.css` decides the colours, and the pictures decide the layout.
 
