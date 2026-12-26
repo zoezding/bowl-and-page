@@ -105,6 +105,7 @@ The paper turns fold by fold, and the chapters in between pass by with their col
 - **Every section has its own mats,** with their names on them. A word without a drawing is a small card with the word on it.
 - ***Carbs become glucose* and *Insulin* are about an order.** Their mats say 1, 2 and 3, and putting things back means putting them in order.
 - ***Big or small risk* has no foods.** It shows ten thousand people. Its second step is "Try it": light up one more person next to the two, and see how much fifty percent more is.
+- **These steps have words of their own:** the names of the mats, the short words on cards, buttons and hints, and the 2%, 4%, 18% and 30% to practise with in *% Daily Value*. They aren't in `content/` yet, only in [the board code](canvas/README.md#names-in-the-code). They belong with the lesson, because a dietitian has to read them too.
 - **Putting back is practice.** Nothing is recorded, and it doesn't change the badge. Someone who leaves halfway through reading starts again at the first part.
 - **The outline of the badge appears at the third step,** also for someone who skipped the second.
 - **After a right answer,** the page turns butter, the badge is coloured in, and then it acts by itself.
@@ -149,6 +150,12 @@ A food has no colour until they write it for the first time. Signed out, the lin
 - **Five versions:** an ordinary week, the example for someone signed out, a week with only two days written, their first week, and one with a newspaper clipping once Level 5 is live.
 - **The first week only shows what they wrote.** With nothing written, it's seven blank folds.
 - The light follows the sun on this page, not the time of the last meal.
+
+## Settings
+
+- The edge of the diary's cover shows on the right, with the day it was begun.
+- **While badges are stopped,** one more row comes first: "Badges, questions and reminders", then "Paused since January 7." and the button "Turn back on". It never says why they stopped.
+- After they press it, the row says "Back on from your next entry.", and the button becomes "Undo".
 
 ## Tried, and not used
 

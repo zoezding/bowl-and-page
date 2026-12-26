@@ -35,7 +35,7 @@ What the pages do is in the [handoff](../handoff.md). This is where to find it.
 | A badge that acts by itself | `Act`, called from `Notes-*` | `acting` and `fresh` |
 | Turning to a past day | `Day-*` | `TURN`. State: `past` |
 | The question kept from last week | `Book-*` | States: `keep`, `keepdone` |
-| Help messages, and badges stopped | `Book-*` | States: `helpeat`, `helpdizzy`, `helpout`, `paused` |
+| Help messages, and badges stopped | `Book-*` | States: `helpeat`, `helpdizzy`, `helpout`, `paused`, `pausedset` for Settings and `pausedweek` for Week. In `Week-*` the last one is `rest` |
 | Uncut, for someone without an invite | `Book-*` | State: `uncutlater` |
 | The table of food | `Seat-*` | `Stage`. `SEATS` is where each food stands, `RIM` the places on the edge of the plate, `ASK` the 16 questions, `lead` which question shows, `ALSO` the words it knows |
 | An invite | `Seat-*` | `guest` is the name, `line` Zoe's line, `near` the four foods, `taken` a seat that's taken, `hold` a chat app's own browser. In `Book-*` the states are `seat`, `taken` and `seated` |
