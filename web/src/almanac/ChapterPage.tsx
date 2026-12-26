@@ -33,7 +33,7 @@ export function ChapterPage({ chapter, following, names }: Props) {
   const next = sections.find(({ id }) => !stickers[id]);
 
   return (
-    <main className={styles.book}>
+    <main className={styles.book} data-playing={isPlaying}>
       <Paper />
       <div className={styles.head} data-opening="true">
         <h1 ref={heading} tabIndex={-1}>
