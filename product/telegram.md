@@ -1,0 +1,26 @@
+# Telegram bot
+
+A small page in Settings shows how to connect Telegram. It takes three steps, and after that logging is like texting a friend.
+
+1. Tap “Connect Telegram”. The website makes a link that works once.
+2. On a phone, it opens Telegram. On a computer, scan the QR code.
+3. Press Start, and the bot answers “Connected. What did you eat last?”
+
+The link looks like `https://t.me/<bot>?start=<code>`, and [the code can be up to 64 characters](https://core.telegram.org/bots/features). It expires after ten minutes, and stops working once used.
+
+**In the bot you can**
+
+- Write what you ate, how you felt or something you heard. The bot answers with what it saved and the badge it found.
+- Answer questions with the buttons under a message.
+- Use `/today`, `/badges`, `/week`, `/undo` and `/stop`. `/badges` sends a link to the cover of the Food Almanac.
+- Turn on questions at mealtimes, and say when you usually have breakfast, lunch and dinner. A meal you don't eat can be turned off. If nothing is written 30 minutes after the time you set, the bot asks “What did you have for lunch?” If you already wrote it, it doesn't ask.
+- Turn on questions after a meal. Two hours after the actual mealtime it asks “How did lunch sit?”, at most once per meal.
+- Questions after a meal ignore the mealtimes you set. If a meal you added later is already more than two hours old, or it's past 10 in the evening, the bot doesn't ask, and doesn't make up for it the next day.
+- Both kinds of questions are off by default. Once connected, the bot asks once whether to turn them on.
+- If you don't answer, it doesn't follow up. After three days without an answer it stops by itself and says how to turn it back on. “I didn't eat” is a fine answer. It gets no judgement and no push to eat.
+- Someone without a connected account who finds the bot gets one reply, asking them to sign in on the website first.
+
+**Tell people before they connect**
+
+- Chats with the bot aren't end-to-end encrypted, and [Telegram keeps the messages on its servers](https://telegram.org/privacy).
+- They can disconnect on the website or by sending `/stop`. After that the bot stops writing, and the entries stay on the website.

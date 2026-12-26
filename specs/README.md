@@ -2,17 +2,17 @@
 
 We decide what to build in writing, then build it. The spec is what we review. The code follows it.
 
+This folder is about the work: what we build now, and in what order. What the whole product does is in [`product/`](../product/overview.md), and how the whole thing is built is in [`architecture/`](../architecture/architecture.md). Those two always say how things are meant to be today.
+
 | File | What it holds |
 | --- | --- |
-| [product/](product/README.md) | The whole product: every rule, page and reply |
-| [overview.md](overview.md) | A short map: the pages, the features in order, and the words we use |
+| [roadmap.md](roadmap.md) | The features in order, where to read about each, and when a step is done |
 | [constitution.md](constitution.md) | Rules that hold for every feature |
-| [architecture.md](architecture.md) | The parts, and the choices every feature shares |
 | `NNN-name/` | One feature: its spec, its plan and its tasks |
 
 A feature's folder holds all sides of it. What people can do is in `spec.md`, how it looks is linked from there to [`design/screens/`](../design/screens/README.md), and how we build it is in `plan.md`.
 
-A feature's spec takes its part from the product spec and adds the detail. If the two disagree, ask Zoe which one is right and fix the other in the same pull request.
+A feature's spec takes its part from `product/` and adds the detail, and its plan starts from `architecture/`. If they disagree, ask Zoe which one is right and fix the other in the same pull request.
 
 ## The steps
 
@@ -32,7 +32,8 @@ To start a feature, copy `specs/_template/` to the next number and fill in `spec
 ## When things change
 
 - The spec was wrong: fix the spec in the same pull request as the code.
-- A finished feature needs to behave differently: write a new spec that names the old one. The old one stays as history.
+- A finished feature needs to behave differently: write a new spec that names the old one, and change `product/` in the same pull request. The old spec stays as history.
+- The whole thing is built differently: change `architecture/` in the same pull request.
 - A page looks different: replace its picture in `design/screens/` in the same pull request.
 - A rule in the way: change [constitution.md](constitution.md) in its own pull request, with the reason.
 

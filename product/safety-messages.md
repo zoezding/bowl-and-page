@@ -1,6 +1,6 @@
 # Safety messages
 
-When an entry is one of the six cases below, the website and the bot answer with exactly these words. v0 uses them as they are. Before v1, professionals revise them. When a case applies is under [Safety](README.md#safety) in the product spec.
+When an entry is one of the six cases below, the website and the bot answer with exactly these words. v0 uses them as they are. Before v1, professionals revise them. When a case applies is under [Safety](privacy-and-safety.md#safety).
 
 ## Rules for all of them
 
