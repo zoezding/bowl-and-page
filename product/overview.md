@@ -73,7 +73,7 @@ There are eight pages, designed for a phone first and then widened for a compute
 
 | Page | What is on it |
 | --- | --- |
-| Home | The first line says that your food will teach you something: “Your meals have something to teach you”. It doesn't sell itself as easy logging or as a Duolingo. The picture is a table of food. The empty plate in the middle holds the title and a box where you can write three entries without an account, and you can pick up the foods around it. Details are under [Home: a table of food](home-and-sign-in.md#home-a-table-of-food) |
+| Home | The first line says that your food will teach you something: “Your meals have something to teach you”. It doesn't sell itself as easy logging or as a Duolingo. The picture is a table of food. The empty bowl in the middle holds the title and a box where you can write three entries without an account, and you can pick up the foods around it. Details are under [Home: a table of food](home-and-sign-in.md#home-a-table-of-food) |
 | Sign in | How many entries you tried and how many badges you have, and one “Continue with Google” button |
 | Today | The box, today's entries, the badge you just found and its question. On a phone, the question comes right after the sentence. Without Telegram connected, one line suggests it |
 | Food Almanac | The cover, six chapters of lessons, blanks to fill in, margins, one picture to play with in each chapter, and Foods, A to Z at the back |
