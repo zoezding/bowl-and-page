@@ -634,6 +634,63 @@
         "kidney_disease"
       ]
     },
+    "figure": {
+      "kind": "headline",
+      "title": "Question a headline",
+      "start": "Ask a question, and see which words don’t hold.",
+      "note": "The study and the headline are made up.",
+      "foods": [],
+      "headline": {
+        "text": "Proven: soup cuts your colds by a third",
+        "after": "In one office, 12 in 100 soup eaters caught a cold, and 18 in 100 of the others.",
+        "groups": [
+          {
+            "name": "without soup caught a cold",
+            "count": 18,
+            "of": 100
+          },
+          {
+            "name": "with soup caught a cold",
+            "count": 12,
+            "of": 100
+          }
+        ]
+      },
+      "asks": [
+        {
+          "name": "What kind of study was it?",
+          "says": [
+            "It watched people for one winter. A study like that can notice a link, but it rarely settles the cause alone."
+          ],
+          "leadsTo": "kinds-of-studies",
+          "shows": "Proven:"
+        },
+        {
+          "name": "Who was in it?",
+          "says": [
+            "200 adults who work in one office. It can tell us about them, and you may not be like them."
+          ],
+          "leadsTo": "who-was-studied",
+          "shows": "your"
+        },
+        {
+          "name": "How big was the difference?",
+          "says": [
+            "18 people in 100 had a cold without soup, and 12 in 100 with it. That’s a third less, and it’s six people."
+          ],
+          "leadsTo": "big-or-small-risk",
+          "shows": "by a third"
+        },
+        {
+          "name": "What else could explain it?",
+          "says": [
+            "People who eat soup most days may also sleep more, or meet fewer people with a cold."
+          ],
+          "leadsTo": "link-or-cause",
+          "shows": "cuts"
+        }
+      ]
+    },
     "closing": [
       "You started with a plate and ended with a headline.",
       "In between, you learned what food does, where it goes, what you can’t see, and how to read a package.",

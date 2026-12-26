@@ -211,7 +211,7 @@ components:
         kind:
           description: Which picture it is. The page knows how to draw each.
           type: string
-          enum: [nutrients, hours, glass, package]
+          enum: [nutrients, hours, glass, package, headline]
         title: { type: string }
         start:
           description: What it says before anything is tapped. Without it, the first answer is open.
@@ -232,6 +232,7 @@ components:
               word: { type: string }
               picture: { type: string }
         package: { $ref: "#/components/schemas/Package" }
+        headline: { $ref: "#/components/schemas/Headline" }
         asks:
           type: array
           items: { $ref: "#/components/schemas/Ask" }
@@ -269,8 +270,27 @@ components:
           type: array
           items: { type: string }
         shows:
-          description: The words on the package that are tapped.
+          description: The words on the package that are tapped, or those that drop out of the headline.
           type: string
+    Headline:
+      description: A made-up headline about a made-up study.
+      type: object
+      required: [text, after, groups]
+      properties:
+        text: { type: string }
+        after:
+          description: The same news in a sentence that is accurate. It comes once every question was asked.
+          type: string
+        groups:
+          description: The people of the study, drawn as one dot each.
+          type: array
+          items:
+            type: object
+            required: [name, count, of]
+            properties:
+              name: { type: string }
+              count: { type: integer }
+              of: { type: integer }
     Package:
       description: The words on a made-up package.
       type: object

@@ -140,6 +140,7 @@ struct Figure: Codable, Sendable {
     /// Where the foods can be.
     var places: [String]?
     var package: Package?
+    var headline: Headline?
     var asks: [Ask]
 
     struct Food: Codable, Sendable {
@@ -163,8 +164,23 @@ struct Figure: Codable, Sendable {
         var taken: [String]?
         /// What the magnifying glass shows. At most three.
         var brings: [String]?
-        /// The words on the package that are tapped.
+        /// The words on the package that are tapped, or those that drop out of the headline.
         var shows: String?
+    }
+
+    /// A made-up headline about a made-up study.
+    struct Headline: Codable, Sendable {
+        var text: String
+        /// The same news in a sentence that is accurate. It comes once every question was asked.
+        var after: String
+        var groups: [Group]
+
+        /// The people of the study, drawn as one dot each.
+        struct Group: Codable, Sendable {
+            var name: String
+            var count: Int
+            var of: Int
+        }
     }
 
     /// The words on a made-up package.

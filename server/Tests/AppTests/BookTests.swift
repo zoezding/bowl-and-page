@@ -169,7 +169,8 @@ struct BookTests {
                     #expect(words.contains(ask.name) && (1...3).contains(brings.count), "\(ask.name)")
                 }
                 if let shows = ask.shows {
-                    let places = (figure.package?.words ?? []).filter { $0.contains(shows) }
+                    let written = (figure.package?.words ?? []) + [figure.headline?.text].compactMap { $0 }
+                    let places = written.filter { $0.contains(shows) }
                     #expect(places.count == 1, "\(ask.name)")
                 }
                 if let at = ask.at {
