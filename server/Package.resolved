@@ -1,5 +1,5 @@
 {
-  "originHash" : "1bb5618dce290f72eaf014072203d05c39c6162bb15bcae6f5f976552e589621",
+  "originHash" : "5beb8a2e4d0e02ade7e44b250be69a060d33d26e39edb9ac6a7b142ca4737e1a",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -197,6 +197,15 @@
       "state" : {
         "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
         "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "swift-opa",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/open-policy-agent/swift-opa.git",
+      "state" : {
+        "revision" : "5c00de240ce7bb493787694ff824f901228323e9",
+        "version" : "0.0.13"
       }
     },
     {
