@@ -57,13 +57,14 @@ To find a first badge, open http://localhost:5173/first-badge and write “Beef 
 The badge rules need [OPA](https://www.openpolicyagent.org/docs/#1-download-opa), which `brew install opa` installs. GitHub uses version 1.23.0.
 
 ```sh
+docker compose up -d --wait db
 opa test policy
 policy/build.sh
 swift test --package-path server
 npm --prefix web run build
 ```
 
-`policy/build.sh` compiles the badge rules for the Swift tests, so run it again whenever a rule changes.
+Some Swift tests talk to the database, and fail without it. `policy/build.sh` compiles the badge rules for the Swift tests, so run it again whenever a rule changes.
 
 GitHub runs all of these on every pull request, then builds the image and checks `/health` against a real database.
 
