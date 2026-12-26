@@ -37,6 +37,46 @@
   "exampleOnlyFor": [
     "pregnancy"
   ],
+  "mats": [
+    {
+      "name": "Heme iron, easier",
+      "holds": [
+        {
+          "word": "meat",
+          "picture": "meat"
+        },
+        {
+          "word": "fish",
+          "picture": "fish"
+        },
+        {
+          "word": "poultry",
+          "picture": "poultry"
+        }
+      ]
+    },
+    {
+      "name": "Nonheme iron, harder",
+      "holds": [
+        {
+          "word": "beans, lentils",
+          "picture": "beans-and-lentils"
+        },
+        {
+          "word": "tofu",
+          "picture": "tofu",
+          "says": "lentils, tofu"
+        },
+        {
+          "word": "spinach",
+          "picture": "leafy-greens"
+        },
+        {
+          "word": "fortified cereal"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Beef or lentils: the iron that’s easier to absorb is in the ____.",
@@ -44,7 +84,11 @@
       "others": [
         "lentils"
       ],
-      "hint": "Lentils do bring iron. Meat brings some in a form that’s easier to absorb."
+      "hint": "Lentils do bring iron. Meat brings some in a form that’s easier to absorb.",
+      "pictures": {
+        "beef": "meat",
+        "lentils": "beans-and-lentils"
+      }
     },
     "own": {
       "text": "In {meal}, most of the iron came from the ____.",

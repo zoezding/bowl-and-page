@@ -28,6 +28,43 @@
       "Their own words say whole wheat, multigrain or no added sugar."
     ]
   },
+  "mats": [
+    {
+      "name": "Multigrain",
+      "holds": [
+        {
+          "word": "more than one grain"
+        }
+      ]
+    },
+    {
+      "name": "100% whole wheat",
+      "holds": [
+        {
+          "word": "may miss part of the kernel",
+          "says": "missing part of the kernel"
+        }
+      ]
+    },
+    {
+      "name": "Whole grain",
+      "holds": [
+        {
+          "word": "look for it near the top",
+          "says": "near the top"
+        }
+      ]
+    },
+    {
+      "name": "No added sugar",
+      "holds": [
+        {
+          "word": "fruit still has its own",
+          "says": "fruit has its own"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Multigrain, whole wheat, whole grain. The words that promise the whole kernel are ____.",
@@ -54,7 +91,10 @@
   "words": [
     {
       "word": "kernel",
-      "opens": "The grain cut open in Whole and refined grains."
+      "opens": "The grain cut open in Whole and refined grains.",
+      "leadsTo": [
+        "whole-and-refined-grains"
+      ]
     }
   ],
   "animation": {

@@ -32,6 +32,35 @@
     "diabetes",
     "kidney_disease"
   ],
+  "mats": [
+    {
+      "name": "Studies that watch",
+      "holds": [
+        {
+          "word": "ask thousands of people"
+        },
+        {
+          "word": "follow them for years"
+        },
+        {
+          "word": "often notice a link first",
+          "says": "first noticed"
+        }
+      ]
+    },
+    {
+      "name": "Studies that test",
+      "holds": [
+        {
+          "word": "chance decides who eats what",
+          "says": "chance decides"
+        },
+        {
+          "word": "often small and short"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Chance decided who got soup and who didn’t. This study is a ____.",

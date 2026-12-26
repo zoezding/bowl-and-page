@@ -8,6 +8,35 @@
     "The daily value on labels is rougher still: one number, usually taken from the group that needs the most.",
     "For iron, it’s more than twice the amount recommended for adult men."
   ],
+  "mats": [
+    {
+      "name": "Recommended amounts",
+      "holds": [
+        {
+          "word": "written for groups"
+        },
+        {
+          "word": "set high on purpose"
+        },
+        {
+          "word": "a usual day over time"
+        }
+      ]
+    },
+    {
+      "name": "What they aren’t",
+      "holds": [
+        {
+          "word": "a test of one day",
+          "says": "one day below"
+        },
+        {
+          "word": "what most people need",
+          "says": "most people need less"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "A recommended amount covers about 97 people in 100. So most people need ____.",
@@ -22,7 +51,10 @@
   "words": [
     {
       "word": "daily value",
-      "opens": "The lesson % Daily Value."
+      "opens": "The lesson % Daily Value.",
+      "leadsTo": [
+        "daily-value"
+      ]
     }
   ],
   "animation": {

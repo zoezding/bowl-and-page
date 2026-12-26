@@ -37,6 +37,37 @@
     "Being hungry soon after a meal doesn’t mean you ate the wrong thing.",
     "Hunger is a signal, and eating is a normal answer to it."
   ],
+  "mats": [
+    {
+      "name": "Can make you hungrier",
+      "holds": [
+        {
+          "word": "what you ate",
+          "says": "Food is one cause"
+        },
+        {
+          "word": "a long gap"
+        },
+        {
+          "word": "a short night",
+          "says": "short nights"
+        },
+        {
+          "word": "the smell of fresh bread",
+          "picture": "bread",
+          "says": "smell of fresh bread"
+        }
+      ]
+    },
+    {
+      "name": "Can go either way",
+      "holds": [
+        {
+          "word": "stress"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "After a short night, people in studies tend to feel ____.",

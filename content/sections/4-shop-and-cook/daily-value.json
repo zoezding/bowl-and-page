@@ -30,6 +30,24 @@
       "If they copied a percentage from a label, we may say it is a little or a lot. Never say what that means for them."
     ]
   },
+  "mats": [
+    {
+      "name": "A little",
+      "holds": [
+        {
+          "word": "5%"
+        }
+      ]
+    },
+    {
+      "name": "A lot",
+      "holds": [
+        {
+          "word": "15%"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Sodium 28%. In one serving, that’s ____.",
@@ -60,7 +78,10 @@
   "words": [
     {
       "word": "fibre",
-      "opens": "The lesson Fibre."
+      "opens": "The lesson Fibre.",
+      "leadsTo": [
+        "fibre"
+      ]
     },
     {
       "word": "iron",
@@ -68,7 +89,10 @@
     },
     {
       "word": "sodium",
-      "opens": "The lesson Sodium and potassium."
+      "opens": "The lesson Sodium and potassium.",
+      "leadsTo": [
+        "sodium-and-potassium"
+      ]
     }
   ],
   "animation": {

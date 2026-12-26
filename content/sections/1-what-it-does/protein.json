@@ -24,6 +24,53 @@
       "Not a meal of protein foods only, and not one whose only protein food is nuts. Neither has one food that brought most of it."
     ]
   },
+  "mats": [
+    {
+      "name": "You eat",
+      "holds": [
+        {
+          "word": "fish",
+          "picture": "fish",
+          "says": "Meat, fish"
+        },
+        {
+          "word": "eggs",
+          "picture": "eggs",
+          "says": "Meat, fish, eggs"
+        },
+        {
+          "word": "beans",
+          "picture": "beans-and-lentils",
+          "says": "eggs, beans"
+        }
+      ]
+    },
+    {
+      "name": "Taken apart into",
+      "holds": [
+        {
+          "word": "amino acids"
+        }
+      ]
+    },
+    {
+      "name": "Built into",
+      "holds": [
+        {
+          "word": "muscle"
+        },
+        {
+          "word": "skin"
+        },
+        {
+          "word": "enzymes"
+        },
+        {
+          "word": "antibodies"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Your body takes protein apart into ____.",

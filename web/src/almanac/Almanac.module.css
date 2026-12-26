@@ -317,6 +317,11 @@
   min-width: 5.6em;
 }
 
+.thing .card {
+  max-width: 166px;
+  text-wrap: balance;
+}
+
 /* Each one was put down by hand */
 .thing:nth-child(3n + 1) .card,
 .choice:nth-child(3n + 1) .card {
@@ -435,8 +440,22 @@
   color: var(--text);
 }
 
-.sources {
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 22px;
   margin-top: 10px;
+  color: var(--text-muted);
+}
+
+.more .quiet {
+  min-height: 0;
+  padding: 4px 0;
+  font-size: 15px;
+}
+
+.sources {
   color: var(--text-muted);
   font-size: 15px;
   line-height: 1.5;
@@ -603,6 +622,224 @@
   padding: 24px var(--side);
 }
 
+/* Words that can be tapped, and the slip of paper they open */
+
+.tappable {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--text-dim);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.tappable:hover {
+  color: var(--wine);
+  text-decoration-color: currentColor;
+}
+
+.slip {
+  position: fixed;
+  z-index: 6;
+  right: 14px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  left: 14px;
+  max-width: 560px;
+  max-height: 62dvh;
+  margin: 0 auto;
+  padding: 16px 52px 18px 18px;
+  overflow-y: auto;
+  background: #fdfcf9;
+  box-shadow: inset 0 0 0 1px var(--fold-3), 0 12px 30px rgb(38 36 33 / 0.28);
+  line-height: 1.5;
+  outline: none;
+  animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+.slipTitle {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.slipSources {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.slip ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slip li {
+  padding: 5px 0;
+}
+
+.slip dl {
+  margin: 0;
+}
+
+.slip dt {
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.slip dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 26px;
+  line-height: 1;
+}
+
+/* The green pencil over one sentence of Colours */
+
+.text {
+  position: relative;
+}
+
+.green {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+}
+
+.outlined {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--text);
+  background: var(--paper);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A phone has no room for all of them */
+.outlined ~ .count {
+  display: none;
+}
+
+/* Ten thousand people */
+
+.crowd {
+  position: relative;
+  height: 230px;
+  margin: 0 12px;
+}
+
+.crowd canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.crowd .card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 5px 22px 8px;
+  font-size: 26px;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* The folds with the other chapters. On a phone they lie under the page */
+
+.folds {
+  width: 100%;
+  max-width: 656px;
+  margin: 26px auto 0;
+}
+
+.folds a {
+  position: relative;
+  display: block;
+  text-decoration: none;
+}
+
+.foldFace {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 58px;
+  padding: 6px 18px;
+  background: var(--paper-of-fold);
+  clip-path: polygon(0 0, 100% 7px, 100% 100%, 0 calc(100% - 7px));
+}
+
+.folds a:nth-child(even) .foldFace {
+  clip-path: polygon(0 7px, 100% 0, 100% calc(100% - 7px), 0 100%);
+}
+
+.folds a + a {
+  margin-top: 16px;
+}
+
+.folds a:last-child {
+  color: var(--paper);
+}
+
+.folds b {
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.folds a[aria-current] .foldFace > span {
+  margin: 0 -5px;
+  padding: 1px 5px;
+  background: var(--wine);
+  color: var(--paper);
+}
+
+.peeking {
+  position: absolute;
+  right: 18px;
+  bottom: 26px;
+  display: flex;
+  gap: 4px;
+}
+
+.peeking img {
+  display: block;
+  width: 58px;
+  height: 58px;
+  rotate: -5deg;
+  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.peeking img + img {
+  rotate: 4deg;
+}
+
+.folds a:is(:hover, :focus-visible) .peeking img {
+  transform: translateY(-12px);
+}
+
 /* The opening of a chapter */
 
 .shelf {
@@ -668,7 +905,7 @@
 @media (min-width: 861px) and (min-height: 540px) {
   .desk {
     /* 1px in the design's pictures */
-    --u: clamp(0.7px, 100dvh / 800, 1.12px);
+    --u: clamp(0.7px, 100dvh / 860, 1.12px);
     --tall: min(calc(142 * var(--u)), 9.4vw);
     --side: 40px;
     /* The part under the mats */
@@ -851,9 +1088,9 @@
   }
 
   .won {
-    width: calc(262 * var(--u));
-    height: calc(262 * var(--u));
-    margin: 0 auto calc(26 * var(--u));
+    width: calc(238 * var(--u));
+    height: calc(238 * var(--u));
+    margin: 0 auto calc(46 * var(--u));
   }
 
   .said {
@@ -868,8 +1105,8 @@
     line-height: 1.5;
   }
 
-  .sources {
-    margin-top: 6px;
+  .more {
+    margin-top: 4px;
   }
 
   .question {
@@ -914,13 +1151,94 @@
     padding: 0 16px;
   }
 
-  .count {
+  .count,
+  .outlined ~ .count {
+    display: inline;
     margin-left: 0;
   }
 
   .then {
     gap: 8px;
     padding: 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .then .quiet {
+    min-height: 32px;
+  }
+
+  .crowd {
+    height: calc(100% - 6px);
+    margin: 0;
+  }
+
+  .crowd .card {
+    font-size: calc(33 * var(--u));
+  }
+
+  .slip {
+    position: absolute;
+    right: auto;
+    bottom: calc(var(--words) + 10px);
+    left: var(--side);
+    max-height: calc(100% - var(--words) - 20px);
+    margin: 0;
+  }
+
+  .slip:has(dl) {
+    max-width: 860px;
+  }
+
+  .slip dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 3px 24px;
+  }
+
+  .slip dt {
+    margin: 0;
+  }
+
+  .folds {
+    display: flex;
+    flex: none;
+    max-width: 1200px;
+    margin: calc(34 * var(--u)) auto 0;
+  }
+
+  .folds a {
+    flex: 1 1 0;
+  }
+
+  .folds a + a {
+    margin-top: 0;
+  }
+
+  .foldFace,
+  .folds a:nth-child(even) .foldFace {
+    gap: 11px;
+    min-height: calc(64 * var(--u));
+    padding: 5px 8px 5px 14px;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .foldFace {
+    clip-path: polygon(0 0, 100% 7px, 100% calc(100% - 7px), 0 100%);
+  }
+
+  .peeking {
+    right: 0;
+    bottom: calc(40 * var(--u));
+    left: 0;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .peeking img {
+    width: calc(64 * var(--u));
+    height: calc(64 * var(--u));
   }
 
   .shelf {

@@ -2,12 +2,12 @@ import { Link } from "react-router";
 import { drawingOf } from "../badges/drawings";
 import { DateStamp } from "../badges/Badge";
 import styles from "./Almanac.module.css";
-import type { Chapter } from "./book";
+import { addressOfChapter, addressOfSection, type Chapter } from "./book";
 import { Paper, useHeading } from "./Paper";
 import { dateOf, useStickers } from "./stickers";
 
 /** How a chapter opens. Its badges are its contents. */
-export function ChapterPage({ chapter }: { chapter: Chapter }) {
+export function ChapterPage({ chapter, following }: { chapter: Chapter; following?: Chapter }) {
   const stickers = useStickers();
   const heading = useHeading(chapter.name);
   const { sections } = chapter;
@@ -34,7 +34,7 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
         {sections.map(({ id, name }) => {
           const day = stickers[id];
           return (
-            <Link key={id} to={`/almanac/${id}`}>
+            <Link key={id} to={addressOfSection(id)}>
               <span className={styles.standing}>
                 <img src={drawingOf(id, day ? "colour" : "outline")} alt="" />
                 {day && <DateStamp date={dateOf(day)} />}
@@ -54,14 +54,18 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
             <p>
               <strong>Next, {next.name}.</strong>
             </p>
-            <Link className={styles.main} to={`/almanac/${next.id}`}>
+            <Link className={styles.main} to={addressOfSection(next.id)}>
               Open that page
             </Link>
           </div>
         ) : (
           <div className={styles.then}>
             <p>{chapter.closing.join(" ")}</p>
-            <p>It isn’t open yet.</p>
+            {following && (
+              <Link className={styles.main} to={addressOfChapter(following.number)}>
+                Next chapter
+              </Link>
+            )}
           </div>
         )}
       </div>
