@@ -41,6 +41,8 @@ More lessons are not a feature. They are pull requests that add files to [`conte
 
 [`000-first-checks`](000-first-checks/spec.md) comes before all of them. It adds nothing visitors see: it tries the two parts we are least sure of, and runs the server on its owner's computer.
 
+[`000-first-badge`](000-first-badge/spec.md) comes before the rest as well. It is the best moment of the site on one page: write a meal, find a badge, colour it in. Only its owner uses it, on her own computer.
+
 ## Words we use
 
 Use the same word in specs, code and on the site.

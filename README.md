@@ -48,6 +48,8 @@ npm --prefix web install
 npm --prefix web run dev
 ```
 
+Write “Beef noodle soup” on it. This part of the site needs the server but no database, so you can skip Docker if that is all you want to try.
+
 ## Check your work
 
 ```sh
