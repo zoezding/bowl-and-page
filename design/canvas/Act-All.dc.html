@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All 47 badges, acting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2998px; box-sizing: border-box; padding: 56px 60px 40px; background: #faf9f6; font-family: Literata, Georgia, serif; font-size: 17px; line-height: 24px; color: #262421"><sc-for list="{{ chapters }}" as="c" hint-placeholder-count="6"><section style="margin-bottom: 34px"><h2 style="margin: 0 0 18px; font-size: 30px; line-height: 38px; font-weight: 600">{{ c.n }}</h2><div style="display: flex; flex-wrap: wrap; gap: 26px 34px"><sc-for list="{{ c.l }}" as="b" hint-placeholder-count="8"><div style="width: 330px"><h3 style="margin: 0 0 8px; font-size: inherit; font-weight: 600">{{ b.n }}</h3><dc-import name="Act" note="{{ b.k }}" room="calc(5lh + 10px)" hint-size="330px,361px"></dc-import></div></sc-for></div></section></sc-for></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2998,"height":3070}}'>
+class Component extends DCLogic {
+renderVals() { return { chapters: [{"n": "What’s on the plate", "l": [{"k": "0.0", "n": "Vegetables and fruits"}, {"k": "0.1", "n": "Grain foods"}, {"k": "0.2", "n": "Protein foods"}, {"k": "0.3", "n": "Oils, sauces and spreads"}, {"k": "0.4", "n": "Drinks count"}, {"k": "0.5", "n": "Taking a dish apart"}, {"k": "0.6", "n": "The plate picture"}]}, {"n": "What it does", "l": [{"k": "1.0", "n": "Carbohydrates"}, {"k": "1.1", "n": "Whole and refined grains"}, {"k": "1.2", "n": "Fibre"}, {"k": "1.3", "n": "Protein"}, {"k": "1.4", "n": "Plant proteins"}, {"k": "1.5", "n": "Fats"}, {"k": "1.6", "n": "Kinds of fat"}, {"k": "1.7", "n": "Water"}]}, {"n": "Inside your body", "l": [{"k": "2.0", "n": "The route"}, {"k": "2.1", "n": "What keeps you full"}, {"k": "2.2", "n": "Hunger has many causes"}, {"k": "2.3", "n": "Carbs become glucose"}, {"k": "2.4", "n": "Insulin"}, {"k": "2.5", "n": "Glycemic index"}, {"k": "2.6", "n": "Eating foods together"}, {"k": "2.7", "n": "Moving after a meal"}]}, {"n": "What you can’t see", "l": [{"k": "3.0", "n": "Two kinds of vitamins"}, {"k": "3.1", "n": "Energy helpers"}, {"k": "3.2", "n": "Iron"}, {"k": "3.3", "n": "Vitamin C helps iron"}, {"k": "3.4", "n": "Bones"}, {"k": "3.5", "n": "Sodium and potassium"}, {"k": "3.6", "n": "Colours"}, {"k": "3.7", "n": "Small but needed"}]}, {"n": "Shop and cook", "l": [{"k": "4.0", "n": "Serving size"}, {"k": "4.1", "n": "% Daily Value"}, {"k": "4.2", "n": "Ingredient order"}, {"k": "4.3", "n": "Sugar’s other names"}, {"k": "4.4", "n": "The “High in” symbol"}, {"k": "4.5", "n": "Front-of-package claims"}, {"k": "4.6", "n": "Processing"}, {"k": "4.7", "n": "Food safety"}]}, {"n": "Weigh the evidence", "l": [{"k": "5.0", "n": "Link or cause"}, {"k": "5.1", "n": "Kinds of studies"}, {"k": "5.2", "n": "Who was studied"}, {"k": "5.3", "n": "Big or small risk"}, {"k": "5.4", "n": "Patterns over superfoods"}, {"k": "5.5", "n": "Supplements"}, {"k": "5.6", "n": "Recommended amounts"}, {"k": "5.7", "n": "Needs change"}]}] }; }
+}
+</script>
+</body>
+</html>

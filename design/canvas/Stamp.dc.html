@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The big stamp</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div ref="{{ root }}" style="position: relative; width: 100%; height: {{ tall }}; font-family: Literata, Georgia, serif; color: #262421"><canvas ref="{{ sheet }}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas><sc-if value="{{ wait }}" hint-placeholder-val="{{ true }}"><button type="button" class="toy" aria-label="{{ ask }}" onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ off }}" onPointerLeave="{{ away }}" onClick="{{ key }}" onContextMenu="{{ no }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none"></button></sc-if><sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><span ref="{{ shown }}" tabindex="-1" role="img" aria-label="{{ alt }}" style="outline: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%"></span></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"n":{"editor":"enum","options":["0","1","2","3","4","5"],"default":"0"},"print":{"editor":null},"on":{"editor":null},"small":{"editor":null},"tall":{"editor":null},"$preview":{"width":440,"height":440}}'>
+// The big stamp for a finished chapter. You press it yourself: a light press leaves gaps, a long one fills in and bleeds a little,
+// so no two look the same. The print is kept as four numbers: p how hard, a the turn, x and y where on the page, from 0 to 1.
+const ART = ['dcc2949b4deb09132b0d299a31278d96', '0d5ac15c76b8daee7b407c045d8e301e', '8a873f6982913d6f43090c2abfd619bc', 'd6d2894f3e63c25011218ffdbbcac8b1', '39a774775c4b301cc88fb06f120d5aef', 'cdf791815fbfe952cfc6b0a5081c2716'];
+const TITLE = ['What’s on the plate', 'What it does', 'Inside your body', 'What you can’t see', 'Shop and cook', 'Weigh the evidence'];
+const WINE = '#6e2b34', LINE = '#1e2b3a', WOOD = '#c99763', Q = 480;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pics = {}, picture = (i) => pics[i] || (pics[i] = new Promise((ok) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = '/_blob/' + ART[i]; }));
+const seeded = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const sheet = (n) => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
+// where the ink takes and where it doesn't. Made once
+let field = null;
+const grain = () => {
+if (field) return field; field = new Float32Array(Q * Q); const r = seeded(21);
+const grid = (n) => { const a = Float32Array.from({ length: (n + 1) * (n + 1) }, r); return (u, v) => { const X = u * n, Y = v * n, i = X | 0, j = Y | 0, p = X - i, q = Y - j, s = p * p * (3 - 2 * p), t = q * q * (3 - 2 * q), w = n + 1; return mix(mix(a[j * w + i], a[j * w + i + 1], s), mix(a[j * w + w + i], a[j * w + w + i + 1], s), t); }; };
+const a = grid(4), c = grid(19), d = grid(150); for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) field[j * Q + i] = a(i / Q, j / Q) * .5 + c(i / Q, j / Q) * .27 + d(i / Q, j / Q) * .23;
+return field;
+};
+const ink = (art, p, a) => {
+const f = grain(), c = sheet(Q), g = c.getContext('2d'), m = sheet(Q), h = m.getContext('2d'), im = h.createImageData(Q, Q), cut = mix(.63, .2, Math.pow(p, .7)), tx = Math.cos(a * 9), ty = Math.sin(a * 9);
+for (let j = 0; j < Q; j++) for (let k = 0; k < Q; k++) { const v = f[j * Q + k] - cut + ((k / Q - .5) * tx + (j / Q - .5) * ty) * .3 * (1 - p); im.data[(j * Q + k) * 4 + 3] = clamp(v * 9 + .5, 0, 1) * 240; }
+h.putImageData(im, 0, 0);
+if (p > .93) { g.globalAlpha = .5; g.filter = 'blur(2px)'; g.drawImage(art, -3, -2, Q + 6, Q + 6); g.filter = 'none'; g.globalAlpha = 1; }
+g.drawImage(art, 0, 0, Q, Q); g.globalCompositeOperation = 'source-in'; g.fillStyle = WINE; g.fillRect(0, 0, Q, Q); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0); return c;
+};
+// coloured pencil, the way the badges are drawn: white, a thin wash, slanted strokes, then the outline
+const crayon = (g, shape, colour, [x0, y0, x1, y1], k) => {
+const p = new Path2D(); shape(p); const h = y1 - y0;
+g.save(); g.fillStyle = '#fff'; g.fill(p); g.clip(p); g.fillStyle = colour + 'c0'; g.fillRect(x0, y0, x1 - x0, h);
+g.strokeStyle = colour; g.lineWidth = 2.1 * k; g.lineCap = 'round'; g.beginPath(); for (let x = x0 - h * .62; x < x1; x += 6.5 * k) { g.moveTo(x, y1); g.lineTo(x + h * .62, y0); } g.stroke(); g.restore();
+g.strokeStyle = LINE; g.lineWidth = 2.8 * k; g.lineJoin = g.lineCap = 'round'; g.stroke(p);
+};
+class Component extends DCLogic {
+constructor(props) {
+super(props); this.state = {};
+Object.assign(this, { x: 0, y: 0, tx: 0, ty: 0, lift: 1, press: 0, held: false, vx: 0, gone: 0, shake: 0, W: 0, H: 0, S: 0, art: null, cut: null, cutFor: null, mine: null });
+this.setRoot = (el) => { this.box = el; }; this.setSheet = (el) => { this.cv = el; }; this.shown = (el) => { if (el && this.typed) { this.typed = false; el.focus({ preventScroll: true }); } };
+}
+componentDidMount() {
+this.alive = true; this.load();
+this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.box); this.fit();
+}
+componentDidUpdate(old) {
+if (!old) return;
+if (String(old.n) !== String(this.props.n)) this.load();
+if (old.print && !this.props.print) Object.assign(this, { mine: null, gone: 0, lift: 1.7, held: false, press: 0 });
+if (old.print !== this.props.print) { this.fit(true); this.wake(); }
+}
+componentWillUnmount() { this.alive = false; cancelAnimationFrame(this.raf); this.ro.disconnect(); }
+load() { const i = +this.props.n || 0; this.art = null; this.cut = null; picture(i).then((m) => { if (!this.alive || i !== (+this.props.n || 0)) return; this.art = m; this.cut = null; this.paint(); }); }
+get kept() { return this.props.print || this.mine; }
+fit(keep) {
+const w = this.box.clientWidth, h = this.box.clientHeight; if (!w || !h) return;
+const k = Math.min(2, devicePixelRatio || 1); if (w !== this.W || h !== this.H) { this.W = w; this.H = h; this.k = k; this.cv.width = Math.round(w * k); this.cv.height = Math.round(h * k); this.S = this.props.small ? Math.min(w, h) : Math.min(w * .72, h * .62); keep = false; }
+if (!keep || !this.held) { this.x = this.tx = w * .5; this.y = this.ty = h * .6; }
+this.paint();
+}
+at(e) { const r = this.cv.getBoundingClientRect(), z = r.width / this.W || 1, s = this.S / 2 + 4; return { x: clamp((e.clientX - r.left) / z, s, this.W - s), y: clamp((e.clientY - r.top) / z, s, this.H - s) }; }
+wake() { if (!this.raf && this.W) { this.last = performance.now(); this.raf = requestAnimationFrame((t) => this.tick(t)); } }
+tick(now) {
+this.raf = 0; if (!this.alive) return; const dt = Math.min(.034, (now - this.last) / 1000 || .016); this.last = now;
+this.x += (this.tx - this.x) * .3; this.y += (this.ty - this.y) * .3; this.vx = mix(this.vx, this.tx - this.x, .2);
+const to = this.held ? 0 : this.kept ? 1.6 : 1; this.lift += (to - this.lift) * (this.held ? .42 : .14);
+if (this.held && this.lift < .06) { if (!this.press) this.shake = 1; this.press = Math.min(1, this.press + dt / 1.1); }
+if (this.kept) this.gone = Math.min(1, this.gone + dt / .3);
+this.shake *= .82; this.box.style.transform = this.shake > .02 ? 'translate(' + (Math.sin(this.shake * 40) * this.shake * 3).toFixed(1) + 'px,' + (this.shake * 4).toFixed(1) + 'px)' : '';
+this.paint();
+if (this.held || (this.kept && this.gone < 1) || Math.abs(to - this.lift) > .004 || Math.abs(this.tx - this.x) + Math.abs(this.ty - this.y) > .3 || this.shake > .02) this.raf = requestAnimationFrame((t) => this.tick(t));
+}
+paint() {
+if (!this.W) return; const g = this.cv.getContext('2d'), { W, H, S, k } = this, q = this.kept;
+g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+if (q && this.art) {
+if (!this.cut || this.cutFor !== q) { this.cut = ink(this.art, q.p, q.a); this.cutFor = q; }
+const s = this.props.small ? S * .94 : S; g.save(); g.translate(this.props.small ? W / 2 : q.x * W, this.props.small ? H / 2 : q.y * H); g.rotate(q.a); g.drawImage(this.cut, -s / 2, -s / 2, s, s); g.restore();
+}
+if (this.props.small) return;
+if (!q) { g.save(); g.strokeStyle = '#8a6f33'; g.lineWidth = 2; g.setLineDash([7, 8]); g.lineCap = 'round'; g.beginPath(); g.arc(W * .5, H * .6, S * .5, 0, 7); g.stroke(); g.restore(); }
+if (this.gone < 1 && !(this.props.print && !this.mine)) this.tool(g);
+}
+tool(g) {
+const { x, y, S, lift } = this, w = S * .47, up = -lift * S * .3, sq = this.held && lift < .1 ? 1 - .03 * Math.min(1, this.press * 3) : 1, k = S / 260, near = clamp(lift, 0, 1);
+g.save(); g.globalAlpha = 1 - this.gone;
+g.save(); g.globalAlpha *= mix(.34, .15, near); g.fillStyle = '#2c2015'; g.beginPath(); g.ellipse(x + near * S * .1, y + S * .3 + near * S * .08, w * mix(1.02, 1.1, near), S * mix(.1, .12, near), 0, 0, 7); g.fill(); g.restore();
+g.save(); g.translate(x, y + S * .3 + up); g.rotate(clamp(this.vx * .004, -.16, .16) * near); g.scale(1, sq);
+const box = (c, l) => crayon(g, (p) => { l.forEach(([a, b], i) => p[i ? 'lineTo' : 'moveTo'](a, b)); p.closePath(); }, c, [-S, l[0][1], S, l[2][1]], k);
+box(WINE, [[-w, -S * .07], [w, -S * .07], [w * .985, 0], [-w * .985, 0]]);
+box(WOOD, [[-w * .98, -S * .24], [w * .98, -S * .24], [w, -S * .07], [-w, -S * .07]]);
+box('#a87446', [[-w * .2, -S * .36], [w * .2, -S * .36], [w * .3, -S * .24], [-w * .3, -S * .24]]);
+crayon(g, (p) => { p.moveTo(-w * .17, -S * .35); p.bezierCurveTo(-w * .62, -S * .52, -w * .5, -S * .86, 0, -S * .86); p.bezierCurveTo(w * .5, -S * .86, w * .62, -S * .52, w * .17, -S * .35); p.closePath(); }, WOOD, [-w, -S * .88, w, -S * .34], k);
+g.strokeStyle = '#ffffffc0'; g.lineWidth = 7 * k; g.lineCap = 'round'; g.beginPath(); g.arc(0, -S * .63, w * .3, 3.4, 4.4); g.stroke(); g.restore();
+if (this.held && lift < .1) { const rx = Math.min(x + S * .36, this.W - 26), ry = Math.max(28, y - S * .42); g.beginPath(); g.arc(rx, ry, 21, 0, 7); g.fillStyle = '#faf9f6'; g.fill(); g.strokeStyle = WINE; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(rx, ry, 13, -Math.PI / 2, -Math.PI / 2 + this.press * Math.PI * 2); g.stroke(); }
+g.restore();
+}
+put(p, a) { this.mine = { p, a, x: this.x / this.W, y: this.y / this.H }; const q = this.mine; this.held = false; this.press = 0; if (calm()) this.gone = 1; this.paint(); this.wake(); setTimeout(() => { if (this.alive && this.mine === q && this.props.on) this.props.on(q); }, calm() ? 0 : 420); }
+renderVals() {
+const n = +this.props.n || 0, q = this.props.print;
+return {
+root: this.setRoot, sheet: this.setSheet, shown: this.shown, tall: this.props.tall || '440px', wait: !q && !this.props.small, done: !!q, ask: 'Stamp this chapter', alt: 'The big stamp for ' + TITLE[n],
+down: (e) => { if (e.button || this.kept) return; const q = this.at(e); this.tx = q.x; this.ty = q.y; if (e.pointerType !== 'mouse' || calm()) { this.x = q.x; this.y = q.y; } if (calm()) { this.put(.85, -.09); return; } try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* already lifted */ } this.held = true; this.press = 0; this.turn = (Math.random() - .5) * .3 + clamp(this.vx * .006, -.16, .16); this.wake(); },
+move: (e) => { if (this.held || this.kept || e.pointerType !== 'mouse') return; const q = this.at(e); this.tx = q.x; this.ty = q.y; this.wake(); },
+up: () => { if (!this.held) return; this.tx = this.x; this.ty = this.y; if (this.press > 0) this.put(clamp(.12 + this.press * .95, 0, 1), this.turn); else { this.held = false; this.wake(); } },
+off: () => { this.held = false; this.press = 0; this.wake(); },
+away: () => { if (this.held || this.kept) return; this.tx = this.W * .5; this.ty = this.H * .6; this.wake(); },
+// the keyboard presses it once, evenly, in the middle
+key: (e) => { if (e.detail || this.kept) return; this.x = this.tx = this.W * .5; this.y = this.ty = this.H * .6; this.lift = 0; this.typed = true; this.put(.85, -.09); },
+no: (e) => e.preventDefault()
+};
+}
+}
+</script>
+</body>
+</html>

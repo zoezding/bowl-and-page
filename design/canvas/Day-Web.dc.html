@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bowl &amp; Page, Today and Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&display=swap">
+<style>
+body{margin:0}
+.wine{--ink:#262421;--act:#262421;--ask:#6e2b34;--paper:#faf9f6;--tint:#faf9f6;--field:#faf9f6;--text:#262421;--mute:#605d56;--dim:#74716a;--hover:#f0eee9;--mark:#f6ebc8;--hl:#f6ebc8;--date:#262421;--btn:#46423e;--btnfg:#faf9f6;--head:#262421;--hatch:repeating-linear-gradient(118deg,#e3cb86 0 2px,#f6ebc8 2px 4px) 0 60%/100% 74% no-repeat;--h-green:#e8e6e0;--h-yellow:#e3cb86;--h-pink:#f0eee9;--h-violet:#f0eee9;--h-orange:#f6ebc8;--h-blue:#e3cb86;--h-sky:#f0eee9;--h-deep:#d6d2c8;--t0:#d6d2c8;--t1:#e3cb86;--t2:#bdb8ac;--g0:#262421;--g1:#262421;--g2:#262421;--calm:#e8e6e0;--wa:#f0eee9;--wb:#e8e6e0;--we:#faf9f6;--desk:#faf9f6;--grid:#f0eee9;--rule:#ccc8bd;--cover:url(/_blob/779df92e202a6800f568142141853b33) 0 0/320px 320px,#f3f0e9;--on:#262421;--flood:#e3cb86;--rays:#bdb8ac;--crease:#d6d2c8;--edge:drop-shadow(0 1px 0 #ccc8bd) drop-shadow(0 -1px 0 #ccc8bd) drop-shadow(-1px 0 0 #ccc8bd);--r0:#f0eee9;--f0:#262421;--r1:#e8e6e0;--f1:#262421;--r2:#d6d2c8;--f2:#262421;--r3:#bdb8ac;--f3:#262421;--r4:#e3cb86;--f4:#262421;--r5:#6b675f;--f5:#faf9f6;--r6:#6e2b34;--f6:#faf9f6;--r7:#46423e;--f7:#faf9f6;--tn-k:#6e2b34;--tn-tab:#6e2b34;--tn-on:#faf9f6;--tn-h1:#e3cb86;--tn-h2:#f6ebc8;--tn-i1:#e3cb86;--tn-i2:#f6ebc8}
+.f-lit{--sans:Literata,Georgia,serif;--hw:500;--bw:600;--hls:-.016em;--fs:17px;--fsp:16px;--h2:42px;--h2p:27px;--nav:17px}
+.dy *{box-sizing:border-box}
+.dy a{color:var(--ink);text-underline-offset:5px}
+.dy button{font:inherit;color:inherit;cursor:pointer}
+.dy :focus-visible{outline:2px solid var(--ask);outline-offset:3px}
+.dy .lnk{min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:5px;text-align:left}
+.dy .big{height:48px;padding:0 20px;border:0;background:var(--btn);color:var(--btnfg);font-weight:600}
+/* the contents. The colours are the folds' own */
+.dy .stk{position:absolute;display:block;transform-origin:50% 100%;filter:drop-shadow(1.6px 0 0 #fdfcf9) drop-shadow(-1.6px 0 0 #fdfcf9) drop-shadow(0 -1.6px 0 #fdfcf9) drop-shadow(0 1.6px 0 #fdfcf9) drop-shadow(2px 4px 3px rgba(38,36,33,.28))}
+.dy .ring{position:absolute;display:block;border:2.5px dashed currentColor;border-radius:50%;opacity:.55}
+.dy .hl{background:linear-gradient(transparent 6%,#6e2b34 6%,#6e2b34 94%,transparent 94%);color:#faf9f6;padding:0 .3em;margin:0 -.3em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+.dy .hl.inv{background:linear-gradient(transparent 6%,#faf9f6 6%,#faf9f6 94%,transparent 94%);color:#6e2b34}
+/* the folds laid on their side under the book, with the stickers standing on them */
+.dy .lay{display:flex;margin:34px 40px 0}
+.dy .slat{position:relative;flex:1 1 0;height:72px;margin-left:-1px;padding:0;border:0;background:none;text-align:left}
+.dy .slat .face{position:absolute;inset:0;padding:0 12px 0 14px;display:flex;align-items:center;gap:14px;font-size:16.5px;line-height:21px;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.dy .slat .face b{font-size:22px;line-height:26px;font-weight:500}
+.dy .slat .stk,.dy .slat .ring{bottom:44px;width:66px;height:66px;transform:rotate(var(--r));transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.dy .slat:hover .stk,.dy .slat:focus-visible .stk,.dy .slat:hover .ring,.dy .slat:focus-visible .ring{transform:translateY(-24px) rotate(calc(var(--r)*-1)) scale(1.1);transition-delay:var(--d)}
+.dy .slat .face b:empty{display:none}.dy .slat .face span{text-wrap:balance}
+.dy .slat .face:hover{transform:none}
+.dy .spread .big{flex:none}
+.dy .belt{position:absolute;z-index:13;pointer-events:none}.dy .belt .old *{animation:none!important}.dy .fold[data-turning]>section{visibility:hidden}
+.dy .paper{filter:var(--edge)}
+.dy .half{position:absolute;top:0;bottom:0}
+.dy .half>span{position:absolute;left:0;right:0}
+.dy .up{position:absolute;padding:0;border:0;background:none;transition:transform .5s cubic-bezier(.3,1.5,.5,1),left .5s cubic-bezier(.3,1.2,.5,1),top .5s,width .5s cubic-bezier(.3,1.2,.5,1),opacity .3s}
+.dy .up .in{position:absolute;inset:0;transform-origin:inherit;animation:y-rise .6s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:var(--d);translate:calc(var(--mx,0)*var(--near)*1px) 0;transition:translate .25s ease-out}
+.dy .up .pic{position:absolute;inset:0;background-size:600% 600%;background-repeat:no-repeat;filter:drop-shadow(1.8px 0 0 #fdfcf9) drop-shadow(-1.8px 0 0 #fdfcf9) drop-shadow(0 -1.8px 0 #fdfcf9) drop-shadow(0 1px 0 #fdfcf9) drop-shadow(3px 4px 3px rgba(38,36,33,.24));transition:rotate .25s cubic-bezier(.3,1.6,.5,1)}
+.dy .up:hover .pic,.dy .up:hover .disc{rotate:-4deg}
+.dy .up .fall{position:absolute;left:-10%;top:-10%;width:120%;height:120%;background-size:600% 600%;background-repeat:no-repeat;opacity:.34}
+.dy .off{pointer-events:none}
+.dy .grey .pic{filter:grayscale(1) contrast(.8)}.dy .grey .fall{display:none}
+.dy .disc{position:absolute;inset:0;transition:rotate .25s cubic-bezier(.3,1.6,.5,1)}
+.dy .disc img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(1.6px 0 0 #fdfcf9) drop-shadow(-1.6px 0 0 #fdfcf9) drop-shadow(0 -1.6px 0 #fdfcf9) drop-shadow(0 1.6px 0 #fdfcf9) drop-shadow(3px 5px 4px rgba(38,36,33,.26))}
+.dy .disc .card{position:absolute;inset:5.5%;border-radius:50%;background:#fdfcf9;box-shadow:3px 5px 6px rgba(38,36,33,.2)}
+.dy .disc .card+img{filter:none}
+.dy .pool{position:absolute;left:8%;right:-6%;bottom:-3%;height:11%;border-radius:50%;background:rgba(38,36,33,.3);filter:blur(5px)}
+.dy .tag{position:absolute;white-space:nowrap;transform:translateX(-50%);background:#fdfcf9;box-shadow:inset 0 0 0 1px #ccc8bd,1px 2px 3px rgba(38,36,33,.12);padding:2px 10px 3px;font-size:15.5px;line-height:21px;pointer-events:none;transition:opacity .25s,left .5s cubic-bezier(.3,1.2,.5,1)}
+.dy .tag:before{content:"";position:absolute;left:50%;bottom:100%;height:var(--l,12px);width:1.5px;background:#8b867b}
+.dy .flood{position:absolute;inset:0;background:var(--flood);clip-path:circle(0% at 78% 0%)}
+.dy .flood.on{clip-path:circle(150% at 78% 0%);transition:clip-path .8s cubic-bezier(.2,.75,.3,1)}
+.dy .toy{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto;will-change:transform}
+.dy .toy:active{cursor:grabbing}.dy .toy img{pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(2.5px 0 0 #faf9f6) drop-shadow(-2.5px 0 0 #faf9f6) drop-shadow(0 2.5px 0 #faf9f6) drop-shadow(0 -2.5px 0 #faf9f6)}
+.dy textarea{font:inherit;field-sizing:content}.dy textarea::placeholder{color:var(--mute);opacity:1}
+.dy [data-slot]{transition:padding .22s ease-out,color .15s,background-color .15s,border-color .15s;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.dy [data-slot].gap{color:transparent!important;background:#d6d2c8;border-bottom:3px dashed var(--ink)!important;padding-inline:.45em}
+.dy .duck .in{transform:scaleY(.1) skewX(-20deg);opacity:.5;transition:transform .25s ease-out,opacity .2s}
+.dy .wait .in,.dy .set .in,.dy .ghost .in{animation:none}
+@keyframes y-rise{from{transform:scaleY(.04);opacity:0}}
+@media (max-width:1180px){.dy .fold{overflow-x:auto;scrollbar-width:none}.dy .spread{min-width:820px}}
+.dy .spread.cov{min-width:330px}
+/* a page whose leaves are still joined, and the knife that opens them */
+.dy .joined{position:absolute;left:0;right:0;top:0;bottom:70px;background:var(--r1);clip-path:polygon(0 0,100% 6px,100% calc(100% - 6px),0 100%)}
+.dy .joined .seam{position:absolute;left:14px;right:14px;top:17px;border-top:3px dashed var(--ask)}
+.dy .joined .bar{display:block;height:15px;margin-top:17px;background:repeating-linear-gradient(118deg,var(--rays) 0 1.5px,transparent 1.5px 5px)}
+.dy .knife{position:absolute;left:18px;top:0;width:96px;height:34px;padding:0;border:0;background:none;transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
+.dy button.knife:hover,.dy button.knife:focus-visible{transform:translateX(16px) rotate(-4deg)}
+.dy .leafcut{z-index:8;transform-origin:50% 100%;animation:y-drop2 .95s cubic-bezier(.55,.05,.35,1) 1s forwards}
+.dy .leafcut .knife{animation:y-slide2 .95s cubic-bezier(.5,.1,.4,1);left:calc(100% - 114px)}
+@keyframes y-slide2{from{left:18px}to{left:calc(100% - 114px)}}
+@keyframes y-drop2{to{transform:perspective(1200px) rotateX(-96deg);opacity:.1}}
+@media (prefers-reduced-motion:reduce){.dy *{animation:none!important;transition:none!important}}
+.mv:has(.dy)>canvas{z-index:40!important}
+/* the sentence, the question and the help letter, as they were */
+.dy .w{font-family:Literata,Georgia,serif}
+.dy textarea::placeholder{color:color-mix(in srgb,var(--ink) 62%,var(--paper));opacity:1}
+.dy .say{transition:color .3s}
+.dy .pop{transition:opacity .3s}
+.dy .told{display:flex;flex-direction:column;gap:20px;font-size:19px;line-height:29px;color:var(--text);animation:soon .6s ease-out}
+.dy .told p{margin:0;text-wrap:pretty}
+.dy .told b{font-weight:var(--bw)}
+.dy .told .lead{font-size:31px;line-height:39px;letter-spacing:-.016em;font-weight:500;text-wrap:balance}
+.dy .told .line{padding-top:13px;border-top:1px solid var(--rule)}
+.dy .told .ct{line-height:31px}
+.dy .told .tel{padding:7px 0;border:0;background:none;font:inherit;font-weight:var(--bw);color:var(--ink);white-space:nowrap;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
+.dy .told .end{color:var(--mute)}
+.dy .pcard{position:absolute;z-index:5;padding:0;border:0;background:url(/_blob/779df92e202a6800f568142141853b33) 0 0/320px 320px,#fffefb;color:#262421;font-family:Literata,Georgia,serif;text-align:center;cursor:pointer;transform:rotate(-2.5deg);box-shadow:0 1px 2px rgba(43,42,53,.24),0 6px 12px rgba(43,42,53,.14);animation:stick .6s .5s cubic-bezier(.3,1.25,.5,1) backwards}
+.dy .pcard::before{content:"";position:absolute;left:50%;top:-10px;width:62px;height:20px;margin-left:-31px;background:rgba(214,210,200,.82);transform:rotate(1.5deg)}
+.dy .pcard.big{animation:none}
+.dy .pcard span{display:block}
+.dy .inv{transition:color .45s}
+.dy .wd{background-image:repeating-linear-gradient(118deg,var(--tn-h1,#c0c3c8) 0 1.5px,var(--tn-h2,#eeeff1) 1.5px 4px);background-repeat:no-repeat;background-position:0 60%;background-size:0% 74%;transition:background-size .26s ease-out}
+.dy .wd:hover,.dy .wd:focus-visible{background-size:100% 74%}
+.dy .inv .wd{background-image:repeating-linear-gradient(118deg,var(--tn-i1,#6d7177) 0 1.5px,var(--tn-i2,#3b3e43) 1.5px 4px)}
+.dy .no{animation:shake .38s ease-out}
+.dy .mk{animation:hatch .5s ease-out}
+.dy .rays path{animation:draw .5s ease-out backwards}
+.dy .popin{animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.dy .drop{animation:drop .32s cubic-bezier(.4,0,.6,1.3) .5s backwards}
+.dy .pic{transition:transform .28s cubic-bezier(.3,1.6,.5,1);position:relative}
+.dy .pic:hover{transform:rotate(-8deg) scale(1.7);z-index:3}
+.dy .tuckin{animation:var(--tuck)}
+.dy .toy img{transition:none}
+.dy .said{letter-spacing:-.018em;color:var(--ink);text-wrap:pretty}
+.dy .touch{position:relative;z-index:3}
+.dy .stand{position:absolute;left:50%;width:220px;height:220px;margin-left:-110px;z-index:6;transform-origin:50% 100%;animation:y-rise .6s cubic-bezier(.3,1.5,.5,1) backwards .12s}
+.dy .stand>img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(1.8px 0 0 #fdfcf9) drop-shadow(-1.8px 0 0 #fdfcf9) drop-shadow(0 -1.8px 0 #fdfcf9) drop-shadow(0 1.8px 0 #fdfcf9)}
+.dy .grey .pic{transition:filter .5s}.dy .up .pic{transition:filter .5s,rotate .25s cubic-bezier(.3,1.6,.5,1)}
+.dy .slat.past .stk{filter:grayscale(1) opacity(.62) drop-shadow(1.6px 0 0 #fdfcf9) drop-shadow(-1.6px 0 0 #fdfcf9) drop-shadow(0 -1.6px 0 #fdfcf9)}
+.dy .slat.past:hover .stk,.dy .slat.past:focus-visible .stk,.dy .slat.past:active .stk,.dy .slat.here .stk{filter:drop-shadow(1.6px 0 0 #fdfcf9) drop-shadow(-1.6px 0 0 #fdfcf9) drop-shadow(0 -1.6px 0 #fdfcf9) drop-shadow(2px 4px 3px rgba(38,36,33,.28))}
+.dy .ghost{opacity:.42!important}
+.dy .cols{pointer-events:none}.dy .cols>section>*{pointer-events:auto}
+.dy textarea{font:inherit;font-family:Literata,Georgia,serif}
+.dy .plate-card{position:absolute;background:#fdfcf9;box-shadow:inset 0 0 0 1px #ccc8bd,inset 0 0 0 6px #fdfcf9,inset 0 0 0 7.5px var(--ink),3px 5px 6px rgba(38,36,33,.18);transform-origin:50% 100%;animation:y-rise .6s cubic-bezier(.3,1.5,.5,1) backwards .15s}
+.dy .hang{position:absolute;z-index:14;background:#fdfcf9;box-shadow:inset 0 0 0 1px #ccc8bd,2px 5px 7px rgba(38,36,33,.14)}
+.dy .flood{position:absolute;inset:0;background:var(--flood,#e3cb86);clip-path:circle(0% at 78% 0%)}.dy .flood.on{clip-path:circle(150% at 78% 0%);transition:clip-path .8s cubic-bezier(.2,.75,.3,1)}
+.dy .far{color:var(--ask)}.dy .far a{color:inherit;text-decoration-thickness:3px;text-underline-offset:.14em}
+@keyframes y-stand{from{transform:scaleY(0)}}@keyframes y-lie{from{opacity:0}}
+.dy.just .half>span:first-child{transform-origin:50% 100%;animation:y-stand .62s cubic-bezier(.3,1.25,.5,1) backwards .08s}
+.dy.just .half>span:last-child{animation:y-lie .3s ease-out backwards}
+.dy.just h1,.dy.just h1+p{animation:y-lie .3s ease-out .5s backwards}
+.dy .one{white-space:nowrap}
+.dy .fold{min-height:max-content}
+.mv:has(.dy)>canvas{z-index:40!important}
+</style>
+</helmet>
+<sc-if value="{{ any }}" hint-placeholder-val="{{ false }}"><div ref="{{ host }}" class="{{ rootC }}" onPointerMove="{{ move }}" style="position: relative; overflow: clip; box-sizing: border-box; background: var(--desk); color: var(--text); font-family: var(--sans); min-height: 900px; font-size: 17px; line-height: 25px; padding: 16px 0 12px; display: flex; flex-direction: column; gap: 14px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 34px; padding: 0 min(40px, 5%)"><a href="#home" onClick="{{ goHome }}" style="font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: -.015em; margin-right: auto; padding: 8px 0; text-decoration: none">Bowl &amp; Page</a><nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><sc-if value="{{ t.on }}" hint-placeholder-val="{{ false }}"><a href="{{ t.h }}" aria-current="page" onClick="{{ t.go }}" style="padding: 10px 0; text-decoration: none"><span style="color: #faf9f6; background: linear-gradient(transparent 5%, #6e2b34 5%, #6e2b34 95%, transparent 95%); padding: 0 .3em; margin: 0 -.3em">{{ t.t }}</span></a></sc-if><sc-if value="{{ t.off }}" hint-placeholder-val="{{ false }}"><a href="{{ t.h }}" onClick="{{ t.go }}" style="padding: 10px 0; text-decoration: none">{{ t.t }}</a></sc-if></sc-for><sc-if value="{{ signIn }}" hint-placeholder-val="{{ false }}"><a href="#signin" onClick="{{ goSign }}" style="padding: 10px 0; text-underline-offset: 6px">Sign in</a></sc-if></nav></header>
+<main data-hour="{{ sunAt }}" class="fold" ref="{{ foldEl }}" style="flex: 1 0 {{ tall }}; display: flex; align-items: stretch; padding: 0 40px"><sc-if value="{{ cov }}" hint-placeholder-val="{{ false }}"><section aria-label="Cover" style="flex: 0 1 532px; min-width: 440px; margin-left: -1px; background: var(--cover); color: var(--on); clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%); padding: 40px 44px; position: relative"><p style="margin: 0; font-size: 72px; line-height: 76px; letter-spacing: -.028em">Bowl &amp; Page</p><p style="margin: 8px 0 0; font-size: 20px; line-height: 28px">Your meals have something to teach you.</p><div ref="{{ pit }}" style="position: absolute; inset: 0; pointer-events: none"><sc-for list="{{ toys }}" as="b" hint-placeholder-count="2"><span class="toy" style="position: absolute; left: {{ b.x }}; bottom: 20px; width: {{ b.w }}; height: {{ b.w }}"><img src="{{ b.img }}" alt="" draggable="false" style="position: absolute; inset: 0; width: 100%; height: 100%"></span></sc-for></div></section></sc-if>
+<section class="spread" ref="{{ spread }}" aria-label="{{ pageSay }}" style="flex: 1 1 0; position: relative; margin-left: -1px; display: flex"><div class="paper" aria-hidden="true" style="position: absolute; inset: 0"><sc-for list="{{ halves }}" as="h" hint-placeholder-count="2"><div class="half" style="left: {{ h.l }}; width: {{ h.w }}"><span style="top: 0; height: {{ h.wallH }}; clip-path: {{ h.wall }}; background: linear-gradient({{ h.turn }}, rgba(38,36,33,.09), rgba(38,36,33,0) 45%), linear-gradient(rgba(38,36,33,0) 62%, rgba(38,36,33,.11) 97%), {{ h.tone }}"></span><span style="top: {{ h.floorT }}; bottom: 0; clip-path: {{ h.floor }}; background: linear-gradient(rgba(38,36,33,.13), rgba(38,36,33,0) 92px), linear-gradient({{ h.turn }}, rgba(38,36,33,.05), rgba(38,36,33,0) 40%), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px), var(--paper); background-size: auto, auto, 13px 13px, 13px 13px, auto"><i class="{{ h.flood }}"></i></span></div></sc-for></div>
+<sc-for list="{{ items }}" as="o" hint-placeholder-count="2"><span class="{{ o.c }}" aria-hidden="true" style="left: {{ o.x }}; top: {{ o.y }}; width: {{ o.w }}; aspect-ratio: 1; transform-origin: {{ o.at }}; transform: {{ o.tf }}; opacity: {{ o.o }}; z-index: {{ o.z }}; --near: {{ o.near }}; --d: {{ o.d }}"><span class="in"><span class="fall" style="background-image: {{ o.shade }}; background-size: {{ o.bs }}; background-position: {{ o.p }}; transform-origin: {{ o.at2 }}; transform: {{ fall }}"></span><span class="pic" style="background-image: {{ o.sheet }}; background-size: {{ o.bs }}; background-position: {{ o.p }}; transform-origin: {{ o.at }}"></span></span></span></sc-for>
+<sc-if value="{{ cutPage }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: {{ envX }}; top: {{ envT }}; width: {{ envW }}; height: {{ envW }}; z-index: 6; transform-origin: 50% 100%; animation: y-rise .6s cubic-bezier(.3,1.5,.5,1) backwards"><span class="pool"></span><svg aria-hidden="true" viewBox="0 0 120 120" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="M20 27l40-12 40 12v74L60 89l-40 12z" fill="#bdb8ac" stroke="#262421" stroke-width="2.6" stroke-linejoin="round"></path><path d="M60 15v74" stroke="#262421" stroke-width="2.2"></path><path d="M70 82l22-34M78 87l18-28M68 64l18-28M88 92l9-14" stroke="#262421" stroke-opacity=".28" stroke-width="2.4" stroke-linecap="round"></path><path d="M14 19L60 5l46 14" fill="none" stroke="#6e2b34" stroke-width="2.8" stroke-dasharray="6 5.5" stroke-linecap="round"></path></svg></span></sc-if>
+<div class="cols" style="position: relative; z-index: 3; flex: 1; display: flex; align-items: stretch">
+<sc-if value="{{ hasLeft }}" hint-placeholder-val="{{ false }}"><section aria-label="What you wrote" style="flex: none; box-sizing: border-box; width: {{ leftW }}; padding: {{ textT }} 40px 24px 38px; display: flex; flex-direction: column; position: relative"><sc-if value="{{ dayPage }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 38px; top: 26px; z-index: 12"><h1 style="margin: 0; font-size: 46px; line-height: 50px; font-weight: 500; letter-spacing: -.016em">{{ wdT }}</h1><p style="margin: 2px 0 0; font-size: 17px; line-height: 25px; color: #565249; display: flex; gap: 18px"><span>{{ dateT }}</span><span>{{ pageT }}</span></p></div></sc-if><sc-if value="{{ cardIn }}" hint-placeholder-val="{{ false }}"><button type="button" class="pcard" onClick="{{ flipCard }}" aria-label="Your place card from Zoe" style="right: 34px; top: 27px; width: 158px; height: 54px"><span style="font-size: 31px; line-height: 54px; font-weight: 500; letter-spacing: -.025em">{{ guest }}</span></button></sc-if><sc-if value="{{ cardUp }}" hint-placeholder-val="{{ false }}"><button type="button" class="pcard big" onClick="{{ flipCard }}" style="right: 26px; top: 34px; width: 356px; height: 186px"><span style="font-size: 58px; line-height: 1.2; font-weight: 500; letter-spacing: -.03em">{{ guest }}</span><span style="padding: 0 24px; font-size: 18px; line-height: 25px; text-wrap: balance">{{ guestLine }}</span><span style="font-size: 18px; line-height: 25px; font-weight: 600">Zoe</span></button></sc-if><sc-if value="{{ kqOn }}" hint-placeholder-val="{{ false }}"><aside aria-label="Kept from Week" class="hang {{ kqCls }}" style="--tuck: {{ kqIn }}; right: 30px; top: -2px; width: 340px; padding: 26px 20px 6px"><p style="margin: 0; font-size: 17px; line-height: 25px; letter-spacing: -.008em; color: var(--ask); text-wrap: pretty">{{ kqText }}</p><p style="margin: 0; font-size: 15px; color: #565249">Here until Sunday. <button type="button" class="lnk" onClick="{{ kqOut }}" style="min-height: 36px; color: var(--ink)">Take it out</button></p></aside></sc-if><sc-if value="{{ cutPage }}" hint-placeholder-val="{{ false }}"><div class="joined" style="left: 38px; right: 40px; top: 396px; bottom: 100px"><span class="seam"></span><span style="display: block; padding: 38px 24px 0px"><span class="bar" style="width: 94%"></span><span class="bar" style="width: 88%"></span><span class="bar" style="width: 97%"></span><span class="bar" style="width: 72%"></span><span class="bar" style="width: 90%"></span><span class="bar" style="width: 58%"></span></span><span class="knife"><svg aria-hidden="true" viewBox="0 0 96 34" style="display: block; width: 100%; height: 100%"><path d="M2 24V10c0-2 1.400-3 3.400-3L38 9v16L5.400 27C3.400 27 2 26 2 24z" fill="var(--ask)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"></path><path d="M9 13l22 1" stroke="var(--paper)" stroke-opacity=".55" stroke-width="2.400" stroke-linecap="round"></path><path d="M38 9h30c11 0 19 4 25 8-6 4-14 8-25 8H38z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"></path><path d="M44 20h26" stroke="var(--ink)" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"></path></svg></span></div></sc-if><sc-if value="{{ note }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0 0 10px; color: var(--ask); font-weight: 600; text-wrap: pretty">{{ noteText }}</p></sc-if><sc-if value="{{ notice }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0 0 8px; font-size: 19px; line-height: 26px; font-weight: 600">{{ noticeText }}</p></sc-if><sc-if value="{{ foldable }}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{ foldDay }}" aria-expanded="{{ foldOpen }}" style="align-self: flex-start; font-size: 17px; margin: -8px 0 2px; color: var(--mute)">{{ foldSay }}</button></sc-if><sc-if value="{{ hasRows }}" hint-placeholder-val="{{ false }}"><div class="w said" style="font-size: {{ size }}; line-height: 1.38"><sc-for list="{{ rows }}" as="r" hint-placeholder-count="2"><span class="say" ref="{{ r.el }}" onPointerEnter="{{ r.enter }}" onPointerLeave="{{ r.leave }}" style="color: {{ r.colour }}"><sc-if value="{{ r.still }}" hint-placeholder-val="{{ false }}"><span class="one"><button type="button" onClick="{{ r.open }}" aria-label="{{ r.say }}" style="font-family: var(--sans); font-size: 17px; font-weight: 500; line-height: 1; vertical-align: .85em; letter-spacing: 0; color: var(--mute); animation: {{ r.ta }}; padding: 8px 5px 8px 0; margin: -8px 0; border: 0; background: none; cursor: pointer">{{ r.t }}</button>&#8288;</span></sc-if><sc-if value="{{ r.editing }}" hint-placeholder-val="{{ false }}"><input type="time" value="{{ r.at }}" onChange="{{ r.move }}" onBlur="{{ r.close }}" aria-label="Time" ref="{{ r.grab }}" style="height: 34px; margin-right: 8px; padding: 0 6px; border: 2px solid var(--ink); background: var(--field); font: inherit; font-size: 16px; letter-spacing: 0; line-height: 1; vertical-align: .3em; color: var(--text)"></sc-if><sc-for list="{{ r.seg }}" as="q" hint-placeholder-count="2"><sc-if value="{{ q.plain }}" hint-placeholder-val="{{ false }}"><span class="{{ q.pl }}" style="color: {{ q.pc }}; animation: {{ q.an }}">{{ q.w }}</span></sc-if><sc-if value="{{ q.btn }}" hint-placeholder-val="{{ false }}"><span style="white-space: nowrap; animation: {{ q.an }}"><button class="{{ q.cls }}" type="button" onClick="{{ q.pick }}" style="animation: {{ q.bn }}; display: inline; padding: 0 2px; margin: 0 -2px; border: 0; border-bottom: 3px dotted var(--ask); background-color: transparent; font: inherit; letter-spacing: inherit; line-height: 1; color: inherit; text-decoration: {{ q.cut }}; text-decoration-thickness: 3px; text-decoration-color: var(--ask); cursor: pointer">{{ q.w }}</button>{{ q.tail }}</span></sc-if><sc-if value="{{ q.mark }}" hint-placeholder-val="{{ false }}"><span style="white-space: nowrap"><mark class="mk" style="background: var(--hatch); color: inherit; padding: 0 .08em; margin: 0 -.08em">{{ q.w }}</mark>{{ q.tail }}</span></sc-if></sc-for><sc-for list="{{ r.pics }}" as="b" hint-placeholder-count="2"><span class="one">&#8288;<img class="pop pic" src="{{ b.u }}" alt="{{ b.a }}" style="display: inline-block; width: 1.5em; height: 1.5em; vertical-align: -.42em; margin: 0 .04em 0 .2em; opacity: {{ b.o }}; animation: {{ b.an }}"></span></sc-for> <sc-if value="{{ r.hasFeel }}" hint-placeholder-val="{{ false }}"><span style="font-family: var(--sans); font-size: 17px; font-weight: 500; line-height: 1; vertical-align: .85em; letter-spacing: 0; color: var(--mute); animation: {{ r.fa }}; padding-right: 5px">{{ r.ft }}</span><span class="say" style="color: {{ r.fc }}; animation: {{ r.fa }}">{{ r.fx }}. </span></sc-if></span></sc-for></div></sc-if><sc-if value="{{ goneRead }}" hint-placeholder-val="{{ false }}"><div class="w said" style="font-size: {{ size }}; line-height: 1.38"><sc-for list="{{ dayRows }}" as="r" hint-placeholder-count="2"><span><span class="one"><span style="font-size: 17px; font-weight: 500; line-height: 1; vertical-align: .85em; letter-spacing: 0; color: var(--mute); padding-right: 5px">{{ r.t }}</span>&#8288;</span>{{ r.x }} </span></sc-for></div><sc-if value="{{ dayNone }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 19px; line-height: 28px">Nothing on this page now.</p></sc-if><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 10px"><sc-if value="{{ dayDid }}" hint-placeholder-val="{{ false }}"><span role="status">Saved.</span><button type="button" class="lnk" onClick="{{ dayUndo }}">Undo</button></sc-if><sc-if value="{{ dayCan }}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{ dayOpenFix }}">Edit this day</button></sc-if></div></sc-if><sc-if value="{{ goneFix }}" hint-placeholder-val="{{ false }}"><form onSubmit="{{ daySave }}" aria-label="Edit this day" style="display: flex; flex-direction: column"><sc-for list="{{ dayList }}" as="r" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 16px; padding: 7px 0"><input type="time" value="{{ r.t }}" onChange="{{ r.setT }}" aria-label="{{ r.tSay }}" style="flex: none; height: 44px; padding: 0 8px; border: 2px solid var(--ink); background: var(--field); font: inherit; color: var(--text)"><input type="text" value="{{ r.x }}" onChange="{{ r.setX }}" aria-label="{{ r.xSay }}" class="w" style="flex: 1; min-width: 0; height: 44px; padding: 0 0 2px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; font-size: 24px; letter-spacing: -.012em; color: var(--ink)"><button type="button" class="lnk" onClick="{{ r.del }}" aria-label="{{ r.dSay }}" style="flex: none">Delete</button></div></sc-for><sc-if value="{{ dayEmpty }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0 0 6px; text-wrap: pretty">Everything on this day will be deleted when you save.</p></sc-if><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; margin-top: 16px"><button type="submit" class="big">Save</button><button type="button" class="lnk" onClick="{{ dayBack }}">Never mind</button></div></form></sc-if><sc-if value="{{ writing }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ canWrite }}" hint-placeholder-val="{{ false }}"><form onSubmit="{{ save }}" style="display: flex; align-items: flex-end; gap: 14px; margin-top: {{ formM }}"><label for="line" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">What did you eat, or how do you feel?</label><textarea id="line" rows="{{ fieldRows }}" value="{{ draft }}" onChange="{{ type }}" placeholder="{{ ph }}" style="flex: 1; min-width: 0; box-sizing: border-box; max-height: 8.4em; padding: 0 0 .1em; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; resize: none; font-size: 27px; line-height: 1.38; letter-spacing: -.018em; color: var(--ink)"></textarea><button type="submit" class="big" style="height: 52px; padding: 0 20px; font-size: 18px">Write it down</button></form>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; min-height: 34px"><sc-if value="{{ left }}" hint-placeholder-val="{{ false }}"><span style="color: #565249; padding: 6px 0">{{ leftText }}</span></sc-if><sc-if value="{{ hasMsg }}" hint-placeholder-val="{{ false }}"><span role="alert" style="color: var(--ask); padding: 6px 0">{{ msg }}</span></sc-if><sc-if value="{{ canKeep }}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{ keepAnyway }}">It is food. Save it anyway</button></sc-if><sc-if value="{{ canSay }}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{ keepAnyway }}" style="font-weight: 600">Yes, save it</button><button type="button" class="lnk" onClick="{{ notAte }}">No</button></sc-if><sc-if value="{{ hasLink }}" hint-placeholder-val="{{ false }}"><a href="#notes" style="padding: 9px 0">{{ link }}</a></sc-if><sc-if value="{{ vague }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ addIn }}" style="min-height: 46px; margin-top: 10px; padding: 0 16px; border: 2px solid var(--ink); background: var(--paper); font-weight: 600">Add what was in it</button></sc-if><sc-if value="{{ near }}" hint-placeholder-val="{{ false }}"><span style="color: var(--ask); padding: 6px 0">{{ nearText }}</span></sc-if><sc-if value="{{ canUndo }}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{ undo }}">Undo</button><button type="button" class="lnk" onClick="{{ redo }}">Edit</button></sc-if><sc-if value="{{ tg }}" hint-placeholder-val="{{ false }}"><span style="padding: 6px 0; text-wrap: pretty">You can also log by texting our Telegram bot.</span><button type="button" class="lnk" onClick="{{ goSettings }}" style="font-weight: 600">Set it up</button><button type="button" class="lnk" onClick="{{ hideTg }}">Not now</button></sc-if></div></sc-if><sc-if value="{{ ask3 }}" hint-placeholder-val="{{ false }}"><section aria-label="Sign in to keep writing" style="margin-top: 16px"><h2 style="margin: 0; font-size: 27px; line-height: 33px; font-weight: 500; letter-spacing: -.014em; text-wrap: balance">{{ keepTitle }}</h2><p style="margin: 2px 0 12px; text-wrap: pretty">Sign in to keep writing. Without an account, this page is deleted on January 14.</p><button type="button" class="big" onClick="{{ goSign }}" style="padding: 0 28px">Sign in</button></section></sc-if><sc-if value="{{ wait3 }}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 0; color: #565249">That was your third entry.</p></sc-if><sc-if value="{{ gate }}" hint-placeholder-val="{{ false }}"><section aria-label="Before your first entry" style="display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ v1 }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px"><label for="land">I live in</label><select id="land" value="{{ land }}" onChange="{{ setLand }}" style="height: 44px; padding: 0 8px; border: 2px solid var(--ink); background: var(--field); font: inherit; color: var(--text)"><option value="">Choose a country</option><option value="ca">Canada</option><option value="us">United States</option><option value="other">Somewhere else</option></select></div></sc-if>
+<sc-if value="{{ here }}" hint-placeholder-val="{{ false }}"><label style="display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; cursor: pointer"><input type="checkbox" checked="{{ adult }}" onChange="{{ tickAdult }}" style="width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--btn)">I’m 18 or older</label><label style="display: flex; align-items: flex-start; gap: 12px; padding: 7px 0; cursor: pointer; text-wrap: pretty"><input type="checkbox" checked="{{ share }}" onChange="{{ tickShare }}" style="width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--btn)">Send what I write to your AI provider, which sorts it into foods and feelings</label></sc-if>
+<sc-if value="{{ nag }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; color: var(--ask); font-weight: var(--bw)">Tick both boxes first. Your words are still there.</p></sc-if>
+<sc-if value="{{ away }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; text-wrap: pretty">Bowl &amp; Page is only open in Canada and the United States for now. The example pages in the <a href="#notes" style="text-underline-offset: 4px">Food Almanac</a> are open to everyone.</p></sc-if>
+<sc-if value="{{ homeKeep }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: var(--mute); text-wrap: pretty">Until you sign in, we keep your entries for seven days, and only this browser can open them.</p></sc-if>
+</section></sc-if></sc-if><sc-if value="{{ footOn }}" hint-placeholder-val="{{ false }}"><div style="margin-top: auto; padding-top: 12px"><p style="margin: 0; font-size: 14.5px; line-height: 20px; color: #565249; display: flex; flex-wrap: wrap; gap: 0 16px"><span>General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.</span><sc-if value="{{ out }}" hint-placeholder-val="{{ false }}"><a href="#privacy" style="color: inherit; white-space: nowrap">Privacy policy</a><a href="#health" style="color: inherit; white-space: nowrap">Your health data</a></sc-if></p></div></sc-if></section></sc-if>
+<section class="{{ touchC }}" aria-label="{{ rightSay }}" style="flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: {{ rightT }} 38px 24px; display: flex; flex-direction: column; position: relative"><sc-if value="{{ isDay }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ false }}"><div class="stand" style="top: {{ badgeT }}"><span class="pool" style="animation: {{ landA }}"></span><sc-if value="{{ shine }}" hint-placeholder-val="{{ false }}"><svg class="rays" aria-hidden="true" viewBox="0 0 140 140" style="position: absolute; inset: -8.4%; width: 116.8%; height: 116.8%; overflow: visible" fill="none" stroke="var(--ask)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1"><path pathLength="1" d="M125.6 76.7L133.0 77.6"></path><path pathLength="1" d="M119.7 98.0L129.3 103.4"></path><path pathLength="1" d="M104.6 114.1L109.2 120.0"></path><path pathLength="1" d="M85.4 124.9L88.3 135.5"></path><path pathLength="1" d="M63.3 125.6L62.4 133.0"></path><path pathLength="1" d="M42.0 119.7L36.6 129.3"></path><path pathLength="1" d="M25.9 104.6L20.0 109.2"></path><path pathLength="1" d="M15.1 85.4L4.5 88.3"></path><path pathLength="1" d="M14.4 63.3L7.0 62.4"></path><path pathLength="1" d="M20.3 42.0L10.7 36.6"></path><path pathLength="1" d="M35.4 25.9L30.8 20.0"></path><path pathLength="1" d="M54.6 15.1L51.7 4.5"></path><path pathLength="1" d="M76.7 14.4L77.6 7.0"></path><path pathLength="1" d="M98.0 20.3L103.4 10.7"></path><path pathLength="1" d="M114.1 35.4L120.0 30.8"></path><path pathLength="1" d="M124.9 54.6L135.5 51.7"></path></svg></sc-if><img class="die" ref="{{ lineEl }}" src="{{ L }}" alt="{{ alt }}" style="opacity: {{ lineOn }}; animation: {{ landA }}"><img class="die" src="{{ K }}" alt="" style="opacity: {{ inkOn }}; transform: {{ press }}; transition: {{ how }}"><sc-if value="{{ inking }}" hint-placeholder-val="{{ false }}"><svg ref="{{ sheet }}" aria-hidden="true" viewBox="-1 -1 122 122" width="220" height="220" style="position: absolute; inset: 0; overflow: visible; pointer-events: none"><sc-for list="{{ art.wash }}" as="w" hint-placeholder-count="0"><path data-k="wash" d="{{ w.d }}" fill="{{ w.c }}" fill-opacity="{{ w.o }}" style="opacity: 0"></path></sc-for><sc-for list="{{ art.line }}" as="w" hint-placeholder-count="0"><path data-k="line" d="{{ w.d }}" fill="none" stroke="{{ w.c }}" stroke-width="{{ w.w }}" stroke-opacity="{{ w.o }}" stroke-linecap="round" style="visibility: hidden"></path></sc-for><sc-for list="{{ art.ink }}" as="w" hint-placeholder-count="0"><path data-k="ink" d="{{ w.d }}" fill="{{ w.c }}" fill-rule="evenodd" style="opacity: 0"></path></sc-for><g data-k="hand" style="visibility: hidden"><path d="M0 0l3.4-9.6 6.6 5z" fill="#f3d9b1" stroke="#1e2b3a" stroke-width="1.3" stroke-linejoin="round"></path><path data-k="body" d="M3.4-9.6l24-31.6 6.6 5L10-4.6z" stroke="#1e2b3a" stroke-width="1.3" stroke-linejoin="round"></path><path data-k="tip" d="M0 0l1.3-3.7 2.5 1.9z"></path></g></svg></sc-if><sc-if value="{{ skipped }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ unskip }}" aria-label="{{ unskipSay }}" style="position: absolute; inset: 0; padding: 0; border: 0; border-radius: 50%; background: none"></button></sc-if><sc-if value="{{ dated }}" hint-placeholder-val="{{ false }}"><span class="drop" aria-hidden="true" style="position: absolute; right: -8px; bottom: 2px; width: 79px; height: 79px; box-sizing: border-box; border: 2.5px solid #6e2b34; border-radius: 50%; background: #faf9f6; box-shadow: 0 0 0 2.5px #faf9f6; color: #6e2b34; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 600; transform: rotate(-14deg)"><span style="font-size: 13px; line-height: 1.05">JAN</span><span style="font-size: 27px; line-height: 1">{{ stamp }}</span></span></sc-if></div></sc-if><sc-if value="{{ hasPic }}" hint-placeholder-val="{{ false }}"><div class="stand" style="top: {{ badgeT }}"><span class="pool"></span><img class="popin" src="{{ K }}" alt="{{ alt }}" style="animation-delay: {{ foodAt }}"></div></sc-if><sc-if value="{{ hasRing }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: 50%; top: {{ ringT }}; width: {{ ringW }}; height: {{ ringW }}; transform: translateX(-50%); border: 2.5px dashed #8b867b; border-radius: 50%"></span></sc-if><sc-for list="{{ row }}" as="b" hint-placeholder-count="2"><span style="position: absolute; left: {{ b.x }}; top: {{ b.y }}; width: {{ b.w }}; height: {{ b.w }}; z-index: 6; transform-origin: 50% 100%; animation: y-rise .6s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay: {{ b.d }}"><span class="pool"></span><img class="stk" src="{{ b.u }}" alt="{{ b.a }}" style="position: absolute; inset: 0; width: 100%; height: 100%"><sc-if value="{{ b.n }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 0; right: 0; top: {{ b.ny }}; text-align: center; font-size: 18px; line-height: 23px; text-wrap: balance">{{ b.n }}</span></sc-if></span></sc-for><sc-if value="{{ helpEat }}" hint-placeholder-val="{{ false }}"><div class="told"><p class="lead" role="status">Thank you for writing that down. It sounds like a hard time, and you don’t have to handle it alone.</p><p>You can talk to people who understand this:</p><p class="line ct"><b>Canada:</b> NEDIC, <a class="tel" href="tel:+18666334220">1-866-633-4220</a>, or chat at <a class="tel" href="https://nedic.ca">nedic.ca</a></p><p class="line ct"><b>United States:</b> National Alliance for Eating Disorders, <a class="tel" href="tel:+18666621235">1-866-662-1235</a>, or <a class="tel" href="https://www.allianceforeatingdisorders.com">allianceforeatingdisorders.com</a></p><p>They aren’t open around the clock. If you can’t wait, call or text <a class="tel" href="tel:988">988</a> at any hour, in Canada or the US. If you’re in danger or feel very unwell, call <a class="tel" href="tel:911">911</a>.</p><sc-if value="{{ inn }}" hint-placeholder-val="{{ false }}"><p class="end">We’ve paused badges, questions and reminders. Your diary is still here. When you’re ready, or if we got this wrong, you can turn them back on in <a class="tel" href="#settings" onClick="{{ goSettings }}">Settings</a>.</p></sc-if><sc-if value="{{ out }}" hint-placeholder-val="{{ false }}"><p class="end">Your entry is saved. There’s nothing else you need to do here.</p></sc-if></div></sc-if><sc-if value="{{ helpDizzy }}" hint-placeholder-val="{{ false }}"><div class="told"><p class="lead" role="status">Feeling dizzy or shaky can have many causes, and this diary can’t tell which one it is.</p><p class="line"><b>If you take insulin or other medicine for diabetes,</b> it could be low blood sugar. Check it and treat it right away, the way your care team showed you.</p><p class="line"><b>Call <a class="tel" href="tel:911">911</a></b> if you faint, have chest pain, or have trouble breathing, speaking or moving.</p><p>If it keeps happening, talk to a doctor. In most of Canada, you can call <a class="tel" href="tel:811">811</a> to ask a nurse.</p></div></sc-if><sc-if value="{{ resting }}" hint-placeholder-val="{{ false }}"><div class="told"><sc-if value="{{ inn }}" hint-placeholder-val="{{ false }}"><p class="end" role="status">Badges, questions and reminders are paused. You can turn them back on in <a class="tel" href="#settings" onClick="{{ goSettings }}">Settings</a>.</p></sc-if><p><button type="button" class="tel" onClick="{{ seeHelp }}">See the phone numbers again</button></p></div></sc-if><sc-if value="{{ quiz }}" hint-placeholder-val="{{ false }}"><div style="animation: {{ askA }}"><h2 style="margin: 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -.016em; text-wrap: balance">{{ name }}</h2><sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}"><p style="margin: 2px 0 0; text-wrap: pretty">{{ sub }}</p></sc-if></div><sc-if value="{{ tap }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 14px; margin-top: 14px; animation: {{ askA }}"><svg aria-hidden="true" width="58" height="33" viewBox="0 0 74 42" style="flex: none; margin-top: 2px"><path d="M71 35C52 38 26 33 6 14M6 14l4 16M6 14l16 1" fill="none" stroke="var(--ask)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path></svg><p style="margin: 0; font-size: 20px; line-height: 28px; color: var(--ask); text-wrap: pretty">{{ askText }}</p></div><p aria-live="polite" style="margin: 8px 0 0; font-size: 18px; line-height: 27px; font-weight: 600; text-wrap: pretty">{{ hint }}</p><button type="button" class="lnk" onClick="{{ skipIt }}" style="align-self: flex-start; color: #565249; animation: {{ askA }}">Skip this one</button></sc-if><sc-if value="{{ choose }}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 0 0; font-size: 22px; line-height: 36px; letter-spacing: -.012em; animation: {{ askA }}">{{ lead }} <sc-if value="{{ hole }}" hint-placeholder-val="{{ false }}"><span style="white-space: nowrap"><span role="img" aria-label="blank" style="display: inline-block; width: 4em; border-bottom: 2px solid var(--ink)">&nbsp;</span>.</span><br></sc-if><sc-for list="{{ opts }}" as="o" hint-placeholder-count="2"><span style="white-space: nowrap"><button class="wd" type="button" onClick="{{ o.pick }}" style="display: inline; padding: 0 2px; margin: 0 -2px; border: 0; border-bottom: 3px dotted var(--ask); background-color: transparent; font: inherit; line-height: 1.1">{{ o.t }}</button>{{ o.stop }}</span><span>{{ o.gap }}</span></sc-for></p><p aria-live="polite" style="margin: 8px 0 0; font-size: 18px; line-height: 27px; font-weight: 600; text-wrap: pretty">{{ hint }}</p><button type="button" class="lnk" onClick="{{ skipIt }}" style="align-self: flex-start; color: #565249; animation: {{ askA }}">Skip this one</button></sc-if>
+<sc-if value="{{ skipped }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 8px 0 0; font-size: 18px; line-height: 27px; text-wrap: pretty">Still in pencil. Answer it whenever you like.</p><button type="button" class="lnk" onClick="{{ unskip }}" style="align-self: flex-start; font-weight: 600">Answer it now</button></sc-if><sc-if value="{{ learned }}" hint-placeholder-val="{{ false }}"><div style="animation: {{ soon }}"><p style="margin: 8px 0 0; font-size: 18px; line-height: 27px; text-wrap: pretty">{{ after }}</p><div style="display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px"><a href="#notes" style="padding: 9px 0; font-weight: 600">Read the page</a><a href="#sources" style="padding: 9px 0">Sources</a><button type="button" class="lnk" onClick="{{ again }}">Answer again</button></div></div></sc-if></sc-if><sc-if value="{{ isFood }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -.016em; text-wrap: balance; animation: {{ foodA }}">{{ name }}</h2><p style="margin: 8px 0 0; font-size: 18px; line-height: 27px; text-wrap: pretty; animation: {{ foodA }}">{{ fact }}</p><sc-if value="{{ cap }}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 0 0; color: #565249; text-wrap: pretty">You’ve found today’s knowledge badges. The <a href="#notes" style="color: inherit">Food Almanac</a> has no daily limit.</p></sc-if></sc-if>
+<sc-if value="{{ isSwap }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -.016em; text-wrap: balance">{{ name }}</h2><p style="margin: 8px 0 14px; font-size: 19px; line-height: 30px; text-wrap: pretty">Most dishes hold more than one group. <span style="border-bottom: 2px solid var(--ink)">{{ swA }}</span> had <span style="border-bottom: 2px solid var(--ink)">{{ swB }}</span> groups in one dish.</p><sc-if value="{{ notSwapped }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px"><button type="button" class="big" onClick="{{ doSwap }}">Retell it with today’s soup</button><button type="button" class="lnk" onClick="{{ keepIt }}">Keep it as it is</button></div></sc-if><sc-if value="{{ swapped }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 22px"><a href="#notes" style="padding: 9px 0; font-weight: 600">Read the page</a><button type="button" class="lnk" onClick="{{ unSwap }}">Change it back</button></div></sc-if></sc-if>
+<sc-if value="{{ kept }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -.016em; text-wrap: balance">{{ keptTitle }}</h2><p style="margin: 8px 0 0"><a href="#badges" onClick="{{ seeBadges }}" style="display: inline-block; padding: 9px 0; font-weight: 600">{{ seeSay }}</a></p></sc-if>
+<sc-if value="{{ isSaved }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -.016em; text-wrap: balance">Saved</h2><p style="margin: 8px 0 0; font-size: 18px; line-height: 27px">{{ savedSay }}</p></sc-if>
+<sc-if value="{{ gone }}" hint-placeholder-val="{{ false }}"><button type="button" class="big" onClick="{{ dayShut }}" style="align-self: flex-start; margin-top: 14px">Back to today</button></sc-if>
+<sc-if value="{{ todayEmpty }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -.016em; text-wrap: balance">Nothing here yet</h2><p style="margin: 8px 0 0; font-size: 19px; line-height: 29px; text-wrap: pretty">Write a meal or a feeling, and see what it touches. Or read a page in the <a href="#notes" onClick="{{ goBook }}">Food Almanac</a>.</p></sc-if>
+<sc-if value="{{ urgent }}" hint-placeholder-val="{{ false }}"><p role="alert" class="far" style="margin: 0; font-size: 54px; line-height: 60px; letter-spacing: -.02em; text-wrap: balance">Call <a href="tel:911">911</a> or your local emergency number now.</p></sc-if>
+<sc-if value="{{ hasEx }}" hint-placeholder-val="{{ false }}"><div style="margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 14px; animation: {{ askA }}"><img class="popin" src="{{ exImg }}" alt="" style="width: 66px; height: 66px; flex: none; transform: rotate(5deg)"><p style="margin: 0; font-size: 15.5px; line-height: 21px; text-wrap: pretty"><strong style="display: block; font-size: 17px; line-height: 22px; font-weight: 600">{{ exName }}</strong>{{ exText }}</p></div></sc-if></sc-if><sc-if value="{{ isSign }}" hint-placeholder-val="{{ false }}"><h1 style="position: absolute; left: 38px; right: 38px; top: 26px; z-index: 12; margin: 0; font-size: {{ signF }}; line-height: 1.09; font-weight: 500; letter-spacing: -.016em; text-wrap: balance">{{ signTitle }}</h1><sc-if value="{{ hasCard }}" hint-placeholder-val="{{ false }}"><div class="plate-card" style="left: 38px; top: {{ cardT }}; width: 330px; height: 158px; padding: 28px 30px; font-size: 19px; line-height: 26px; z-index: 6"><span class="pool" style="bottom: -7%; z-index: -1"></span>This diary belongs to<span style="position: absolute; left: 30px; right: 96px; bottom: 40px; border-bottom: 2px solid var(--ink)"></span><span style="position: absolute; right: 22px; bottom: 24px; width: 62px; height: 62px; background: url(/_blob/920c5bd11d9e411cc8d172a6b482b174) 20% 0/600% 600%"></span></div></sc-if><sc-for list="{{ row }}" as="b" hint-placeholder-count="2"><span style="position: absolute; left: {{ b.x }}; top: {{ b.y }}; width: {{ b.w }}; height: {{ b.w }}; z-index: 6; transform-origin: 50% 100%; animation: y-rise .6s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay: {{ b.d }}"><span class="pool"></span><img class="stk" src="{{ b.u }}" alt="{{ b.a }}" style="position: absolute; inset: 0; width: 100%; height: 100%"></span></sc-for><sc-if value="{{ hasSay }}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 14px; font-size: 18px; line-height: 27px; text-wrap: pretty">{{ signSay }}</p></sc-if><sc-if value="{{ down }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0 0 14px; padding-left: 14px; border-left: 4px solid var(--ask); color: var(--ask); text-wrap: pretty">{{ downText }}</p></sc-if><button type="button" class="big" onClick="{{ goGoogle }}" style="align-self: flex-start; height: 56px; padding: 0 28px; font-size: 20px">{{ gLabel }}</button><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin-top: 18px; font-size: 15px; line-height: 21.5px"><div><h2 style="margin: 0 0 3px; font-size: 16px; line-height: 22px; font-weight: 600">Who can see what you write</h2><p style="margin: 0; text-wrap: pretty">Our server, which stores it. Our AI provider, which sorts it. Telegram, only if you connect it. We don’t sell it, show ads next to it or train models on it.</p></div><div><h2 style="margin: 0 0 3px; font-size: 16px; line-height: 22px; font-weight: 600">What we ask Google for</h2><p style="margin: 0; text-wrap: pretty">Your email address and account ID, nothing else. {{ newHere }}</p></div></div><p style="margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 0 22px; font-size: 15px"><a href="#privacy" style="padding: 9px 0">Privacy policy</a><a href="#health" style="padding: 9px 0">Your health data</a><a href="#home" onClick="{{ signBack }}" style="padding: 9px 0">Not now, go back</a></p></sc-if></section>
+</div></section></main>
+<sc-if value="{{ hasStrip }}" hint-placeholder-val="{{ false }}"><nav class="lay" aria-label="Your diary, day by day"><sc-for list="{{ folds }}" as="p" hint-placeholder-count="2"><button type="button" class="{{ p.c }}" onClick="{{ p.go }}" aria-current="{{ p.on }}" aria-label="{{ p.say }}" disabled="{{ p.blank }}"><sc-for list="{{ p.st }}" as="b" hint-placeholder-count="2"><img class="stk" src="{{ b.u }}" alt="" style="left: {{ b.x }}; --r: {{ b.r }}; --d: {{ b.d }}"></sc-for><span class="face" style="background: {{ p.bg }}; color: {{ p.fg }}; clip-path: {{ p.flat }}"><b>{{ p.n }}</b><span><span class="{{ p.hl }}">{{ p.name }}</span></span></span></button></sc-for></nav></sc-if><sc-if value="{{ daysShut }}" hint-placeholder-val="{{ false }}"><p style="margin: 34px 40px 0; text-align: right"><button type="button" class="lnk" onClick="{{ openDays }}">Open the last few days</button></p></sc-if><div ref="{{ belt }}" class="belt" aria-hidden="true"></div>
+<sc-if value="{{ flying }}" hint-placeholder-val="{{ false }}"><img ref="{{ birdEl }}" src="{{ L }}" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 19; width: 220px; height: 220px; pointer-events: none; transform-origin: 0 0; visibility: hidden"></sc-if><canvas ref="{{ glass }}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20"></canvas></div></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"d":{"editor":null},"$preview":{"width":1280,"height":900}}'>
+const PHONE = false, FOLD = 330;
+const SHEET = '/_blob/920c5bd11d9e411cc8d172a6b482b174', SHADE = '/_blob/2fe0c9baf0a5b714d24f799898d06fb8', blob = (id) => '/_blob/' + id;
+// the 36 foods in the order they sit in the sheet: how to spot one in a sentence, width over height, the plain word for its label
+const ART = [[/\brice\b/, 1.153, 'rice'], [/noodle|pasta|ramen|spaghetti|\bpho\b|udon/, .854, 'noodles'], [/\bbread|toast|sandwich|bagel|\bbun\b/, 1.357, 'bread'], [/\boat/, 1.075, 'oats'], [/tortilla|burrito|taco/, 1.233, 'tortillas'], [/quinoa/, .985, 'quinoa'], [/bok choy|spinach|kale|lettuce|greens|salad|cabbage|broccoli/, 1.031, 'leafy greens'], [/carrot|radish|beet|turnip/, .826, 'carrots'], [/mushroom/, 1.192, 'mushrooms'], [/tomato/, 1.119, 'tomatoes'], [/\bpeppers?\b/, .837, 'peppers'], [/orange(?! juice| in )|lemon|lime\b|grapefruit|clementine/, .948, 'citrus'], [/berry|berries/, 1.075, 'berries'], [/banana/, .928, 'bananas'], [/melon/, 1.103, 'melon'], [/\begg(?!plant)/, .989, 'eggs'], [/\bbeef|steak|\bmeat\b|pork|\bham\b|bacon|lamb|sausage/, 1.189, 'meat'], [/chicken|turkey|duck|poultry/, 1.46, 'chicken'], [/\bfish\b|salmon|tuna|\bcod\b|shrimp/, 1.769, 'fish'], [/(?<!green )\bbeans?\b|lentil|chickpea|hummus/, 1.004, 'beans and lentils'], [/tofu/, 1.415, 'tofu'], [/yogurt|cheese/, 1.179, 'yogurt and cheese'], [/walnut|almond|peanut|cashew|\bnuts?\b/, .957, 'nuts'], [/\bwater\b/, .622, 'water'], [/\btea\b/, 1.227, 'tea'], [/coffee|latte|espresso/, .967, 'coffee'], [/\bmilk\b/, .848, 'milk'], [/juice/, .767, 'juice'], [/soy sauce/, .987, 'soy sauce'], [/olive oil/, .924, 'olive oil'], [/\bchill?i/, .948, 'chili'], [/garlic/, .95, 'garlic'], [/chocolate/, .807, 'chocolate'], [/cake|muffin/, .998, 'cake'], [/\bchips\b|crisps/, .95, 'chips'], [/ice cream/, .563, 'ice cream']];
+const eaten = (t) => { const x = t.toLowerCase(); return ART.map((a, i) => [x.search(a[0]), i]).filter((a) => a[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 4).map((a) => a[1]); };
+const cell = (n) => (n % 6) * 20 + '% ' + Math.floor(n / 6) * 20 + '%';
+const near = (v, a, b) => Math.min(b, Math.max(a, v));
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FILL = (k) => ({ bg: 'var(--r' + k + ')', fg: 'var(--f' + k + ')' });
+const SH = { S: 'polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%)', Z: 'polygon(0 14px, 100% 0, 100% 100%, 0 calc(100% - 14px))' };
+const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS = `precision highp float;
+uniform vec2 R;uniform float k,t,h,n,v,o;uniform vec2 m;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float leaf(vec2 p,float a,float l,float w,float s){float c=cos(a),n=sin(a);p=vec2(c*p.x+n*p.y,-n*p.x+c*p.y);p.x-=l;float f=w*(1.-p.x*p.x/(l*l))-abs(p.y);return smoothstep(-s,s,f);}
+void main(){
+vec2 p=gl_FragCoord.xy/k;p.y=R.y-p.y;
+vec2 q=(p-.5*R)/n;
+float s=clamp((h-6.)/13.,0.,1.),alt=sin(3.1416*s);
+float day=smoothstep(5.6,7.,h)*(1.-smoothstep(18.6,20.2,h));
+float lean=mix(1.05,-1.05,s),len=mix(1.35,.95,alt);
+vec2 c=vec2(mix(-.34,.3,s),mix(.06,-.04,alt));
+vec2 w=q-c;w.x+=lean*w.y*.62;w.y/=len*v;w.x/=mix(1.,1.12,alt);
+vec2 y=vec2(w.x,w.y*v+(v-1.)*.47);
+float soft=.010+.030*clamp(w.y+.5,0.,1.);
+vec2 e=vec2(.62,.47);
+float box=smoothstep(-soft,soft,e.x-abs(w.x))*smoothstep(-soft,soft,e.y-abs(w.y));
+vec2 g=abs(vec2(mod(w.x+e.x,e.x*2./3.),mod(w.y+e.y,e.y)));
+g=min(g,vec2(e.x*2./3.,e.y)-g);
+box*=smoothstep(.014-soft*.6,.014+soft,g.x)*smoothstep(.014-soft*.6,.014+soft,g.y);
+float lv=0.;
+for(int i=0;i<13;i++){
+float f=float(i),u=f/12.;
+float sw=sin(t*.9+f*.8)*.018+sin(t*.37+f)*.012;
+vec2 b=vec2(-.52+u*.62+.05*sin(f*2.1),-.44+u*u*.46+.03*cos(f*3.7));
+float an=mix(.2,1.5,fract(f*.618))+sw*4.+(mod(f,2.)<.5?-1.3:.35);
+lv=max(lv,leaf(y-b-vec2(sw,sw*.5),an,.085+.03*fract(f*.37),.034+.010*fract(f*.71),soft*.9+.008));
+}
+float sun=box*(1.-lv*.92);
+vec3 lit=mix(vec3(1.,.985,.925),vec3(1.,1.,.99),alt);lit=mix(lit,vec3(1.,.88,.72),smoothstep(.72,.96,s));
+vec3 dim=mix(vec3(.86,.885,.93),vec3(.90,.915,.935),alt);dim=mix(dim,vec3(.86,.80,.84),smoothstep(.70,.96,s));
+vec3 col=mix(dim,lit,sun);
+float d=length((q-m)*vec2(1.,1.12));
+float pool=pow(clamp(1.-d/(.92+.34*(v-1.)),0.,1.),1.15);pool=min(1.,pool*1.65);
+col=mix(mix(vec3(.80,.785,.86),vec3(1.,.94,.80),pool),col,day);
+float gr=noise(p*vec2(.55,.9))*.5+noise(p*vec2(1.7,1.3)+9.)*.5;
+col*=1.-(1.-gr)*mix(.05,.03,alt*day);
+col=min(col,1.);if(o<.5){gl_FragColor=vec4(col,1.);return;}
+// on a phone it is a see-through grey, not a blend, which costs less
+col=mix(vec3(dot(col,vec3(.3,.55,.15))),col,.62);float a=1.-min(col.r,min(col.g,col.b));
+gl_FragColor=vec4(col-(1.-a),a);
+}`;
+const glow = (cv, sway) => {
+const gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
+if (!gl) { cv.style.display = 'none'; return null; }
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
+if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.style.display = 'none'; return null; }
+gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const U = {}; if (sway) cv.style.mixBlendMode = 'multiply';
+['R', 'k', 't', 'h', 'm', 'n', 'v', 'o'].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+let W = 0, H = 0, unit = 1, seen = false, raf = 0, last = 0, drawn = 0, clock = 3, first = true;
+const h = { v: 8, to: 8 }, m = { x: 0, y: 0, tx: 0, ty: 0 };
+const paint = () => { if (!W) return; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, W, H); gl.uniform1f(U.k, 1); gl.uniform1f(U.t, clock); gl.uniform1f(U.h, h.v); gl.uniform2f(U.m, m.x, m.y); gl.uniform1f(U.n, unit); gl.uniform1f(U.v, H > W ? 1.7 : 1); gl.uniform1f(U.o, sway ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+const tick = (now) => {
+raf = 0; if (!seen) return;
+const dt = Math.min(.1, (now - last) / 1000), e = 1 - Math.exp(-dt * 5.5); last = now;
+h.v += (h.to - h.v) * e; m.x += (m.tx - m.x) * e * 1.4; m.y += (m.ty - m.y) * e * 1.4;
+const go = Math.abs(h.to - h.v) > .02 || Math.abs(m.tx - m.x) + Math.abs(m.ty - m.y) > .004, day = h.to > 5.6 && h.to < 20.2;
+if (!go) h.v = h.to;
+// leaves move slowly, so they need fewer pictures a second. At night, and on a phone, the light stops once it has settled
+if (sway && day) clock += dt;
+if (go || now - drawn > 33) { drawn = now; paint(); }
+if (go || (sway && day)) raf = requestAnimationFrame(tick);
+};
+const wake = () => { if (calm()) { h.v = h.to; m.x = m.tx; m.y = m.ty; paint(); } else if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+return {
+size(w, t) { if (w === W && t === H) return; W = w; H = t; unit = H > W ? W : Math.min(H, W * .75); cv.width = W; cv.height = H; paint(); },
+see(on) { seen = on; if (on) wake(); }, set(v) { h.to = v; if (first) { first = false; h.v = v; paint(); } wake(); },
+lamp(x, y) { m.tx = (x - W / 2) / unit; m.ty = (y - H / 2) / unit; if (h.to < 5.6 || h.to > 18.6) wake(); },
+end() { cancelAnimationFrame(raf); seen = false; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, get busy() { return !!raf; }
+};
+};
+const PILE = (el, pad, tap) => {
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), room = el.parentElement, toys = [];
+let W = 0, H = 0, raf = 0, still = 0, held = null, hit = null, hx = 0, hy = 0, px = 0, py = 0, pt = 0;
+const size = () => { W = el.clientWidth; H = el.clientHeight; };
+size();
+for (const n of el.children) { const r = n.offsetWidth / 2; toys.push({ n, r, x: n.offsetLeft + r, y: 0, vx: 0, vy: 0, a: 0, va: 0 }); }
+const step = (dt) => {
+for (const t of toys) {
+if (t === held) { const k = 14; t.vx = (px - t.gx - t.x) * k; t.vy = (py - t.gy - t.y) * k; } else t.vy += 2500 * dt;
+const sp = Math.hypot(t.vx, t.vy), top = t === held ? 4000 : 1250; if (sp > top) { t.vx *= top / sp; t.vy *= top / sp; }
+t.x += t.vx * dt; t.y += t.vy * dt;
+t.va += (-Math.sin(t.a) * 46 - t.va * 2.6) * dt; t.a += t.va * dt;
+}
+for (let k = 0; k < 5; k++) {
+for (let i = 0; i < toys.length; i++) for (let j = i + 1; j < toys.length; j++) {
+const p = toys[i], q = toys[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, gap = (p.r + q.r) * .93 - d;
+if (gap <= 0) continue;
+const nx = dx / d, ny = dy / d, mp = p === held ? 0 : q.r * q.r, mq = q === held ? 0 : p.r * p.r, m = mp + mq || 1, v = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+p.x -= nx * gap * mp / m * .8; p.y -= ny * gap * mp / m * .8; q.x += nx * gap * mq / m * .8; q.y += ny * gap * mq / m * .8;
+if (v < 0) { const e = v < -120 ? 1.32 : 1; p.vx += nx * v * e * mp / m; p.vy += ny * v * e * mp / m; q.vx -= nx * v * e * mq / m; q.vy -= ny * v * e * mq / m; }
+}
+for (const t of toys) {
+const l = t.r * .95 + pad * .4, f = H - pad - t.r * .95;
+if (t.x < l) { t.x = l; if (t.vx < 0) t.vx *= -.4; }
+if (t.x > W - l) { t.x = W - l; if (t.vx > 0) t.vx *= -.4; }
+if (t.y > f) { t.y = f; if (t.vy > 0) t.vy = t.vy > 130 ? t.vy * -.34 : 0; t.vx *= .994; t.va += (t.vx / t.r - t.va) * .03; }
+}
+}
+for (const t of toys) { t.vx *= .996; }
+};
+const draw = () => { for (const t of toys) { t.n.style.left = '0'; t.n.style.bottom = 'auto'; t.n.style.top = '0'; t.n.style.transform = 'translate(' + (t.x - t.r).toFixed(1) + 'px,' + (t.y - t.r).toFixed(1) + 'px) rotate(' + t.a.toFixed(3) + 'rad)'; } };
+const settle = () => { let y = H - pad - 60; const per = Math.max(3, Math.floor(W / (toys[0].r * 2.05)));
+toys.forEach((t, i) => { if (tap) t.x = (i % per + .5 + (Math.floor(i / per) % 2) * .3) * W / per; t.y = tap ? H - pad - toys[0].r * (1 + 1.8 * Math.floor(i / per)) : y - (i > 3 ? 190 : 0) * (toys[0].r / 98); t.vx = t.vy = t.va = 0; t.a = 0; }); for (let i = 0; i < 1100; i++) step(1 / 120); toys.forEach((t) => { t.vx = t.vy = t.va = 0; }); draw(); };
+const tick = () => {
+raf = 0; if (!el.isConnected) return;
+for (let i = 0; i < 2; i++) step(1 / 120);
+draw();
+const v = Math.max(...toys.map((t) => Math.abs(t.vx) + Math.abs(t.vy) + Math.abs(t.va) * 24 + Math.abs(Math.sin(t.a)) * 60));
+still = v < 26 && !held ? still + 1 : 0;
+if (still < 24) raf = requestAnimationFrame(tick);
+};
+const wake = () => { if (calm.matches) return; still = 0; if (!raf) raf = requestAnimationFrame(tick); };
+const hop = (p) => { toys.forEach((t, i) => { t.vy = -(p + (i * 137 % 7) * p / 9); t.vx = ((i * 53 % 9) - 4) * p / 9; t.va = ((i * 31 % 5) - 2) * 1.6; }); wake(); };
+const at = (e) => { const b = el.getBoundingClientRect(), z = b.width / W || 1; return [(e.clientX - b.left) / z, (e.clientY - b.top) / z]; };
+const ink = (t) => { const k = t.n.querySelector('.k'); if (k) k.classList.add('on'); };
+const move = (e) => {
+const [x, y] = at(e), dt = Math.max(e.timeStamp - pt, 8) / 1000, vx = (x - px) / dt, vy = (y - py) / dt;
+px = x; py = y; pt = e.timeStamp;
+if (held) { wake(); return; }
+for (const t of toys) if (Math.hypot(t.x - x, t.y - y) < t.r * .92) { ink(t); if (!calm.matches && e.pointerType === 'mouse') { const c = (v) => Math.max(-520, Math.min(520, v)); t.vx += (c(vx) - t.vx) * .2; t.vy += (c(vy) - t.vy) * .2; t.va += c(vx) / 520 * 1.2; wake(); } }
+};
+const down = (e) => {
+const [x, y] = at(e); px = x; py = y; pt = e.timeStamp;
+const t = toys.slice().reverse().find((q) => Math.hypot(q.x - x, q.y - y) < q.r);
+if (!t) { if (!calm.matches) hop(520); return; }
+ink(t); hit = t; hx = x; hy = y; if (calm.matches) { if (tap) tap(t.n.dataset.id); return; }
+e.preventDefault(); held = t; t.gx = x - t.x; t.gy = y - t.y; el.appendChild(t.n); wake();
+};
+const up = () => { if (held && tap && Math.hypot(px - hx, py - hy) < 7) { tap(held.n.dataset.id); held.vy = -620; held.va = 3; }
+if (held) { held.vx = Math.max(-1700, Math.min(1700, held.vx)); held.vy = Math.max(-1700, Math.min(1700, held.vy)); held = null; wake(); } };
+room.addEventListener('pointerdown', down); room.addEventListener('pointermove', (e) => { if (!held) move(e); }); const drag = (e) => { if (held) move(e); }; addEventListener('pointermove', drag); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+const watch = new ResizeObserver(() => { if (el.clientWidth && (el.clientWidth !== W || el.clientHeight !== H)) { size(); settle(); } });
+watch.observe(el); settle();
+const hello = setTimeout(() => { if (!calm.matches) hop(330); }, 500);
+return { el, stop() { clearTimeout(hello); cancelAnimationFrame(raf); watch.disconnect(); removeEventListener('pointermove', drag); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); } };
+};
+const TURN = {
+// a picture of what is open now: the page, or the cover and its page
+hold(self) {
+const box = self.foldEl; if (!box || calm()) return null; const P = [...box.children].filter((n) => n.matches('section')); if (!P.length) return null;
+const z = box.getBoundingClientRect().width / box.offsetWidth || 1, h0 = self.hostEl.getBoundingClientRect(), a = P[0].getBoundingClientRect(), b = P[P.length - 1].getBoundingClientRect(), node = document.createElement('div');
+P.forEach((n) => { const r = n.getBoundingClientRect(), c = n.cloneNode(true); Object.assign(c.style, { position: 'absolute', left: (r.left - a.left) / z + 'px', top: 0, width: r.width / z + 'px', height: r.height / z + 'px', margin: 0, visibility: 'visible' }); node.append(c); });
+return { ch: self.at, node, x: (a.left - h0.left) / z, y: (a.top - h0.top) / z, w: (b.right - a.left) / z, h: a.height / z };
+},
+// a day that only goes by
+pass(c, w, h, self) {
+const p = self.folds[c], n = document.createElement('div'), put = (css, t) => { const e = document.createElement(t || 'div'); e.style.cssText = css; n.append(e); return e; };
+n.style.cssText = 'background:' + p.bg + ';color:' + p.fg;
+put('position:absolute;left:0;right:0;top:' + FOLD + 'px;bottom:0;background:linear-gradient(rgba(38,36,33,.2),rgba(38,36,33,0) 92px),rgba(255,255,255,.13)');
+put('position:absolute;left:' + (PHONE ? 18 : 38) + 'px;top:' + (PHONE ? 14 : 26) + 'px;font-size:' + (PHONE ? 28 : 46) + 'px;line-height:1.1;font-weight:500;letter-spacing:-.016em').textContent = p.name;
+p.st.forEach((b, v) => { const z = PHONE ? 62 : 130, e = put('position:absolute;top:' + (FOLD + 10 - z) + 'px;width:' + z + 'px;height:' + z + 'px;left:' + ((v + .5) * w / p.st.length - z / 2) + 'px', 'img'); e.className = 'stk'; e.src = b.u; });
+return n;
+},
+run(self) {
+const A = self.turnFrom, belt = self.beltEl; self.turnFrom = null; if (!A || !belt || A.ch === self.at) return; const B = TURN.hold(self); if (!B) return; TURN.end(self);
+const lo = Math.min(A.ch, B.ch), n = Math.abs(A.ch - B.ch) + 1, w = B.w, hw = w / 2, room = document.createElement('div'), P = [];
+Object.assign(belt.style, { left: B.x + 'px', top: B.y + 'px', width: w + 'px', height: B.h + 'px', perspective: '2300px', perspectiveOrigin: '50% 42%' });
+room.style.cssText = 'position:absolute;inset:0;transform-style:preserve-3d';
+for (let k = 0; k < n; k++) {
+const c = lo + k, src = c === A.ch ? A.node : c === B.ch ? B.node : TURN.pass(c, w, B.h, self); if (c === A.ch) src.classList.add('old');
+P.push([0, 1].map((s) => { const e = document.createElement('div'), i = s ? src.cloneNode(true) : src, d = document.createElement('div'); e.style.cssText = 'position:absolute;left:0;top:0;width:' + (hw + .6) + 'px;height:100%;overflow:hidden;transform-origin:0 0;backface-visibility:visible;will-change:transform'; i.style.position = 'absolute'; i.style.left = -s * hw + 'px'; i.style.top = 0; i.style.width = w + 'px'; i.style.height = B.h + 'px'; d.style.cssText = 'position:absolute;inset:0;background:#262421;opacity:0'; e.append(i, d); room.append(e); return { e, d }; }));
+}
+belt.append(room); self.foldEl.dataset.turning = '1';
+const from = A.ch - lo, to = B.ch - lo, ms = 640 + 130 * (n - 2); let t0;
+const frame = (now) => {
+if (t0 === undefined) t0 = now; const t = Math.min(1, (now - t0) / ms), q = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, pos = mix(from, to, q), X = [0], Z = [0], T = [];
+for (let k = 0; k < n; k++) { const o = 1 - Math.min(1, Math.abs(k - pos)), a = mix(72, k === from || k === to ? 0 : 36, o * o * (3 - 2 * o)) * Math.PI / 180; T.push(a); for (const s of [-1, 1]) { X.push(X[X.length - 1] + hw * Math.cos(a)); Z.push(Z[Z.length - 1] + s * hw * Math.sin(a)); } }
+const f = Math.min(Math.floor(pos), n - 1), g = Math.min(f + 1, n - 1), at = mix(X[2 * f + 1], X[2 * g + 1], pos - f), dx = (A.x - B.x) * (1 - q);
+P.forEach((p, k) => p.forEach(({ e, d }, s) => { const i = 2 * k + s, far = Math.abs(k - pos) > 2.2; e.style.display = far ? 'none' : ''; if (far) return; e.style.transform = 'translate3d(' + (X[i] - at + hw + dx) + 'px,0,' + Z[i] + 'px) rotateY(' + (s ? -T[k] : T[k]) + 'rad)'; d.style.opacity = Math.min(.42, Math.sin(T[k]) * (s ? .16 : .4)); }));
+if (t < 1) self.turnRaf = requestAnimationFrame(frame); else TURN.end(self);
+};
+self.turnRaf = requestAnimationFrame(frame);
+},
+end(self) { cancelAnimationFrame(self.turnRaf); if (self.beltEl) self.beltEl.replaceChildren(); if (self.foldEl) delete self.foldEl.dataset.turning; }
+};
+const mix = (a, b, t) => a + (b - a) * t;
+const BOBA = 36, CUP = '/_blob/dc880fa260b98ecc8380a22a98359cbd', CUPSH = '/_blob/17c0fb3b5d57ef4e91751398b578ef0d';
+ART[BOBA] = [/bubble tea/, .607, 'bubble tea'];
+const POP = 37, CAN = '/_blob/e8cfbb26d83c9eeb6548cff32ec53a15', CANSH = '/_blob/5714bf415d109cc57b78f3b74a856356';
+ART[POP] = [/(?<!ice )\bpop\b(?![ -]tart)|(?<!baking |club )\bsoda\b(?! water| bread| cracker)|\b(?:cola|coke)\b/, .554, 'pop'];
+// foods to throw about on the closed cover, each a cut-out picture of its own
+const LOOSE = ['c183ceba55499f26b03b607e3fedb23c', '9aa1e77b49ebebb890548d723a2f9cf0', '3c2d2152a438cf0679daaf7179894c8a', '980db9edbc25eb2e3d57b73608f23f88', 'de3f1ccd37b029b1d19754e2cd67d5b0', '37d36dfcc5901956371e3f39855392e7', 'b488ca4924d898c287d1fc988fc775dc', 'ba85e45c643d44acd0520e01060576e1', '80522ab92fbfdd6097eb4e18b6cbc72a', '48ad1758dadf14f8355a79c60379eb11'];
+const LEAFNO = { 4: 1, 5: 2, 6: 3, 7: 4, 8: 5, 9: 6, 11: 7 }, LONG = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+const clock = (t) => { const a = t.split(':'); return +a[0] + a[1] / 60; };
+// a line somebody read somewhere is not a meal, so nothing stands up for it
+const heard = (r) => /^(read|heard) that/i.test(r.x);
+const pick = (n) => { const b = n === BOBA || n === POP; return { sheet: 'url(' + (n === POP ? CAN : b ? CUP : SHEET) + ')', shade: 'url(' + (n === POP ? CANSH : b ? CUPSH : SHADE) + ')', bs: b ? 'contain' : '600% 600%', p: b ? 'center' : cell(n) }; };
+// stood along the fold in the order they were eaten, the meal being read a little bigger
+const stand = (all, on, x0, room, W, fold) => {
+const big = PHONE ? 88 : 178, small = PHONE ? 66 : 128, gap = PHONE ? 13 : 38, near = PHONE ? -3 : -6, LOW = .56;
+const lay = (meals) => { const bits = [];
+meals.forEach((m, v) => m.f.forEach((n, i) => { const r = ART[n][1], up = m.id === on, H = (up ? big : small) * (n === 1 || n === 4 ? 1.08 : 1) * Math.min(1, Math.pow(1.02 / r, .62)) * (r < .75 ? .9 : 1); bits.push({ m, n, i, r, H, up, w: H * r, g: bits.length ? (i ? near : gap) : 0 }); }));
+return bits; }, wide = (bits) => bits.reduce((a, b) => a + b.w + b.g, 0);
+// a full shelf stays big enough to read: the earliest meals step down first, never the one being read
+let meals = all, bits = lay(meals);
+while (meals.length > 1 && room / wide(bits) < LOW) { const i = meals.findIndex((m) => m.id !== on && m.id !== '~'); if (i < 0) break; meals = meals.filter((m, v) => v !== i); bits = lay(meals); }
+const want = wide(bits), k = Math.min(1, room / (want || 1)); let x = x0 + Math.max(0, (room - want * k) * (meals.length > 1 ? .5 : PHONE ? .5 : .42));
+const items = bits.map((b, v) => {
+x += b.g * k; const w = b.w * k, H = b.H * k, S = Math.max(w, H), mid = x + w / 2, ox = w / S * 50, oy = H / S * 100, fw = (b.up ? 20 : 12) + (b.i % 2 ? 7 : 0); x += w;
+return Object.assign({ c: 'up' + (b.m.grey ? ' grey' : '') + (b.m.ghost ? ' ghost' : ''), l: b.m.grey ? '' : ART[b.n][2], off: true, tab: -1, from: 'n', go: b.m.go || (() => {}), x: (mid / W * 100).toFixed(2) + '%', y: fold + (PHONE ? fw * .55 : fw) + 'px', w: (S / W * 100).toFixed(2) + '%', at: ox.toFixed(1) + '% ' + oy.toFixed(1) + '%', at2: ((ox + 10) / 1.2).toFixed(1) + '% ' + ((oy + 10) / 1.2).toFixed(1) + '%', tf: 'translate(' + (-ox).toFixed(1) + '%, ' + (-oy).toFixed(1) + '%)', o: 1, z: (b.up ? 5 : 3) + (b.i % 2), near: (fw * .28).toFixed(1), d: b.m.when ? b.m.when(b.n) + 'ms' : 60 + v * 45 + 'ms', food: true, badge: false }, pick(b.n));
+});
+return { items };
+};
+// a board on its own shows one afternoon. Inside the site everything comes from Book, which also takes back what is written
+const ALONE = (() => {
+const no = () => {}, blob = (id) => '/_blob/' + id, seg = (w, mark) => ({ w, tail: '', plain: !mark, mark: !!mark, btn: false, pl: 'say', pc: 'inherit' });
+const old = [['6', 'Wed', 'Steak and eggs. Bubble tea.', '33c25b0be7ae2dd86e0f38968e351fe6', 'd434fa5b3fb19101f58f863043c33c64'], ['5', 'Tue', 'Avocado toast. Greens and tofu, sesame oil.', '8de89120d5eb98d49779f70e80365311', '53a85806f2401979546ed9f03d3ad1f2'], ['4', 'Mon', 'Rice with egg and spinach.', '107bacc718cec46e1200d90b78620f95', '42781ee17895403eeb642023241ac849']];
+return { s: { rows: [{ id: 'soup', t: '12:10', x: 'Beef noodle soup with an egg and bok choy' }], mine: {}, draft: '', said: null, paused: '' }, on: 'soup', foods: (t) => eaten(t), nameOf: () => '', pic: () => '', today: true, inn: true, out: false, isSign: false,
+tabs: [['Today', 'today'], ['Almanac', 'notes'], ['Week', 'week'], ['Settings', 'settings']].map(([t, k]) => ({ t, h: '#' + k, on: k === 'today', off: k !== 'today', go: (e) => e.preventDefault() })), goHome: (e) => e.preventDefault(), signIn: false, showNav: true,
+wd: 'Thursday', dateText: 'January 7, 2027', page: 'Page 4', num: '7', hasRows: true, rows: [{ t: '12:10', seg: [seg('Beef '), seg('noodle', 1), seg(' soup with an egg and bok choy.')], pics: [{ u: blob('67fe1a53bb30ea56a9e5a1b1ec0863c5'), a: 'Noodles', o: '1' }], colour: 'inherit', still: true, open: no, say: 'Change the time, 12:10', fx: '' }],
+canWrite: true, ph: 'What else?', draft: '', type: no, save: (e) => e.preventDefault(), quiz: true, asking: false, learned: true, dated: true, stamp: '7', shine: true, L: blob('257382667e1809417fdd186a9d334517'), K: blob('618c4d15466a5f394a7476acaefc027c'), alt: 'An ear of wheat beside a slice of bread', lineOn: '0', inkOn: '1', press: 'none', how: 'none', inv: 'inv', art: { wash: [], line: [], ink: [] }, name: 'Grain foods', soon: 'none', again: no,
+after: 'Rice, noodles, bread and oats don’t look alike, but they all start as grain. Flour is ground grain, so dumpling wrappers and tortillas belong here too.', strips: old.map(([d, wd, x, a, b]) => ({ d, wd, x, st: [{ u: blob(a) }, { u: blob(b) }] })), dayPlates: old.map(() => ({ go: no })), dayShut: no, badges: [] };
+})();
+class Component extends DCLogic {
+state = { on: '', wide: 1200 };
+host = (n) => { this.hostEl = n; };
+spread = (n) => { this.spreadEl = n; };
+foldRef = (n) => { this.foldEl = n; };
+beltRef = (n) => { this.beltEl = n; };
+glass = (n) => { this.glassEl = n; };
+pit = (n) => { this.pitEl = n; };
+at = 0; folds = [];
+move = (e) => { const n = this.spreadEl; if (!n || e.pointerType === 'touch') return; const b = n.getBoundingClientRect(); n.style.setProperty('--mx', ((e.clientX - b.left) / b.width * -2 + 1).toFixed(3)); if (this.lamp) { const h = this.hostEl.getBoundingClientRect(), z = h.width / this.hostEl.offsetWidth || 1; this.lamp.lamp((e.clientX - h.left) / z, (e.clientY - h.top) / z); } };
+componentDidMount() { this.after(); }
+componentDidUpdate() { this.after(); }
+after() {
+const h = this.hostEl;
+if (h !== this.lit) {
+this.dark(); this.lit = h;
+if (h) {
+this.lamp = h.closest('.mv') || !this.glassEl ? null : glow(this.glassEl, true); const fit = () => { if (this.lamp && h.offsetWidth) this.lamp.size(h.offsetWidth, h.offsetHeight); const w = this.spreadEl && this.spreadEl.offsetWidth; if (w && Math.abs(w - this.state.wide) > 1) this.setState({ wide: w }); }; fit();
+this.ro = new ResizeObserver(fit); this.ro.observe(h); this.io = new IntersectionObserver((e) => { if (this.lamp) this.lamp.see(e[e.length - 1].isIntersecting); }); this.io.observe(h);
+}
+}
+if (!h) return;
+const w = this.spreadEl && this.spreadEl.offsetWidth; if (w && Math.abs(w - this.state.wide) > 1) this.setState({ wide: w });
+if (this.lamp) this.lamp.set(this.hour || 12.5);
+const el = this.pitEl; if (!this.pile || this.pile.el !== el) { if (this.pile) { this.pile.stop(); this.pile = null; } if (el && el.children.length) this.pile = PILE(el, PHONE ? 14 : 20, null); }
+// another page starts at its top
+if (PHONE && this.foldEl && this.page !== this.shown) { if (this.shown) this.foldEl.scrollTop = 0; this.shown = this.page; }
+TURN.run(this);
+}
+dark() { if (this.ro) this.ro.disconnect(); if (this.io) this.io.disconnect(); if (this.lamp) this.lamp.end(); this.lamp = null; TURN.end(this); }
+componentWillUnmount() { this.dark(); if (this.pile) this.pile.stop(); }
+renderVals() {
+const d = this.props.d || ALONE; if (d.off) return { any: false };
+const s = d.s, me = this.state, sign = !!d.isSign, isDay = !sign, W = me.wide, leaf = sign && s.goal, letter = isDay && !!(d.helpEat || d.helpDizzy || d.urgent || s.paused), gone = d.today && d.dayOpen, rowsIn = d.hasRows && !leaf;
+const cov = sign && !rowsIn && !leaf, flat = letter && !gone, fold = flat ? 0 : FOLD, left = cov ? 0 : sign ? .5 : .6, lw = Math.round(W * left), quizOn = d.quiz && !gone && isDay;
+// what was eaten, meal by meal
+const calmly = flat || !!s.paused, say = s.said;
+// a long day: past eight entries the last six stay open, and the earlier ones fold up behind a line. Whatever was just written is never folded away
+const order = s.rows.slice().sort((a, b) => clock(a.t) - clock(b.t)), newest = order.findIndex((r) => r === s.rows[s.rows.length - 1]), longDay = rowsIn && !gone && order.length > 8, cut = longDay && !me.all && newest >= order.length - 6 ? order.length - 6 : 0, seen = order.slice(cut);
+// each food stands up as its own word is written
+const as = (x) => (n) => { const i = x.toLowerCase().search(ART[n][0]); return say.t0 + (i < 0 ? 0 : x.slice(0, i).trim().split(/\s+/).filter(Boolean).length) * say.step + 60; };
+let meals = [];
+if (!calmly && gone) d.dayRows.forEach(({ x }, i) => { const f = heard({ x }) ? [] : d.foods(x).slice(0, 4); if (f.length) meals.push({ id: 'g' + i, f }); });
+else if (!calmly && rowsIn) seen.forEach((r) => { const f = heard(r) ? [] : d.foods(r.x).slice(0, 4); if (f.length) meals.push({ id: r.id, f, t: r.t, when: say && say.id === r.id ? as(r.x) : null }); });
+const ids = meals.map((m) => m.id), last = s.rows.length ? s.rows[s.rows.length - 1].id : '', about = quizOn && d.asking && s.said === null ? d.on : '', on = gone ? '' : ids.indexOf(me.on) >= 0 ? me.on : ids.indexOf(about) >= 0 ? about : ids.indexOf(last) >= 0 ? last : ids[ids.length - 1];
+if (isDay && !calmly && !gone && d.canWrite && !d.hasMsg && s.draft) { const f = d.foods(s.draft).slice(0, 4); if (f.length) meals.push({ id: '~', f, grey: true }); }
+// an empty page shows, faintly, what its example would look like
+else if (isDay && !calmly && !gone && d.canWrite && !s.rows.length && !s.draft) { const f = d.foods(d.ph); if (f.length) meals.push({ id: '~', f, grey: true, ghost: true }); }
+const S = stand(meals, on, PHONE ? 14 : 34, (PHONE ? W : lw) - (PHONE ? 28 : 74), W, fold), hover = me.on && ids.indexOf(me.on) >= 0 ? meals.find((m) => m.id === me.on) : null;
+const hourOf = hover || meals.find((m) => m.id === on); this.hour = gone ? 12.5 : hourOf && hourOf.t ? clock(hourOf.t) : s.rows.length ? clock(s.rows[s.rows.length - 1].t) : 9.5;
+const night = this.hour > 19, long = gone ? d.dayText.length : seen.reduce((a, r) => a + r.x.length + (r.fx || '').length + 6, 0);
+// the paper: a left leaf and a right leaf, each with a wall that stands up and a floor to write on
+const lit = d.inv && !gone && isDay, half = (l, w, far, tone, fl) => { const e = PHONE ? 7 : 14, base = { l, w, tone, turn: far ? '90deg' : '270deg', flood: fl ? 'flood on' : 'flood' }; return flat ? Object.assign(base, { wallH: 0, floorT: 0, wall: 'none', floor: SH[far ? 'Z' : 'S'] }) : Object.assign(base, { wallH: fold + 8 + 'px', floorT: fold - 8 + 'px', wall: far ? 'polygon(0 14px, 100% 0, 100% ' + (fold + 7) + 'px, 0 ' + (fold - 7) + 'px)' : 'polygon(0 0, 100% 14px, 100% ' + (fold - 7) + 'px, 0 ' + (fold + 7) + 'px)', floor: far ? 'polygon(0 1px, 100% 15px, 100% 100%, 0 calc(100% - 14px))' : 'polygon(0 15px, 100% 1px, 100% calc(100% - 14px), 0 100%)' }); };
+const pct = left * 100;
+const out = { any: true, rootC: 'dy wine f-lit tb' + (say && isDay && !d.inn && s.rows.length === 1 ? ' just' : ''), host: this.host, move: this.move, spread: this.spread, foldEl: this.foldRef, belt: this.beltRef, glass: this.glass, pit: this.pit, sunAt: gone || rowsIn ? this.hour : '', fall: 'skewX(' + (night ? 8 : near((13 - this.hour) * 7, -48, 38)).toFixed(0) + 'deg) scaleY(-' + (night ? .2 : .2 + Math.abs(this.hour - 13) * .025).toFixed(2) + ')', tall: '706px',
+cov, isDay, isSign: sign, hasLeft: !cov, leftW: pct + '%', halves: cov ? [half('0', '100%', true, '#e8e6e0')] : [half('0', pct + .1 + '%', false, '#f0eee9'), half(pct + '%', 100 - pct + '%', true, '#e8e6e0', lit)], items: S.items };
+// what you wrote
+Object.assign(out, { dayPage: rowsIn || isDay, wdT: gone ? d.dayName : d.wd, dateT: gone ? d.dayDate + ', 2027' : d.dateText, pageT: gone ? 'Page ' + (LEAFNO[d.dayDate.split(' ')[1]] || 1) : d.page, hasRows: rowsIn && !gone, gone, goneRead: gone && d.dayRead, goneFix: gone && d.dayFix, writing: isDay && !gone, footOn: isDay && !gone, headless: sign, padT: d.signIn || sign ? '0' : '12px',
+size: PHONE ? (long > 150 ? '19px' : long > 90 ? '21px' : '24px') : long > 190 ? '26px' : long > 130 ? '30px' : long > 70 ? '34px' : '42px', fieldRows: Math.max(1, Math.ceil((d.draft || d.ph).length / (PHONE ? 23 : 36))), formM: rowsIn ? (PHONE ? '14px' : '16px') : '0', pageSay: cov ? 'Sign in' : 'An open diary',
+foldable: longDay, foldOpen: cut ? 'false' : 'true', foldSay: cut ? 'Show ' + cut + ' earlier' : 'Fold up the earlier ones', foldDay: () => this.setState({ all: !me.all, on: '' }),
+rows: d.rows.slice(cut).map((r, i) => { const q = s.rows.find((x) => x.t === r.t) || {}; return Object.assign({}, r, { enter: () => { if (!PHONE && ids.indexOf(q.id) >= 0) this.setState({ on: q.id }); }, leave: () => { if (this.state.on) this.setState({ on: '' }); } }); }) });
+if (sign) out.hasUndo = false;
+// what it touched
+const none = isDay && !gone && !calmly && d.todayEmpty, kept = d.kept && !gone && isDay, pics = gone ? d.dayPics : (kept || sign && rowsIn) ? d.badges : [], rw = PHONE ? W : W - lw, badge = quizOn, food = isDay && !gone && !quizOn && (d.isFood || d.isSwap) && !!d.K, size = PHONE ? 130 : 220;
+const n = pics.length, lap = gone ? 1.04 : .86, bw = n ? Math.min(PHONE ? 92 : gone ? 172 : 156, (rw - (PHONE ? 28 : 64)) / (1 + (n - 1) * lap)) : 0, span = n ? bw * (1 + (n - 1) * lap) : 0, room2 = PHONE ? (badge || food ? 150 : none ? 116 : sign ? (cov ? 186 : leaf ? 92 : 196) : n ? 112 : 0) : fold;
+const rowT = room2 + (PHONE ? 8 : 14);
+Object.assign(out, { hasBadge: badge, hasPic: food, badgeT: room2 + (PHONE ? 8 : 14) - size + 'px', hasRing: none, ringW: PHONE ? '92px' : '176px', ringT: room2 + 6 - (PHONE ? 92 : 176) + 'px', row: pics.map((b, i) => ({ u: b.u, a: gone ? '' : b.a || d.nameOf(b.u), x: (rw - span) / 2 + i * bw * lap + 'px', y: rowT - bw + (i % 2 ? (PHONE ? 5 : 9) : 0) + 'px', w: bw + 'px', d: 80 + i * 70 + 'ms', n: gone ? d.nameOf(b.u) : '', ny: bw + (i % 2 ? 0 : PHONE ? 5 : 9) + (PHONE ? 6 : 14) + 'px' })), wallH2: room2 ? room2 + 4 + 'px' : '0', floorT2: room2 ? room2 - 4 + 'px' : '0', wallH: fold ? fold + 4 + 'px' : '0', floorT: fold ? fold - 4 + 'px' : '0', flood: lit ? 'flood on' : 'flood', touchC: 'touch' + (lit ? ' inv' : ''), rightSay: sign ? 'Sign in' : gone ? 'What it touched' : 'What this entry touched' });
+const textT = PHONE ? (flat ? 86 : (leaf ? fold + 20 : fold + 26)) : flat ? 132 : fold + 44;
+Object.assign(out, { textT: textT + 'px', rightT: PHONE ? (room2 ? room2 + (none ? 18 : gone ? 64 : 22) : 22) + 'px' : flat ? '44px' : fold + (none ? 22 : gone && n ? 84 : 34) + 'px', todayEmpty: none, isFood: d.isFood && !gone, isSwap: d.isSwap && !gone, quiz: quizOn, kept, isSaved: d.isSaved && !gone, hasEx: d.hasEx && !gone, tap: d.tap && !gone, choose: d.choose && !gone, urgent: d.urgent && !gone, helpEat: d.helpEat && !gone, helpDizzy: d.helpDizzy && !gone, resting: d.resting && !gone, kqOn: d.kqOn && !gone, cardIn: d.cardIn && !gone, cardUp: d.cardUp && !gone,
+goBook: (d.tabs.find((q) => q.h === '#notes') || {}).go });
+// sign in
+Object.assign(out, { cutPage: !!leaf, envX: (PHONE ? W / 2 - 62 : lw / 2 - 110) + 'px', envT: fold + (PHONE ? 12 : 16) - (PHONE ? 124 : 220) + 'px', envW: PHONE ? '124px' : '220px', hasCard: cov, cardT: (PHONE ? room2 : fold) + (PHONE ? 6 : 12) - (PHONE ? 116 : 158) + 'px', signF: rowsIn ? '38px' : '46px', newHere: s.shut ? 'Sign-ups open later, so for now this only opens a diary you already have.' : 'If you’re new, this makes your account.' });
+const mine = Object.keys(s.mine || {}).filter((k) => s.mine[k] === 'c').map((k) => d.pic(k)), pile = mine.length ? mine : LOOSE.slice(0, PHONE ? 7 : 10).map((x) => '/_blob/' + x), pw = mine.length ? near(Math.sqrt((PHONE ? 60000 : 190000) / mine.length), PHONE ? 58 : 84, PHONE ? 92 : 150) : PHONE ? 74 : 122;
+out.toys = cov ? pile.map((u, v) => ({ img: u, x: (v * 61) % (PHONE ? 270 : 380) + (PHONE ? 14 : 20) + 'px', w: Math.round(pw * (.9 + (v * 37 % 5) * .05)) + 'px' })) : [];
+// every day in the diary, laid on its side under the page
+const gonePast = d.today ? d.strips.map((x, i) => ({ x, i })).reverse() : [], here = gone ? gonePast.findIndex((q) => q.x.d === d.dayDate.split(' ')[1]) : gonePast.length, tone = [1, 2, 3, 0];
+const flip = (go) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.turnFrom = TURN.hold(this); if (this.state.on) this.setState({ on: '' }); go(); };
+const today = gonePast.length ? [{ x: { d: d.num, wd: d.wd.slice(0, 3), x: '', st: s.paused ? [] : [].concat(...d.rows.map((r) => r.pics)).slice(-3).map((p) => ({ u: p.u })) }, i: -1 }] : [];
+this.folds = gonePast.concat(today).map((q, v) => { const now = q.i < 0, at = v === here, f = at ? FILL(6) : FILL(tone[v]); return Object.assign({ c: 'slat' + (at ? ' here' : now ? '' : ' past'), n: q.x.d, name: now ? 'Today' : LONG[q.x.wd], say: (now ? 'Today, ' : '') + LONG[q.x.wd] + ', January ' + q.x.d + '. ' + (q.x.x || ''), on: at ? 'page' : 'false', blank: false, hl: '', flat: v % 2 ? 'polygon(0 9px, 100% 0, 100% 100%, 0 calc(100% - 9px))' : 'polygon(0 0, 100% 9px, 100% calc(100% - 9px), 0 100%)', clip: v % 2 ? 'polygon(0 9px, 100% 0, 100% 100%, 0 calc(100% - 9px))' : 'polygon(0 0, 100% 9px, 100% calc(100% - 9px), 0 100%)', go: at ? () => {} : flip(now ? d.dayShut : d.dayPlates[q.i].go), st: (s.paused ? [] : q.x.st).slice(0, 3).map((b, k) => ({ u: b.u, d: 60 + k * 70 + 'ms', x: PHONE ? 14 + k * 50 + 'px' : 14 + k * 62 + 'px', r: [-7, 6, -4][k] + 'deg' })) }, f); });
+this.at = here; this.page = (sign ? 'sign' + leaf : d.today ? 'today' : 'home') + here; Object.assign(out, { folds: this.folds, hasStrip: this.folds.length > 1, daysShut: d.daysShut && !gone && isDay, dayShut: flip(d.dayShut) });
+return Object.assign({}, d, out);
+}
+}
+
+</script>
+</body>
+</html>

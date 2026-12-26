@@ -6,7 +6,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 
 | File | What it holds | Comes with |
 | --- | --- | --- |
-| [`badges/`](badges/README.md) | The drawings and names of the badges | Here now: 83 of 100 |
+| [`badges/`](badges/README.md) | The drawings and names of the badges | Here now: all 100 |
 | `pages/` | Privacy policy, and how we handle health data | `001-foundation` |
 | `foods.json` | Every food we recognise, its group, nutrients and other names | `002-log-a-meal` |
 | `replies.json` | Every fixed reply, with the emergency and safety messages | `002-log-a-meal` |

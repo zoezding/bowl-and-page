@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat: the bot tells Zoe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.ch{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-size:16px;line-height:22px;color:#16181c}
+.ch *{box-sizing:border-box}
+.ch a{color:inherit}
+.ch button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.ch :focus-visible{outline:3px solid #2563c9;outline-offset:2px}
+.ch .in,.ch .me{max-width:286px;padding:8px 13px 9px;border-radius:18px;text-wrap:pretty}
+.ch .in{background:#fff;align-self:flex-start;border-bottom-left-radius:5px}
+.ch .me{background:#2563c9;color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.ch .day{align-self:center;font-size:13px;line-height:18px;color:#5d636d;padding:8px 0 4px}
+.ch input::placeholder{color:#656b75;opacity:1}
+</style>
+</helmet>
+<div class="ch" style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #eceef1">
+<header style="flex: none; display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 8px 0 4px; background: #fff; box-shadow: 0 1px 0 #dcdfe4"><button type="button" aria-label="Back" style="width: 44px; height: 44px; display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span aria-hidden="true" style="width: 38px; height: 38px; border-radius: 50%; background: #46423e; color: #fff; display: grid; place-items: center; font-weight: 600">B</span><div style="flex: 1; min-width: 0"><h1 style="margin: 0; font-size: 17px; line-height: 21px; font-weight: 600">Bowl &amp; Page</h1><p style="margin: 0; font-size: 13px; line-height: 17px; color: #5d636d">bot</p></div><button type="button" aria-label="More" style="width: 44px; height: 44px; display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/></svg></button></header>
+<main style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 14px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px"><p class="day" style="margin: 0">Tuesday 19:04</p><p class="in" style="margin: 0">Kai sat down.</p><p class="day" style="margin: 0">Today 12:52</p><p class="in" style="margin: 0">Ming sat down.</p></main>
+<div style="flex: none; display: flex; align-items: center; gap: 4px; padding: 8px 6px 18px; background: #fff; box-shadow: 0 -1px 0 #dcdfe4"><button type="button" aria-label="Attach" style="width: 44px; height: 44px; display: grid; place-items: center; color: #5d636d"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><input aria-label="Message" placeholder="Message" style="flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #eceef1; font: inherit; color: inherit"><button type="button" aria-label="Send" style="width: 44px; height: 44px; display: grid; place-items: center; color: #2563c9"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-7-7-1z"/></svg></button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

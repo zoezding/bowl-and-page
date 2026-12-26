@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bowl &amp; Page, one long paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..600&amp;display=swap">
+<style>
+body{margin:0}
+.mv-stage{position:absolute;overflow:hidden;pointer-events:none;visibility:hidden}
+.mv-stage>.mv-f{position:absolute;left:50%;top:50%;transform-origin:0 0;overflow:hidden}
+.mv-f>.mv-s{position:absolute;inset:0;pointer-events:none;background:#241c22;opacity:0}
+.mv-ph main.fold{touch-action:pan-y}
+.mv-ph .edge:has(>.leaf){height:474px!important}
+.mv-name{position:absolute;left:32px;top:52px;font-size:34px;line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
+.cd{position:absolute;pointer-events:none}
+.cd>*{position:absolute;left:50%;top:50%;transform-origin:0 0}
+.cd .fl,.cd .in{background-color:var(--calm);background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:13px 13px;overflow:hidden}
+.cd .mat{position:absolute;left:7%;right:7%;top:0;height:86%;border-radius:0 0 50% 50%/0 0 34% 34%;background:repeating-linear-gradient(118deg,var(--tn-h1,#e3cb86) 0 2px,var(--tn-h2,#f6ebc8) 2px 6px)}
+.cd .sh{position:absolute;inset:0;background:#241c22}
+.cd .fa{position:absolute;inset:0}.cd .in{background-color:var(--paper)}.cd .ou{background:var(--cover)}
+.cd .su{background:var(--tn-h1,#e3cb86);border-radius:50% 50% 0 0/100% 100% 0 0}
+.cd .la{background:var(--tn-h1,#e3cb86)}
+.cd .it{background-repeat:no-repeat}
+.leaf:has(.cd) [data-k=pic]{z-index:1}
+.mv-far{position:absolute;inset:0;overflow:hidden;background:var(--desk);z-index:30}
+.mv-pg{position:absolute;left:50%;top:46%;transform-origin:0 0;overflow:hidden;background:var(--paper)}
+.mv-pg>button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.mv-pg>button:focus-visible{outline:3px solid var(--ask);outline-offset:-6px}
+.mv-sd{position:absolute;left:50%;top:46%;transform-origin:0 0;background:radial-gradient(closest-side,rgba(36,28,34,.34),rgba(36,28,34,0));pointer-events:none}
+.mv-lb{position:absolute;left:50%;top:46%;color:var(--ink);font:600 17px/24px Literata,Georgia,serif;white-space:nowrap}
+.mv-far img,.mv-far .toy{animation:none!important}
+@media (max-width:1000px){.mv-go{display:none!important}}
+.mv-out .food .in,.mv-out .flag,.mv-stage .tuckin,.mv-far .tuckin{animation:none!important}.mv-stage .tuckin.new{visibility:hidden}.mv-out .tuckin.new{visibility:inherit}
+.mv-stage{font-family:var(--sans);font-size:var(--fs);line-height:25px;color:var(--text)}.mv-ph .mv-stage{font-size:var(--fsp);line-height:23px}
+.mv:has(.bk.tbl) .mv-go,.mv:has(.bk.tbl)>canvas,.mv:has(.bk.tb) .mv-go{display:none!important}
+.mv:has(.bk.tb)>canvas{z-index:40!important}
+</style>
+</helmet>
+<div ref="{{ host }}" class="{{ cls }}" style="{{ box }}">
+<div ref="{{ book }}"><sc-if value="{{ web }}" hint-placeholder-val="{{ true }}"><dc-import name="Book-Web" moment="{{ moment }}" hint-size="100%,900px"></dc-import></sc-if><sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><dc-import name="Book-Phone" moment="{{ moment }}" hint-size="390px,844px"></dc-import></sc-if></div>
+<div ref="{{ chrome }}"><div ref="{{ stage }}" class="mv-stage" aria-hidden="true"></div>
+<sc-if value="{{ far }}" hint-placeholder-val="{{ false }}"><section ref="{{ farEl }}" class="mv-far" aria-label="The whole paper"><sc-for list="{{ pages }}" as="p" hint-placeholder-count="5"><div class="mv-sd" data-n="{{ p.n }}"></div></sc-for><sc-for list="{{ pages }}" as="p" hint-placeholder-count="5"><div class="mv-pg" data-n="{{ p.n }}"><div aria-hidden="true" inert="{{ yes }}" style="position: absolute; left: 0; top: -76px; width: 1280px; height: 900px; transform-origin: 0 76px; transform: scale({{ k }}); pointer-events: none"><dc-import name="Book-Web" moment="{{ p.m }}" hint-size="1280px,900px"></dc-import></div><button type="button" onClick="{{ p.go }}" aria-label="{{ p.say }}"></button><div class="mv-s" style="position: absolute; inset: 0; background: #241c22; pointer-events: none; opacity: 0"></div></div></sc-for><sc-for list="{{ pages }}" as="p" hint-placeholder-count="5"><div class="mv-lb" data-n="{{ p.n }}">{{ p.t }}</div></sc-for></section></sc-if>
+<sc-if value="{{ canStep }}" hint-placeholder-val="{{ true }}"><button class="mv-go" type="button" onClick="{{ flip }}" aria-pressed="{{ farOn }}" style="position: absolute; z-index: 31; left: calc(min(40px, 5%) + 172px); top: 16px; height: 44px; padding: 0; border: 0; background: none; font: 500 17px/25px Literata, Georgia, serif; color: var(--head); text-decoration: underline; text-underline-offset: 6px; cursor: pointer">{{ goText }}</button></sc-if></div>
+<sc-if value="{{ warmWeb }}" hint-placeholder-val="{{ false }}"><div hidden=""><dc-import name="Week-Web" inside="{{ true }}" moment="few" hint-size="1px,1px"></dc-import></div></sc-if><sc-if value="{{ warmPhone }}" hint-placeholder-val="{{ false }}"><div hidden=""><dc-import name="Week-Phone" inside="{{ true }}" moment="few" hint-size="1px,1px"></dc-import></div></sc-if>
+<canvas ref="{{ glass }}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5"></canvas>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"moment":{"editor":"enum","options":["first","right","new","fresh","settings","week","cover","chapter"],"default":"right"},"hour":{"editor":"range","min":0,"max":24,"step":0.5,"default":0},"phone":{"editor":null,"default":false},"back":{"editor":null,"default":false},"$preview":{"width":1280,"height":900}}'>
+// Three moves around a page that already works: the paper folds from tab to tab, a day stands up when it opens,
+// and the light follows the time of the meal. Nothing inside the page is changed, so writing a meal stays as it is.
+const FOODS = [[/\brice\b/, 1.153, 'rice'], [/noodle|pasta|ramen|spaghetti|\bpho\b|udon/, 0.854, 'noodles'], [/\bbread|toast|sandwich|bagel|\bbun\b/, 1.357, 'bread'], [/\boat/, 1.075, 'oats'], [/tortilla|burrito|taco/, 1.233, 'tortillas'], [/quinoa/, 0.985, 'quinoa'], [/bok choy|spinach|kale|lettuce|greens|salad|cabbage|broccoli/, 1.031, 'leafy-greens'], [/carrot|radish|beet|turnip/, 0.826, 'roots'], [/mushroom/, 1.192, 'mushrooms'], [/tomato/, 1.119, 'tomatoes'], [/pepper(?!mint)/, 0.837, 'peppers'], [/orange(?! juice)|lemon|lime\b|grapefruit|clementine/, 0.948, 'citrus'], [/berry|berries/, 1.075, 'berries'], [/banana/, 0.928, 'bananas'], [/melon/, 1.103, 'melon'], [/\begg(?!plant)/, 0.989, 'eggs'], [/\bbeef|steak|pork|\bham\b|bacon|lamb|sausage/, 1.189, 'meat'], [/chicken|turkey|duck/, 1.46, 'poultry'], [/fish|salmon|tuna|\bcod\b|shrimp/, 1.769, 'fish'], [/\bbeans?\b|lentil|chickpea|hummus/, 1.004, 'beans-and-lentils'], [/tofu/, 1.415, 'tofu'], [/yogurt|cheese/, 1.179, 'yogurt-and-cheese'], [/walnut|almond|peanut|cashew|\bnuts?\b/, 0.957, 'nuts'], [/\bwater\b/, 0.622, 'glass-of-water'], [/\btea\b/, 1.227, 'tea'], [/coffee|latte|espresso/, 0.967, 'coffee'], [/\bmilk\b/, 0.848, 'milk'], [/juice/, 0.767, 'juice'], [/soy sauce/, 0.987, 'soy-sauce'], [/olive oil/, 0.924, 'olive-oil'], [/chill?i/, 0.948, 'chilli'], [/garlic/, 0.95, 'garlic'], [/chocolate/, 0.807, 'chocolate'], [/cake|muffin/, 0.998, 'cake'], [/\bchips\b|crisps/, 0.95, 'chips'], [/ice cream/, 0.563, 'ice-cream'], [/\bboba\b/, 0.607, 'bubble-tea'], [/(?<!ice )\bpop\b(?![ -]tart)|(?<!baking |club )\bsoda\b(?! water| bread| cracker)|\b(?:cola|coke)\b/, .554, 'pop']];
+const SHEET = '/_blob/920c5bd11d9e411cc8d172a6b482b174', SHADE = '/_blob/2fe0c9baf0a5b714d24f799898d06fb8', BOBA = '/_blob/dc880fa260b98ecc8380a22a98359cbd', BOBASH = '/_blob/17c0fb3b5d57ef4e91751398b578ef0d', CAN = '/_blob/e8cfbb26d83c9eeb6548cff32ec53a15', CANSH = '/_blob/5714bf415d109cc57b78f3b74a856356';
+const SPOTS = [[], [[0, .3, .74]], [[-.19, .26, .68], [.23, .46, .56]], [[-.02, .22, .74], [-.31, .44, .5], [.31, .5, .48]], [[-.03, .2, .72], [-.33, .38, .5], [.32, .4, .5], [.07, .66, .34]]];
+const near = (v, a, b) => Math.min(b, Math.max(a, v));
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const eaten = (text) => { const x = text.toLowerCase().replace(/bubble tea/g, 'boba'); return FOODS.map((f, i) => [x.search(f[0]), i]).filter((a) => a[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 4).map((a) => a[1]); };
+const node = (c, up) => { const n = document.createElement('div'); n.className = c; if (up) up.appendChild(n); return n; };
+
+/* 1. the paper. Every fold has its own angle, and leans so that the paper always comes back to the front */
+const lay = (list, D, eye) => {
+let x = 0, z = 0, flat = 0, cam = 0; const out = [];
+list.forEach((f, i) => {
+const want = i % 2 ? 0 : -D, s = near((z - want) / f.w, -.9, .9), a = Math.asin(s), c = Math.cos(a);
+if (eye >= flat && (eye < flat + f.w || i === list.length - 1)) cam = x + (eye - flat) * c; else if (!i && eye < flat) cam = x + (eye - flat);
+out.push({ x, z, a }); x += f.w * c; z -= f.w * s; flat += f.w;
+});
+return { out, cam, wide: x };
+};
+const put = (list, D, eye, P) => { const L = lay(list, D, eye); list.forEach((f, i) => { const o = L.out[i], q = Math.abs(Math.sin(o.a)); f.n.style.transform = 'perspective(' + P + 'px) translate3d(' + (o.x - L.cam).toFixed(2) + 'px,' + f.y + 'px,' + o.z.toFixed(2) + 'px) rotateY(' + o.a.toFixed(4) + 'rad)'; f.s.style.opacity = (q * (o.a > 0 ? .1 : .3)).toFixed(3); }); return L; };
+
+/* 2. the day that stands up. One number: how far it is open, 0 shut and 90 standing */
+const card = (leaf, foods, size) => {
+const box = node('cd'); box.setAttribute('aria-hidden', 'true'); Object.assign(box.style, { left: '0', width: size.w + 'px', height: size.h + 'px', bottom: size.b + 'px' });
+const floor = node('fl', box); node('mat', floor); const dim = node('sh', floor), wall = node('wa', box), inn = node('fa in', wall), out = node('fa ou', wall), sun = node('su', box), lace = node('la', box);
+const B = size.w * .9, L = Math.min(B * .64, size.h * .62), wh = (n, w, h) => { n.style.width = w + 'px'; n.style.height = h + 'px'; };
+wh(floor, B, L); wh(wall, B, L); wh(sun, B * .6, L * .74); wh(lace, B * .9, L * .09);
+const u = B * .9 / 16; lace.style.webkitMask = lace.style.mask = 'radial-gradient(circle at 50% ' + u * .5 + 'px,#000 ' + u * .49 + 'px,transparent ' + u * .53 + 'px) 0 0/' + u + 'px 100% repeat-x,linear-gradient(#000,#000) 0 100%/100% calc(100% - ' + u * .5 + 'px) no-repeat';
+const layers = SPOTS[foods.length].map(([x, d, s], i) => {
+const id = foods[i], r = FOODS[id][1], h = s * L * (r > 1.25 ? .84 : 1), w = h * r, c = node('it', box), n = node('it', box);
+const pic = (el, url, k) => { const cell = Math.max(w, h) * k; if (id > 35) { Object.assign(el.style, { backgroundImage: 'url(' + (id > 36 ? (k > 1 ? CANSH : CAN) : k > 1 ? BOBASH : BOBA) + ')', backgroundSize: cell + 'px', backgroundPosition: '0 0' }); wh(el, w * k, h * k); return; } el.style.backgroundImage = 'url(' + url + ')'; el.style.backgroundSize = cell * 6 + 'px'; el.style.backgroundPosition = -(id % 6) * cell + 'px ' + -Math.floor(id / 6) * cell + 'px'; wh(el, w * k, h * k); };
+pic(n, SHEET, 1); pic(c, SHADE, 1.2);
+return { n, c, x, d, w, h };
+}).sort((p, q) => p.d - q.d);
+let shown = '', a = 0, yaw = 0;
+const draw = () => {
+const P = 1100, pitch = 28, up = Math.sin(near(a, 0, 100) * Math.PI / 180), shut = 1 - near(a / 90, 0, 1), z0 = -L * .42, lean = a - 90;
+const cam = 'perspective(' + P + 'px) translate3d(0,' + (L * .34 - L * .16 * shut) + 'px,0) rotateX(' + -pitch + 'deg) rotateY(' + yaw + 'deg)';
+const stand = (n, w, h, x, d) => { n.style.transform = cam + ' translate3d(' + (x - w / 2) + 'px,0,' + (z0 + d) + 'px) rotateX(' + lean + 'deg) translateY(' + -h + 'px)'; };
+floor.style.transform = cam + ' translate3d(' + -B / 2 + 'px,0,' + z0 + 'px) rotateX(90deg)';
+stand(wall, B, L, 0, 0); stand(sun, B * .6, L * .74, 0, .07 * L); stand(lace, B * .9, L * .09, 0, .9 * L);
+layers.forEach((l, i) => {
+stand(l.n, l.w, l.h, l.x * B, l.d * L);
+l.c.style.transform = cam + ' translate3d(' + (l.x * B - l.w * .6) + 'px,-.3px,' + (z0 + l.d * L) + 'px) rotateX(-90deg) skewX(' + -24 * up + 'deg) scaleY(' + (.12 + .5 * up) + ') translateY(' + -l.h * 1.1 + 'px)';
+l.c.style.opacity = up; l.c.style.zIndex = 2; l.n.style.zIndex = 10 + i; l.n.style.visibility = l.c.style.visibility = a < 2 ? 'hidden' : '';
+});
+const back = a < pitch + 8; inn.style.visibility = back ? 'hidden' : ''; out.style.visibility = back ? '' : 'hidden'; wall.style.zIndex = back ? 40 : 4; sun.style.zIndex = 5; lace.style.zIndex = 30; floor.style.zIndex = 1; dim.style.opacity = .3 * shut;
+box.style.visibility = a < 1 ? 'hidden' : '';
+};
+return { box, set(v, y) { const key = Math.round(v * 8) + ':' + Math.round(y * 8); if (key === shown) return; shown = key; a = v; yaw = y; draw(); }, get a() { return a; } };
+};
+
+/* 3. the light. A thin shade over the page that never takes a tap. Its darkest still leaves small grey words at 4.5 to 1 */
+const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS = `precision highp float;
+uniform vec2 R;uniform float k,t,h,n,v,o;uniform vec2 m;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float leaf(vec2 p,float a,float l,float w,float s){float c=cos(a),n=sin(a);p=vec2(c*p.x+n*p.y,-n*p.x+c*p.y);p.x-=l;float f=w*(1.-p.x*p.x/(l*l))-abs(p.y);return smoothstep(-s,s,f);}
+void main(){
+vec2 p=gl_FragCoord.xy/k;p.y=R.y-p.y;
+vec2 q=(p-.5*R)/n;
+float s=clamp((h-6.)/13.,0.,1.),alt=sin(3.1416*s);
+float day=smoothstep(5.6,7.,h)*(1.-smoothstep(18.6,20.2,h));
+float lean=mix(1.05,-1.05,s),len=mix(1.35,.95,alt);
+vec2 c=vec2(mix(-.34,.3,s),mix(.06,-.04,alt));
+vec2 w=q-c;w.x+=lean*w.y*.62;w.y/=len*v;w.x/=mix(1.,1.12,alt);
+vec2 y=vec2(w.x,w.y*v+(v-1.)*.47);
+float soft=.010+.030*clamp(w.y+.5,0.,1.);
+vec2 e=vec2(.62,.47);
+float box=smoothstep(-soft,soft,e.x-abs(w.x))*smoothstep(-soft,soft,e.y-abs(w.y));
+vec2 g=abs(vec2(mod(w.x+e.x,e.x*2./3.),mod(w.y+e.y,e.y)));
+g=min(g,vec2(e.x*2./3.,e.y)-g);
+box*=smoothstep(.014-soft*.6,.014+soft,g.x)*smoothstep(.014-soft*.6,.014+soft,g.y);
+float lv=0.;
+for(int i=0;i<13;i++){
+float f=float(i),u=f/12.;
+float sw=sin(t*.9+f*.8)*.018+sin(t*.37+f)*.012;
+vec2 b=vec2(-.52+u*.62+.05*sin(f*2.1),-.44+u*u*.46+.03*cos(f*3.7));
+float an=mix(.2,1.5,fract(f*.618))+sw*4.+(mod(f,2.)<.5?-1.3:.35);
+lv=max(lv,leaf(y-b-vec2(sw,sw*.5),an,.085+.03*fract(f*.37),.034+.010*fract(f*.71),soft*.9+.008));
+}
+float sun=box*(1.-lv*.92);
+vec3 lit=mix(vec3(1.,.985,.925),vec3(1.,1.,.99),alt);lit=mix(lit,vec3(1.,.88,.72),smoothstep(.72,.96,s));
+vec3 dim=mix(vec3(.86,.885,.93),vec3(.90,.915,.935),alt);dim=mix(dim,vec3(.86,.80,.84),smoothstep(.70,.96,s));
+vec3 col=mix(dim,lit,sun);
+float d=length((q-m)*vec2(1.,1.12));
+float pool=pow(clamp(1.-d/(.92+.34*(v-1.)),0.,1.),1.15);pool=min(1.,pool*1.65);
+col=mix(mix(vec3(.80,.785,.86),vec3(1.,.94,.80),pool),col,day);
+float gr=noise(p*vec2(.55,.9))*.5+noise(p*vec2(1.7,1.3)+9.)*.5;
+col*=1.-(1.-gr)*mix(.05,.03,alt*day);
+col=min(col,1.);if(o<.5){gl_FragColor=vec4(col,1.);return;}
+// on a phone it is a see-through grey, not a blend, which costs less
+col=mix(vec3(dot(col,vec3(.3,.55,.15))),col,.62);float a=1.-min(col.r,min(col.g,col.b));
+gl_FragColor=vec4(col-(1.-a),a);
+}`;
+const glow = (cv, sway) => {
+const gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
+if (!gl) { cv.style.display = 'none'; return null; }
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
+if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.style.display = 'none'; return null; }
+gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const U = {}; if (sway) cv.style.mixBlendMode = 'multiply';
+['R', 'k', 't', 'h', 'm', 'n', 'v', 'o'].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+let W = 0, H = 0, unit = 1, seen = false, raf = 0, last = 0, drawn = 0, clock = 3, first = true;
+const h = { v: 8, to: 8 }, m = { x: 0, y: 0, tx: 0, ty: 0 };
+const paint = () => { if (!W) return; gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, W, H); gl.uniform1f(U.k, 1); gl.uniform1f(U.t, clock); gl.uniform1f(U.h, h.v); gl.uniform2f(U.m, m.x, m.y); gl.uniform1f(U.n, unit); gl.uniform1f(U.v, H > W ? 1.7 : 1); gl.uniform1f(U.o, sway ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+const tick = (now) => {
+raf = 0; if (!seen) return;
+const dt = Math.min(.1, (now - last) / 1000), e = 1 - Math.exp(-dt * 5.5); last = now;
+h.v += (h.to - h.v) * e; m.x += (m.tx - m.x) * e * 1.4; m.y += (m.ty - m.y) * e * 1.4;
+const go = Math.abs(h.to - h.v) > .02 || Math.abs(m.tx - m.x) + Math.abs(m.ty - m.y) > .004, day = h.to > 5.6 && h.to < 20.2;
+if (!go) h.v = h.to;
+// leaves move slowly, so they need fewer pictures a second. At night, and on a phone, the light stops once it has settled
+if (sway && day) clock += dt;
+if (go || now - drawn > 33) { drawn = now; paint(); }
+if (go || (sway && day)) raf = requestAnimationFrame(tick);
+};
+const wake = () => { if (calm()) { h.v = h.to; m.x = m.tx; m.y = m.ty; paint(); } else if (!raf && seen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+return {
+size(w, t) { if (w === W && t === H) return; W = w; H = t; unit = H > W ? W : Math.min(H, W * .75); cv.width = W; cv.height = H; paint(); },
+see(on) { seen = on; if (on) wake(); }, set(v) { h.to = v; if (first) { first = false; h.v = v; paint(); } wake(); },
+lamp(x, y) { m.tx = (x - W / 2) / unit; m.ty = (y - H / 2) / unit; if (h.to < 5.6 || h.to > 18.6) wake(); },
+end() { cancelAnimationFrame(raf); seen = false; const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, get busy() { return !!raf; }
+};
+};
+const hourOf = (t) => { const q = /(\d{1,2}):(\d\d)/.exec(t || ''); return q ? +q[1] + q[2] / 60 : null; };
+
+class Component extends DCLogic {
+state = { far: !!this.props.back, inn: !!this.props.back || (this.props.moment || 'right') !== 'first' };
+el(k) { return (n) => { this[k] = n; }; }
+componentDidMount() {
+const ph = !!this.props.phone, book = this.bookEl, on = (n, t, f, o) => { n.addEventListener(t, f, o); this.off.push(() => n.removeEventListener(t, f, o)); };
+this.off = []; this.cards = new Map(); this.yaw = 0; this.late = 0; this.count = 0;
+this.lamp = glow(this.glassEl, !ph);
+this.mo = new MutationObserver(() => this.look()); this.mo.observe(book, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-hour'] });
+this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.hostEl);
+this.io = new IntersectionObserver((e) => { if (this.lamp) this.lamp.see(e[e.length - 1].isIntersecting); }); this.io.observe(this.hostEl);
+on(book, 'click', (e) => { if (this.mute) return; if (this.eat) { this.eat = false; e.preventDefault(); e.stopPropagation(); return; } this.before(); }, true);
+// the light goes to the time you point at, and to the time you type
+const point = (e) => { const b = e.target.closest && e.target.closest('button, input[type=time]'), t = b && (b.type === 'time' ? b.value : /^\d{1,2}:\d\d$/.test(b.textContent.trim()) ? b.textContent : ''); const h = hourOf(t); if (h !== null) this.shine(h); };
+on(book, 'pointerover', point); on(book, 'focusin', point); on(book, 'input', point); on(book, 'pointerout', (e) => { if (e.target.closest && e.target.closest('button') && !book.querySelector('input[type=time]')) this.shine(this.sun === undefined ? this.rest : this.sun); });
+if (ph) this.swipe(book, on); else on(this.hostEl, 'pointermove', (e) => { const b = this.hostEl.getBoundingClientRect(), z = b.width / this.hostEl.offsetWidth || 1, x = (e.clientX - b.left) / z, y = (e.clientY - b.top) / z; if (this.lamp) this.lamp.lamp(x, y); this.cards.forEach((c, n) => { const r = n.getBoundingClientRect(); c.yaw = near((e.clientX - r.left - r.width / 2) / r.width, -.6, .6) * -34; this.open(n); }); });
+this.look(); this.fit(); const w1 = setTimeout(() => this.setState({ warm: true }), 400), w2 = setTimeout(() => this.setState({ warm: false }), 3000); this.off.push(() => { clearTimeout(w1); clearTimeout(w2); }); this.was = this.state.far; if (this.was) this.showFar();
+}
+componentDidUpdate() { if (this.state.far !== this.was) { this.was = this.state.far; if (this.was) this.showFar(); } this.look(); }
+componentWillUnmount() { this.off.forEach((f) => f()); this.mo.disconnect(); this.ro.disconnect(); this.io.disconnect(); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.farRaf); if (this.lamp) this.lamp.end(); }
+fit() { if (this.lamp && this.hostEl.offsetWidth) this.lamp.size(this.hostEl.offsetWidth, this.hostEl.offsetHeight); }
+main() { return this.bookEl.querySelector('main'); }
+// the table on the home page has its own light. On the other pages the paper is pulled along under the plate by Book-Web itself, so nothing is folded here
+paper(m) { return !!m && !m.closest('.tbl') && !m.closest('.tb') && (m.classList.contains('fold') || this.tabs().length > 0); }
+shine(h) { if (this.lamp) this.lamp.set(h); }
+// after anything on the page changes: find the days that can stand up, and the time the light should show
+look() {
+const m = this.main(); if (!m) return; const root = m.parentElement;
+// the whole paper has four pages only once somebody has signed in
+const inn = this.tabs().some((a) => a.getAttribute('href') === '#today'); if (inn !== this.state.inn) this.setState({ inn });
+const look = root.className.split(' ').filter((c) => c !== 'tb' && c !== 'pp' && c !== 'just' && c.slice(0, 2) !== 'v-').join(' '); if (this.chromeEl.className !== look) this.chromeEl.className = look;
+m.querySelectorAll('.leaf').forEach((n) => {
+const day = n.querySelector('[data-k=day]'), text = day ? day.textContent : '', old = this.cards.get(n); if (old && old.text === text && old.c.box.isConnected) return;
+if (old) old.c.box.remove(); const foods = eaten(text); if (!foods.length) { this.cards.delete(n); return; }
+const ph = !!this.props.phone, c = card(n, foods, ph ? { w: 250, h: 208, b: 84 } : { w: 320, h: 300, b: 112 });
+n.querySelector('button').appendChild(c.box); this.cards.set(n, { c, text, yaw: 0 }); if (this.leafRo) this.leafRo.observe(n); this.open(n);
+});
+if (!this.leafRo) { this.leafRo = new ResizeObserver((l) => l.forEach((e) => this.open(e.target))); this.off.push(() => this.leafRo.disconnect()); this.cards.forEach((c, n) => this.leafRo.observe(n)); }
+[...this.cards.keys()].forEach((n) => { if (!n.isConnected) { this.leafRo.unobserve(n); this.cards.delete(n); } });
+// Week has a sun of its own: while it is open, the light goes where that sun is
+const sky = m.matches('[data-hour]') ? m : m.querySelector('[data-hour]'); if (sky && sky.dataset.hour) { const v = +this.props.hour || +sky.dataset.hour; if (sky === m && m.closest('.dy')) this.rest = v; if (v !== this.sun) { this.sun = v; this.shine(v); } return; }
+if (this.sun !== undefined) { this.sun = undefined; if (this.rest !== undefined) this.shine(this.rest); }
+const times = [...m.querySelectorAll('.say > button')].map((b) => hourOf(b.textContent)).filter((v) => v !== null), now = new Date();
+const kept = !times.length && this.rest !== undefined && !m.querySelector('#line') ? this.rest : 0;
+const h = +this.props.hour || kept || (times.length ? times[times.length - 1] : now.getHours() + now.getMinutes() / 60);
+if (h !== this.rest && !m.querySelector('input[type=time]')) { this.rest = h; this.shine(h); }
+}
+// a day stands up as far as it has been pulled open
+open(n) { const o = this.cards.get(n); if (!o) return; const F = this.props.phone ? [122, 250] : [92, 320], t = near((n.offsetWidth - F[0]) / (F[1] - F[0]), 0, 1), k = near((t - .28) / .72, 0, 1); o.c.set(92 * k * k * (3 - 2 * k), this.props.phone ? 0 : o.yaw); }
+
+/* the long paper */
+tabs() { return [...this.bookEl.querySelectorAll('nav[aria-label=Main] a')]; }
+at() { return this.tabs().findIndex((a) => a.getAttribute('aria-current')); }
+shot(m) {
+const c = m.cloneNode(true), W = m.clientWidth; c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+// a copied canvas comes out empty, so its picture is copied too
+const u = m.querySelectorAll('canvas'); c.querySelectorAll('canvas').forEach((n, i) => { if (u[i].width) n.getContext('2d').drawImage(u[i], 0, 0); });
+const a = m.querySelectorAll('textarea, input'), b = c.querySelectorAll('textarea, input'); a.forEach((n, i) => { if (n.type === 'checkbox') b[i].checked = n.checked; else b[i].value = n.value; });
+if (this.props.phone) { c.style.visibility = ''; c.style.width = W + 'px'; c.style.height = m.clientHeight + 'px'; return [{ el: c, x: 0, w: W, y: 0, h: m.clientHeight, top: m.scrollTop }]; }
+// a page drawn as one sheet, such as Week, is creased twice
+if (!m.classList.contains('fold')) { const w = m.offsetWidth / 3; return [0, 1, 2].map((i) => { const el = node(''), k = i ? c.cloneNode(true) : c; el.style.cssText = 'position:relative;height:100%;overflow:hidden;background:var(--desk)'; k.style.cssText += ';position:absolute;box-sizing:border-box;top:0;left:' + -i * w + 'px;width:' + m.offsetWidth + 'px;height:' + m.offsetHeight + 'px'; el.appendChild(k); return { el, x: i * w, w, y: 0, h: m.offsetHeight }; }); }
+const M = m.getBoundingClientRect(), z = M.width / m.offsetWidth || 1;
+return [...m.children].map((n, i) => ({ n, el: c.children[i] })).filter((o) => o.n.offsetWidth).map(({ n, el }) => { el.style.flex = 'none'; el.style.width = n.offsetWidth + 'px'; el.style.height = n.offsetHeight + 'px'; el.style.margin = '0'; const q = n.getBoundingClientRect(); return { el, x: (q.left - M.left) / z, w: n.offsetWidth, y: (q.top - M.top) / z, h: n.offsetHeight }; }).filter((o) => o.x < W + 400 && o.x + o.w > -400);
+}
+before() {
+const m = this.main(); if (!this.paper(m) || calm()) return;
+if (this.run) this.finish();
+const b = { m, at: this.at(), W: m.clientWidth, list: null }; b.list = this.shot(m);
+requestAnimationFrame(() => { const t = this.main(); const at = this.at(); if (!t || (t === m && at === b.at) || !this.paper(t) || this.run) return; this.turn(b, t, at < b.at ? -1 : 1, Math.abs(at - b.at) || 1); });
+}
+blank(w, i, like) { const n = node(''); n.style.cssText = 'background:var(--t' + (((i % 3) + 3) % 3) + ',#d3c9bb);height:100%'; n.style.clipPath = i % 2 ? 'polygon(0 14px,100% 0,100% 100%,0 calc(100% - 14px))' : 'polygon(0 0,100% 14px,100% calc(100% - 14px),0 100%)'; return { el: n, w, y: like.y, h: like.h, blank: true }; }
+// puts both pages on one strip of paper and hands back where to look from, before and after
+strip(from, to, dir, gap) {
+const ph = this.props.phone, bw = ph ? 390 : 210, b = (i) => this.blank(bw, i, from[0]), mid = Array.from({ length: gap }, (_, i) => b(i)), ends = [b(0), b(1)], more = [b(2), b(3)];
+const list = dir > 0 ? [...ends, ...from, ...mid, ...to, ...more] : [...ends, ...to, ...mid, ...from, ...more];
+from.forEach((f) => f.el.classList.add('mv-out')); const s = this.stageEl; s.textContent = ''; list.forEach((f) => { f.n = node('mv-f', s); f.n.style.width = f.w + 'px'; f.n.style.height = f.h + 'px'; f.n.appendChild(f.el); f.s = node('mv-s', f.n); if (f.top) f.el.scrollTop = f.top; });
+const H = Math.max(...list.map((f) => f.y + f.h)); let x = 0; list.forEach((f) => { f.y -= H / 2; f.at = x; x += f.w; });
+return { H, list, a: from[0].at - from[0].x, b: to[0].at - (to[0].x || 0) };
+}
+place(m, H) { const s = this.stageEl; const a = m.getBoundingClientRect(), b = this.hostEl.getBoundingClientRect(), z = b.width / this.hostEl.offsetWidth || 1, x = (a.left - b.left) / z, y = (a.top - b.top) / z; s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.width = m.offsetWidth + 'px'; s.style.height = H + 'px'; s.style.visibility = 'visible'; m.style.visibility = 'hidden'; this.hid = m; }
+draw(r, p) { const D = this.slow ? 0 : (this.props.phone ? 250 : 190) * Math.pow(Math.sin(Math.PI * near(p, 0, 1)), .85); put(r.list, D, r.a + (r.b - r.a) * p + r.W / 2, this.props.phone ? 1100 : 1700); }
+turn(b, t, dir, far) {
+const r = this.strip(b.list, this.shot(t), dir, this.props.phone ? 0 : far - 1); r.W = t.clientWidth; r.p = 0; r.ms = this.props.phone ? 560 : 760 + 120 * (far - 1); this.run = r; this.place(t, r.H); this.draw(r, 0); this.glide(r, 1);
+}
+glide(r, to) {
+const from = r.p, ms = r.ms * Math.max(.35, Math.abs(to - from)); let t0 = 0, last = 0; cancelAnimationFrame(this.raf);
+const step = (now) => {
+if (this.run !== r) return; if (!t0) { t0 = last = now; }
+// a slow phone gets a plain slide
+this.count++; if (now - last > 34) this.late++; if (this.count > 16) { if (this.late > 9) this.slow = true; this.count = this.late = 0; } last = now;
+const q = near((now - t0) / ms, 0, 1), e = r.free ? 1 - Math.pow(1 - q, 3) : q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; r.p = from + (to - from) * e; this.draw(r, r.p);
+if (q < 1) this.raf = requestAnimationFrame(step); else this.finish();
+};
+this.raf = requestAnimationFrame(step);
+}
+finish() { cancelAnimationFrame(this.raf); this.run = null; this.stageEl.style.visibility = 'hidden'; this.stageEl.textContent = ''; const m = this.main(); if (this.hid) this.hid.style.visibility = ''; if (m) m.style.visibility = ''; this.hid = null; }
+
+/* on a phone, a finger turns the page */
+swipe(book, on) {
+let d = null;
+const wide = (n, m) => { while (n && n !== m) { if (n.scrollWidth > n.clientWidth + 6 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; n = n.parentElement; } return false; };
+on(book, 'pointerdown', (e) => { const m = this.main(); d = null; this.eat = false; if (e.button || !this.paper(m) || !m.contains(e.target) || e.target.closest('.leaf, .toy, textarea, input, select') || wide(e.target, m) || this.at() < 0) return; const z = m.getBoundingClientRect().width / m.offsetWidth || 1; d = { x: e.clientX, y: e.clientY, id: e.pointerId, z, m, v: 0, lx: e.clientX, lt: e.timeStamp }; });
+on(book, 'pointermove', (e) => {
+if (!d || e.pointerId !== d.id) return; const dx = (e.clientX - d.x) / d.z, dy = (e.clientY - d.y) / d.z;
+if (!d.r) {
+if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { d = null; return; }
+if (Math.abs(dx) < 9) return;
+const dir = dx < 0 ? 1 : -1, tabs = this.tabs(), next = tabs[this.at() + dir]; if (!next || calm()) { d = null; return; }
+if (this.run) this.finish();
+try { book.setPointerCapture(d.id); } catch (err) { /* a finger already lifted */ }
+const from = this.shot(d.m), sheet = node('pg'); sheet.style.cssText = 'height:100%;background-color:var(--paper)'; node('mv-name w', sheet).textContent = next.textContent.trim();
+const r = this.strip(from, [{ el: sheet, x: 0, w: d.m.clientWidth, y: from[0].y, h: from[0].h }], dir, 0); r.W = d.m.clientWidth; r.p = 0; r.ms = 560; r.free = true; d.r = this.run = r; d.dir = dir; d.next = next; d.from = d.x + (dx > 0 ? 9 : -9) * d.z; this.place(d.m, r.H); this.eat = true; book.style.userSelect = book.style.webkitUserSelect = 'none'; const picked = getSelection(); if (picked) picked.removeAllRanges();
+}
+const dt = e.timeStamp - d.lt; if (dt > 0) { d.v = d.v * .6 + .4 * ((e.clientX - d.lx) / d.z / dt); d.lx = e.clientX; d.lt = e.timeStamp; }
+d.r.p = near(-d.dir * (e.clientX - d.from) / d.z / d.r.W, 0, 1); this.draw(d.r, d.r.p);
+});
+const up = (e) => {
+if (!d || e.pointerId !== d.id) return; const g = d; d = null; if (!g.r) return; book.style.userSelect = book.style.webkitUserSelect = ''; setTimeout(() => { this.eat = false; }, 60);
+if (e.type === 'pointercancel' || !(g.r.p > .3 || -g.dir * g.v > .35)) { this.glide(g.r, 0); return; }
+this.mute = true; g.next.click(); this.mute = false;
+requestAnimationFrame(() => { if (this.run !== g.r) return; const t = this.main(), f = g.r.list.find((o) => o.el.className === 'pg'), s = this.shot(t)[0]; f.n.replaceChild(s.el, f.el); f.el = s.el; g.m.style.visibility = ''; t.style.visibility = 'hidden'; this.hid = t; this.glide(g.r, 1); });
+};
+on(book, 'pointerup', up); on(book, 'pointercancel', up);
+}
+
+/* stepping back to see the whole paper */
+showFar() {
+const all = (c) => [...this.farNode.querySelectorAll(c)], go = () => {
+if (!this.farNode) return; const W = this.hostEl.offsetWidth, w = Math.min(330, W * .235), h = 824 * w / 620, pg = all('.mv-pg'), sd = all('.mv-sd'), lb = all('.mv-lb'), wide = w * pg.length;
+const list = pg.map((n) => { n.style.width = w + 'px'; n.style.height = h + 'px'; return { n, s: n.querySelector('.mv-s'), w, y: -h / 2 }; });
+const paint = (t) => { const D = 96 * t, L = put(list, D, wide / 2, 1500); L.out.forEach((o, i) => { const c = Math.cos(o.a) * w, q = 1500 / (1500 - (o.z - Math.sin(o.a) * w / 2)); sd[i].style.width = c * 1.5 + 'px'; sd[i].style.height = '74px'; sd[i].style.transform = 'translate(' + ((o.x - L.cam - c * .25) * q) + 'px,' + (h / 2 * q - 30) + 'px)'; sd[i].style.opacity = t; lb[i].style.transform = 'translate(calc(' + ((o.x - L.cam + c / 2) * q) + 'px - 50%),' + (h / 2 + 30) + 'px)'; lb[i].style.opacity = t; pg[i].style.opacity = near(t * 3, 0, 1); }); };
+if (calm()) { paint(1); return; }
+let t0 = 0; const step = (now) => { if (!t0) t0 = now; const q = near((now - t0) / 800, 0, 1); paint(1 - Math.pow(1 - q, 3)); if (q < 1 && this.farNode) this.farRaf = requestAnimationFrame(step); }; paint(0); this.farRaf = requestAnimationFrame(step);
+};
+requestAnimationFrame(go);
+}
+renderVals() {
+const ph = !!this.props.phone, far = this.state.far && !ph, W = 1280, k = Math.min(330, (this.hostEl && this.hostEl.offsetWidth || W) * .235) / 620;
+const page = (n, t, m, h) => ({ n, t, m, say: 'Open ' + t, go: () => { this.setState({ far: false }); const a = this.tabs().find((q) => q.getAttribute('href') === h); this.mute = true; if (a) a.click(); this.mute = false; } });
+return {
+host: this.hostRef || (this.hostRef = this.el('hostEl')), book: this.bookRef || (this.bookRef = this.el('bookEl')), chrome: this.chromeRef || (this.chromeRef = this.el('chromeEl')), stage: this.stageRef || (this.stageRef = this.el('stageEl')), glass: this.glassRef || (this.glassRef = this.el('glassEl')), farEl: this.farRef || (this.farRef = this.el('farNode')),
+cls: ph ? 'mv mv-ph' : 'mv', box: ph ? { position: 'relative', width: '390px', height: '844px', overflow: 'hidden' } : { position: 'relative', minHeight: '900px', overflow: 'hidden' },
+web: !ph, canStep: !ph && !!this.state.inn, phone: ph, warmWeb: !ph && !!this.state.warm, warmPhone: ph && !!this.state.warm, moment: this.props.moment || 'right', far, farOn: far ? 'true' : 'false', goText: far ? 'Back to the page' : 'Step back', flip: () => this.setState({ far: !this.state.far }), yes: true, k,
+pages: far ? [page(0, 'Today', 'right', '#today'), page(1, 'Almanac', 'cover', '#notes'), page(2, 'Week', 'week', '#week'), page(3, 'Settings', 'settings', '#settings')] : []
+};
+}
+}
+</script>
+</body>
+</html>
