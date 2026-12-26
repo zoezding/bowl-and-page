@@ -1,0 +1,43 @@
+# Movement
+
+How everything that moves is built. What people see, and when, is in [Movement](../product/movement.md) and [Home](../product/home-and-sign-in.md#home-a-table-of-food).
+
+The look follows [`design/`](../design/README.md): pictures in [`design/screens/`](../design/screens/README.md), code in [`design/canvas/`](../design/canvas/README.md). The names in the third column are files and functions there. An early React version of the colouring is [`design/motion/PencilBadge.jsx`](../design/motion/PencilBadge.jsx).
+
+Rows without a step belong to step 2.
+
+| Where | What you see | How we build it |
+| --- | --- | --- |
+| Today, after writing | The sentence appears word by word. When it reaches a food, that food stands up. A pencil outline comes out of the sentence and flies to its page, and then the question comes. Zoe chose this moment, so build it as it was settled | CSS animation for the words and for standing up. The flight is a small spring of our own: `fly` in `Book-Web` |
+| Today, a right answer | A pencil colours the badge in, stroke by stroke, in 2.6 seconds. At 1.5 seconds, butter starts to spread over that page | Our own, about 100 lines: `colour` in `Book-Web`. Every stroke is a path of its own in the SVG, 280 on average |
+| Today, after the colouring | The date stamp comes down | CSS animation |
+| Past days | A row of folds under the book, one for each day. Tap one and the paper turns to that day. "Back to today" comes back. On a phone they run down the end of the page | `TURN` in `Day-Web`. It turns the way chapters do |
+| Turning to a past day | The foods of that day stand up, at most four for each sentence. Moving the pointer left and right shifts the near ones against the far ones | `Day-Web`. The 36 drawings go into one image, and their shadows, made beforehand, into another. Milk tea and Pop have drawings of their own. The white edge of a food is a live `drop-shadow` in the design. Draw it into the image instead, because it slows Safari down |
+| Cover of the Food Almanac | Badges are stickers. Touch one and it colours in. You can drag and throw them, and they push each other away | A small piece of physics in the canvas, carried over |
+| A section of the Food Almanac | When the text reaches something, it stands up. Then you put the foods back on their mats, and answer one question | `LES` in `Notes-Web`. The code for a phone and a computer is the same here, so write one component and only lay it out differently |
+| The text of a section | A section nobody has found yet pulls open downwards. You can drag a meal into a blank, and rub off the green pencil that covers one sentence | `PEEL`, `MEAL` and `RUB` in `Notes-Web` |
+| An uncut section, back from signing in | A knife cuts across, the paper falls forward, and the foods stand up | CSS animation, called `leafcut`, in `Notes-Web` |
+| A chapter challenge, passed | Hold the big stamp and let go. Too light and it's patchy, long enough and it fills | `Stamp`, drawn on a plain canvas. Four saved numbers draw the same stamp again |
+| Home | As it opens, the light moves to the present and the foods land on the table. Sit down, and the table lies flat while the foods stand up. Pick one up to see a small card | Our own: `Stage` in `Seat-Web`. One function turns a place on the table into a place on the screen. Each food only changes its `transform`. Standing up and landing use a spring. The light's shader takes eight more numbers, to lie flat with the table. When nothing moves, stop drawing |
+| The name tag of an invite. **Step 0** | It lands on the plate, moves behind it when they sit down, and is taped to the first page of the diary after signing in | CSS animation, in `Seat-Web` and `Day-Web` |
+| Changing chapters | Paper turns fold by fold. The chapters in between pass by with their own colours and badges | `TURN` in `Notes-Web` |
+| Changing tabs | The whole site is one long sheet, turned fold by fold. Swiping works on a phone. On a computer, "Step back" shows all four pages as one sheet | `Move-Web`. Each fold has its own angle and place, with CSS `perspective` and `rotateY`, and no nested `preserve-3d`. What turns is a copy of the two pages, and the real page only shows once it stops, so scrolling and selecting text still work. **It's switched off in the design:** `paper()` skips a page that has `tb`, and now all four do. Leave that condition out |
+| Every page | The light follows the time of the meal | One WebGL layer over the page that lets clicks through. Leaves are drawn at most 30 times a second. On a phone, and in the evening, it stops once the light has changed. Without WebGL there is no light, and everything else still works. The design has a copy on every page. Write it once |
+| Week. **Step 5** | Drag the sun, and light and shadows follow. Tap a food, and the days that had it stand up while the others lie down | `Week-Web` |
+| Opening of Level 5. **Step 6** | Each of the four questions you open makes one word drop out of the headline. Once all four are open, a rewritten sentence takes its place | Not in the design files yet |
+| The last page of the book. **Step 6** | Tap the bowl and it gets smaller, while the ending grows by a paragraph. In the end the bowl shrinks into the book's last full stop | Not in the design files yet |
+
+## The badge that acts by itself
+
+After a right answer, the badge acts out what it teaches. The code for all 47 sections is in `design/canvas/Act.dc.html`, drawn on a plain canvas without a library.
+
+- It starts with shared pencils and gestures. After that comes one short piece for each section, and none depends on another.
+- Split it into one file for each section, and load it only when that section is opened.
+- The pictures are cut out of the coloured badge SVGs. If a badge is drawn again, check how its section cuts it.
+
+## Rules for all of them
+
+- If someone turned motion off in their system, show the end state at once.
+- No 3D engine, and no ready-made library for turning pages.
+- **Turning paper is one component.** In the design, changing tabs, changing chapters and turning to a past day are three pieces of code. When a phone is too slow, the turn becomes an ordinary slide. Only the one for tabs can do that now, and the shared one has to do it everywhere.
+- None of this has been tried on a real phone. Do that first, with the colouring in step 2.

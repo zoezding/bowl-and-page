@@ -1,0 +1,353 @@
+[
+  {
+    "id": "rice",
+    "name": "Rice",
+    "fact": "Rice fields are flooded partly to keep weeds down.",
+    "question": "Why are rice fields flooded?",
+    "source": null
+  },
+  {
+    "id": "noodles",
+    "name": "Noodles",
+    "fact": "Archaeologists in China found a bowl of noodles about 4,000 years old.",
+    "question": "How old can a bowl of noodles be?",
+    "source": {
+      "name": "Nature, 2005",
+      "url": "https://link.springer.com/article/10.1038/437967a"
+    }
+  },
+  {
+    "id": "bread",
+    "name": "Bread",
+    "fact": "Yeast eats the sugars in dough and gives off gas. The holes are the bubbles.",
+    "question": "What makes the holes in bread?",
+    "source": {
+      "name": "Exploratorium",
+      "url": "https://annex.exploratorium.edu/cooking/bread/bread_science.html"
+    }
+  },
+  {
+    "id": "oats",
+    "name": "Oats",
+    "fact": "Rolled oats are steamed first, then pressed flat.",
+    "question": null,
+    "source": {
+      "name": "Harvard Nutrition Source",
+      "url": "https://nutritionsource.hsph.harvard.edu/what-is-a-healthy-diet/whole-grains/oats/"
+    }
+  },
+  {
+    "id": "tortillas",
+    "name": "Tortillas",
+    "fact": "Corn for tortillas is traditionally cooked with lime. The mineral, not the fruit.",
+    "question": null,
+    "source": {
+      "name": "CIMMYT",
+      "url": "https://www.cimmyt.org/?p=161686"
+    }
+  },
+  {
+    "id": "quinoa",
+    "name": "Quinoa",
+    "fact": "Quinoa is a cousin of spinach and beets.",
+    "question": null,
+    "source": {
+      "name": "MedlinePlus",
+      "url": "https://medlineplus.gov/ency/patientinstructions/000731.htm"
+    }
+  },
+  {
+    "id": "leafy-greens",
+    "name": "Leafy greens",
+    "fact": "Kale, cabbage and broccoli are all one species, bred into different shapes.",
+    "question": "What do kale, cabbage and broccoli have in common?",
+    "source": {
+      "name": "Live Science",
+      "url": "https://www.livescience.com/planet-earth/plants/are-kale-broccoli-and-brussels-sprouts-really-all-the-same-plant"
+    }
+  },
+  {
+    "id": "roots",
+    "name": "Roots",
+    "fact": "The first farmed carrots were purple and yellow. Orange came later.",
+    "question": null,
+    "source": {
+      "name": "UC Davis",
+      "url": "https://www.ucdavis.edu/news/carrot-genome-paints-picture-domestication-could-help-improve-crops"
+    }
+  },
+  {
+    "id": "mushrooms",
+    "name": "Mushrooms",
+    "fact": "Mushrooms aren’t plants. They’re fungi, a kingdom of their own.",
+    "question": "If a mushroom isn’t a plant, what is it?",
+    "source": {
+      "name": "American Society for Microbiology",
+      "url": "https://asm.org/articles/2021/january/three-reasons-fungi-are-not-plants"
+    }
+  },
+  {
+    "id": "tomatoes",
+    "name": "Tomatoes",
+    "fact": "To a botanist, a tomato is a berry.",
+    "question": "What does a botanist call a tomato?",
+    "source": {
+      "name": "Science Notes",
+      "url": "https://sciencenotes.org/is-a-strawberry-a-berry-why-the-answer-is-surprisingly-no/"
+    }
+  },
+  {
+    "id": "peppers",
+    "name": "Peppers",
+    "fact": "A green pepper is usually one that hasn’t ripened yet.",
+    "question": "Why is a green pepper green?",
+    "source": {
+      "name": "University of Connecticut",
+      "url": "https://homegarden.cahnr.uconn.edu/wp-content/uploads/sites/3479/2022/08/Peppers.pdf"
+    }
+  },
+  {
+    "id": "citrus",
+    "name": "Citrus",
+    "fact": "The orange began as a cross between a mandarin and a pomelo.",
+    "question": "Which two fruits made the first orange?",
+    "source": {
+      "name": "A*STAR",
+      "url": "https://research.a-star.edu.sg/articles/highlights/sweet-success-with-citrus/"
+    }
+  },
+  {
+    "id": "berries",
+    "name": "Berries",
+    "fact": "Each “seed” on a strawberry is really a tiny fruit.",
+    "question": "What are the “seeds” on a strawberry?",
+    "source": {
+      "name": "Colorado State University",
+      "url": "https://www.lsop.colostate.edu/?p=4277"
+    }
+  },
+  {
+    "id": "bananas",
+    "name": "Bananas",
+    "fact": "A banana plant isn’t a tree. It’s a giant herb.",
+    "question": null,
+    "source": {
+      "name": "Africa Check",
+      "url": "https://africacheck.org/fact-checks/fbchecks/yes-banana-plants-are-big-herbs-bananas-actually-berries"
+    }
+  },
+  {
+    "id": "melon",
+    "name": "Melon",
+    "fact": "Melons, cucumbers and pumpkins are all one family.",
+    "question": null,
+    "source": {
+      "name": "US Botanic Garden",
+      "url": "https://www.usbg.gov/sites/default/files/images/cucurbits_science_page.pdf"
+    }
+  },
+  {
+    "id": "eggs",
+    "name": "Eggs",
+    "fact": "A hen’s earlobes often hint at the colour of her eggs.",
+    "question": "What do a hen’s earlobes tell you about her eggs?",
+    "source": {
+      "name": "Texas A&M",
+      "url": "https://agrilifetoday.tamu.edu/2025/04/01/why-are-eggs-different-colors/"
+    }
+  },
+  {
+    "id": "meat",
+    "name": "Meat",
+    "fact": "Most of the red in raw meat isn’t blood. It’s a protein called myoglobin.",
+    "question": "If it isn’t blood, what makes raw beef red?",
+    "source": {
+      "name": "USDA",
+      "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/color-meat-and-poultry"
+    }
+  },
+  {
+    "id": "poultry",
+    "name": "Poultry",
+    "fact": "Turkeys walk more than they fly, so their legs are the dark meat.",
+    "question": null,
+    "source": {
+      "name": "USDA",
+      "url": "https://www.govinfo.gov/content/pkg/GOVPUB-A110-PURL-gpo14986/pdf/GOVPUB-A110-PURL-gpo14986.pdf"
+    }
+  },
+  {
+    "id": "fish",
+    "name": "Fish",
+    "fact": "Salmon get their colour from what they eat.",
+    "question": "Where do salmon get their colour?",
+    "source": {
+      "name": "Dalhousie University",
+      "url": "https://www.dal.ca/news/2023/03/21/farmed-salmon-colour-healthy-antioxidant.html"
+    }
+  },
+  {
+    "id": "beans-and-lentils",
+    "name": "Beans and lentils",
+    "fact": "Bacteria on bean roots turn nitrogen from the air into food for the plant.",
+    "question": "How do bean plants get food out of the air?",
+    "source": {
+      "name": "US Forest Service",
+      "url": "https://www.fs.usda.gov/wildflowers/ethnobotany/food/legumes.shtml"
+    }
+  },
+  {
+    "id": "tofu",
+    "name": "Tofu",
+    "fact": "Tofu is made a bit like cheese: soy milk is curdled, then pressed.",
+    "question": null,
+    "source": {
+      "name": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Tofu"
+    }
+  },
+  {
+    "id": "yogurt-and-cheese",
+    "name": "Yogurt and cheese",
+    "fact": "Two kinds of bacteria turn milk into yogurt.",
+    "question": null,
+    "source": {
+      "name": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Yogurt"
+    }
+  },
+  {
+    "id": "nuts",
+    "name": "Nuts",
+    "fact": "Peanuts grow underground, and they’re related to peas.",
+    "question": "Do peanuts grow on trees?",
+    "source": {
+      "name": "National Park Service",
+      "url": "https://www.nps.gov/jica/planyourvisit/the-mighty-peanut.htm"
+    }
+  },
+  {
+    "id": "pop",
+    "name": "Pop",
+    "fact": "In 1767, a chemist made water fizzy by hanging it over a beer vat.",
+    "question": null,
+    "source": {
+      "name": "USC, History of the Soda Fountain",
+      "url": "https://scalar.usc.edu/works/history-of-the-soda-fountain/inventor"
+    }
+  },
+  {
+    "id": "tea",
+    "name": "Tea",
+    "fact": "Green tea and black tea come from the same plant.",
+    "question": null,
+    "source": {
+      "name": "University of Oxford",
+      "url": "https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/CD/Camellia"
+    }
+  },
+  {
+    "id": "coffee",
+    "name": "Coffee",
+    "fact": "A coffee bean is the seed of a small fruit called a coffee cherry.",
+    "question": "What fruit does a coffee bean come from?",
+    "source": {
+      "name": "University of Maryland",
+      "url": "https://science.umd.edu/classroom/bsci124/lec28.html"
+    }
+  },
+  {
+    "id": "milk",
+    "name": "Milk",
+    "fact": "Milk looks white because tiny bits of fat and protein scatter light.",
+    "question": null,
+    "source": {
+      "name": "McGill",
+      "url": "https://www.mcgill.ca/oss/article/general-science-you-asked/why-milk-white-and-not-green-grass"
+    }
+  },
+  {
+    "id": "juice",
+    "name": "Juice",
+    "fact": "“From concentrate” means water was taken out, then put back.",
+    "question": null,
+    "source": null
+  },
+  {
+    "id": "soy-sauce",
+    "name": "Soy sauce",
+    "fact": "Traditional soy sauce is soybeans, wheat and salt, fermented for weeks or months.",
+    "question": null,
+    "source": {
+      "name": "McGill",
+      "url": "https://mcgill.ca/oss/node/9508"
+    }
+  },
+  {
+    "id": "olive-oil",
+    "name": "Olive oil",
+    "fact": "Olives are a fruit, so olive oil is pressed from fruit.",
+    "question": null,
+    "source": null
+  },
+  {
+    "id": "chilli",
+    "name": "Chilli",
+    "fact": "Chili heat isn’t a taste. It sets off nerves that sense heat and pain.",
+    "question": null,
+    "source": {
+      "name": "Review paper, 2023",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10296967"
+    }
+  },
+  {
+    "id": "garlic",
+    "name": "Garlic",
+    "fact": "Garlic only gets its bite when you cut or crush it.",
+    "question": null,
+    "source": {
+      "name": "Scripps Research",
+      "url": "https://www.scripps.edu/newsandviews/e_20050620/garlic.html"
+    }
+  },
+  {
+    "id": "chocolate",
+    "name": "Chocolate",
+    "fact": "Cacao beans are fermented before roasting. Much of the flavour starts there.",
+    "question": "What happens to cacao beans before they’re roasted?",
+    "source": {
+      "name": "Frontiers for Young Minds",
+      "url": "https://kids.frontiersin.org/articles/10.3389/frym.2020.00033"
+    }
+  },
+  {
+    "id": "cake",
+    "name": "Cake",
+    "fact": "Bread rises with yeast. Most cakes rise with baking powder.",
+    "question": null,
+    "source": {
+      "name": "Physics World",
+      "url": "https://physicsworld.com/?p=81820"
+    }
+  },
+  {
+    "id": "chips",
+    "name": "Chips",
+    "fact": "Chips start as potatoes, and potatoes are related to tomatoes.",
+    "question": null,
+    "source": {
+      "name": "University of Connecticut",
+      "url": "https://homegarden.cahnr.uconn.edu/wp-content/uploads/sites/3479/2022/08/Peppers.pdf"
+    }
+  },
+  {
+    "id": "ice-cream",
+    "name": "Ice cream",
+    "fact": "Up to half of the ice cream in a tub is air.",
+    "question": null,
+    "source": {
+      "name": "University of Guelph",
+      "url": "https://books.lib.uoguelph.ca/icecreamtechnologyebook/chapter/freezing-whipping-of-ice-cream"
+    }
+  }
+]

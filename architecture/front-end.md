@@ -1,0 +1,27 @@
+# Front end
+
+React and TypeScript, built with Vite. The Swift server sends out the built files.
+
+The boards in [`design/canvas/`](../design/canvas/README.md) were already written with state and components, so their logic can be carried over. Their templates have to be written again in JSX. How everything that moves is built has [its own page](movement.md).
+
+## How we write it
+
+- **Types are written once.** The API is described in `openapi.yaml`. [Swift types](https://github.com/apple/swift-openapi-generator) and [TypeScript types](https://www.npmjs.com/package/openapi-typescript) both come from it, so a change on one side only doesn't compile. TypeScript stays on 5.9, because the tool that makes the types fails with 7. We tried.
+- **As few libraries as possible.** React Router for pages, TanStack Query for data, CSS Modules for styles. No ready-made UI library: we write the look ourselves. [No animation library](decisions.md#what-we-build-with) either.
+- **One set of colours,** as CSS variables in [`design/palette.css`](../design/palette.css). A colour changes in one place.
+- **We serve the font ourselves.** The design boards load Literata from Google. The site doesn't, so Google doesn't learn who visits.
+- **A word you can tap is a real button.** It works with a keyboard and a screen reader. When the right answer or another choice isn't among their own words, there are three buttons instead.
+- **On a phone, the question comes right under the sentence.** The right-hand page moves below the left one there, and a question on it would be out of sight.
+- **No words get lost.** What is in the box is kept in the browser's `sessionStorage`, and is still there after going to Google and back.
+- **Badges are used as SVG,** with no other copies for the page. A coloured one is 15 KB on average and an outline 20 KB. The colouring animation needs the strokes inside them.
+- **Any address outside `/api` that we don't know answers with `index.html`,** so reloading `/settings` works.
+
+## The facts on the home page
+
+Someone without an invite can tap a food and read one small fact. Those facts are built into the page, 16 on a computer and 10 on a phone, and need no API. So are the questions on the small cards under the foods.
+
+When a card showed a question, the page sends along which food it was about with the first entry, and the server gives that food's badge first. Otherwise the word list in the page and the AI could disagree about the food, and the question would never get its answer.
+
+## On paper
+
+A PDF is the browser's own "Save as PDF" of one page that prints well. That page gets its data from the same API as the others.

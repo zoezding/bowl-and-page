@@ -10,7 +10,9 @@ See what it will look like in [a walkthrough with pictures](design/walkthrough.m
 
 | Path | What it holds |
 | --- | --- |
-| `specs/` | What we are building and why. Start with [overview.md](specs/overview.md) |
+| `product/` | What Bowl & Page does, with every rule. Start with [overview.md](product/overview.md) |
+| `architecture/` | How it is built. Start with [architecture.md](architecture/architecture.md) |
+| `specs/` | What we build now, one feature at a time. Start with [roadmap.md](specs/roadmap.md) |
 | `openapi.yaml` | The one description of the HTTP API |
 | `server/` | Swift 6.4.4 server, built with Hummingbird 2 |
 | `web/` | React and TypeScript page, built with Vite |
@@ -59,4 +61,4 @@ GitHub runs both on every pull request, then builds the image and checks `/healt
 
 ## How we work
 
-Specs come before code. See [specs/README.md](specs/README.md).
+Specs come before code. See [specs/README.md](specs/README.md). Everything you need to go on is in this repo: read `product/`, then `architecture/`, then the feature you want to work on.
