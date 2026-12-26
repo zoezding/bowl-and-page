@@ -12,7 +12,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | `replies.json` | Every fixed reply, with the emergency and safety messages | `002-log-a-meal` |
 | [`sections/`](sections/README.md) | The 47 lessons, each with its question | Here now. `003-badges` shows the first ones |
 | `chapters.json` | How each of the six chapters opens and closes | Here now. `004-field-notes` shows them |
-| `questions.json` | Two spare questions for each lesson, and the page challenge questions | Here now. `003-badges` and `005-reviews` ask them |
+| `questions.json` | Two spare questions for each lesson, and the chapter challenge questions | Here now. `003-badges` and `005-reviews` ask them |
 | `headlines.json` | Made-up headlines for practice | With the last chapter |
 
 The plan of the feature that first needs a file decides its exact format. For the files that are here already, that plan can still change it.
@@ -42,7 +42,7 @@ The first question about a lesson is in its own file. `questions.json` holds the
 | List | What it is |
 | --- | --- |
 | `spare` | 94 questions, two for each lesson. They come after a wrong answer, so nobody gets the same question twice in a row |
-| `challenge` | 45 questions, a pool for each chapter. A page challenge asks five of them. `section` is the lesson to turn to after a wrong answer |
+| `challenge` | 45 questions, a pool for each chapter. A chapter challenge asks five of them. `section` is the lesson to turn to after a wrong answer |
 
 Shuffle the choices every time. Many challenge questions can be asked about someone's own meal instead. Never do that with questions 3, 6 and 8 of `2-inside-your-body`, or with any of `5-weigh-the-evidence`.
 
