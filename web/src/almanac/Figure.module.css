@@ -84,13 +84,13 @@
 
 .way {
   --tall: 46px;
-  --lane: 74px;
+  --lane: 54px;
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
   gap: 4px;
-  height: calc(var(--lane) * 3 + 56px);
+  height: calc(var(--lane) * 3 + 50px);
 }
 
 .way > :not(.travelling) {
@@ -110,6 +110,7 @@
 
 .travelling {
   position: absolute;
+  width: max-content;
   top: calc(var(--turn) * var(--lane));
   left: calc((var(--at) + 0.5) * 25%);
   height: var(--lane);
@@ -129,8 +130,9 @@
   filter: grayscale(1);
 }
 
-.travelling[data-taken="true"] span {
-  color: var(--text-muted);
+/* A phone has no room for the names. The sentences below begin with them */
+.travelling span {
+  display: none;
 }
 
 /* Five moments on one line */
@@ -181,7 +183,7 @@
 }
 
 .moments span {
-  padding: 2px 4px 8px;
+  padding: 2px 0 8px;
   color: var(--text-muted);
   cursor: pointer;
 }
@@ -232,7 +234,7 @@
   }
 
   .way {
-    --tall: calc(92 * var(--u));
+    --tall: calc(84 * var(--u));
     gap: 16px;
     height: calc(var(--tall) + 24px + 48 * var(--u));
   }
@@ -254,6 +256,14 @@
     /* Side by side, so that all three fit on one mat */
     margin-left: calc((var(--turn) - 1) * 84px);
     height: auto;
+  }
+
+  .travelling span {
+    display: block;
+  }
+
+  .travelling[data-taken="true"] span {
+    color: var(--text-muted);
   }
 
   .time {

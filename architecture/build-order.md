@@ -238,7 +238,7 @@ After signing in works.
 
 ## Step 3, what moves in the last four chapters
 
-One task for each chapter: its picture. The badges of these chapters act since 2.8. The pictures are described in `content/`, but not drawn, so design first.
+One task for each chapter: its picture. The badges of these chapters act since 2.8. The pictures are described in `content/`, but had no picture in the design, so each pull request is also the first look at one. Their words are in `content/chapters.json`.
 
 *Done when* the chapters each have a picture to play with.
 
@@ -247,7 +247,7 @@ One task for each chapter: its picture. The badges of these chapters act since 2
 - [ ] **3.3 Shop and cook.** Its picture: [tap this cup of noodles](../content/food-almanac/4-shop-and-cook.md#opening-picture-tap-this-cup-of-noodles).
 Chapter 6 has no task here. Its picture is the headline of 6.2.
 
-Each is done when the picture works from the keyboard and says the same in words, and with motion turned off the end shows at once.
+Each is done when the picture works from the keyboard and says the same in words, with motion turned off the end shows at once, and Zoe has said yes to how it looks.
 
 ## Step 4, Telegram
 
