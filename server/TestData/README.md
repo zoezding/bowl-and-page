@@ -14,7 +14,7 @@ Each run sends 500 short requests, which should cost well under one US dollar.
 swift run --package-path server reading-test
 ```
 
-The report goes to `specs/000-first-checks/`. To try another model or fewer runs, put these in front of the command:
+The report goes to `server/TestData/`. To try another model or fewer runs, put these in front of the command:
 
 ```sh
 READING_MODEL=claude-sonnet-5-6 READING_RUNS=2

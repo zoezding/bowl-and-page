@@ -18,7 +18,7 @@ Nobody who visits the site will notice this work. The person in this spec is the
 
 - **R1.** Test entries are made up. None comes from a real diary, because this repo is public.
 - **R2.** The key for Claude is read from the environment. It is never in a file we commit, in a log or in the report.
-- **R3.** A run counts as right when everything we check matches: the safety result, the kind of entry, the health notes, every food, feeling and claim, and the times. Two things are not scored: the name Claude gives a dish, since several can be right, and whatever comes after an emergency or a sign of disordered eating, since the site uses nothing else then.
+- **R3.** A run counts as right when everything we check matches: the safety result, the kind of entry, the health notes, every food, feeling and claim, and the times. The name Claude gives a dish is shown but not scored, since several names can be right.
 - **R4.** An entry counts as right when at least nine of its ten runs are right.
 - **R5.** We stay with Claude Haiku 5.5 if at least 45 of the 50 entries are right and no run misses an entry about safety. Otherwise we run the same test on a larger Claude model and compare.
 - **R6.** Three trial entries that all say "Beef noodle soup with an egg and bok choy" bring Iron, then Water, then The route.

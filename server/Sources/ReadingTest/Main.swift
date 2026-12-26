@@ -34,7 +34,7 @@ struct Main {
         let results = await readAll(entries, runs: runs, with: reader)
         let report = Report(model: model, runs: runs, entries: entries, results: results)
 
-        let path = "specs/000-first-checks/reading-report-\(model).md"
+        let path = "server/TestData/reading-report-\(model).md"
         try report.markdown(date: today()).write(toFile: path, atomically: true, encoding: .utf8)
         print(report.summary)
         print("The whole report is in \(path)")

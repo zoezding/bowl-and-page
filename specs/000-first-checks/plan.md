@@ -31,7 +31,7 @@ A time is what the words say, not what the clock says: a day (`today`, `yesterda
 Three choices come from how Claude checks a schema today:
 
 - **Every field is required, and "nothing" is a value of its own** such as `none` or an empty list. A schema may hold at most 16 fields that can be null.
-- **Fixed answers are lower case and hold no spaces.** Haiku 5.5 can change a capital in them, usually after a space.
+- **Ids are lower case.** Haiku 5.5 can change the capitals of a fixed answer, so we compare without them.
 - **Meals, feelings and claims are three lists.** One mixed list would need a choice between three shapes for every item.
 
 What Claude sends back is still checked in code: every `words` must appear in the entry letter for letter, and in order.
@@ -60,7 +60,7 @@ The rule takes the foods, feelings and claims in an entry and the badges already
 | Rule | Checked by |
 | --- | --- |
 | R1 | Reading the entries in review |
-| R2 | A test that the key isn't in the request's body. It only goes in a header, and nothing prints it |
+| R2 | A test that the report and the errors never hold the key |
 | R3, R4 | Tests of the scoring, with answers written by hand |
 | R5 | The report |
 | R6, R7 | `policy/testdata/trial.json`, read by `opa test` and `swift test` |
