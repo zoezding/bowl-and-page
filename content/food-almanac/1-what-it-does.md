@@ -29,7 +29,7 @@ Eight things to know before writing it:
 
 ### Order
 
-Section 1 comes before 2 and 3, section 4 before 5, and section 6 before 7. Section 8 can come at any time.
+Sections 2 and 3 build on 1, section 5 on 4, and section 7 on 6. Section 8 stands alone. Every page is open, and none waits for another.
 
 ## Opening: What it does
 

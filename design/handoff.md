@@ -154,7 +154,7 @@ A food they wrote lists every section it turns up in, coloured ones first. The f
 ## Week
 
 - One day is one fold, and what they ate stands along it.
-- **Five versions:** an ordinary week, the example for someone signed out, a week with only two days written, their first week, and one with a newspaper clipping once Level 5 is live.
+- **Five versions:** an ordinary week, the example for someone signed out, a week with only two days written, their first week, and one with a newspaper clipping, from step 6 on.
 - **The first week only shows what they wrote.** With nothing written, it's seven blank folds.
 - The light follows the sun on this page, not the time of the last meal.
 

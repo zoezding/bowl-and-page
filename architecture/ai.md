@@ -40,7 +40,7 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 | `health_notes` | Any of pregnancy, allergy, diabetes, kidney disease, medicine for blood sugar, medicine for blood pressure, and blood thinners |
 | `situation` | `log`, `unrelated`, `unreadable`, `question`, `not_eaten` or `maybe_not_eaten` |
 | `question` | When they ask something, which kind it is: what they should eat, whether something goes with a medicine, whether they can eat it with an allergy, whether a claim is true, or something else. [Safety messages](../product/safety-messages.md) has a different reply for each |
-| `in_english` | Whether it's written in English. If not, lessons don't quote it, and questions use three buttons |
+| `in_english` | Whether it's written in English. If not, the margins of the book don't quote it, and questions use three buttons |
 | `about_section` | When they ask something, the closest of the 47 sections. Code turns it into a link |
 | `meals`, `feelings`, `claims` | Three lists: the meals they had, how they felt, and what they heard. Empty when there are none |
 
@@ -48,9 +48,9 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 
 **A feeling** has its words, a kind such as `full`, `hungry`, `slept_badly`, `stressed` or `moved`, a time, and which meal in this entry it belongs to. `0` means it stands alone.
 
-**A claim** has its words and the food it is about. It also says whether it tells people to avoid something, and whether it's about losing weight, fasting or a detox. Neither of those two kinds ever goes into a lesson.
+**A claim** has its words and the food it is about. It also says whether it tells people to avoid something, and whether it's about losing weight, fasting or a detox. The margins of the book quote neither of those two kinds.
 
-**Later, for step 6**, we add two more: the ingredients and percentages copied from a package, and whether a food was frozen, canned, dried or left over. Then the sentences are tested again.
+**For step 2**, we add two more: the ingredients and percentages copied from a package, and whether a food was frozen, canned, dried or left over. A few rows of [the badge list](../product/badge-rules.md#then-what-people-rarely-write) need them. Then the sentences are tested again.
 
 ### How the schema is written
 

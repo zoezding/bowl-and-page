@@ -26,7 +26,7 @@ This chapter only teaches the groups. It doesn't say which one is better. Six th
 
 ### Order
 
-Sections 1 to 5 can come in any order. Section 6 needs two of the first three sections, and section 7 needs all three.
+Sections 1 to 5 can be read in any order. Sections 6 and 7 build on the first three. Every page is open, and none waits for another.
 
 ## Opening: What’s on the plate
 
