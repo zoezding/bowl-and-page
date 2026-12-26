@@ -4,7 +4,7 @@ The map of the whole product. Each feature's own folder has the detail.
 
 ## What it is
 
-Bowl & Page is a food diary that teaches you nutrition. You write what you ate in one sentence. That finds a badge, the badge asks one question, and a right answer fills it with colour. The lessons behind the badges make up a book, Field Notes, where your own meals replace the examples.
+Bowl & Page is a food diary that teaches you nutrition. You write what you ate in one sentence. That finds a badge, the badge asks one question, and a right answer fills it with colour. The lessons behind the badges make up a book, the Food Almanac, where your own meals replace the examples.
 
 We are building **v0**: a live site for friends who were sent an invite. It is free and in English only. **v1** opens it to everyone in Canada and the United States.
 
@@ -15,7 +15,7 @@ We are building **v0**: a live site for friends who were sent an invite. It is f
 | Home | Write a first meal without an account |
 | Sign in | Keep what you wrote, with Google |
 | Today | Write, and answer the question your meal brings |
-| Field Notes | The book: a cover of collected badges, six chapters, and foods from A to Z |
+| Food Almanac | The book: a cover of collected badges, six chapters, and foods from A to Z |
 | Page challenge | Five questions about one chapter |
 | Week | A summary of the past week |
 | Settings | Account, time zone, export and delete, and connecting Telegram |
@@ -51,7 +51,7 @@ Use the same word in specs, code and on the site.
 | Meal, feeling, claim | What an entry can hold. A claim is something they heard, such as "green tea helps you live longer" |
 | Badge | A drawing you collect. Knowledge badges (47) teach something, food badges (36) mark a first time, hidden badges (17) are a surprise |
 | Section | One lesson. Every section has one knowledge badge, with the same `id` |
-| Chapter | One of the six parts of Field Notes. `badges.json` calls it `page` |
+| Chapter | One of the six parts of the Food Almanac. `badges.json` calls it `page` |
 | Review | A question about a badge you already have, some days later |
 | Page challenge | Five questions about one chapter |
 | Invite | A link Zoe makes for one friend. It opens the table with a name tag: their name and a line from her |

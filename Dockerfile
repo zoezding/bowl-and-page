@@ -23,6 +23,6 @@ WORKDIR /app
 COPY --from=server --chown=bowl:bowl /src/App ./App
 COPY --from=web --chown=bowl:bowl /src/web/dist ./public
 USER bowl
+ENV HTTP_HOST=0.0.0.0 HTTP_PORT=8080
 EXPOSE 8080
 ENTRYPOINT ["./App"]
-CMD ["--http-host", "0.0.0.0", "--http-port", "8080"]

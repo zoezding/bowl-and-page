@@ -20,7 +20,16 @@ It is an early build, used by a few friends. It gives general knowledge, not med
 
 ## Run it on your computer
 
-You need Swift 6.4.4 ([swiftly](https://www.swift.org/install/) installs it), Node 22.12 or later, and Docker. Run everything from the top folder.
+You need a Mac with macOS 15 or later, or Linux. Do this part once:
+
+| Install | How, on a Mac |
+| --- | --- |
+| Apple's command line tools | `xcode-select --install`. If you have Xcode, you have them |
+| Docker | `brew install --cask docker-desktop`, then open it and wait until it says it is running |
+| Node 22.12 or later | `brew install node` |
+| Swift 6.4.4 | Get [swiftly](https://www.swift.org/install/), run `swiftly init --skip-install`, open a new terminal, and run `swiftly install` in this folder. It reads the version from `.swift-version` |
+
+Then start the database and the server. Run everything from the top folder.
 
 ```sh
 cp .env.example .env
@@ -28,9 +37,9 @@ docker compose up -d --wait db
 swift run --package-path server App
 ```
 
-`curl -i http://127.0.0.1:8080/health` should answer `200`. The first build takes a few minutes.
+The first build takes about five minutes. Then `curl -i http://127.0.0.1:8080/health` in another terminal should answer `200`. A `503` means the server runs but can't reach the database.
 
-In a second terminal, start the page:
+To see the page, start it in a second terminal and open http://localhost:5173:
 
 ```sh
 npm --prefix web install
