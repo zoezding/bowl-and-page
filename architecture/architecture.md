@@ -77,6 +77,6 @@ flowchart LR
 
 ## Keeping these pages true
 
-- They always say how it works now, or how it will. We don't write a spec for each feature. Git and the pull requests keep the history.
+- They always say how it works now, or how it will. The description of a pull request is the spec of that piece of work, and stays there as history.
 - When a pull request changes how something works, change the page in the same pull request. If something was missing here, add it.
 - When code exists, it wins over a detail on these pages: `openapi.yaml` for the shape of a request, the migrations for a column, the lock files for a version. Fix the page when you notice.

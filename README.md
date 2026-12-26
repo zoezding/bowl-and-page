@@ -60,4 +60,4 @@ GitHub runs both on every pull request, then builds the image and checks `/healt
 
 ## How we work
 
-Pick the next task from the [build order](architecture/build-order.md). Everything you need for it is in this repo: `product/` says what people can do, `architecture/` how to build it, and `design/` how it looks. If something changes, change those pages in the same pull request.
+Pick the next task from the [build order](architecture/build-order.md). The description of its pull request is the spec. Everything you need for it is in this repo: `product/` says what people can do, `architecture/` how to build it, and `design/` how it looks. If something changes, change those pages in the same pull request.

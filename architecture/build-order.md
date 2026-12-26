@@ -1,11 +1,12 @@
 # Build order
 
-What we build, one small piece after another. We don't write a spec for each feature: what people can do is in [`product/`](../product/overview.md), how it's built is on these pages, and this one says what comes next.
+What we build, one small piece after another. What people can do is in [`product/`](../product/overview.md), how it's built is on these pages, and this one says what comes next.
 
 - **One task is one pull request,** on its own branch, such as `0.4-api`. Do them in order unless a task says otherwise.
+- **Its description is the spec,** half a page long: what it does, what isn't in it, when it's done, and what we turned down. For anything bigger than a small fix, it comes first, as a draft, and the code follows once Zoe says yes.
 - **Tick a task in the pull request that finishes it.** It's finished when its "Done when" holds: a test shows it, or a note in the pull request says how it was checked by hand.
 - **`main` always works,** and once the site is live, every merge changes it.
-- **If a rule is missing, add it to the page it belongs to** in the same pull request. If it's about what people can do, ask Zoe first.
+- **What holds after the merge goes on the page it belongs to,** in the same pull request. If it's about what people can do, ask Zoe first.
 
 ## The steps at a glance
 
@@ -30,7 +31,7 @@ Two or three friends try the small slice. After step 2 a few more are invited, a
 
 ## Before step 0
 
-These four don't need each other.
+These don't need each other, but the home page goes before the first badge, because both start the page.
 
 - [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model).
   - Done when: the report is in the repo. It says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
@@ -38,7 +39,9 @@ These four don't need each other.
   - Done when: three bowls of beef noodle soup bring Iron, Water and The route in `opa test` and in `swift test`.
 - [ ] **0.3 Run the server on Zoe's computer.** The code is there.
   - Done when: a fresh clone runs on her Mac by following the README, and `/health` answers `200`.
-- [ ] **The first badge, on one page.** Write a meal, find a badge, colour it in. No account, no AI, nothing saved. Only Zoe uses it, on her own computer, because it can't recognise [signs of a hard time](../product/privacy-and-safety.md#safety).
+- [ ] **The home page, online.** The real server sends the one page that is ready for strangers: the table of food, as someone without an invite sees it. Pick a food, read its small fact. Nothing to write, nothing saved, no database. It does part of 0.5 and 0.7.
+  - Done when: merging to `main` changes https://bowlandpage.com by itself, and Zoe has tried the page on a real phone.
+- [ ] **The first badge, on one page.** Write a meal, find a badge, colour it in. No account, no AI, nothing saved. It has an address of its own that the live site doesn't have. Only Zoe uses it, on her own computer, because it can't recognise [signs of a hard time](../product/privacy-and-safety.md#safety).
   - Done when: she has tried it on a real phone and says whether it is as much fun as it looks.
 
 ## Step 0, the foundation
@@ -69,7 +72,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 ### Data, invites and signing in
 
-- [ ] **0.8 Four tables.** [`invites`, `users`, `sessions` and `entries`](data.md#the-first-four-tables), made when the server starts. Only one server at a time may do this.
+- [ ] **0.8 Four tables.** [`invites`, `users`, `sessions` and `entries`](data.md#the-first-four-tables), made when the server starts. Only one server at a time may do this. From here on, the server doesn't start without a database.
   - Done when: starting twice, or two servers at once, gives the same tables and no error. An entry written at 23:30 in Toronto counts for that day.
 - [ ] **0.9 Invite links.** The command that makes one, the address that opens it, and [our own request log](deployment.md#hearing-about-errors).
   - Done when: a link posted in a chat shows "Ming, Zoe saved you a seat" and is still unused. The invite code is nowhere in the log.

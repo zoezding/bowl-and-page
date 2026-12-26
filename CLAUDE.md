@@ -8,7 +8,9 @@ Docs, code, comments, commit messages, branch names and pull requests are in Eng
 
 ## Workflow
 
-- Don't write a spec for a feature. There is no `specs/` folder. If `product/` or `architecture/` lacks something you need, add it there.
+- The spec of a piece of work is the description of its pull request: half a page, from the template. Don't add spec, plan or task files to the repo. There is no `specs/` folder.
+- For anything bigger than a small fix, open a draft pull request with only the description first, on an empty commit. Write the code after Zoe says yes.
+- A rule that holds after the merge goes into `product/`, `architecture/`, `design/` or `content/`, in the same pull request.
 - Do one task from `architecture/build-order.md` at a time, on its own branch, such as `0.4-api`. Tick it in the same pull request, once its "Done when" holds. When a step has no tasks yet, write its list there first and stop for review.
 - If the code has to differ from a page, change the page in the same pull request and say why.
 - Never invent product behaviour. If `product/` leaves something open, ask, or add it to "Still open" in `product/before-v1.md`.
