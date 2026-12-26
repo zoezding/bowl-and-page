@@ -28,7 +28,7 @@ Swift hands over the foods, feelings and claims of this entry, the sections that
 
 ## Building it
 
-swift-opa can't read Rego itself. `opa build --target plan` compiles the rules first, and the `Dockerfile` has a step for it.
+swift-opa can't read Rego itself. `opa build --target plan` compiles the rules first. The `Dockerfile` gets a step for it once the server uses them.
 
 swift-opa is pinned to exactly 0.0.13. It isn't at 1.0 yet, and that release alone had two breaking changes. Run the tests of the rules before moving to a newer one.
 
