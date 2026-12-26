@@ -151,6 +151,25 @@ struct BookTests {
         }
     }
 
+    /// What a figure points at has to be there: its foods, their drawings and the section that tells more.
+    @Test
+    func everyFigureFindsWhatItNames() throws {
+        for figure in book.chapters.compactMap(\.figure) {
+            let words = Set(figure.foods.map(\.word))
+            for food in figure.foods {
+                let picture = repository.appending(path: "web/src/pictures/\(food.picture).webp")
+                #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(food.word)")
+            }
+            for ask in figure.asks {
+                #expect(!ask.says.isEmpty, "\(ask.name)")
+                #expect(words.isSuperset(of: (ask.strong ?? []) + (ask.light ?? [])), "\(ask.name)")
+                if let section = ask.leadsTo {
+                    #expect(book.section(section) != nil, "\(section)")
+                }
+            }
+        }
+    }
+
     // MARK: Badges that act
 
     /// Each scene asks for its words by their number, so it has to find as many as it asks for.

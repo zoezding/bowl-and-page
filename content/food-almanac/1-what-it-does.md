@@ -45,12 +45,14 @@ Sections 2 and 3 build on 1, section 5 on 4, and section 7 on 6. Section 8 stand
 
 ### Opening picture: tap a nutrient and see which foods light up
 
-- Use the bowl from the last chapter, as a pencil outline.
-- Below it are five buttons: Carbohydrate, Fibre, Protein, Fat, Water.
+- Use the bowl from the last chapter, in pencil.
+- On the mat below it are five buttons: Carbohydrate, Fibre, Protein, Fat, Water.
 - Tap one, and the foods that bring it get their colour: strong for a lot, light for some. The rest stay outlines.
 - One sentence appears below, such as “Protein: mostly the beef and egg, and a little from the noodles.”
 - No numbers or percentages, and nothing about what the meal lacks.
-- It can use another meal. Someone who can't tell the colours apart gets the same information from the sentence.
+- Under the sentence is a link to the section about that nutrient. Its sources are there.
+- Later it can use another meal. Someone who can't tell the colours apart gets the same information from the sentence.
+- The foods and the five sentences are in [`chapters.json`](../chapters.json), under `figure`.
 
 ## 1. Carbohydrates
 

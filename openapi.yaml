@@ -202,6 +202,52 @@ components:
                     description: After the wrong mat.
                     type: string
             done: { type: string }
+        figure: { $ref: "#/components/schemas/Figure" }
+    Figure:
+      description: The picture to play with in the other chapters. Every tap brings one answer.
+      type: object
+      required: [kind, title, start, foods, asks]
+      properties:
+        kind:
+          description: Which picture it is. The page knows how to draw each.
+          type: string
+          enum: [nutrients]
+        title: { type: string }
+        start:
+          description: What it says before anything is tapped.
+          type: string
+        foods:
+          type: array
+          items:
+            type: object
+            required: [word, picture]
+            properties:
+              word: { type: string }
+              picture: { type: string }
+        asks:
+          type: array
+          items: { $ref: "#/components/schemas/Ask" }
+    Ask:
+      description: Something to tap in a figure, and what it says.
+      type: object
+      required: [name, says]
+      properties:
+        name: { type: string }
+        says:
+          description: The same as the picture shows, in words.
+          type: array
+          items: { type: string }
+        leadsTo:
+          description: The section that tells more.
+          type: string
+        strong:
+          description: The foods that bring a lot of it.
+          type: array
+          items: { type: string }
+        light:
+          description: The foods that bring some of it.
+          type: array
+          items: { type: string }
     Section:
       type: object
       required: [id, chapter, name, summary, text, mats, words, question, choices, sources]
