@@ -2,11 +2,26 @@
 
 What we build, one small piece after another. What people can do is in [`product/`](../product/overview.md), how it's built is on these pages, and this one says what comes next.
 
-- **One task is one pull request,** on its own branch, such as `0.4-api`. Do them in order unless a task says otherwise.
+- **One task is one pull request,** on its own branch, such as `0.4-api`. Do them in [this order](#the-order) unless a task says otherwise.
 - **Its description is the spec,** half a page long: what it does, what isn't in it, when it's done, and what we turned down. For anything bigger than a small fix, it comes first, as a draft, and the code follows once Zoe says yes.
 - **Tick a task in the pull request that finishes it.** It's finished when its "Done when" holds: a test shows it, or a note in the pull request says how it was checked by hand.
 - **`main` always works,** and once the site is live, every merge changes it.
 - **What holds after the merge goes on the page it belongs to,** in the same pull request. If it's about what people can do, ask Zoe first.
+
+## The order
+
+The numbers are names, not the order. There are two lines, the book and the diary, and until 2.9 neither needs the other. So the book doesn't wait for accounts, and both can move at once, with one task open in each.
+
+| | Tasks | What there is afterwards |
+| --- | --- | --- |
+| The book | [2.1 to 2.8](#the-book-on-its-own) | Anyone can read all 47 sections and colour in their badges |
+| The diary | [Step 0](#step-0-the-foundation), up to 0.17 | An invite, and entries that are still there tomorrow. Only Zoe has one |
+| | [Step 1](#step-1-logging) | It understands a sentence, and knows what to say when one sounds serious |
+| | [The small slice](#the-small-slice) | Two or three friends write, and colour in a badge that their meal brought |
+| | [Signing in](#signing-in-right-after-the-small-slice) | Friends keep their diary for good. It has to follow within seven days, because a trial ends then |
+| Both | [2.9 to 2.17](#the-book-meets-the-diary), then steps 3, 4, 5 and 6 | v0 is finished |
+
+Changed on 26 December 2026. Before, the book waited for step 1, and signing in came before the first friend. That day the book became [the same for everyone](decisions.md#what-we-build-with), so it needs no account, no database and no AI. And two or three friends who write three entries each need no account either.
 
 ## The steps at a glance
 
@@ -17,9 +32,9 @@ Steps 0 to 6 are v0. Step 7 is v1, open to everyone.
 | Before 0 | Trying the parts we are least sure of | [AI](ai.md), [Badge engine](badge-engine.md) | |
 | 0 | Invites, a trial of three entries, signing in, and keeping, exporting and deleting a diary | [Home and signing in](../product/home-and-sign-in.md), [Privacy and safety](../product/privacy-and-safety.md), [Signing in](sign-in.md), [Data](data.md), [API](api.md), [Deployment](deployment.md) | [Home](../design/screens/README.md#home), [Invites](../design/screens/README.md#invites), [Sign in](../design/screens/README.md#sign-in), [Settings](../design/screens/README.md#settings) |
 | 1 | Turning a sentence into foods, feelings and claims, and answering the unexpected | [Entries](../product/entries.md), [Safety messages](../product/safety-messages.md), [The path of an entry](entry-flow.md), [AI](ai.md), [Jobs](jobs.md) | [Today](../design/screens/README.md#today) |
-| A small slice | Nine badges from sentence to colour, for two or three friends | [Badges](../product/badges.md), [Badge rules](../product/badge-rules.md) | [Today](../design/screens/README.md#today) |
+| The small slice | Nine badges from sentence to colour, for two or three friends | [Badges](../product/badges.md), [Badge rules](../product/badge-rules.md), [Badge engine](badge-engine.md) | [Today](../design/screens/README.md#today) |
 | 2 | The whole Food Almanac, open to everyone, with the food badges and the chapter challenges | [Badges](../product/badges.md), [Food Almanac](../product/food-almanac.md), [Badge engine](badge-engine.md), [Content files](content-files.md), [Movement](movement.md), [Front end](front-end.md) | [Food Almanac](../design/screens/README.md#food-almanac), [Chapter challenge](../design/screens/README.md#chapter-challenge) |
-| 3 | What moves in the last four chapters | [Movement](movement.md) | |
+| 3 | What moves in the last four chapters | [Movement](movement.md), and the page of each chapter in [`food-almanac/`](../content/food-almanac/README.md) | [Food Almanac](../design/screens/README.md#food-almanac) |
 | 4 | Telegram | [Telegram bot](../product/telegram.md), [Telegram](telegram.md), [Jobs](jobs.md) | [Settings](../design/screens/README.md#settings) |
 | 5 | The weekly summary and the hidden badges | [The weekly summary](../product/week.md), [Hidden badges](../product/badges.md#the-17-hidden-badges), [AI](ai.md#the-weekly-summary), [Jobs](jobs.md) | [Week](../design/screens/README.md#week) |
 | 6 | The newspaper in Level 5 | [Content files](content-files.md), [The weekly summary](../product/week.md) | |
@@ -27,13 +42,13 @@ Steps 0 to 6 are v0. Step 7 is v1, open to everyone.
 
 For every page, also read the [design handoff](../design/handoff.md).
 
-Two or three friends try the small slice. After step 2 a few more are invited, and from then on each finished step goes live. The design comes before each step, and is settled when Zoe has seen it on a phone and says yes.
+Two or three friends try the small slice. After step 2 a few more are invited. The design comes before each step, and is settled when Zoe has seen it on a phone and says yes. Where a task says "design first", its picture isn't drawn yet.
 
 ## Before step 0
 
 These don't need each other, but the home page goes before the first badge, because both start the page.
 
-- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model).
+- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there. Running it is put off, and nothing before 1.2 needs the report.
   - Done when: the report is in the repo. It says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
 - [x] **0.2 Can Swift run a badge rule?** The [first nine](../product/badge-rules.md#first-nine-that-surprise) of the badge list in Rego, with their test cases in one file, and the Swift code that asks it.
   - Done when: three bowls of beef noodle soup bring Iron, Water and The route in `opa test` and in `swift test`.
@@ -46,9 +61,9 @@ These don't need each other, but the home page goes before the first badge, beca
 
 ## Step 0, the foundation
 
-A friend opens an invite, writes three entries, signs in with Google and finds them on Today. Entries are only saved as words: finding foods and badges comes later.
+Someone opens an invite, writes three entries and finds them on Today. Entries are only saved as words: finding foods and badges comes later. The last part of this step, signing in with Google, follows right after the small slice.
 
-**Until step 1 can answer worrying entries, only Zoe gets an invite.** The word list for emergencies is English only, and doesn't know the other cases.
+**Until the small slice is ready, only Zoe gets an invite.** The word list for emergencies is English only, and doesn't know the other cases. Step 1 brings those.
 
 ### Accounts only Zoe can open
 
@@ -56,8 +71,9 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 - [ ] DigitalOcean. Needed for 0.7
 - [ ] Cloudflare, with an address privacy@bowlandpage.com that reaches her. Needed for 0.7
-- [ ] Google Cloud. Needed for 0.11
 - [ ] Telegram, a test bot. Needed for 0.16
+- [ ] Claude API, with its monthly cap. Needed for 1.1
+- [ ] Google Cloud. Needed for 0.11
 
 ### An empty site, live
 
@@ -70,7 +86,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 - [ ] **0.7 The live site.** The [settings](deployment.md#going-live) in `.do/app.yaml`, the managed database over TLS with its own certificate, and bowlandpage.com. The home page for people without an invite can go online before the database is there.
   - Done when: merging to `main` changes https://bowlandpage.com without anyone doing anything else.
 
-### Data, invites and signing in
+### Data and invites
 
 - [ ] **0.8 Four tables.** [`invites`, `users`, `sessions` and `entries`](data.md#the-first-four-tables), made when the server starts. Only one server at a time may do this. From here on, the server doesn't start without a database.
   - Done when: starting twice, or two servers at once, gives the same tables and no error. An entry written at 23:30 in Toronto counts for that day.
@@ -78,10 +94,6 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
   - Done when: a link posted in a chat shows "Ming, Zoe saved you a seat" and is still unused. The invite code is nowhere in the log.
 - [ ] **0.10 Trial entries.** `POST /api/entries` and `GET /api/days`, with the plainest page that works. The two ticks make the person, and nothing is sent before them. Write `content/emergency.json` and check it in the browser and on the server. Zoe reads the list. Notice a chat app's own browser.
   - Done when: pressing twice saves one entry, and a fourth is refused. "Ate peanuts, can't breathe" shows the message with the network turned off, and "Breathing exercises after lunch" doesn't.
-- [ ] **0.11 Signing in with Google.** Sign in, cancel and sign out. A middleware tells every `/api` route who is asking.
-  - Done when: three trial entries are still there after signing in. A Google account without an invite, or a second one on the same invite, can't get in. Cancelling brings back the words in the box. A real Google account works on localhost.
-- [ ] **0.12 Joining a diary that exists.** Move the trial's entries into it and remove the trial, in one transaction.
-  - Done when: old and new entries are all there, each one once, even if signing in is tried twice at the same moment.
 - [ ] **0.13 Nobody sees anyone else's things.**
   - Done when: a test signed in as B tries every address on everything A has, and gets nothing. Adding an address without adding it to this test fails.
 
@@ -91,21 +103,32 @@ They follow the pictures, on the web and on a phone. The pictures show the finis
 
 - [ ] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`.
   - Done when: every Home and Invites picture has a matching page, and each food works from the keyboard.
-- [ ] **0.14b The diary page.** Today, the trial's page, the name tag on page one, the ticks for someone who signed in without a trial, and the three closed days.
-  - Done when: entries written on Monday are found and opened on Wednesday, right after signing in.
-- [ ] **0.14c Sign in, Settings and the two privacy pages.** Sign in with its four states. Settings with the account, time zone, download, sign out and delete. The two pages say what the site does now, not what we plan. Zoe reads both.
-  - Done when: someone can go from an invite link to Today on a phone, change the time zone, and sign out.
+- [ ] **0.14b The diary page.** Today, as someone on trial sees it, and the three closed days.
+  - Done when: an entry written on Monday is found and opened on Wednesday, in the same browser.
+- [ ] **0.14d The two privacy pages.** They say what the site does now, not what we plan. Zoe reads both.
+  - Done when: Home links to both, and Zoe's list under [Before the first invite](../product/privacy-policy.md#before-the-first-invite) is done.
 
 ### Before anyone else's words
 
-- [ ] **0.15 Download, delete and clean up.**
-  - Done when: after deleting an account, none of the four tables knows that person. A trial set to end yesterday is gone after the clean-up, and its link works again.
+- [ ] **0.15a Clean up.** The [hourly job](jobs.md) that deletes what ran out.
+  - Done when: a trial set to end yesterday is gone after the clean-up, and its link works again.
 - [ ] **0.16 Messages to Zoe.** Errors, and "Ming sat down.", through the test bot. A free outside service watches `/health`.
   - Done when: a made-up error reaches her phone once, without a word of any entry. Stopping the server reaches her too. With Telegram out of reach, entries are still saved.
 - [ ] **0.17 Practise a restore.** Follow [Backups](deployment.md#backups-and-deleting).
   - Done when: the deleted entry was seen again, and the README has the steps and how long they took, without any database address.
-- [ ] **0.18 Walk through it.** Every row of [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong), on a real phone and a computer, and a link in each chat app Zoe's friends use. The row about barely eating waits for step 1, and what someone without an invite sees in the Food Almanac for step 2.
-  - Done when: a note in the pull request says how each one was checked.
+
+### Signing in, right after the small slice
+
+The seven days of the first friend are running, so nothing comes between.
+
+- [ ] **0.11 Signing in with Google.** Sign in, cancel and sign out. A middleware tells every `/api` route who is asking.
+  - Done when: three trial entries are still there after signing in. A Google account without an invite, or a second one on the same invite, can't get in. Cancelling brings back the words in the box. A real Google account works on localhost.
+- [ ] **0.12 Joining a diary that exists.** Move the trial's entries into it and remove the trial, in one transaction.
+  - Done when: old and new entries are all there, each one once, even if signing in is tried twice at the same moment.
+- [ ] **0.14c Sign in and Settings.** Sign in with its four states. The name tag on page one, and the ticks for someone who signed in without a trial. Settings with the account, time zone, mealtimes, download, sign out and delete, what we remember from [Safety](../product/privacy-and-safety.md#safety), and the row that turns stopped badges back on.
+  - Done when: someone can go from an invite link to Today on a phone, change the time zone, and sign out.
+- [ ] **0.15b Download and delete.**
+  - Done when: after deleting an account, no table knows that person. A new table without a line in this test fails it.
 
 ### What could go wrong
 
@@ -119,15 +142,156 @@ They follow the pictures, on the web and on a phone. The pictures show the finis
 | 512 MB of memory is too little | Look at the graph after 0.7 and again after 0.18 | Move to 1 GB, about US$5 more a month |
 | The database allows 22 connections | Each server takes at most 8 | Lower it to 5 |
 
-## The other steps
+## Step 1, logging
 
-A step gets its list of small tasks here when we start it.
+One sentence becomes a meal, a feeling or a claim, and every unexpected one gets its fixed answer. No badges yet.
 
-- **Step 1, logging.** One sentence becomes a meal, a feeling or a claim. *Done when* most of 50 real sentences need no correction, and two sentences for each case under [When an entry is something unexpected](../product/entries.md#when-an-entry-is-something-unexpected) give what the table says.
-- **Between steps 1 and 2, one small slice from start to end.** Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) sections with one question each, all the way from writing a sentence to colouring a badge in. No chapter challenge and no complex movement yet. Emergencies, Safety and the privacy notice come before any friend gets a link. *Done when* two or three friends have each written three entries, and answered a question that one of them brought.
-- **Step 2, the whole Food Almanac and the food badges.** All 47 sections, open to everyone, each with its three steps and its question. The cover, the six chapters with their opening texts and challenges, and Foods, A to Z at the back. The [whole list](../product/badge-rules.md#the-list) that says which badge an entry brings, the line in the margin, the small facts of the 36 food badges, and the replies for when there is no new badge. The badge animations and the opening pictures of the first two chapters. *Done when* someone without an account can read all 47 pages and answer every question, the same beef noodle soup brings a different knowledge badge 21 times, and Zoe has stamped the first two chapters herself. Then finish the v0 parts of [Privacy and safety](../product/privacy-and-safety.md) before sending invites. Ask a few friends to write two or three meals and read the pages they bring, and to read one more page that no meal brought. A few days later, ask which one they remember.
-- **Step 3, what moves in the last four chapters.** The other 32 badge animations, and the opening pictures of chapters 3 to 6. Until then, a right answer there colours the badge in and stamps it, and that's all. *Done when* every one of the 47 badges acts out its lesson on a real phone.
-- **Step 4, Telegram.** The bot, the suggestion in Today and the small page in Settings. *Done when* a friend who got no explanation connects it by following the instructions.
-- **Step 5, the weekly summary and the hidden badges.** *Done when* Zoe has logged for a week, and every sentence in the summary matches an entry.
-- **Step 6, the newspaper in Level 5.** The opening where words drop out of a headline, the bowl on the last page of the book, and the made-up headline in the weekly summary. Only then can the hidden badge Headline hunter be found. *Done when* there are 12 headlines, reviewed, and Zoe has seen through one in her own summary.
-- **Step 7, going public.** This is v1. Finish [Before v1](../product/before-v1.md), then open it to everyone.
+*Done when* most of 50 real sentences need no correction, and two sentences for each case under [When an entry is something unexpected](../product/entries.md#when-an-entry-is-something-unexpected) give what the table says. Real sentences stay out of the repo. To write more than three, Zoe raises [the limit of the trial](limits-and-costs.md#limits) on her own computer.
+
+- [ ] **1.1 The rest of the reading.** Add the three fields [the code doesn't have yet](ai.md#not-in-the-code-yet), and send a made-up entry to the real Claude for the first time. If 181 foods make the schema too complex, Claude hands back words and code matches them.
+  - Done when: it comes back in the right shape, and each new field has a test.
+- [ ] **1.2 Does it miss anything serious?** Write the 60 sentences about safety and two for each unexpected case, and run them together with the 50 of 0.1. When a safety entry gets no usable answer, count it as missed. The report doesn't do that yet.
+  - Done when: the report is in the repo, says which model we use, and shows no missed safety case and how many false alarms. **Nobody but Zoe gets an invite before this.**
+- [ ] **1.3 Six more tables.** `Meal`, `MealFood`, `Feeling`, `Claim`, `HealthNote` and `Usage`, and what [`Entry`](data.md) still lacks for its queue.
+  - Done when: a database that already has entries from step 0 keeps them all, and deleting a person empties the new tables too.
+- [ ] **1.4 Save first, sort second.** `processEntry(id)`, the loop that looks every 5 seconds, and [the retries](jobs.md). `POST /api/entries` answers `202` after 10 seconds.
+  - Done when: with Claude out of reach, an entry is saved, and sorted by itself once Claude is back. Two servers at once sort it once. A restart in the middle loses nothing.
+- [ ] **1.5 Code checks what Claude says.** Words, their place in the sentence, times, undecided foods, and which meal a feeling belongs to, as in [How code checks it](ai.md#how-code-checks-it).
+  - Done when: “Dinner at 7”, written at noon, is 7 last night. An emoji before a food doesn't shift its place. Tests cross midnight and a change of time zone.
+- [ ] **1.6 A fixed answer for every case.** `content/replies.json`, with the words from [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Other fixed replies](../product/safety-messages.md#other-fixed-replies), “Save it anyway”, and “Did you eat this?”.
+  - Done when: each case gives what the table says, and what the site calls “not saved” is in no table.
+- [ ] **1.7 When an entry sounds serious.** The six [safety messages](../product/safety-messages.md), stopping badges and questions, and what Today shows from the next day on. The row in Settings that turns them back on comes with 0.14c.
+  - Done when: each message is word for word the one in `product/`, in Today and on trial. Barely eating never leads to a question or to signing in. 911 can be tapped.
+- [ ] **1.8 Undo and edit.** `GET`, `PATCH` and `DELETE /api/entries/{id}`, and “Add what was in it”.
+  - Done when: undoing an entry takes its meals and feelings with it, editing never changes the original words, and 0.13 covers the three addresses.
+- [ ] **1.9 Today shows what it understood.** The result with its time, one tap to undo or edit, and the eleven [pictures](../design/screens/README.md#today) from `vague` to `dizzy`.
+  - Done when: each of the eleven has a matching page, on the web and on a phone.
+- [ ] **1.10 What it costs, and what it doesn't know.** `Usage`, the daily look at the cost, and a command that lists the undecided foods for Zoe, by word and how often.
+  - Done when: with the month's money used up, entries are still saved, and sorted once there is money again. The list shows no whole entry and no name.
+
+## The small slice
+
+Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges, with one question each, all the way from writing a sentence to colouring a badge in. No food badges, no chapter challenge and no badge that acts.
+
+*Done when* two or three friends have each written three entries, and answered a question that one of them brought. They have no account yet, so signing in follows within seven days.
+
+- [ ] **S.1 The badge rules run in the server.** The image compiles the Rego rules, the server asks them, and `TrialBadge.swift` goes.
+  - Done when: the image brings Iron for beef noodle soup, and Zoe has looked at how much memory the live server uses.
+- [ ] **S.2 Badges and answers are saved.** `UserBadge`, `Answer` and `POST /api/answers`. Picking a badge and saving it is [one transaction](entry-flow.md#rules).
+  - Done when: two entries sent at the same moment never bring the same badge, and no question comes with its answer.
+- [ ] **S.3 A question about their own words.** Code fills the blanks. The answer is a word they tapped, or one of three buttons. Someone who left without the right one gets a spare question next time. A `HealthNote` keeps the question on the example.
+  - Done when: each of the nine has a test for their own words, for three buttons, and for an entry that isn't in English.
+- [ ] **S.4 The moment, on Today.** What `/first-badge` does now, with everything saved, for someone on trial. The badge leads to its page in the book. Then `/first-badge` and its setting go. Don't change [the moment itself](../design/handoff.md#everywhere).
+  - Done when: the pictures `trial-first`, `question`, `wrong`, `right`, `skipped`, `three-choices`, `feeling`, `claim` and `trial-full` have a matching page, and Playwright goes from an invite link to a right answer. What `trial-full` says before signing in works is [still open](../product/before-v1.md#still-open).
+- [ ] **0.18 Walk through it.** Every row of [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong), on a real phone and a computer, and a link in each chat app Zoe's friends use. The rows about Google wait for 0.14c.
+  - Done when: a note in the pull request says how each one was checked.
+
+## Step 2, the whole Food Almanac and the food badges
+
+*Done when* someone without an account can read all 47 pages and answer every question, the same beef noodle soup brings a different knowledge badge 21 times, and Zoe has stamped the first two chapters herself.
+
+### The book on its own
+
+It needs no account, no database and no AI, so it can go first. Every page says that a dietitian hasn't reviewed it yet.
+
+- [ ] **2.1 The first chapter.** Its opening and its seven sections: read, answer, colour in. It is the test of what a section feels like, so the other 40 wait for it. This is [#25](https://github.com/zoezding/bowl-and-page/pull/25), which also asks where stickers stay until there is a database.
+  - Done when: Zoe has read all seven and coloured in all seven badges, on her computer and on her phone, and says whether it is fun.
+- [ ] **2.2 The other 40 sections.** The other five openings and closing lines, the words to tap, and the green that rubs off in *Colours*. The mats, and what stands on them, move from the design code [into `sections/`](content-files.md#english-that-still-sits-in-the-design-code). Home gets a link to the book.
+  - Done when: a test opens all 47, finds a drawing or a card for everything that stands up, and answers every question. Zoe has read each chapter once.
+- [ ] **2.3 Put it back.** The second step, with the two sections that are about an order, “Try it” in *Big or small risk*, and the numbers to practise with in *% Daily Value*.
+  - Done when: all 47 can be done by dragging, by tapping and from the keyboard, and “Skip to the question” always works.
+- [ ] **2.4 The cover.** Stickers to pick up and throw, and the page beside them that says where each came from.
+  - Done when: 100 stickers fit and still move well on Zoe's phone, and the drawing stops when nothing moves.
+- [ ] **2.5 Foods, A to Z.** The 36 foods, each with its small fact and the sections it turns up in. None has a colour yet, because that takes a diary.
+  - Done when: `foods` has a matching page on the web and on a phone.
+- [ ] **2.6 Turning paper.** One component for chapters now, and for past days and tabs later. On a phone that is too slow, it becomes a slide.
+  - Done when: it runs well on Zoe's phone, and with motion turned off the page changes at once.
+- [ ] **2.7 The pictures of the first two chapters.** [Take a bowl apart](../content/food-almanac/0-whats-on-the-plate.md#opening-picture-take-a-bowl-apart), which is drawn, and [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). Design first for the second one. Their words move into `content/`.
+  - Done when: both work from the keyboard, and what the picture shows is also there in words.
+- [ ] **2.8 The badges of the first two chapters act.** 15 of the 47, one file each, [loaded only with their section](movement.md#the-badge-that-acts-by-itself).
+  - Done when: each has played on a real phone, and with motion turned off its last picture shows at once.
+
+### The book meets the diary
+
+After signing in works.
+
+- [ ] **2.9 Stickers that are kept.** Someone who answers in the book gets [an anonymous record for seven days](../product/food-almanac.md#signed-out), and signing in keeps it. `GET /api/badges`. The cover and the openings name the page a meal brought. The limit of 20 new records a day for each IP address.
+  - Done when: a right answer in Today colours the badge in the book and the other way round, once each, and the four stickers of someone who only read are still there after signing in.
+- [ ] **2.10 Packages, and frozen food.** Claude also copies ingredients and percentages from a package, and says whether a food was frozen, canned, dried or left over. A few rows of the badge list need it. Then run all the test sentences again.
+  - Done when: the new report misses no safety case and is no worse at the rest.
+- [ ] **2.11 The whole badge list.** All 51 rows in Rego, and [three more things](badge-engine.md#what-goes-in-and-out) that Swift hands over. If they don't pass in Swift within three days, [there is a way back](badge-engine.md#if-swift-opa-lets-us-down).
+  - Done when: the table of [21 bowls](../product/badge-rules.md#what-if-someone-always-eats-beef-noodle-soup) passes in `opa test` and in `swift test`.
+- [ ] **2.12 Food badges, and nothing new.** The 36 food badges with their small facts, at most three new ones a day, “I don't eat this”, and [the next page of the book](../product/badges.md#when-there-is-no-new-badge) when there is nothing else. The question on the card from Home gets its answer first. Foods, A to Z gets its colours and the days they wrote each food.
+  - Done when: `food-badge` and `next-page` have a matching page, a fourth new food in a day brings no badge, and undoing the entry takes its food badge back.
+- [ ] **2.13 The margin.** The line about their own meal, the question to think about, and room to write. `UserSection`. [What is never quoted](../product/food-almanac.md#the-margin) isn't quoted.
+  - Done when: a test for each of those cases finds no quote, and a note is still there on another device.
+- [ ] **2.14 Past days.** The folds under the book, the foods that stand up, older days one at a time, and editing one.
+  - Done when: `past-day` and `past-day-edit` have a matching page, and paper turns with the component of 2.6.
+- [ ] **2.15 One long sheet, in the light of the meal.** Turning from tab to tab, swiping on a phone, “Step back” on a computer, and the light on every page, written once.
+  - Done when: all of it runs well on Zoe's phone, small text keeps a contrast of 4.5 to 1 at any hour, and without WebGL everything else still works.
+- [ ] **2.16 The chapter challenge.** Five questions from the pool, the stamp they press themselves, and `PageStamp`. The [six stamp drawings](../design/canvas/README.md#not-here-yet) come into the repo first.
+  - Done when: someone who leaves before pressing the stamp finds it waiting, and Zoe has stamped the first two chapters.
+- [ ] **2.17 Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
+  - Done when: a note says how each line was checked. Then ask a few friends to write two or three meals and read the pages they bring, and to read one more page that no meal brought. A few days later, ask which one they remember.
+
+## Step 3, what moves in the last four chapters
+
+One task for each chapter: its eight badge animations, and its picture. Until then, a right answer there colours the badge in and stamps it, and that's all. The pictures are described in `content/`, but not drawn, so design first.
+
+*Done when* every one of the 47 badges acts out its lesson on a real phone.
+
+- [ ] **3.1 Inside your body.** Its picture: [move the time and see how far the meal has got](../content/food-almanac/2-inside-your-body.md#opening-picture-move-the-time-and-see-how-far-the-meal-has-got).
+- [ ] **3.2 What you can't see.** Its picture: [a bowl of noodles under a magnifying glass](../content/food-almanac/3-what-you-cant-see.md#opening-picture-a-bowl-of-noodles-under-a-magnifying-glass).
+- [ ] **3.3 Shop and cook.** Its picture: [tap this cup of noodles](../content/food-almanac/4-shop-and-cook.md#opening-picture-tap-this-cup-of-noodles).
+- [ ] **3.4 Weigh the evidence.** Only the badges. Its picture is the headline of 6.2.
+
+Each is done when all eight have played on a real phone, the picture works from the keyboard and says the same in words, and with motion turned off the end shows at once.
+
+## Step 4, Telegram
+
+*Done when* a friend who got no explanation connects it by following the instructions.
+
+- [ ] **4.1 Pictures for a chat.** PNG copies of the 47 outlines and the 100 coloured badges, made by one command.
+  - Done when: changing an SVG without making its copy again fails a check.
+- [ ] **4.2 Connecting.** The bot for friends, its webhook, `TelegramLink`, the small page in Settings with its QR code, the line in Today that suggests it, and `/stop`.
+  - Done when: a code that was used or is older than ten minutes doesn't connect, a message without our secret is refused, and someone who isn't connected gets the one reply.
+- [ ] **4.3 Logging by text.** The bot goes through the same `processEntry(id)` as the page, and says what it saved. A late result comes as a second message.
+  - Done when: a message that Telegram sends twice is saved once. The cases of 1.6 and 1.7 get the same answers as on the page, and a photo gets “Words only for now.”
+- [ ] **4.4 A badge and its question.** The outline, the question with three buttons, and the coloured badge after a right answer.
+  - Done when: a badge coloured in from the chat is coloured in on the page, and pressing a button twice counts once.
+- [ ] **4.5 Commands.** `/today`, `/badges` and `/undo`. `/week` waits for 5.4.
+  - Done when: each answers for the person who sent it and nobody else, and 0.13 covers them.
+- [ ] **4.6 Questions from the bot.** At mealtimes and after a meal, both off until someone turns them on, with every rule under [Telegram bot](../product/telegram.md). `BotPrompt`.
+  - Done when: tests with a made-up clock cover each rule, two servers at once ask once, and nobody whose badges are stopped is asked anything.
+
+## Step 5, the weekly summary and the hidden badges
+
+*Done when* Zoe has logged for a week, and every sentence in the summary matches an entry.
+
+- [ ] **5.1 The facts of a week.** Code works them out and puts them into fixed sentences. `WeeklySummary`, and the job on Monday morning.
+  - Done when: a made-up week gives the right facts, two days of entries name no pattern, a pattern lists its three meals, and undoing an entry makes the summary again.
+- [ ] **5.2 The Week page.** Seven folds, the sun to drag, a food to tap, earlier weeks, and the example for someone signed out.
+  - Done when: every [Week picture](../design/screens/README.md#week) but `headline` has a matching page.
+- [ ] **5.3 Claude words it.** A better Claude, only from the facts of 5.1, and [checked](ai.md#the-weekly-summary).
+  - Done when: a made-up answer with a wrong number or a wrong quote is thrown away, and the fixed sentences show instead.
+- [ ] **5.4 One thing to notice.** “Keep it in Today” and “Take it out”. The summary also arrives in Telegram, with `/week`.
+  - Done when: the question is gone after Sunday, steps aside while a badge asks something, and the summary arrives once.
+- [ ] **5.5 On paper.** One page that prints well: a day, a week, everything, and the finished book with its stamps and notes.
+  - Done when: “Save as PDF” in Safari and in Chrome gives pages with nothing cut off, and the week is a table.
+- [ ] **5.6 The hidden badges.** 16 of [the 17](../product/badges.md#the-17-hidden-badges), decided in Swift. Headline hunter waits for 6.1. When Third time lucky appears is [still open](../product/before-v1.md#still-open).
+  - Done when: each has a test for when it appears and one for when it doesn't, and nothing on the site says that one is missing.
+
+## Step 6, the newspaper in Level 5
+
+*Done when* there are 12 headlines, reviewed, and Zoe has seen through one in her own summary.
+
+- [ ] **6.1 Twelve headlines.** Write the six that are missing, all in `content/headlines.json`. One shows in each weekly summary and says it is made up. The hidden badge Headline hunter.
+  - Done when: `headline` has a matching page, and seeing through one brings the badge.
+- [ ] **6.2 The opening of the last chapter.** [Question a headline](../content/food-almanac/5-weigh-the-evidence.md#opening-picture-question-a-headline): each of the four questions makes one word drop out. Design first.
+  - Done when: it works from the keyboard, and with motion turned off the rewritten sentence shows at once.
+- [ ] **6.3 The last page of the book.** Tap the bowl until it is the last full stop. Design first.
+  - Done when: the whole ending can also be read without tapping anything.
+
+## Step 7, going public
+
+This is v1. Finish [Before v1](../product/before-v1.md), then open it to everyone. It gets its list of tasks when we start it.
