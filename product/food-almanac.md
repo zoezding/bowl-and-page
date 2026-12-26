@@ -4,7 +4,7 @@ The cover says Food Almanac, the navigation says Almanac, and a sentence says th
 
 It is a textbook written with your own meals. You can read it from the first day, when it uses everyday meals as examples. Once you write a meal that fits, the example in the text becomes yours.
 
-- Its six chapters are the six levels. A section teaches one thing in at most 80 English words.
+- Its six chapters are the six levels. A section teaches one thing in about 80 English words.
 - A section has three steps: **Read**, **Put it back** and **One question**. As you read about a food, it stands up on its mat. Putting it back means placing the foods on their mats again. That is practice, and you can skip it. The question comes last, and a right answer colours the badge in. Big or small risk has no foods, so its second step is called **Try it**.
 - Words come first. A word in the text can be tapped to see the entries behind it, and a section can be told again with another meal. Each chapter has only one picture to play with.
 - A badge's drawing is also the picture of its section. Badges and lessons are in one book: the cover shows what you collected, the six chapters show what you learned, and Foods, A to Z at the back shows what you ate.
@@ -35,7 +35,7 @@ A section is a short text with words to tap, one blank, a margin and a picture.
 | --- | --- |
 | Title | The same as the badge |
 | One line | What shows before the section is unfolded. At most 10 words |
-| Text | At most 80 words, in two versions: with an example, and with your own meals |
+| Text | Two versions: with an example, in at most 80 words, and with your own meals, which can run a little longer |
 | Words to tap | They open a list of the entries behind them |
 | Blank | One question, answered from the person’s own diary where possible |
 | Margin | The day it was added, the person’s own words, and what they wrote there |
