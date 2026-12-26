@@ -20,6 +20,7 @@ See what it will look like in [a walkthrough with pictures](design/walkthrough.m
 | `design/` | Settled design work to build from. Not part of the site |
 | `compose.yaml` | PostgreSQL for local work |
 | `Dockerfile` | One image that holds the server and the built page |
+| `.do/app.yaml` | The settings of the live site. [How it goes online](architecture/deployment.md#putting-it-online) |
 
 ## Run it on your computer
 
