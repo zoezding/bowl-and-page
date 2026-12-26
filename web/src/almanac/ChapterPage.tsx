@@ -22,6 +22,11 @@ export function ChapterPage({ chapter, following, names }: Props) {
   const heading = useHeading(chapter.name);
   /** They play with the picture of this chapter. */
   const [isPlaying, setPlaying] = useState<boolean>();
+  const play = () => {
+    setPlaying(true);
+    // On a phone the button is far below the picture.
+    window.scrollTo(0, 0);
+  };
   const { sections, bowl, figure } = chapter;
   const played = bowl ?? figure;
   const count = sections.filter(({ id }) => stickers[id]).length;
@@ -72,7 +77,7 @@ export function ChapterPage({ chapter, following, names }: Props) {
                   type="button"
                   className={styles.quiet}
                   autoFocus={isPlaying === false}
-                  onClick={() => setPlaying(true)}
+                  onClick={play}
                 >
                   {played.title}
                 </button>

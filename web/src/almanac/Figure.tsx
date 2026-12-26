@@ -36,7 +36,7 @@ export function Figure({ drawn, names, onClose }: Props) {
   const start = (stage: HTMLDivElement | null) => {
     if (!stage || isOpened.current) return;
     isOpened.current = true;
-    stage.querySelector<HTMLElement>("button, input")?.focus();
+    stage.querySelector<HTMLElement>("button, input")?.focus({ preventScroll: true });
   };
 
   return (
