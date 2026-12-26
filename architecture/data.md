@@ -17,8 +17,8 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `Feeling` | The words, the kind, the time, and the meal it belongs to | 1 |
 | `Claim` | The words, the food it's about, and whether it tells people to avoid it | 1 |
 | `HealthNote` | A condition or medicine someone mentioned, and the entry it came from. Some questions then [only use the example](../product/privacy-and-safety.md#safety) | 1 |
-| `UserBadge` | One row for each badge they have. For a knowledge badge: the day they got it right, which is the date on the stamp, and the entry that brought it, if one did. For a food badge also whether they marked it "I don't eat this" | 2 |
-| `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | 2 |
+| `UserBadge` | One row for each badge they have. For a knowledge badge: the day they got it right, which is the date on the stamp, and the entry that brought it, if one did. For a food badge also whether they marked it "I don't eat this" | The small slice, food badges in 2 |
+| `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | The small slice |
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
 | `WeeklySummary` | Which week, the facts code worked out, the final text, whether it was read, and whether its question stays in Today | 5 |
