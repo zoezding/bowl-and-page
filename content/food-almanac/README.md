@@ -2,7 +2,7 @@
 
 The Food Almanac is a textbook written with your own meals. Its six chapters are the six levels, with 47 sections in all. One section teaches one thing, and matches one of the 47 knowledge badges.
 
-These pages hold the text as it was written, with the reasons behind it. They are for people who write, review and build the book. The files the server reads come later, in `content/sections/` and `content/questions.json`, and are made from these.
+These pages hold the text as it was written, with the reasons behind it. They are for people who write, review and build the book. The files the server reads are made from these: `content/sections/`, `content/chapters.json` and `content/questions.json`. A test checks that they say the same.
 
 | Page | What it holds | Sections |
 | --- | --- | --- |

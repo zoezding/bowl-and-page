@@ -1,6 +1,8 @@
 # Content files
 
-Lessons, questions, foods and replies are files in [`content/`](../content/README.md). The server reads them when it starts. A guide for the people who write them is in that folder.
+Lessons, questions, foods and replies are files in [`content/`](../content/README.md). The server reads them when it starts. A guide for the people who write them is in that folder, and says which files are there already.
+
+The lessons, questions and foods were written as pages first, in [`content/food-almanac/`](../content/food-almanac/README.md), with the reasons behind them. The files below are made from those pages.
 
 | File | What it holds |
 | --- | --- |
@@ -20,13 +22,13 @@ Which section looks for what in a meal is in [Which section uses which column](.
 
 ## English that still sits in the design code
 
-These words are written into the code of `design/canvas/Notes-Web.dc.html` and `Act.dc.html`. They move into `sections/` before we build those pages. Otherwise one changed sentence means several changed files, and a dietitian never sees all the words.
+These words are written into the code of `design/canvas/Notes-Web.dc.html` and `Act.dc.html`. The site has to read them from `sections/`. Otherwise one changed sentence means several changed files, and a dietitian never sees all the words.
 
-| Name in the code | What it holds |
-| --- | --- |
-| `FIT` | The blanks of each text |
-| `MAP` | The mats, and which sentence makes a food stand up |
-| `Act` | The words in the animations |
+| Name in the code | What it holds | In `sections/` yet? |
+| --- | --- | --- |
+| `FIT` | The blanks of each text | Yes, as `own` |
+| `Act` | The words in the animations | Yes, as `animation` |
+| `MAP` | The mats, and which sentence makes a food stand up | No. It comes with `004-field-notes` |
 
 ## Checks
 
@@ -36,5 +38,6 @@ They run on every push, and nothing goes live while one fails.
 - A text is at most 80 words and its one line at most 10. None of the words we never use appears.
 - The right answer and the other choices of every question agree with the food table.
 - Every blank has an example that fills it.
+- The examples and the spare questions say the same as the pages in `food-almanac/`.
 
 When a fact in a lesson changes, one sentence says what changed. The note about updates in the margin of the book comes from there.
