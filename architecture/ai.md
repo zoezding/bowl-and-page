@@ -1,0 +1,101 @@
+# AI
+
+Claude does two jobs. It sorts an entry into meals, feelings and claims, and it words the weekly summary. It never writes anything else a person reads. What AI may and may not do is in [Entries](../product/entries.md#who-does-what).
+
+Claude sits behind a Swift protocol, so another model is one changed setting.
+
+## What Claude hands back
+
+One entry is one call. Claude hands back only this JSON, and no words for the reader. The example is "Beef noodle soup with an egg", written at 12:10:
+
+```json
+{
+  "safety": "none",
+  "situation": "log",
+  "question": "none",
+  "in_english": true,
+  "health_notes": [],
+  "about_section": "none",
+  "meals": [
+    {
+      "dish": "beef noodle soup",
+      "dish_is_plural": false,
+      "time": { "day": "not_said", "clock": "", "half": "not_said", "part": "not_said" },
+      "foods": [
+        { "words": "Beef", "food": "beef" },
+        { "words": "noodle", "food": "noodles" },
+        { "words": "soup", "food": "broth" },
+        { "words": "egg", "food": "egg" }
+      ]
+    }
+  ],
+  "feelings": [],
+  "claims": []
+}
+```
+
+| Field | What it can hold |
+| --- | --- |
+| `safety` | `none`, `emergency`, `restricting` (barely eating, vomiting on purpose, making up for a meal), `dizzy_or_shaky`, `stopping_medicine`, `sick_after_eating` (vomiting or diarrhea after a meal) or `unsafe_leftovers` (cooked food left out overnight) |
+| `health_notes` | Any of pregnancy, allergy, diabetes, kidney disease, medicine for blood sugar, medicine for blood pressure, and blood thinners |
+| `situation` | `log`, `unrelated`, `unreadable`, `question`, `not_eaten` or `maybe_not_eaten` |
+| `question` | When they ask something, which kind it is: what they should eat, whether something goes with a medicine, whether they can eat it with an allergy, whether a claim is true, or something else. [Safety messages](../product/safety-messages.md) has a different reply for each |
+| `in_english` | Whether it's written in English. If not, lessons don't quote it, and questions use three buttons |
+| `about_section` | When they ask something, the closest of the 47 sections. Code turns it into a link |
+| `meals`, `feelings`, `claims` | Three lists: the meals they had, how they felt, and what they heard. Empty when there are none |
+
+**A meal** has its dish, whether that name is plural, its time and its foods. The time is what the words say: a day (`today`, `yesterday`, `other`), a clock time such as `8:00`, `am` or `pm`, and a part of the day such as `lunch` or `evening`.
+
+**A feeling** has its words, a kind such as `full`, `hungry`, `slept_badly`, `stressed` or `moved`, a time, and which meal in this entry it belongs to. `0` means it stands alone.
+
+**A claim** has its words and the food it is about. It also says whether it tells people to avoid something, and whether it's about losing weight, fasting or a detox. Neither of those two kinds ever goes into a lesson.
+
+**Later, for step 6**, we add two more: the ingredients and percentages copied from a package, and whether a food was frozen, canned, dried or left over. Then the sentences are tested again.
+
+### Not in the code yet
+
+The reading test from `000-first-checks` came first. It has no `question`, no `in_english`, and nothing in a claim about weight loss, fasting or a detox. `002-log-a-meal` adds them and runs the test again.
+
+## How code checks it
+
+- **`words` has to be in the entry, letter for letter.** Tapping a word to answer depends on it. If it isn't there, the food is still saved, but can't be tapped.
+- **Code finds where a word is. We don't ask the AI to count.** It goes from left to right in the order the AI gave. A word written twice is matched twice. Positions count in UTF-16, like the browser does, so an emoji in the sentence doesn't shift the taps.
+- **`food` can only be an id from the food table.** Anything else is `unknown`. It is saved as undecided, never goes into a lesson, and never brings a question. Zoe looks through these once a week, as a list of words and how often each came up. It doesn't say who wrote them or show the whole entry.
+- **The food table has 181 foods, and we try to fit them all into the schema.** Claude [answers 400 when a schema is too complex](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules), and the documentation doesn't name the limit. If they don't fit, Claude hands back words and code matches them to the table.
+- **The AI copies a time and never works one out.** It says that they wrote "at 8" or "last night", and code turns that into a moment in their time zone. If that moment is in the future, code goes back one day.
+- **`safety` comes first.** After an emergency or `restricting`, the other fields aren't used.
+- **People can disagree with "unrelated".** "Save it anyway" sends the entry again with `keep: true`. `safety` is still checked. The words are saved as they are, not sorted, and bring no badge or question.
+- **Code decides which meal a feeling belongs to.** If the entry has a meal, it's the one the AI named. If it answers the bot's question after a meal, it's that meal. If it stands alone, it's the latest meal within four hours, or none.
+- **If the shape is wrong, try once more.** If it's still wrong, treat it as an AI failure and try again in the background.
+- **Look at why Claude stopped.** An answer that was refused or cut off can't be read as JSON.
+
+Of the 14 cases under [When an entry is something unexpected](../product/entries.md#when-an-entry-is-something-unexpected), the AI recognises nine. Code handles five: too long, an unclear time, a photo, sent twice, and a slow AI.
+
+## What Claude gets to see
+
+- Only the sentence, the food table and the names of the 47 sections. No email address, no account, no earlier entries.
+- When someone answers a question from the bot, that question goes along. Otherwise "nothing" or "heavy" means nothing on its own.
+- It has no tools, so it can't give anyone a badge.
+
+"I didn't eat", in answer to the bot, is only written down. It doesn't count as barely eating. An entry answers the bot when it is the first one within two hours of the question, or a direct reply to it.
+
+## Choosing the model
+
+| | Claude Haiku 5.5 |
+| --- | --- |
+| Per million tokens, in and out | [US$0.10 and US$0.50](https://platform.claude.com/docs/en/about-claude/pricing) |
+| Answers in a fixed JSON shape | [Yes](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) |
+| Used for training | [Not by default](https://platform.claude.com/docs/en/build-with-claude/api-and-data-retention) |
+| How long it's kept | [Usually deleted within 30 days](https://privacy.claude.com/en/articles/7996866-data-retention). Longer if it breaks the rules |
+
+**50 sentences, ten times each.** We look at three things: how many are all right, how many safety cases were missed, and how long most answers take. One missed safety case is enough to test a larger Claude. The rules of the test are in [`000-first-checks`](../specs/000-first-checks/spec.md).
+
+**60 more about safety, before step 1 goes live.** 30 are real cases, and 30 only look like one, such as "Skipped breakfast, slept in", a religious fast, or not eating before a blood test. A false alarm stops all badges and reminders until the person turns them back on, so we count false alarms as well as misses.
+
+While testing, also count how many foods come back as undecided. They bring no question, and so no surprise.
+
+## The weekly summary
+
+A better Claude writes it, and only from facts that code worked out.
+
+Then code checks the result. Every number and every quoted word has to be in those facts. If one isn't, we use fixed sentences instead. So we write the fixed sentences first, go live with them, and add the AI after that.

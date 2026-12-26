@@ -2,7 +2,7 @@
 
 Every settled state of every page, on the web and on a phone. Specs link to these pictures.
 
-A picture shows the layout. The spec decides what happens, and [`palette.css`](../palette.css) decides the colours. The code each picture was drawn with is in [`canvas/`](../canvas/README.md), under the board's name.
+A picture shows the layout. What it can't show is in the [handoff](../handoff.md). The spec decides what happens, and [`palette.css`](../palette.css) decides the colours. The code each picture was drawn with is in [`canvas/`](../canvas/README.md), under the board's name.
 
 The names, meals and dates are made up. A phone picture shows one screen, so the page may go on below it. Window light, lamp light and movement are part of the design, and a still picture shows only one moment of them.
 

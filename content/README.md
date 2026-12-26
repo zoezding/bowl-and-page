@@ -15,6 +15,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | [`food-almanac/`](food-almanac/README.md) | The text of the book as it was written: six chapters, 94 spare questions, the food table and the writing rules | Here now |
 | `questions.json` | Spare questions and chapter challenge questions | Here now. `003-badges` and `005-reviews` ask them |
 | `headlines.json` | Made-up headlines for practice | With the last chapter |
+| [`food-facts/`](food-facts/README.md) | One small fact for each of the 36 food badges, and the 16 questions on the home page | Here now |
 
 The plan of the feature that first needs a file decides its exact format. For the files that are here already, that plan can still change it.
 
@@ -44,7 +45,7 @@ The first question about a lesson is in its own file. `questions.json` holds the
 
 | List | What it is |
 | --- | --- |
-| `spare` | 94 questions, two for each lesson, for after a wrong answer |
+| `spare` | 94 questions, two for each lesson, for the next time when someone left a question without the right answer |
 | `challenge` | 45 questions, a pool for each chapter. A chapter challenge asks five of them. `section` is the lesson to turn to after a wrong answer |
 
 ## Checks

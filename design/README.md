@@ -10,6 +10,7 @@ Ideas, drafts and versions we didn't pick stay on the design canvas. A design co
 | --- | --- | --- |
 | [`screens/`](screens/README.md) | A picture of every settled state, on the web and on a phone | The feature that builds the page |
 | [`walkthrough.md`](walkthrough.md) | The whole site in 18 of those pictures, with the badges | Showing someone what Bowl & Page is |
+| [`handoff.md`](handoff.md) | What the pictures can't show: what happens when you touch something, how many, how fast, and the edge cases | The feature that builds the page |
 | [`canvas/`](canvas/README.md) | The code those pictures were drawn with, one file per board | Looking up sizes, timings and movement |
 | `palette.css` | Every colour, as CSS variables | The whole site |
 | `palette.svg` | The same colours as a picture | |
