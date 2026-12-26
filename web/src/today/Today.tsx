@@ -166,6 +166,7 @@ export function Today() {
   }
 
   const letters = entries.reduce((sum, entry) => sum + entry.words.length, 0);
+  const placeholder = entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
   const now = entries[0]?.writtenAt ?? new Date();
 
   return (
@@ -197,17 +198,19 @@ export function Today() {
           )}
 
           <form className={styles.form} onSubmit={write}>
-            <textarea
-              ref={box}
-              className={styles.box}
-              rows={1}
-              maxLength={LONGEST}
-              value={draft}
-              aria-label="What did you eat?"
-              placeholder={entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy"}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={onKeyDown}
-            />
+            <div className={styles.grows} data-words={draft || placeholder}>
+              <textarea
+                ref={box}
+                className={styles.box}
+                rows={1}
+                maxLength={LONGEST}
+                value={draft}
+                aria-label="What did you eat?"
+                placeholder={placeholder}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={onKeyDown}
+              />
+            </div>
             <button className={styles.write} type="submit">
               Write<span className={styles.wide}> it down</span>
             </button>
