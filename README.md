@@ -50,6 +50,8 @@ npm --prefix web install
 npm --prefix web run dev
 ```
 
+To find a first badge, open http://localhost:5173/first-badge and write “Beef noodle soup”. It needs the server, but no database, and the live site doesn’t have it. If your `.env` is older than this page, add `FIRST_BADGE=true` to it.
+
 ## Check your work
 
 The badge rules need [OPA](https://www.openpolicyagent.org/docs/#1-download-opa), which `brew install opa` installs. GitHub uses version 1.23.0.

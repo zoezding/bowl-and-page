@@ -14,3 +14,108 @@ paths:
           description: Up, and the database answered.
         "503":
           description: Up, but the database did not answer in time.
+  /api/entries:
+    post:
+      operationId: writeEntry
+      summary: Which foods are in these words, and which badge do they bring? Saves nothing yet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewEntry" }
+      responses:
+        "200":
+          description: The foods and the badge, or the reply to an emergency.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EntryReply" }
+        "422":
+          description: More than 500 characters.
+  /api/answers:
+    post:
+      operationId: answerQuestion
+      summary: Is this the right answer to a badge's question?
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewAnswer" }
+      responses:
+        "200":
+          description: Right, with the lesson, or wrong, with a hint.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AnswerReply" }
+        "422":
+          description: No such badge, or it has no such choice.
+components:
+  schemas:
+    NewEntry:
+      type: object
+      required: [words, found]
+      properties:
+        words: { type: string, maxLength: 500 }
+        found:
+          description: The badges this browser already has.
+          type: array
+          items: { type: string }
+    EntryReply:
+      type: object
+      required: [foods]
+      properties:
+        emergency:
+          description: The fixed reply to an emergency. When it is there, no badge is.
+          type: string
+        foods:
+          type: array
+          items: { $ref: "#/components/schemas/FoundFood" }
+        badge: { $ref: "#/components/schemas/FoundBadge" }
+    FoundFood:
+      type: object
+      required: [id, start, length]
+      properties:
+        id: { type: string }
+        start:
+          description: Where its name starts in the words, in UTF-16 code units, as JavaScript counts.
+          type: integer
+        length: { type: integer }
+    FoundBadge:
+      type: object
+      required: [id, name, summary, question, choices]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        summary: { type: string }
+        question:
+          description: The gap is written as four underscores.
+          type: string
+        choices:
+          type: array
+          items: { type: string }
+        broughtBy: { $ref: "#/components/schemas/FoundFood" }
+    NewAnswer:
+      type: object
+      required: [badge, choice]
+      properties:
+        badge: { type: string }
+        choice: { type: string }
+    AnswerReply:
+      type: object
+      required: [right]
+      properties:
+        right: { type: boolean }
+        hint:
+          description: After a wrong answer.
+          type: string
+        lesson:
+          description: After the right answer, one sentence each.
+          type: array
+          items: { type: string }
+        sources:
+          type: array
+          items:
+            type: object
+            required: [name, url]
+            properties:
+              name: { type: string }
+              url: { type: string }

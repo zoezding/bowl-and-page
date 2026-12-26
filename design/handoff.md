@@ -55,6 +55,7 @@ Someone without an invite reads "Sign-ups open later" instead.
 - **Nothing written yet:** the foods of the example sentence stand there faintly.
 - **The three trial entries** use this same page.
 - **On a phone,** the question comes right under the sentence.
+- **Nobody scrolls to see a badge arrive.** On a computer, the sentence, the badge and its question fit the window from 540 pixels high. The boards are 900 high, but a 13-inch laptop shows about 650. On a phone, the first sentence, its badge and the question fit one screen. After that, the page moves to the badge by itself.
 
 **A day with many entries**
 

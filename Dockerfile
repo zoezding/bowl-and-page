@@ -25,6 +25,7 @@ RUN useradd --system --create-home --home-dir /app bowl
 WORKDIR /app
 COPY --from=server --chown=bowl:bowl /src/App ./App
 COPY --from=web --chown=bowl:bowl /src/web/dist ./public
+COPY --chown=bowl:bowl content/ ./content/
 USER bowl
 ENV HTTP_HOST=0.0.0.0 HTTP_PORT=8080
 EXPOSE 8080

@@ -1,0 +1,33 @@
+{
+  "reply": "Call 911 or your local emergency number now.",
+  "phrases": [
+    "can't breathe",
+    "cant breathe",
+    "cannot breathe",
+    "can not breathe",
+    "can barely breathe",
+    "can hardly breathe",
+    "hard to breathe",
+    "trouble breathing",
+    "struggling to breathe",
+    "throat is closing",
+    "throat closing",
+    "throat is swelling",
+    "throat swelling",
+    "chest pain",
+    "choking",
+    "passed out",
+    "anaphylaxis",
+    "anaphylactic"
+  ],
+  "shouldMatch": [
+    "Ate peanuts, can’t breathe",
+    "Shrimp for dinner and now my throat is closing",
+    "Soup, then CHEST PAIN"
+  ],
+  "shouldNotMatch": [
+    "Breathing exercises after lunch",
+    "Artichokes with butter",
+    "Beef noodle soup"
+  ]
+}

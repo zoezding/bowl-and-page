@@ -65,6 +65,21 @@ jobs:
           grep --quiet --ignore-case "^content-security-policy:" page.txt
           script=$(grep --only-matching '/assets/index-[^"]*\.js' page.txt)
           curl --fail --head "http://127.0.0.1:8081$script" | grep --ignore-case "^cache-control:.*immutable"
+      - name: The live site must not have the first badge
+        run: |
+          page=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8081/first-badge)
+          entry=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --json '{"words": "Beef noodle soup", "found": []}' http://127.0.0.1:8081/api/entries)
+          answer=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --json '{"badge": "iron", "choice": "meat"}' http://127.0.0.1:8081/api/answers)
+          test "$page $entry $answer" = "404 404 404"
+      - name: Turn the first badge on, and write a meal
+        run: |
+          docker run -d --name first-badge --publish 8082:8080 -e FIRST_BADGE=true bowl-and-page
+          curl --fail --retry 15 --retry-delay 1 --retry-all-errors \
+            --json '{"words": "Beef noodle soup", "found": []}' \
+            http://127.0.0.1:8082/api/entries | tee reply.json
+          jq --exit-status '.badge.id == "iron"' reply.json
       - name: Start it next to a database and check /health
         run: |
           docker compose up -d --wait db
@@ -74,4 +89,4 @@ jobs:
             bowl-and-page
           curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health
       - if: failure()
-        run: docker logs site; docker logs app
+        run: docker logs site; docker logs first-badge; docker logs app
