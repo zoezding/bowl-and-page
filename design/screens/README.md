@@ -42,7 +42,7 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `no-trial` | Without a trial | [picture](sign-in/no-trial-web.webp) | [picture](sign-in/no-trial-phone.webp) |
 | `cancelled` | Cancelled at Google | [picture](sign-in/cancelled-web.webp) | [picture](sign-in/cancelled-phone.webp) |
 | `google-down` | Google does not answer | [picture](sign-in/google-down-web.webp) | [picture](sign-in/google-down-phone.webp) |
-| `from-uncut-section` | From an uncut section of the Food Almanac | [picture](sign-in/from-uncut-section-web.webp) | [picture](sign-in/from-uncut-section-phone.webp) |
+| `from-almanac` | From the Food Almanac, with the stickers they have | [picture](sign-in/from-almanac-web.webp) | [picture](sign-in/from-almanac-phone.webp) |
 
 ## Today
 
@@ -58,10 +58,10 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `right` | Right answer: butter, colour, the date | [picture](today/right-web.webp) | [picture](today/right-phone.webp) |
 | `skipped` | Question skipped: the pencil outline stays | [picture](today/skipped-web.webp) | [picture](today/skipped-phone.webp) |
 | `three-choices` | Only one food written, so three choices instead | [picture](today/three-choices-web.webp) | [picture](today/three-choices-phone.webp) |
-| `food-badge` | Both knowledge badges found today, so a food badge | [picture](today/food-badge-web.webp) | [picture](today/food-badge-phone.webp) |
+| `food-badge` | No knowledge badge to bring, so a food badge | [picture](today/food-badge-web.webp) | [picture](today/food-badge-phone.webp) |
 | `feeling` | A feeling | [picture](today/feeling-web.webp) | [picture](today/feeling-phone.webp) |
 | `claim` | Something they heard | [picture](today/claim-web.webp) | [picture](today/claim-phone.webp) |
-| `retell` | Asks whether to put this meal into the section | [picture](today/retell-web.webp) | [picture](today/retell-phone.webp) |
+| `next-page` | Nothing new to bring, so the next page of the book | [picture](today/next-page-web.webp) | [picture](today/next-page-phone.webp) |
 | `past-day` | A past day, opened from the folds below | [picture](today/past-day-web.webp) | [picture](today/past-day-phone.webp) |
 | `past-day-edit` | Editing a past day: time, words, or delete | [picture](today/past-day-edit-web.webp) | [picture](today/past-day-edit-phone.webp) |
 | `week-question` | The question kept from last week | [picture](today/week-question-web.webp) | [picture](today/week-question-phone.webp) |
@@ -88,10 +88,9 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `cover-hidden-badge` | A hidden badge, opened on the cover | [picture](food-almanac/cover-hidden-badge-web.webp) | [picture](food-almanac/cover-hidden-badge-phone.webp) |
 | `cover-full` | All 100 badges | [picture](food-almanac/cover-full-web.webp) | [picture](food-almanac/cover-full-phone.webp) |
 | `chapter` | A chapter. Its badges are its contents | [picture](food-almanac/chapter-web.webp) | [picture](food-almanac/chapter-phone.webp) |
-| `chapter-new` | A chapter that is mostly empty | [picture](food-almanac/chapter-new-web.webp) | [picture](food-almanac/chapter-new-phone.webp) |
+| `chapter-new` | A chapter that is mostly in pencil | [picture](food-almanac/chapter-new-web.webp) | [picture](food-almanac/chapter-new-phone.webp) |
 | `chapter-bowl` | Taking one bowl apart, onto three mats | [picture](food-almanac/chapter-bowl-web.webp) | [picture](food-almanac/chapter-bowl-phone.webp) |
-| `section-new` | A section none of your meals has touched | [picture](food-almanac/section-new-web.webp) | [picture](food-almanac/section-new-phone.webp) |
-| `section-unfolding` | The same, pulled half open | [picture](food-almanac/section-unfolding-web.webp) | [picture](food-almanac/section-unfolding-phone.webp) |
+| `section-new` | A section none of your meals has to do with | [picture](food-almanac/section-new-web.webp) | [picture](food-almanac/section-new-phone.webp) |
 | `section-read` | Read: a few sentences at a time, the foods stand on mats | [picture](food-almanac/section-read-web.webp) | [picture](food-almanac/section-read-phone.webp) |
 | `section-point` | Pointing at one sentence | [picture](food-almanac/section-point-web.webp) | [picture](food-almanac/section-point-phone.webp) |
 | `section-put-back` | Put it back: the foods go back on their mats | [picture](food-almanac/section-put-back-web.webp) | [picture](food-almanac/section-put-back-phone.webp) |
@@ -100,18 +99,14 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `section-right` | Right: butter, and the badge acts by itself | [picture](food-almanac/section-right-web.webp) | [picture](food-almanac/section-right-phone.webp) |
 | `section-badge-question` | A section whose badge moves, before the answer | [picture](food-almanac/section-badge-question-web.webp) | [picture](food-almanac/section-badge-question-phone.webp) |
 | `section-badge-moves` | The same kind of badge, coloured in and moving | [picture](food-almanac/section-badge-moves-web.webp) | [picture](food-almanac/section-badge-moves-phone.webp) |
-| `section-finished` | A finished section, told with your own meals | [picture](food-almanac/section-finished-web.webp) | [picture](food-almanac/section-finished-phone.webp) |
-| `section-your-meals` | An underlined word, with the meals behind it | [picture](food-almanac/section-your-meals-web.webp) | [picture](food-almanac/section-your-meals-phone.webp) |
-| `section-drag-meal` | Dragging another meal into the text | [picture](food-almanac/section-drag-meal-web.webp) | [picture](food-almanac/section-drag-meal-phone.webp) |
+| `section-finished` | A finished section, with your last meal and your notes | [picture](food-almanac/section-finished-web.webp) | [picture](food-almanac/section-finished-phone.webp) |
 | `section-rub-off` | Colours: rubbing off the green | [picture](food-almanac/section-rub-off-web.webp) | [picture](food-almanac/section-rub-off-phone.webp) |
 | `section-no-food` | A section without foods: one more person in 10,000 | [picture](food-almanac/section-no-food-web.webp) | [picture](food-almanac/section-no-food-phone.webp) |
 | `foods` | Foods, A to Z | [picture](food-almanac/foods-web.webp) | [picture](food-almanac/foods-phone.webp) |
 | `signed-out-cover` | Signed out: stickers stay for seven days | [picture](food-almanac/signed-out-cover-web.webp) | [picture](food-almanac/signed-out-cover-phone.webp) |
-| `signed-out-chapter` | Signed out: two sections are still uncut | [picture](food-almanac/signed-out-chapter-web.webp) | [picture](food-almanac/signed-out-chapter-phone.webp) |
-| `signed-out-section` | Signed out: a section told with an example | [picture](food-almanac/signed-out-section-web.webp) | [picture](food-almanac/signed-out-section-phone.webp) |
+| `signed-out-chapter` | Signed out: a chapter, all of it open | [picture](food-almanac/signed-out-chapter-web.webp) | [picture](food-almanac/signed-out-chapter-phone.webp) |
+| `signed-out-section` | Signed out: a section, the same as signed in | [picture](food-almanac/signed-out-section-web.webp) | [picture](food-almanac/signed-out-section-phone.webp) |
 | `signed-out-right` | Signed out: you can still answer | [picture](food-almanac/signed-out-right-web.webp) | [picture](food-almanac/signed-out-right-phone.webp) |
-| `signed-out-uncut` | Signed out: an uncut section | [picture](food-almanac/signed-out-uncut-web.webp) | [picture](food-almanac/signed-out-uncut-phone.webp) |
-| `cut-open` | Back from signing in: the section is cut open | [picture](food-almanac/cut-open-web.webp) | [picture](food-almanac/cut-open-phone.webp) |
 | `all-badge-animations` | The 47 badge animations side by side | [picture](food-almanac/all-badge-animations.webp) |  |
 
 ## Chapter challenge
@@ -141,6 +136,16 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `paused` | Badges and questions paused: the first row turns them back on | [picture](settings/paused-web.webp) | [picture](settings/paused-phone.webp) |
 | `telegram` | Connecting Telegram | [picture](settings/telegram-web.webp) | [picture](settings/telegram-phone.webp) |
 | `telegram-connected` | Connected: mealtimes and questions | [picture](settings/telegram-connected-web.webp) | [picture](settings/telegram-connected-phone.webp) |
+
+## Later
+
+Not in the first version. See [Told with your own meals](../../product/food-almanac.md#later-told-with-your-own-meals).
+
+| State | What it shows | Web | Phone |
+| --- | --- | --- | --- |
+| `section-your-meals` | An underlined word, with the meals behind it | [picture](later/section-your-meals-web.webp) | [picture](later/section-your-meals-phone.webp) |
+| `section-drag-meal` | Dragging another meal into the text | [picture](later/section-drag-meal-web.webp) | [picture](later/section-drag-meal-phone.webp) |
+| `retell` | Asks whether to put this meal into the section | [picture](later/retell-web.webp) | [picture](later/retell-phone.webp) |
 
 ## Still to come
 

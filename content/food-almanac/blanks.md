@@ -34,7 +34,7 @@ The blanks a section has when it's told with someone's own meals, and which meal
 ## Rules for all of them
 
 - **A food appears once in a section.** With toast in the text, the margin offers no other toast. Of a dish they wrote several times, only the latest counts.
-- **Blanks that make a list take the latest first,** such as the three after "Yours so far". All others follow [Which meal goes into the text](../../product/food-almanac.md#which-meal-goes-into-the-text).
+- **Blanks that make a list take the latest first,** such as the three after "Yours so far". All others follow [Which meal goes into the text](../../product/food-almanac.md#later-told-with-your-own-meals).
 - **Tapping a meal fills the blank that has waited longest.** Dragging fills the one they drop it on.
 - **A word without a date opens every meal that had it,** such as eggs. A word with a date only opens that meal.
 - **How a date reads:** "today's", then the name of the day for the past seven days, then "January 4's". It starts with a capital at the start of a sentence.

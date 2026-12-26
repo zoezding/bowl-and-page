@@ -44,14 +44,15 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 | --- | --- | --- |
 | A trial | The entries they wrote | The badges that come along |
 | Nowhere, straight to signing in | The cover of the diary, with foods to pick up and throw | A card standing up, with no name on it yet |
-| An uncut section | That sheet, still uncut | "Cut open" and the name of the section, and a line that says the other 11 open too |
+| The Food Almanac | The cover of the diary, with the stickers they have so far | "Keep your 4 stickers", and the same card without a name |
 
 Someone without an invite reads "Sign-ups open later" instead.
 
 ## Today
 
 - **The left page is today.** What you ate stands along the fold from morning to evening, with the sentences below. Point at a sentence and its meal gets bigger.
-- **The right page is the badge you just found.** It stands up too, and the page turns butter after a right answer.
+- **The right page is the badge this entry brought.** It stands up too, and the page turns butter after a right answer.
+- **No badge left to bring:** the new food badge stands there with its small fact. Without one, it's the pencil outline of the next page in the book, with "Open that page" and "Not now".
 - **Nothing written yet:** the foods of the example sentence stand there faintly.
 - **The three trial entries** use this same page.
 - **On a phone,** the question comes right under the sentence.
@@ -88,12 +89,12 @@ It looks like a pop-up book: what the text talks about stands on a few mats, and
 ### The contents
 
 - They are eight folds lying flat under the book, from Cover to Foods, A to Z, each in its own colour.
-- Behind each fold stand two stickers of that chapter. Touch one and it jumps. A chapter without stickers shows an empty circle.
+- Behind each fold stand two badges of that chapter, the coloured ones first and pencil outlines after them. Touch one and it jumps. Only Cover and Foods, A to Z can be empty, and then they show an empty circle.
 - On a phone the folds run down the end of the page, with up to three stickers each. The chapter you are in isn't listed.
 
 ### Changing chapters
 
-The paper turns fold by fold, and the chapters in between pass by with their colours and badges. A badge nobody has found is only an empty circle. One chapter takes 0.64 seconds, and each one more adds 0.13.
+The paper turns fold by fold, and the chapters in between pass by with their colours and badges. A badge without a right answer goes by as a pencil outline. One chapter takes 0.64 seconds, and each one more adds 0.13.
 
 ### A section in three steps
 
@@ -103,43 +104,47 @@ The paper turns fold by fold, and the chapters in between pass by with their col
 | Put it back | The mats are empty, and the things wait in a row below. Drag one to its mat, or tap it and then the mat | At most eight things at a time. On the wrong mat it goes back to the row, and the sentence that talks about it is quoted below. "Skip to the question" leaves this step |
 | One question | The blank of the section. The answers stand there as foods or cards. Tap one, or drag it into the blank | Foods only when all three answers have a drawing. Otherwise all three are cards |
 
+- **A section opens at the first part of its text,** signed in or not. The three steps are always listed beside it, so one tap goes straight to the question.
+- **Its badge is in the corner from the start,** as a pencil outline. Tapping the outline goes to the question. Once coloured in, tapping it plays the animation.
 - **Every section has its own mats,** with their names on them. A word without a drawing is a small card with the word on it.
 - ***Carbs become glucose* and *Insulin* are about an order.** Their mats say 1, 2 and 3, and putting things back means putting them in order.
 - ***Big or small risk* has no foods.** It shows ten thousand people. Its second step is "Try it": light up one more person next to the two, and see how much fifty percent more is.
 - **These steps have words of their own:** the names of the mats, the short words on cards, buttons and hints, and the 2%, 4%, 18% and 30% to practise with in *% Daily Value*. They aren't in `content/` yet, only in [the board code](canvas/README.md#names-in-the-code). They belong with the lesson, because a dietitian has to read them too.
 - **Putting back is practice.** Nothing is recorded, and it doesn't change the badge. Someone who leaves halfway through reading starts again at the first part.
-- **The outline of the badge appears at the third step,** also for someone who skipped the second.
 - **After a right answer,** the page turns butter, the badge is coloured in, and then it acts by itself.
-- **A finished section** keeps its whole text, its foods, the question in the margin, their own notes and the sources. Another meal can still be dragged in. "Put it back again" is only for fun, with no question after it.
+- **A finished section** keeps its whole text, its foods, the question in the margin, their own notes and the sources. "Put it back again" is only for fun, with no question after it.
+- **The line about their own meal** is one quiet line under the text, in every section that has one, before and after the question. It isn't there while they put things back or answer. The light on the page is the hour of that meal.
 
 ### How the text moves
 
 | Movement | Where | What happens |
 | --- | --- | --- |
-| A section pulls open | Every section nobody has found | At first there is only the title and one line. Pull down and the text opens line by line. "Read with an example" does the same |
-| A meal goes into the text | Every section told with their own meals | Pick up a meal in the margin and the blanks make room. Drop it, and the text is about that meal. A tap does the same |
 | The green rubs off | *Colours* | Green pencil covers the sentence about leafy greens, and the words under it are orange. When it's off, the greens stand up |
 
 Two more come with Level 5. They are in [Movement](../architecture/movement.md).
 
-- **No new words.** A meal only fills blanks. What fits into which blank is in [What each blank takes](../content/food-almanac/blanks.md).
-- **The margin holds up to three meals, the latest first.** One that is already in the text isn't shown, and one that was replaced goes back to the margin. Meals that don't fit simply aren't there, and nothing says that something is missing.
-- **Only blanks that fit make room.** In *Iron*, tofu can take the place of lentils but not of beef.
 - **The green stays off once it's rubbed off.** Remembering that in the browser is enough. After 60% the rest fades by itself, and "Colour it again" brings it back.
 - **Scrolling comes first on a phone.** The green only covers that one sentence, and moving up or down still scrolls.
 - **None of this happens while a question is open,** and none of it uses butter.
 
-### Uncut sections
-
-- A sheet that is still uncut stands against the wall, with only its first sentence to read. It can't be pulled open.
-- After signing in, a knife cuts across, the paper falls forward and the foods stand up.
-
 ### Foods, A to Z
 
-A food has no colour until they write it for the first time. Signed out, the line reads "A food gets its colour the first time you write it."
+A food has no colour until they write it for the first time. The line for one they haven't written reads "A food gets its colour the first time you write it."
+
+A food they wrote lists every section it turns up in, coloured ones first. The first three have their names. The others are only their badges, and pointing at one says its name.
+
+### Later: their own meals in the text
+
+[Not in the first version](../product/food-almanac.md#later-told-with-your-own-meals). The boards for it are in [the list of pictures](screens/README.md#later).
+
+- **A meal goes into the text.** Pick up a meal in the margin and the blanks make room. Drop it, and the text is about that meal. A tap does the same.
+- **No new words.** A meal only fills blanks. What fits into which blank is in [What each blank takes](../content/food-almanac/blanks.md).
+- **The margin holds up to three meals, the latest first.** One that is already in the text isn't shown, and one that was replaced goes back to the margin. Meals that don't fit simply aren't there, and nothing says that something is missing.
+- **Only blanks that fit make room.** In *Iron*, tofu can take the place of lentils but not of beef.
 
 ## Chapter challenge
 
+- The way in is on the opening of every chapter, from the first day, for anyone signed in. It goes away once the stamp is there, and "Take the challenge again" takes its place.
 - The foods in a question stand up, and the choices are buttons.
 - After four right answers, the whole page lies flat and turns butter, and the stamp is pressed on the right.
 - Hold the stamp, then let go. From the keyboard, or with motion turned off, one press is enough for a full stamp.
