@@ -1,0 +1,659 @@
+/* After design/screens/today/, in a simpler form. */
+
+.desk {
+  position: relative;
+  max-width: 1280px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0 40px 40px;
+  overflow: hidden;
+}
+
+.site {
+  padding: 22px 2px;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Two pages that fold in the middle */
+.book {
+  /* How high the badge's wall is. Everything on the wall follows it. */
+  --wall: clamp(170px, 34dvh, 330px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  filter: drop-shadow(0 1px 0 var(--rule)) drop-shadow(0 -1px 0 var(--rule))
+    drop-shadow(1px 0 0 var(--rule)) drop-shadow(-1px 0 0 var(--rule));
+}
+
+.left,
+.right {
+  position: relative;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--fold-1) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fold-1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  padding: clamp(18px, 3.3dvh, 30px) 40px 84px 38px;
+  clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
+}
+
+.right {
+  grid-area: 1 / 2;
+  margin-left: -1px;
+  clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 calc(100% - 14px));
+}
+
+.left::after,
+.right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.left::after {
+  background: linear-gradient(90deg, transparent 88%, rgb(38 36 33 / 0.07));
+}
+
+.right::after {
+  background: linear-gradient(90deg, rgb(38 36 33 / 0.1), transparent 16%);
+}
+
+/* Left: the day */
+.day {
+  font-size: clamp(36px, 5.4dvh, 48px);
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  line-height: 1.15;
+}
+
+.date {
+  color: var(--text-muted);
+}
+
+.entries {
+  margin-top: clamp(14px, 4dvh, 44px);
+  font-size: clamp(30px, 4.6dvh, 38px);
+  letter-spacing: -0.012em;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+/* The longer the day, the smaller its words, but never smaller than this */
+.entries[data-long="true"] {
+  font-size: 26px;
+}
+
+.time {
+  margin-right: 0.35em;
+  color: var(--text-muted);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: 0.9em;
+}
+
+.appears {
+  animation: appear 0.24s ease-out backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.learned {
+  margin: 0 -0.06em;
+  padding: 0 0.06em;
+  background: repeating-linear-gradient(118deg, var(--butter) 0 2px, var(--butter-light) 2px 4px) 0
+    60% / 100% 74% no-repeat;
+  color: inherit;
+}
+
+.sticker {
+  position: relative;
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0 0.1em 0 0.25em;
+  padding: 0;
+  border: 0;
+  background: none;
+  vertical-align: -0.32em;
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.sticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.3) rotate(-30deg);
+  }
+}
+
+.form {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: clamp(16px, 3.6dvh, 40px);
+}
+
+/*
+  The box grows with its words. Behind it lies an unseen copy of them, and the box
+  is always as high as that copy. `field-sizing: content` would do the same, but
+  not every browser knows it.
+*/
+.grows {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  max-height: 200px;
+}
+
+.grows::after {
+  content: attr(data-words) " ";
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.grows::after,
+.box {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 0 8px;
+  border: 0;
+  border-bottom: 2px solid var(--text);
+  font-size: clamp(22px, 3.5dvh, 27px);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.box {
+  border-radius: 0;
+  background: none;
+  overflow-y: auto;
+  resize: none;
+}
+
+.box::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+
+.box:focus-visible {
+  outline: none;
+  border-bottom-color: var(--wine);
+  box-shadow: 0 2px 0 var(--wine);
+}
+
+.write {
+  flex: none;
+  height: 52px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--ink-wash);
+  color: var(--paper);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.write:hover {
+  background: var(--text);
+}
+
+.note {
+  min-height: 27px;
+  margin-top: 10px;
+  color: var(--wine);
+  font-weight: 500;
+}
+
+/* At the foot of the left page. On a phone it comes last. */
+.small {
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: end;
+  max-width: 40em;
+  padding: 0 40px 24px 38px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* Right: the badge */
+.wall {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: var(--wall);
+  background: linear-gradient(var(--fold-1), var(--fold-2) 60%, var(--fold-3));
+}
+
+.spot {
+  position: relative;
+  width: calc(var(--wall) * 0.68);
+  height: calc(var(--wall) * 0.68);
+  margin-bottom: -4px;
+}
+
+.spot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The first path of every badge is its white base. This cuts it out like a sticker. */
+.spot > svg > path:first-child {
+  stroke: #fdfcf9;
+  stroke-width: 4;
+}
+
+.ring {
+  position: absolute;
+  inset: 8%;
+  border: 2px dashed var(--text-dim);
+  border-radius: 50%;
+}
+
+.shadow {
+  position: absolute;
+  right: -4%;
+  bottom: 0;
+  left: 10%;
+  height: 20px;
+  border-radius: 50%;
+  background: rgb(38 36 33 / 0.3);
+  filter: blur(6px);
+}
+
+.bird {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+.spot > .rays {
+  inset: -16%;
+  width: 132%;
+  height: 132%;
+  stroke: var(--wine);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  animation: shine 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes shine {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+.spot > .stamp {
+  inset: auto 0 3% auto;
+  width: 34%;
+  height: 34%;
+  transform: rotate(-14deg);
+  animation: stamp 0.34s cubic-bezier(0.5, 0, 0.8, 0.6);
+}
+
+.stamp circle {
+  fill: var(--paper);
+  stroke: var(--wine);
+  stroke-width: 2.4;
+}
+
+.stamp text {
+  fill: var(--wine);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+}
+
+.stamp .stampDay {
+  font-size: 27px;
+  letter-spacing: 0;
+}
+
+@keyframes stamp {
+  from {
+    transform: rotate(-30deg) scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* The page turns to butter after a right answer. It starts while the pencil still draws. */
+.butter {
+  position: absolute;
+  inset: var(--wall) 0 0;
+  background: var(--butter);
+  clip-path: circle(0% at 50% 0%);
+}
+
+.butter[data-on="true"] {
+  clip-path: circle(150% at 50% 0%);
+}
+
+.butter[data-slowly="true"] {
+  transition: clip-path 0.8s cubic-bezier(0.2, 0.75, 0.3, 1) 1.5s;
+}
+
+.words {
+  position: relative;
+  padding: clamp(12px, 2.6dvh, 24px) 34px 30px;
+}
+
+.words > * {
+  animation: rise 0.35s ease-out backwards;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+.words h2 {
+  font-size: clamp(28px, 3.9dvh, 35px);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+  outline: none;
+}
+
+.question {
+  margin-top: clamp(8px, 1.8dvh, 16px);
+  font-size: clamp(20px, 2.5dvh, 22px);
+  line-height: 1.55;
+}
+
+.gap {
+  display: inline-block;
+  width: 88px;
+  border-bottom: 2px solid currentColor;
+}
+
+.choices {
+  margin-top: 4px;
+  font-size: clamp(20px, 2.5dvh, 22px);
+}
+
+.choices button {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  text-decoration: underline dotted var(--wine) 3px;
+  text-underline-offset: 6px;
+}
+
+.choices button:hover {
+  background: var(--butter-light);
+}
+
+.choices s {
+  color: var(--text-muted);
+  text-decoration: line-through var(--wine) 3px;
+}
+
+.hint {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.lesson {
+  margin-top: 6px;
+  font-size: clamp(16px, 2.1dvh, 18.5px);
+  line-height: 1.5;
+}
+
+.sources {
+  margin-top: clamp(6px, 1.4dvh, 14px);
+  color: var(--text-muted-on-butter);
+  font-size: 15px;
+}
+
+.afterButter {
+  animation: appear 0.4s ease-out 1.9s backwards;
+}
+
+/* An emergency lays the page flat */
+.flat {
+  padding: 48px 38px;
+}
+
+.emergency {
+  color: var(--wine);
+  font-size: 50px;
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  line-height: 1.2;
+}
+
+.emergency a {
+  text-decoration-thickness: 3px;
+}
+
+/* A still picture of window light, over everything */
+.light {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background: url("../../../design/canvas/pictures/window-light-web.webp") center / cover;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/*
+  On a computer the book is as high as the window, so nobody has to scroll to
+  see a badge arrive. When a day or a lesson is too long for its page, only that
+  part scrolls.
+*/
+@media (min-width: 861px) and (min-height: 540px) {
+  .desk {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-bottom: 20px;
+  }
+
+  .site {
+    flex: none;
+    padding: clamp(9px, 2dvh, 22px) 2px;
+  }
+
+  .book {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    max-height: 860px;
+  }
+
+  .left,
+  .right {
+    min-height: 0;
+  }
+
+  .entries {
+    min-height: 0;
+    /* Room for the outline of a focused badge, which the edge would cut off */
+    margin-inline: -6px;
+    padding: 0 6px 6px;
+    overflow-y: auto;
+  }
+
+  .form,
+  .note {
+    flex: none;
+  }
+
+  .right {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wall {
+    flex: none;
+  }
+
+  .words {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* A narrower window makes a lesson longer, so its badge gives up some height */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .book {
+    --wall: clamp(150px, 27dvh, 330px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .desk {
+    padding: 0 16px 24px;
+  }
+
+  .site {
+    padding: 8px 2px;
+    font-size: 19px;
+  }
+
+  .book {
+    --wall: clamp(150px, 23dvh, 218px);
+    display: block;
+  }
+
+  .left {
+    padding: 14px 20px 8px;
+    clip-path: polygon(0 0, 100% 6px, 100% calc(100% - 6px), 0 100%);
+  }
+
+  .right {
+    margin: -7px 0 0;
+    min-height: calc(var(--wall) + 200px);
+    clip-path: polygon(0 6px, 100% 0, 100% 100%, 0 calc(100% - 6px));
+  }
+
+  .left::after,
+  .right::after {
+    content: none;
+  }
+
+  .day {
+    display: inline;
+    margin-right: 0.35em;
+    font-size: 28px;
+  }
+
+  .date {
+    display: inline;
+    font-size: 15px;
+  }
+
+  .entries {
+    margin-top: 8px;
+    font-size: 25px;
+  }
+
+  .entries[data-long="true"] {
+    font-size: 21px;
+  }
+
+  .time {
+    font-size: 14px;
+  }
+
+  .form {
+    margin-top: 12px;
+    gap: 12px;
+  }
+
+  .grows::after,
+  .box {
+    font-size: 21px;
+  }
+
+  .write {
+    height: 48px;
+    font-size: 18px;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .note {
+    min-height: 14px;
+    margin-top: 6px;
+  }
+
+  .small {
+    padding: 14px 20px 18px;
+    background: var(--paper);
+    font-size: 13.5px;
+  }
+
+  .spot {
+    width: calc(var(--wall) * 0.8);
+    height: calc(var(--wall) * 0.8);
+  }
+
+  .words {
+    padding: 10px 20px 24px;
+  }
+
+  .words h2 {
+    font-size: 26px;
+  }
+
+  .question,
+  .choices {
+    font-size: 19px;
+  }
+
+  .lesson {
+    font-size: 17px;
+  }
+
+  .flat {
+    padding: 34px 20px;
+  }
+
+  .emergency {
+    font-size: 38px;
+  }
+}
+
+/* Straight to the end of every movement */
+@media (prefers-reduced-motion: reduce) {
+  .desk *,
+  .desk *::before,
+  .desk *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
