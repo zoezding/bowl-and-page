@@ -27,6 +27,49 @@
   "keep": [
     "a map, not a test"
   ],
+  "mats": [
+    {
+      "name": "Half",
+      "share": 2,
+      "holds": [
+        {
+          "word": "vegetables and fruits",
+          "picture": "leafy-greens"
+        }
+      ]
+    },
+    {
+      "name": "A quarter",
+      "share": 1,
+      "holds": [
+        {
+          "word": "whole grain foods",
+          "picture": "oats"
+        }
+      ]
+    },
+    {
+      "name": "A quarter",
+      "share": 1,
+      "holds": [
+        {
+          "word": "protein foods",
+          "picture": "beans-and-lentils"
+        }
+      ]
+    },
+    {
+      "name": "Beside it",
+      "beside": true,
+      "holds": [
+        {
+          "word": "water",
+          "picture": "glass-of-water",
+          "says": "glass of water"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "On the Food Guide plate, the half belongs to ____.",

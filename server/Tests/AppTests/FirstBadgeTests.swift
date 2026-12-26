@@ -11,7 +11,8 @@ struct FirstBadgeTests {
     private let content: FirstBadgeContent
 
     init() throws {
-        content = try FirstBadgeContent(folder: repository.appending(path: "content"))
+        let folder = repository.appending(path: "content")
+        content = try FirstBadgeContent(folder: folder, book: Book(folder: folder))
     }
 
     // MARK: Which badge
@@ -65,7 +66,7 @@ struct FirstBadgeTests {
         let known = Set(try JSONDecoder().decode([Food].self, from: data).map(\.id))
         for row in TrialBadge.order {
             #expect(row.foods.isSubset(of: known), "\(row.badge)")
-            #expect(content.badges[row.badge] != nil, "\(row.badge)")
+            #expect(content.book.section(row.badge) != nil, "\(row.badge)")
         }
     }
 
@@ -111,7 +112,7 @@ struct FirstBadgeTests {
 
     @Test
     func aWrongAnswerBringsTheHint() throws {
-        let reply = try #require(content.reply(to: NewAnswer(badge: "iron", choice: "lentils")))
+        let reply = try #require(content.book.reply(to: NewAnswer(badge: "iron", choice: "lentils")))
         #expect(!reply.right)
         #expect(reply.hint?.hasPrefix("Lentils do bring iron.") == true)
         #expect(reply.lesson == nil)
@@ -119,11 +120,12 @@ struct FirstBadgeTests {
 
     @Test
     func everyBadgeCanBeColouredIn() throws {
-        #expect(content.badges.count == 6)
-        for (id, badge) in content.badges {
+        #expect(TrialBadge.all.count == 6)
+        for id in TrialBadge.all {
+            let badge = try #require(content.book.section(id))
             #expect(badge.choices.count >= 2)
             let right = try badge.choices.filter {
-                try #require(content.reply(to: NewAnswer(badge: id, choice: $0))).right
+                try #require(content.book.reply(to: NewAnswer(badge: id, choice: $0))).right
             }
             #expect(right.count == 1, "\(id)")
         }
@@ -131,8 +133,8 @@ struct FirstBadgeTests {
 
     @Test
     func refusesWhatItCannotAnswer() async throws {
-        #expect(content.reply(to: NewAnswer(badge: "iron", choice: "soup")) == nil)
-        #expect(content.reply(to: NewAnswer(badge: "insulin", choice: "beef")) == nil)
+        #expect(content.book.reply(to: NewAnswer(badge: "iron", choice: "soup")) == nil)
+        #expect(content.book.reply(to: NewAnswer(badge: "insulin", choice: "beef")) == nil)
 
         try await app().test(.router) { client in
             let long = String(repeating: "a", count: 501)

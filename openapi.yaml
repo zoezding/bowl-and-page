@@ -31,6 +31,41 @@ paths:
               schema: { $ref: "#/components/schemas/EntryReply" }
         "422":
           description: More than 500 characters.
+  /api/chapters/{chapter}:
+    get:
+      operationId: getChapter
+      summary: The opening of a chapter, and its sections in order. The same for everyone.
+      parameters:
+        - name: chapter
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The chapter.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Chapter" }
+        "404":
+          description: There is no such chapter, or it isn't open yet.
+  /api/sections/{section}:
+    get:
+      operationId: getSection
+      summary: One section of the Food Almanac. The same for everyone, and never with its answer.
+      parameters:
+        - name: section
+          description: The id of its badge.
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The section.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Section" }
+        "404":
+          description: There is no such section, or its chapter isn't open yet.
   /api/answers:
     post:
       operationId: answerQuestion
@@ -46,8 +81,10 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AnswerReply" }
+        "404":
+          description: There is no such badge, or its chapter isn't open yet.
         "422":
-          description: No such badge, or it has no such choice.
+          description: The question has no such choice.
 components:
   schemas:
     NewEntry:
@@ -93,6 +130,94 @@ components:
           type: array
           items: { type: string }
         broughtBy: { $ref: "#/components/schemas/FoundFood" }
+    Chapter:
+      type: object
+      required: [number, name, opening, closing, sections]
+      properties:
+        number: { type: integer }
+        name: { type: string }
+        opening:
+          description: One sentence each.
+          type: array
+          items: { type: string }
+        closing:
+          description: For someone who has coloured in every badge of the chapter.
+          type: array
+          items: { type: string }
+        sections:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: string }
+              name: { type: string }
+    Section:
+      type: object
+      required: [id, chapter, name, summary, text, mats, question, choices, sources]
+      properties:
+        id:
+          description: The same as its badge.
+          type: string
+        chapter: { type: integer }
+        name: { type: string }
+        summary: { type: string }
+        text:
+          description: One sentence each.
+          type: array
+          items: { type: string }
+        mats:
+          type: array
+          items: { $ref: "#/components/schemas/Mat" }
+        question:
+          description: The gap is written as four underscores.
+          type: string
+        choices:
+          description: In alphabetical order, so the place of a choice gives nothing away.
+          type: array
+          items: { $ref: "#/components/schemas/Choice" }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/Source" }
+    Mat:
+      type: object
+      required: [name, holds]
+      properties:
+        name: { type: string }
+        share:
+          description: How wide it is next to the others, when that means something.
+          type: integer
+        beside:
+          description: It lies next to the row of mats, like the glass next to the plate.
+          type: boolean
+        holds:
+          type: array
+          items: { $ref: "#/components/schemas/Thing" }
+    Thing:
+      type: object
+      required: [word]
+      properties:
+        word: { type: string }
+        picture:
+          description: Without one, it is a card with the word on it.
+          type: string
+        says:
+          description: The words in the text that make it stand up, when they aren't `word`.
+          type: string
+    Choice:
+      type: object
+      required: [word]
+      properties:
+        word: { type: string }
+        picture:
+          description: Only there when every choice has one.
+          type: string
+    Source:
+      type: object
+      required: [name, url]
+      properties:
+        name: { type: string }
+        url: { type: string }
     NewAnswer:
       type: object
       required: [badge, choice]
@@ -113,9 +238,4 @@ components:
           items: { type: string }
         sources:
           type: array
-          items:
-            type: object
-            required: [name, url]
-            properties:
-              name: { type: string }
-              url: { type: string }
+          items: { $ref: "#/components/schemas/Source" }
