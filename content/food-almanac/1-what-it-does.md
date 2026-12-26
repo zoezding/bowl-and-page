@@ -196,7 +196,8 @@ Section 1 comes before 2 and 3, section 4 before 5, and section 6 before 7. Sect
 
 - **Example:** Your body takes protein apart into ____. The answer is amino acids. The other two choices are glucose and fibre.
 - **Yours:** In `{Monday's yogurt with honey and blueberries}`, most of the protein came from the ____.
-- **When wrong:** “Glucose comes from starch and sugar. Protein’s pieces have a different name.”
+- **When wrong, the example:** “Glucose comes from starch and sugar. Protein’s pieces have a different name.”
+- **When wrong, yours:** “`{Honey}` has almost no protein. Think of meat, fish, eggs, beans, nuts or dairy.”
 
 **Words to tap, and the margin**
 
@@ -275,7 +276,8 @@ Section 1 comes before 2 and 3, section 4 before 5, and section 6 before 7. Sect
 
 - **Example:** The oil in a salad dressing helps you absorb vitamins A, D, E and ____. The answer is K. The other two choices are C and B12.
 - **Yours:** In `{Saturday's avocado toast}`, the food with fat tucked inside was the ____.
-- **When wrong:** “Vitamin C dissolves in water, so it doesn’t need fat. Four letters do: A, D, E and one more.”
+- **When wrong, the example:** “Vitamin C dissolves in water, so it doesn’t need fat. Four letters do: A, D, E and one more.”
+- **When wrong, yours:** “`{Toast}` has almost no fat. Think of nuts, seeds, eggs, cheese, oily fish or avocado.”
 
 **Words to tap, and the margin**
 
@@ -402,16 +404,16 @@ When a question needs an answer from the table, the right one only uses “a lot
 
 Pick five of the eight, and use their own meals where possible. Start with the sections that don't have a date stamp yet.
 
-| Section | Example | Answer |
-| --- | --- | --- |
-| 1 | Rice, salmon, butter. Which one brings mostly starch? | Rice |
-| 2 | What does a refined grain lose? | The bran and germ |
-| 3 | Lentils, an apple, an egg. Which one has no fibre? | The egg |
-| 4 | What is protein made of? | Amino acids |
-| 5 | Which food covers for beans: rice or butter? | Rice |
-| 6 | Vitamins A, D, E and K need something to be absorbed well. What is it? | Fat |
-| 7 | Olive oil or butter: which is mostly unsaturated? | Olive oil |
-| 8 | Does a bowl of soup count toward the water you take in? | Yes |
+| Section | Example | Answer | The other choices |
+| --- | --- | --- | --- |
+| 1 | Rice, salmon, butter. Which one brings mostly starch? | Rice | Salmon / Butter |
+| 2 | What does a refined grain lose? | The bran and germ | The starchy middle / Nothing but its colour |
+| 3 | Lentils, an apple, an egg. Which one has no fibre? | The egg | The lentils / The apple |
+| 4 | What is protein made of? | Amino acids | Chains of sugar / Bran and germ |
+| 5 | Which food covers for beans: rice or butter? | Rice | Butter |
+| 6 | Vitamins A, D, E and K need something to be absorbed well. What is it? | Fat | Fibre / Starch |
+| 7 | Olive oil or butter: which is mostly unsaturated? | Olive oil | Butter |
+| 8 | Does a bowl of soup count toward the water you take in? | Yes | No |
 
 ## Sentences to test with
 

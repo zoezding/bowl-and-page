@@ -35,9 +35,11 @@
     "own": {
       "text": "In {meal}, the food with fat tucked inside was the ____.",
       "blanks": {
-        "meal": "Saturday’s avocado toast"
+        "meal": "Saturday’s avocado toast",
+        "choice": "Toast"
       },
-      "answer": "avocado"
+      "answer": "avocado",
+      "hint": "{choice} has almost no fat. Think of nuts, seeds, eggs, cheese, oily fish or avocado."
     }
   },
   "words": [

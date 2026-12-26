@@ -46,7 +46,11 @@
       "blanks": {
         "meal": "Thursday’s lentil soup"
       },
-      "answer": "tomatoes"
+      "answer": "tomatoes",
+      "hint": "Vitamin C is the helper here. Look for a fruit or a vegetable.",
+      "notes": [
+        "Never offer meat or fish as a wrong choice. They help with the iron too."
+      ]
     }
   },
   "words": [

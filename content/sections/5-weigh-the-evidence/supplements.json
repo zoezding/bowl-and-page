@@ -54,7 +54,8 @@
       "others": [
         "expiry date",
         "ingredient list"
-      ]
+      ],
+      "hint": "Look for three letters with a number after them."
     }
   },
   "words": [

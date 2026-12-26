@@ -50,6 +50,21 @@
         "6% higher"
       ],
       "hint": "From 4 to 6 is half of 4 again. In people, it’s 2 more in every 1,000."
+    },
+    "own": {
+      "text": "This week’s headline said {headline} Which number is missing?",
+      "blanks": {
+        "headline": "“Radishes cut the risk by a quarter.”"
+      },
+      "answer": "The starting number",
+      "others": [
+        "The size of the change",
+        "None, it says it all"
+      ],
+      "hint": "It tells you how big the change is. A change from what?",
+      "notes": [
+        "Only with a headline that has a percentage or a fraction in it."
+      ]
     }
   },
   "words": [

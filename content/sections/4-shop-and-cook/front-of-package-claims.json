@@ -47,7 +47,8 @@
       "others": [
         "colour",
         "price"
-      ]
+      ],
+      "hint": "The front of a package only hints, and so do the colour and the price. Turn it over."
     }
   },
   "words": [
