@@ -6,7 +6,7 @@ import { addressOfChapter, type Chapter } from "./book";
 import { useStickers } from "./stickers";
 
 /** The other parts of the book, as the folds of the paper under this page. */
-export function Folds({ chapters, open }: { chapters: Chapter[]; open: number | "cover" }) {
+export function Folds({ chapters, open }: { chapters: Chapter[]; open: number | "cover" | "foods" }) {
   const stickers = useStickers();
   return (
     <nav className={styles.folds} aria-label="Parts of the book">
@@ -33,6 +33,14 @@ export function Folds({ chapters, open }: { chapters: Chapter[]; open: number | 
           />
         );
       })}
+      <Fold
+        to="/almanac/foods"
+        name="Foods, A to Z"
+        paper="var(--fold-7)"
+        isOpen={open === "foods"}
+        // The foods they wrote, once there is a diary.
+        badges={[]}
+      />
     </nav>
   );
 }

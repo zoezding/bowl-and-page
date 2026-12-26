@@ -5,6 +5,8 @@ struct Book: Sendable {
     /// In order.
     private(set) var chapters: [BookChapter] = []
     private var sections: [String: BookSection] = [:]
+    /// The 36 foods at the back, from A to Z.
+    private(set) var foods: [BookFood] = []
 
     /// Fails if a file is missing or wrong, so a bad build stops when the server
     /// starts and not when someone turns to that page.
@@ -40,6 +42,26 @@ struct Book: Sendable {
                 )
             )
         }
+
+        foods = try readContent("food-facts/food-facts.json", in: folder, as: [FoodFact].self)
+            .map { fact in
+                BookFood(
+                    id: fact.id,
+                    name: fact.name,
+                    fact: fact.fact,
+                    source: fact.source,
+                    sections: sections(with: fact.id)
+                )
+            }
+            .sorted { $0.name < $1.name }
+    }
+
+    /// In the order of the book.
+    private func sections(with food: String) -> [String] {
+        chapters.flatMap(\.sections).filter { id in
+            let mats = sections[id]?.lesson.mats ?? []
+            return mats.contains { $0.holds.contains { $0.picture == food } }
+        }
     }
 
     /// Nil when there is no such section.
@@ -68,6 +90,24 @@ struct Book: Sendable {
             var example: [String]
         }
     }
+}
+
+/// A food at the back of the book.
+struct BookFood: Codable, Sendable {
+    var id: String
+    var name: String
+    var fact: String
+    /// Missing when everyone can see it for themselves.
+    var source: Lesson.Source?
+    /// The sections where it stands on a mat, in the order of the book.
+    var sections: [String]
+}
+
+private struct FoodFact: Decodable {
+    var id: String
+    var name: String
+    var fact: String
+    var source: Lesson.Source?
 }
 
 struct BookChapter: Sendable {

@@ -33,12 +33,31 @@ struct BookTests {
 
     @Test(arguments: [
         "/api/sections/nothing", "/almanac/nothing",
-        "/almanac/chapters/0", "/almanac/chapters/7", "/almanac/chapters/one",
+        "/almanac/chapters/0", "/almanac/chapters/7", "/almanac/chapters/one", "/almanac/foods/nothing",
     ])
     func whatIsNotThereAnswersNotFound(_ address: String) async throws {
         try await withBook { client in
             try await client.execute(uri: address, method: .get) { response in
                 #expect(response.status == .notFound)
+            }
+        }
+    }
+
+    // MARK: Foods, A to Z
+
+    @Test
+    func theBackHas36Foods() async throws {
+        try await withBook { client in
+            try await client.execute(uri: "/api/foods", method: .get) { response in
+                let foods = try JSONDecoder().decode([BookFood].self, from: Data(buffer: response.body))
+                #expect(foods.count == 36)
+                #expect(foods.map(\.name) == foods.map(\.name).sorted())
+                #expect(foods.first?.id == "bananas")
+                #expect(foods.first { $0.id == "tortillas" }?.sections == ["grain-foods"])
+                for food in foods {
+                    let picture = repository.appending(path: "web/src/pictures/\(food.id).webp")
+                    #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(food.id)")
+                }
             }
         }
     }
@@ -119,7 +138,10 @@ struct BookTests {
 
     // MARK: Pages
 
-    @Test(arguments: ["/almanac", "/almanac/cover", "/almanac/chapters/6", "/almanac/iron"])
+    @Test(arguments: [
+        "/almanac", "/almanac/cover", "/almanac/chapters/6", "/almanac/iron",
+        "/almanac/foods", "/almanac/foods/ice-cream",
+    ])
     func everyPageOfTheBookIsTheSameFile(_ address: String) async throws {
         try await withBook { client in
             try await client.execute(uri: address, method: .get) { response in

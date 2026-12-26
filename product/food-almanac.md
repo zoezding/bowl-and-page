@@ -28,7 +28,7 @@ Badges and lessons are in one book, and the navigation has a single tab for it, 
 | --- | --- | --- |
 | Cover | What I collected | Every coloured badge is a sticker you can pick up and throw. Tap one, and the page beside it says which meal brought it. Tap again to turn to its section, or to the back for a food |
 | Six chapters | What there is to learn | A chapter opens with all of its badges, which are its contents. They are pencil outlines until they are coloured in. Beside them are the opening text, a picture to play with and the challenge. Tap a badge to turn to its section |
-| Foods, A to Z, at the back | What I ate | 36 foods in alphabetical order. Tap one for its small fact, the days you ate it, and the sections it turns up in |
+| Foods, A to Z, at the back | What I ate | 36 foods in alphabetical order. Tap one for its small fact, the days you ate it, and the sections it turns up in, which are those where it stands on a mat |
 
 - Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter. The fold of the cover opens it for them too, and there it says “Stickers land here as you learn.”
 - A badge that is still a pencil outline isn’t on the cover. When a meal brought a question that is still open, one line beside the cover names the latest one, and tapping it opens that page.
