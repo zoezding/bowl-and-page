@@ -47,7 +47,7 @@ export const web: Places = {
   screen: { width: 1280, height: 800, leastHeight: 780 },
   plate: { radius: 302, fromAbove: 53, fromChair: 60 },
   chair: { tip: 55, zoom: 1.3, leastZoom: 0.88, distance: 1500, time: 1250 },
-  served: { width: 150, fromAbove: -170, fromChair: -226 },
+  served: { width: 150, fromAbove: -170, fromChair: -60 },
   card: { width: 182, largest: 1.25, keepOut: [262, 170, 190] },
   // prettier-ignore
   foods: [
@@ -75,7 +75,7 @@ export const phone: Places = {
   screen: { width: 390, height: 844, leastHeight: 700 },
   plate: { radius: 180, fromAbove: 45.5, fromChair: 49 },
   chair: { tip: 50, zoom: 1.12, leastZoom: 0.96, distance: 1100, time: 1100 },
-  served: { width: 92, fromAbove: -108, fromChair: -128 },
+  served: { width: 92, fromAbove: -108, fromChair: -32 },
   card: { width: 142, largest: 0.95, keepOut: [152, 112, 150] },
   // prettier-ignore
   foods: [

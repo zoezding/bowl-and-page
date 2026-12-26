@@ -131,8 +131,10 @@
   top: calc(var(--middle-seated) + 24px);
 }
 
+/* Right under the food, however long the fact is */
 .seated.served .words {
-  top: calc(var(--middle-seated) + 62px);
+  top: calc(var(--middle-seated) - 26px);
+  transform: none;
   transition: none;
 }
 
@@ -304,7 +306,7 @@
   }
 
   .seated.served .words {
-    top: calc(var(--middle-seated) + 44px);
+    top: calc(var(--middle-seated) - 12px);
   }
 
   .title {
