@@ -414,18 +414,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* What is in it moves, not the button itself, or it would slip away from under a mouse */
+.waiting > * {
   transition: translate 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-.waiting[data-flying="true"] {
-  transition: none;
-}
-
-.waiting:hover {
+.waiting:hover > * {
   translate: 0 -4px;
 }
 
-.waiting[aria-pressed="true"] {
+.waiting[aria-pressed="true"] > * {
   translate: 0 -6px;
 }
 
@@ -902,7 +902,7 @@
   margin-top: 16px;
 }
 
-.folds a:nth-child(7) {
+.folds a:nth-child(n + 7) {
   color: var(--paper);
 }
 
@@ -916,6 +916,12 @@
   padding: 1px 5px;
   background: var(--wine);
   color: var(--paper);
+}
+
+/* Wine on wine wouldn't show */
+.folds a[aria-current]:last-child .foldFace > span {
+  background: var(--paper);
+  color: var(--wine);
 }
 
 .peeking {
@@ -1056,6 +1062,94 @@
   border-top: 1px solid var(--text);
   font-size: 16px;
   line-height: 1.45;
+}
+
+/* Foods, A to Z */
+
+.foods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 4px;
+  padding: 0 10px 8px;
+}
+
+.foods a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 17px;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.foods img {
+  --tall: 58px;
+  display: block;
+  width: calc(var(--tall) * var(--width));
+  max-width: 100%;
+  height: var(--tall);
+  object-fit: contain;
+  object-position: bottom;
+  /* No food has its colour yet */
+  filter: grayscale(1) opacity(0.5);
+  transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.foods a:hover img,
+.foods a[aria-current] img {
+  filter: grayscale(1) opacity(0.85);
+}
+
+.foods a:hover img {
+  transform: translateY(-3px);
+}
+
+.foods span {
+  padding: 1px 4px;
+}
+
+.foods a[aria-current] span {
+  background: var(--wine);
+  color: var(--paper);
+}
+
+.foodName {
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+}
+
+.leads {
+  display: flex;
+  order: 3;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 16px var(--side) 22px;
+}
+
+.leads p {
+  width: 100%;
+}
+
+.leads a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+/* The first three have their names, one below the other */
+.leads a:has(span) {
+  width: 100%;
+}
+
+.leads img {
+  width: 38px;
+  height: 38px;
 }
 
 /* The opening of a chapter */
@@ -1546,6 +1640,47 @@
   .peeking img {
     width: calc(64 * var(--u));
     height: calc(64 * var(--u));
+  }
+
+  /* Three rows of foods, and less to say about each */
+  .book[data-back="true"] {
+    --words: calc(214 * var(--u));
+  }
+
+  .foods {
+    grid-area: 2 / 1 / auto / span 2;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-content: end;
+    gap: calc(10 * var(--u)) 2px;
+    padding: 0 26px calc(14 * var(--u));
+  }
+
+  .foods img {
+    --tall: min(calc(61 * var(--u)), 5vw);
+  }
+
+  .foods a {
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  .foodName {
+    font-size: calc(34 * var(--u));
+  }
+
+  .leads {
+    gap: 0 10px;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  .leads a {
+    min-height: calc(38 * var(--u));
+  }
+
+  .leads img {
+    width: calc(38 * var(--u));
+    height: calc(38 * var(--u));
   }
 
   .shelf {

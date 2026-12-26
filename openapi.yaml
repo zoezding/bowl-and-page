@@ -43,6 +43,18 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Chapter" }
+  /api/foods:
+    get:
+      operationId: getFoods
+      summary: The 36 foods at the back of the book, from A to Z. The same for everyone.
+      responses:
+        "200":
+          description: The foods, in alphabetical order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Food" }
   /api/sections/{section}:
     get:
       operationId: getSection
@@ -198,6 +210,18 @@ components:
         sources:
           type: array
           items: { $ref: "#/components/schemas/Source" }
+    Food:
+      type: object
+      required: [id, name, fact, source, sections]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        fact: { type: string }
+        source: { $ref: "#/components/schemas/Source" }
+        sections:
+          description: The ids of the sections it turns up in, in the order of the book.
+          type: array
+          items: { type: string }
     Mat:
       type: object
       required: [name, holds]
