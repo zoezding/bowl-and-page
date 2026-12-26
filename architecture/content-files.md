@@ -16,7 +16,7 @@ The lessons, questions and foods were written as pages first, in [`content/food-
 | `replies.json` | Every fixed reply. Their words are in [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Safety messages](../product/safety-messages.md) |
 | `emergency.json` | The emergency line, the words that bring it up, and sentences to test them with. The browser and the server read the same file |
 | `table.json` | The 16 foods on the table of the home page |
-| `pages/` | Privacy policy and Your health data |
+| `pages/` | Privacy policy and Your health data, as plain HTML, so we need no library to show them |
 
 Which section looks for what in a meal is in [Which section uses which column](../content/food-almanac/foods.md#which-section-uses-which-column). The badge engine follows it.
 

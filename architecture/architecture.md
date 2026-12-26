@@ -4,13 +4,15 @@ How Bowl & Page is built. There is one Swift server and one PostgreSQL database.
 
 What people can do, and every rule about it, is in [`product/`](../product/overview.md). These pages only say how we build it. If the two disagree about behaviour, the product pages are right.
 
-They describe the whole of v0, so much of it doesn't exist yet. The step numbers are the ones in the [roadmap](../specs/roadmap.md).
+They describe the whole of v0, so much of it doesn't exist yet. The step numbers are the ones in the [build order](build-order.md).
 
 ## The pages
 
 | Page | What it holds |
 | --- | --- |
 | This one | The parts, and how they connect |
+| [Build order](build-order.md) | The steps, the small tasks in each, and when one is done |
+| [Rules](rules.md) | What holds for everything we build |
 | [Decisions](decisions.md) | What we chose, why, and what it costs us |
 | [The path of an entry](entry-flow.md) | What happens in the server after someone writes a sentence |
 | [AI](ai.md) | What Claude hands back, how code checks it, and how we test it |
@@ -75,6 +77,6 @@ flowchart LR
 
 ## Keeping these pages true
 
-- They always say how it works now, or how it will. A feature's `plan.md` says how one piece of work was done, and stays as history once it's finished.
-- When a plan changes something here, change it here in the same pull request.
+- They always say how it works now, or how it will. We don't write a spec for each feature. Git and the pull requests keep the history.
+- When a pull request changes how something works, change the page in the same pull request. If something was missing here, add it.
 - When code exists, it wins over a detail on these pages: `openapi.yaml` for the shape of a request, the migrations for a column, the lock files for a version. Fix the page when you notice.

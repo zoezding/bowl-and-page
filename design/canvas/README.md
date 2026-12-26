@@ -50,7 +50,7 @@ What the pages do is in the [handoff](../handoff.md). This is where to find it.
 
 ## Before you use this code
 
-It was written to try ideas, not to ship. Take the behaviour, sizes and timings from it, and write the feature again in TypeScript from its spec. These have to survive:
+It was written to try ideas, not to ship. Take the behaviour, sizes and timings from it, and write it again in TypeScript. These have to survive:
 
 - With reduced motion turned on, the end state shows at once.
 - Everything you can drag also works from the keyboard and with a tap.

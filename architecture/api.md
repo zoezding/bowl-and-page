@@ -34,6 +34,21 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 - **A question never comes with its answer.** The server decides whether a choice is right.
 - **The generated code doesn't know who is asking.** A middleware finds out and hands it on with a `TaskLocal`. The [README of swift-openapi-hummingbird](https://github.com/hummingbird-project/swift-openapi-hummingbird) shows how.
 - **Every query names its person,** and someone else's id answers `404`. One test signs in as B and tries every address on everything A has. A new address gets a line there.
+- **A `POST`, `PATCH` or `DELETE` that doesn't come from our own address is refused.**
 - The page for printing is part of the front end, and uses the addresses above.
 
-Which answers refuse an entry, and with what code, is in the [plan of `001-foundation`](../specs/001-foundation/plan.md#api).
+## Who is this?
+
+`GET /api/session` answers `stranger`, `guest`, `taken`, `trial` or `member`, and what that page needs: the name tag, how many entries are left, the date they are kept until, and whether the ticks are done.
+
+## When an entry is refused
+
+`POST /api/entries` takes the entry's `id`, which the browser makes, so sending it again gives the same answer and saves nothing new. The first entry carries the two ticks. When it refuses, it answers with a short code that the page turns into words:
+
+| Code | When |
+| --- | --- |
+| `403 no_invite` | This browser has no invite and no account |
+| `403 seat_taken` | The invite connected to an account, and this browser isn't signed in to it |
+| `403 ticks_missing` | The two ticks aren't done |
+| `409 trial_full` | Three entries are written |
+| `422 too_long` | More than 500 characters, counted the way the browser counts them |

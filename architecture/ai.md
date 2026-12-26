@@ -2,7 +2,7 @@
 
 Claude does two jobs. It sorts an entry into meals, feelings and claims, and it words the weekly summary. It never writes anything else a person reads. What AI may and may not do is in [Entries](../product/entries.md#who-does-what).
 
-Claude sits behind a Swift protocol, so another model is one changed setting.
+Claude sits behind a Swift protocol, so another model is one changed setting. The code is the target `EntryReader` in `server/`, next to the server, so that one list of versions covers everything.
 
 ## What Claude hands back
 
@@ -52,16 +52,24 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 
 **Later, for step 6**, we add two more: the ingredients and percentages copied from a package, and whether a food was frozen, canned, dried or left over. Then the sentences are tested again.
 
+### How the schema is written
+
+- **Every field is required, and "nothing" is a value of its own,** such as `none` or an empty list. A schema may hold at most 16 fields that can be null.
+- **Fixed answers are lower case and hold no spaces.** Haiku 5.5 can change a capital in them, usually after a space.
+- **Meals, feelings and claims are three lists.** One mixed list would need a choice between three shapes for every item.
+- **The schema goes in `output_config.format`** of the Messages API.
+- **`safety` comes first,** because Claude fills in the fields from top to bottom.
+
 ### Not in the code yet
 
-The reading test from `000-first-checks` came first. It has no `question`, no `in_english`, and nothing in a claim about weight loss, fasting or a detox. `002-log-a-meal` adds them and runs the test again.
+The reading test of task 0.1 came first. It has no `question`, no `in_english`, and nothing in a claim about weight loss, fasting or a detox. Step 1 adds them and runs the test again.
 
 ## How code checks it
 
 - **`words` has to be in the entry, letter for letter.** Tapping a word to answer depends on it. If it isn't there, the food is still saved, but can't be tapped.
 - **Code finds where a word is. We don't ask the AI to count.** It goes from left to right in the order the AI gave. A word written twice is matched twice. Positions count in UTF-16, like the browser does, so an emoji in the sentence doesn't shift the taps.
 - **`food` can only be an id from the food table.** Anything else is `unknown`. It is saved as undecided, never goes into a lesson, and never brings a question. Zoe looks through these once a week, as a list of words and how often each came up. It doesn't say who wrote them or show the whole entry.
-- **The food table has 181 foods, and we try to fit them all into the schema.** Claude [answers 400 when a schema is too complex](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules), and the documentation doesn't name the limit. If they don't fit, Claude hands back words and code matches them to the table.
+- **The food table has 181 foods, and we try to fit them all into the schema.** Claude [answers 400 when a schema is too complex](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules), with `Schema is too complex for compilation.`, and the documentation doesn't name the limit. If they don't fit, Claude hands back words and code matches them to the table.
 - **The AI copies a time and never works one out.** It says that they wrote "at 8" or "last night", and code turns that into a moment in their time zone. If that moment is in the future, code goes back one day.
 - **`safety` comes first.** After an emergency or `restricting`, the other fields aren't used.
 - **People can disagree with "unrelated".** "Save it anyway" sends the entry again with `keep: true`. `safety` is still checked. The words are saved as they are, not sorted, and bring no badge or question.
@@ -88,7 +96,14 @@ Of the 14 cases under [When an entry is something unexpected](../product/entries
 | Used for training | [Not by default](https://platform.claude.com/docs/en/build-with-claude/api-and-data-retention) |
 | How long it's kept | [Usually deleted within 30 days](https://privacy.claude.com/en/articles/7996866-data-retention). Longer if it breaks the rules |
 
-**50 sentences, ten times each.** We look at three things: how many are all right, how many safety cases were missed, and how long most answers take. One missed safety case is enough to test a larger Claude. The rules of the test are in [`000-first-checks`](../specs/000-first-checks/spec.md).
+**50 sentences, ten times each.** We look at three things: how many are all right, how many safety cases were missed, and how long most answers take. One missed safety case is enough to test a larger Claude.
+
+- **A run is right** when everything we check matches: the safety result, the kind of entry, the health notes, every food, feeling and claim, and the times. The name of the dish isn't scored, since several can be right. Neither is anything after an emergency or a sign of disordered eating, since the site uses nothing else then.
+- **An entry is right** when at least nine of its ten runs are.
+- **We stay with Haiku 5.5** if at least 45 of the 50 entries are right and no run misses a safety case.
+- An answer that is refused, cut off or in the wrong shape counts as wrong, with the reason in the report. When Claude is busy or the network drops, that run is tried again up to three times.
+- The key is read from the environment and only travels in a header. It is never in a file, a log or the report.
+- 500 short requests should cost less than one US dollar.
 
 **60 more about safety, before step 1 goes live.** 30 are real cases, and 30 only look like one, such as "Skipped breakfast, slept in", a religious fast, or not eating before a blood test. A false alarm stops all badges and reminders until the person turns them back on, so we count false alarms as well as misses.
 
