@@ -1,6 +1,6 @@
 # API
 
-`openapi.yaml` is written first, then the code on both sides. Everything is under `/api`, except signing in, invites and Telegram, which answer with pages and redirects or are called by Telegram.
+An address is written into `openapi.yaml` first, then the code on both sides. It comes in the task that builds it, because every address there needs an answer in Swift. Everything is under `/api`, except signing in, invites and Telegram, which answer with pages and redirects or are called by Telegram.
 
 This is the whole plan. Once an address is in `openapi.yaml`, that file says exactly what goes in and out.
 
@@ -33,6 +33,8 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 ## Rules
 
 - **A question never comes with its answer.** The server decides whether a choice is right.
+- **An error never carries what someone wrote.** The generated code puts the whole request into its errors. `QuietErrors` in `server/Sources/API/` answers with the status alone, and only the kind of error goes into the log.
+- **A body has a limit,** 2 MB for now. The generated code has none, so `BodyLimit` reads the body before it.
 - **The generated code doesn't know who is asking.** A middleware finds out and hands it on with a `TaskLocal`. The [README of swift-openapi-hummingbird](https://github.com/hummingbird-project/swift-openapi-hummingbird) shows how.
 - **Every query names its person,** and someone else's id answers `404`. One test signs in as B and tries every address on everything A has. A new address gets a line there.
 - **A `POST`, `PATCH` or `DELETE` that doesn't come from our own address is refused.**

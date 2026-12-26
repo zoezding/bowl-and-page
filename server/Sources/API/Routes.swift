@@ -1,5 +1,5 @@
 import OpenAPIHummingbird
-import OpenAPIRuntime
+package import OpenAPIRuntime
 
 extension APIProtocol {
     /// Adds every address of `openapi.yaml`.

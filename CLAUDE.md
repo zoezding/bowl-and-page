@@ -48,7 +48,8 @@ Run these from the top folder.
 - Do not log what a user wrote, or put it in an error message or an alert.
 - Every query on user data names the user it belongs to.
 - `swift test` reads the compiled badge rules. Run `policy/build.sh` again after changing one, or it tests the old rule.
-- `web/src/api/schema.d.ts` is generated from `openapi.yaml`. Change the YAML, not the types.
+- `web/src/api/schema.d.ts` and the Swift module `API` are generated from `openapi.yaml` at every build. Change the YAML, not the types.
+- A new address in `openapi.yaml` stops the server from compiling until `Handlers` answers it.
 - TypeScript stays on 5.9: `openapi-typescript` 7.13 fails with TypeScript 7.
 - Pass a calendar day to PostgreSQL as text such as `2026-12-24`, never as a Swift `Date`, which can shift it by a day.
 - The repo is public. No secrets, no real diary entries, no private links.
