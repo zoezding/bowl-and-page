@@ -168,6 +168,10 @@ struct BookTests {
                     // The glass lies over the food it is named after.
                     #expect(words.contains(ask.name) && (1...3).contains(brings.count), "\(ask.name)")
                 }
+                if let shows = ask.shows {
+                    let places = (figure.package?.words ?? []).filter { $0.contains(shows) }
+                    #expect(places.count == 1, "\(ask.name)")
+                }
                 if let at = ask.at {
                     #expect(at.count == figure.foods.count, "\(ask.name)")
                     #expect(at.allSatisfy { (figure.places ?? []).indices.contains($0) }, "\(ask.name)")
@@ -176,6 +180,19 @@ struct BookTests {
                     #expect(book.section(section) != nil, "\(section)")
                 }
             }
+        }
+    }
+
+    /// Whoever changes an amount on the made-up package has to change its percentage too.
+    @Test
+    func thePercentagesOfThePackageAreRight() throws {
+        let package = try #require(book.chapters.compactMap(\.figure?.package).first)
+        // Canada's Daily Values, in grams and for sodium in milligrams.
+        let dailyValues = ["Fibre": 28.0, "Sugars": 100, "Sodium": 2300]
+        for row in package.table {
+            let amount = try #require(row.amount.split(separator: " ").first.flatMap { Double($0) })
+            let dailyValue = try #require(dailyValues[row.name])
+            #expect(row.percent == "\(Int((amount / dailyValue * 100).rounded()))%", "\(row.name)")
         }
     }
 

@@ -301,6 +301,151 @@
   white-space: nowrap;
 }
 
+/* A cup of noodles, front and back */
+
+.package {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 10px;
+  padding: 4px 6px 0;
+}
+
+.place {
+  /* Easier to hit than the line is high */
+  margin: -3px 0 -3px -3px;
+  padding: 3px;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.place:hover {
+  background: var(--fold-1);
+}
+
+.place[aria-pressed="true"] {
+  background: var(--wine);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.cup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 12px 12px;
+  background: linear-gradient(90deg, #e6e2d8, #fdfcf9 28%, #fdfcf9 66%, #dcd8ce);
+  clip-path: polygon(0 0, 100% 0, 100% 9px, 96% 9px, 87% 100%, 13% 100%, 4% 9px, 0 9px);
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Its lid */
+.cup::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9px;
+  background: var(--fold-4);
+}
+
+.product {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cup img {
+  height: 58px;
+  margin: 6px 0;
+}
+
+.symbol {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 92px;
+  margin-top: auto;
+  padding: 3px 5px;
+  border: 1.5px solid #1a1a1a;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.symbol svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #1a1a1a;
+  stroke-width: 2.6;
+}
+
+.label {
+  align-self: start;
+  padding: 7px 10px 9px;
+  border: 1.5px solid var(--text);
+  background: #fdfcf9;
+  box-shadow: 3px 4px 6px rgb(38 36 33 / 0.16);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.labelTitle {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.label table {
+  width: 100%;
+  margin-top: 4px;
+  border-top: 5px solid var(--text);
+  border-collapse: collapse;
+}
+
+.label :is(th, td) {
+  padding: 2px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+}
+
+.label thead th {
+  font-size: 14px;
+}
+
+.label tr > :last-child {
+  padding-right: 3px;
+  text-align: right;
+}
+
+.label td {
+  font-weight: 600;
+}
+
+.label tbody th {
+  white-space: nowrap;
+}
+
+.rule {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.label[data-list="true"] {
+  grid-column: 1 / -1;
+}
+
 /* The same in words */
 
 .says {
@@ -416,6 +561,35 @@
 
   .seen {
     font-size: calc(24 * var(--u));
+  }
+
+  .package {
+    grid-template-columns: calc(180 * var(--u)) minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 26px;
+    padding: 0 8px 0 30%;
+  }
+
+  .cup {
+    height: calc(290 * var(--u));
+  }
+
+  .cup img {
+    height: calc(92 * var(--u));
+    margin: auto 0;
+  }
+
+  .symbol {
+    width: 100px;
+    margin-top: 0;
+  }
+
+  .label {
+    align-self: end;
+  }
+
+  .label[data-list="true"] {
+    grid-column: auto;
   }
 
   .says {

@@ -139,6 +139,7 @@ struct Figure: Codable, Sendable {
     var foods: [Food]
     /// Where the foods can be.
     var places: [String]?
+    var package: Package?
     var asks: [Ask]
 
     struct Food: Codable, Sendable {
@@ -162,6 +163,32 @@ struct Figure: Codable, Sendable {
         var taken: [String]?
         /// What the magnifying glass shows. At most three.
         var brings: [String]?
+        /// The words on the package that are tapped.
+        var shows: String?
+    }
+
+    /// The words on a made-up package.
+    struct Package: Codable, Sendable {
+        var name: String
+        var claim: String
+        var symbol: String
+        var serving: String
+        var table: [Row]
+        var rule: String
+        var ingredients: String
+        var allergens: String
+
+        struct Row: Codable, Sendable {
+            var name: String
+            var amount: String
+            var percent: String
+        }
+
+        /// Everything that is written on it.
+        var words: [String] {
+            [name, claim, symbol, serving] + table.flatMap { [$0.name, $0.amount, $0.percent] }
+                + [rule, ingredients, allergens]
+        }
     }
 }
 
