@@ -35,7 +35,7 @@ export function flyBird(bird: HTMLElement, from: Box, to: Box, timing: ReturnTyp
 
   const length = timing.land - timing.pop;
   const frames: Keyframe[] = [];
-  for (let time = 0; time <= length; time += 16) {
+  for (let time = 0; time < length; time += 16) {
     const flying = time - (timing.fly - timing.pop);
     if (flying < 0) {
       const size = Math.max(0, spring(time / 1000, 420, 16));
@@ -60,5 +60,7 @@ export function flyBird(bird: HTMLElement, from: Box, to: Box, timing: ReturnTyp
       });
     }
   }
+  // Without a frame at the very end, the browser would steer it back to where it isn't placed.
+  frames.push({ offset: 1, visibility: "visible", transform: place(to.x, to.y, to.width, 0) });
   return bird.animate(frames, { duration: length, delay: timing.pop });
 }
