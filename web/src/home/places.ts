@@ -2,8 +2,8 @@ import type { FoodId } from "./foods";
 
 /**
  * Where everything is, for one size of screen. You see the table from above at first, and
- * from a chair once you sit down. Points on the table count from the middle of the plate,
- * and down is towards you.
+ * from a chair once you sit down. Points on the table count from its middle, and down is
+ * towards you.
  */
 export interface Places {
   /**
@@ -11,24 +11,29 @@ export interface Places {
    * everything gets smaller together, so nobody has to scroll.
    */
   screen: { width: number; height: number; leastHeight: number };
-  plate: {
+  /** How far down the screen the middle of the table is, in percent. */
+  middle: { fromAbove: number; fromChair: number };
+  bowl: {
+    /** Of its opening. */
     radius: number;
-    /** How far down the screen its middle is, in percent. */
-    fromAbove: number;
-    fromChair: number;
+    /** Of the ring it stands on. */
+    foot: number;
+    height: number;
+    /** From the chair it stands this much closer to you, so its opening is in the middle. */
+    closer: number;
   };
   chair: {
     /** How far the table tips, in degrees. */
     tip: number;
     zoom: number;
-    /** The words need a plate of this size, so the zoom shrinks no further on a small screen. */
+    /** The words need a bowl of this size, so the zoom shrinks no further on a small screen. */
     leastZoom: number;
     /** From your eye to the table. */
     distance: number;
     /** How long sitting down takes, in milliseconds. */
     time: number;
   };
-  /** Where a food stands once it is on the plate. */
+  /** Where a food stands in the bowl, counted from the middle of its opening. */
   served: { width: number; fromAbove: number; fromChair: number };
   /** The small card under a food. `keepOut` is the room the words need: to each side, up, and down. */
   card: { width: number; largest: number; keepOut: [number, number, number] };
@@ -45,9 +50,10 @@ export interface Places {
 
 export const web: Places = {
   screen: { width: 1280, height: 800, leastHeight: 780 },
-  plate: { radius: 302, fromAbove: 53, fromChair: 60 },
+  middle: { fromAbove: 53, fromChair: 60 },
+  bowl: { radius: 224, foot: 82, height: 205, closer: 196 },
   chair: { tip: 55, zoom: 1.3, leastZoom: 0.88, distance: 1500, time: 1250 },
-  served: { width: 150, fromAbove: -170, fromChair: -226 },
+  served: { width: 112, fromAbove: -88, fromChair: -12 },
   card: { width: 182, largest: 1.25, keepOut: [262, 170, 190] },
   // prettier-ignore
   foods: [
@@ -73,9 +79,10 @@ export const web: Places = {
 /** A phone has room for ten. */
 export const phone: Places = {
   screen: { width: 390, height: 844, leastHeight: 700 },
-  plate: { radius: 180, fromAbove: 45.5, fromChair: 49 },
+  middle: { fromAbove: 45.5, fromChair: 49 },
+  bowl: { radius: 141, foot: 50, height: 156, closer: 154 },
   chair: { tip: 50, zoom: 1.12, leastZoom: 0.96, distance: 1100, time: 1100 },
-  served: { width: 92, fromAbove: -108, fromChair: -128 },
+  served: { width: 74, fromAbove: -56, fromChair: -14 },
   card: { width: 142, largest: 0.95, keepOut: [152, 112, 150] },
   // prettier-ignore
   foods: [
