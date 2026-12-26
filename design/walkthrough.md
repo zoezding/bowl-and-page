@@ -1,8 +1,8 @@
 # Bowl & Page, a walkthrough
 
-Bowl & Page is a food diary that teaches you nutrition. You write what you ate in one sentence. That brings a badge, the badge asks one question, and a right answer fills it with colour. The lessons behind the badges are a small book, and all of it is open from the first day.
+Every bowl has a page. Bowl & Page is a food diary that explains what’s on your plate. You write what you ate in one sentence. That brings a badge, the badge asks one question, and a right answer fills it with colour. The lessons behind the badges are a small book, and all of it is open from the first day.
 
-These are design pictures of the web version, with made-up meals. The site itself is still being built.
+These are design pictures of the web version, with made-up meals. The home page and part of the Food Almanac are online at [bowlandpage.com](https://bowlandpage.com). The rest is still being built.
 
 ## 1. A seat at the table
 
