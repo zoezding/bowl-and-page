@@ -30,7 +30,7 @@ Label rules change. These are the Canadian rules as looked up in December 2026.
 
 ### Order
 
-Section 1 comes before 2, section 2 before 5, and section 3 before 4 and 6. Sections 7 and 8 can come at any time.
+Section 2 builds on 1, section 5 on 2, and sections 4 and 6 on 3. Sections 7 and 8 stand alone. Every page is open, and none waits for another.
 
 ## Opening: Shop and cook
 

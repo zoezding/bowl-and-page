@@ -28,7 +28,7 @@ Shared rules: [Food Almanac](README.md). The chapter before: [Level 4](4-shop-an
 
 ### Order
 
-Section 1 comes before 2, section 2 before 3, and section 7 before 8. Sections 4, 5 and 6 can come at any time.
+Section 2 builds on 1, section 3 on 2, and section 8 on 7. Sections 4, 5 and 6 stand alone. Every page is open, and none waits for another.
 
 ## Opening: Weigh the evidence
 

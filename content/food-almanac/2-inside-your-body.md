@@ -30,7 +30,7 @@ Nine things to know before writing it:
 
 ### Order
 
-Section 4 comes before 5 and 6, and section 6 before 7. Sections 1, 2, 3 and 8 can come at any time.
+Sections 5 and 6 build on 4, and section 7 on 6. Sections 1, 2, 3 and 8 stand alone. Every page is open, and none waits for another.
 
 ## Opening: Inside your body
 
