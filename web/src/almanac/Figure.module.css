@@ -433,3 +433,19 @@
     margin-top: 6px;
   }
 }
+
+/* A small window, where the title makes room */
+
+@media (min-width: 861px) and (min-height: 540px) and (max-width: 1100px) {
+  .table {
+    padding-left: 40px;
+  }
+
+  .glass {
+    left: calc(40px + (var(--place) + 0.5) * (100% - 80px) / var(--foods) - var(--size) / 2);
+  }
+
+  .glass[data-over="false"] {
+    left: calc(50% - var(--size) / 2);
+  }
+}
