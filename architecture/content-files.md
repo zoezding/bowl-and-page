@@ -6,11 +6,11 @@ The lessons, questions and foods were written as pages first, in [`content/food-
 
 | File | What it holds |
 | --- | --- |
-| `sections/` | 47 sections. Each has its one line, two versions of the text, the blank, the meals that fit, its sources, and the date they were checked. Also its mats and what stands on them, the words of its animation, and the health notes that keep someone on the example |
+| `sections/` | 47 sections. Each has its one line, the text, the question, the meals that fit, its sources, and the date they were checked. Also its mats and what stands on them, the words of its animation, and the health notes that keep the question on the example. The second version of the text, told with the reader's own meals, waits there [for later](../product/food-almanac.md#later-told-with-your-own-meals) |
 | `chapters.json` | How each of the six chapters opens and closes |
 | `questions.json` | 94 spare questions and 45 challenge questions |
 | `foods.json` | 181 foods, one line each. The notes in the [food table](../content/food-almanac/foods.md) become fixed fields, such as dark green, counts as a bean, fat you can see, or whole grain. Badges and questions depend on them |
-| `badges/badges.json` | 100 badges: chapter, drawings, and the badges that must come first |
+| `badges/badges.json` | 100 badges: chapter and drawings |
 | `food-facts/food-facts.json` | One small fact for each of the 36 food badges, and the 16 questions on the home page |
 | `headlines.json` | Made-up headlines, one for each week. It needs 12 and has 6 so far |
 | `replies.json` | Every fixed reply. Their words are in [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Safety messages](../product/safety-messages.md) |
@@ -18,7 +18,7 @@ The lessons, questions and foods were written as pages first, in [`content/food-
 | `table.json` | The 16 foods on the table of the home page |
 | `pages/` | Privacy policy and Your health data |
 
-Which section looks for what in a meal is in [Which section uses which column](../content/food-almanac/foods.md#which-section-uses-which-column). The badge engine follows it.
+Which section looks for what in a meal is in [Which section uses which column](../content/food-almanac/foods.md#which-section-uses-which-column). The badge engine follows it, and so does the line in the margin. The order of the list is in [Badge rules](../product/badge-rules.md#the-list).
 
 ## English that still sits in the design code
 
@@ -26,7 +26,7 @@ These words are written into the code of `design/canvas/Notes-Web.dc.html` and `
 
 | Name in the code | What it holds | In `sections/` yet? |
 | --- | --- | --- |
-| `FIT` | The blanks of each text | Yes, as `own` |
+| `FIT` | The blanks of each text, for later | Yes, as `own` |
 | `Act` | The words in the animations | Yes, as `animation` |
 | `MAP` | The mats, and which sentence makes a food stand up | Not yet |
 

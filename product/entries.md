@@ -10,12 +10,12 @@ You write one sentence. AI sorts it and it's saved. You fix it only if it's wron
 | “Stressful day” | Now, a feeling that belongs to no meal |
 | “Read that green tea helps you live longer” | Now, a claim they heard |
 
-- The result shows as soon as it's saved, with one tap to undo or edit. Don't ask “Are you sure?” first. Undoing an entry also takes back the outline and the food badge it just brought. A badge that is already coloured in stays.
+- The result shows as soon as it's saved, with one tap to undo or edit. Don't ask “Are you sure?” first. Undoing an entry also takes away the question and the food badge it just brought. A badge that is already coloured in stays.
 - After many entries in a day, every one can still be seen, and the text doesn't shrink. With more than eight, the last six show and the earlier ones fold up. “Show 8 earlier” opens them all.
 - The original words of a saved entry are kept for good. An amount that wasn't given isn't guessed.
 - “Last night” and “at 8” use the person's own time zone. A meal from yesterday that someone adds today goes on yesterday, in the diary and in Week alike. Today answers with one line that says which day it was saved to, and its question still comes up in Today. If one entry covers two days, both days show that line.
 - If they only wrote “lunch”, use the mealtime they set in Settings. If they never set one, it's 8:00, 12:00 or 18:00.
-- A feeling on its own can find a badge too.
+- A feeling on its own can bring a badge too.
 - AI only recognises foods. Which group a food belongs to and what nutrients it brings come from the food table, under `content/`.
 
 ## When an entry is something unexpected
@@ -27,13 +27,13 @@ v0 has no chat. You write one entry and the site answers once, with a sentence w
 | Case | Example | What happens |
 | --- | --- | --- |
 | Too long | More than 500 characters | Near the limit, show how many characters are left. Over it, don't send. Keep the text and ask for one meal at a time. Telegram doesn't cut it off either, and answers with the same sentence |
-| Not in English | “tomate con huevo” | Accept it. Keep the original words and save the foods under their English names. The interface, lessons and questions stay in English, and lessons don't quote this entry. Its question has three buttons, because there are no English words to tap |
+| Not in English | “tomate con huevo” | Accept it. Keep the original words and save the foods under their English names. The interface, lessons and questions stay in English, and the margins of the book don't quote this entry. Its question has three buttons, because there are no English words to tap |
 | Nothing to do with food, drink or feelings | “Fix my printer” | Don't save it. Keep the text in the box and answer “Not saved. This diary is for food and how you feel.” The website also offers “It is food. Save it anyway”, which saves the words as they are, with no badge or question. Sleep, walking and stress do count, so save those |
 | Unreadable | “asdfgh” | Don't save it. Keep the text and answer “Not saved. That one was hard to read.” Something recognisable, such as “🍕” alone, is saved |
 | A question | “Is rice bad for me?” | Don't save it, and don't answer it like a chat. Give a fixed reply with a link to the section of the Food Almanac about it. If they ask what they should eat, send them to a dietitian |
 | Very vague | “Leftovers” | Save it as a meal and don't guess what was in it. The website adds an “Add what was in it” button, which is optional. Telegram only saves it and doesn't ask |
 | Not eaten yet, or eaten by someone else | “Want pizza”, “My son had pancakes” | Don't save it as a meal. When unsure, ask “Did you eat this?” and save only if they tap yes |
-| Several meals at once | “Eggs at 8, ramen at noon” | Split it into meals, each with its own time. It is still one entry, so it finds at most one new knowledge badge |
+| Several meals at once | “Eggs at 8, ramen at noon” | Split it into meals, each with its own time. It is still one entry, so it brings at most one knowledge badge |
 | An unclear time | “Dinner at 7”, written at noon | It means 7 last night. Never save a time in the future. The time shows in the result, and one tap changes it |
 | A photo, voice message or sticker | On Telegram | Don't save it. Answer “Words only for now.” |
 | Pressed twice, or sent again by the network | The same entry arrives twice | Save it once |
@@ -50,12 +50,12 @@ v0 has no chat. You write one entry and the site answers once, with a sentence w
 | AI does | Code does | AI never does |
 | --- | --- | --- |
 | Splits the sentence, recognises foods and feelings | Works out times, checks and saves | Makes up nutrition facts or questions |
-| Recognises dish names, singular and plural | Picks which badge you find and which question you get | Judges whether a meal was good |
+| Recognises dish names, singular and plural | Picks which badge it brings and which question you get | Judges whether a meal was good |
 | Words the weekly summary | Decides whether an answer is right, and remembers the day | Diagnoses, or gives weight-loss advice |
-| Recognises a claim they heard | Counts, builds tables, and fills this meal into the lesson's blanks | Calls one feeling a pattern |
+| Recognises a claim they heard | Counts, builds tables, and puts this meal into the question | Calls one feeling a pattern |
 | | Picks the week's headline | Says whether a claim is true |
 
-Lessons and questions are written beforehand, and every section has its sources and the date they were checked. Code picks the question and fills in the blanks, so a section never gains a fact its text doesn't have.
+Lessons and questions are written beforehand, and every section has its sources and the date they were checked. The lessons are the same for everyone. Code picks the question and fills in its blanks, so neither ever gains a fact that nobody checked.
 
 ## Limits
 

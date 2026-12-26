@@ -1,6 +1,6 @@
 # Movement
 
-Movement follows the settled designs in `design/canvas/`. After you write a meal, the sentence appears word by word, the pencil outline flies out of it to its own page, and then comes the question. After a right answer, a pencil colours the badge in stroke by stroke. Past days are a row of folds under the book: tap one, and the paper turns to that day. The foods on the home page and the badges on the cover can be picked up and thrown.
+Movement follows the settled designs in `design/canvas/`. After you write a meal, the sentence appears word by word, the pencil outline flies out of it to the page beside it, and then comes the question. After a right answer, a pencil colours the badge in stroke by stroke. Past days are a row of folds under the book: tap one, and the paper turns to that day. The foods on the home page and the badges on the cover can be picked up and thrown.
 
 Four more, chosen by Zoe. A phone gets a simpler version and a computer a fancier one, but they are the same set.
 
@@ -16,5 +16,5 @@ Four more, chosen by Zoe. A phone gets a simpler version and a computer a fancie
 - If someone turned motion off in their system, pages change at once and the light stays still. On a phone that is too slow, turning the page becomes an ordinary slide.
 - Foods that stand up use the 36 drawings of the food badges. A food we don't recognise doesn't stand up, and that day only has its badges.
 - A badge acts only after a right answer has coloured it in. You can leave before it ends, and play with it later in its section.
-- The first small slice for friends has no badge animations. From step 2, each section arrives with its own. The words under the picture use only facts from that section's text. If the text changes, they change too.
+- The first small slice for friends has no badge animations. The first two chapters get theirs in step 2, and the other four in step 3. The words under the picture use only facts from that section's text. If the text changes, they change too.
 - The hourglasses only compare the juice and the eggs on toast from the lesson's example. They never compare someone's own meals, because staying full longer isn't a goal.

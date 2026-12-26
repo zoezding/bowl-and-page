@@ -10,7 +10,7 @@ Zoe, its owner, first wrote this in Chinese. Since 26 December 2026 these pages 
 | [Entries](entries.md) | What happens when someone writes a sentence, expected or not |
 | [Badges](badges.md) | The 100 badges, and how to earn one |
 | [Badge rules](badge-rules.md) | Which badge comes next |
-| [Food Almanac](food-almanac.md) | The book: its parts, its sections, and the 12 that are uncut |
+| [Food Almanac](food-almanac.md) | The book: its parts, its sections, and the two things it shares with the diary |
 | [Home and signing in](home-and-sign-in.md) | The table of food, invites, the trial and accounts |
 | [The weekly summary](week.md) | What it shows every Monday |
 | [Telegram bot](telegram.md) | Connecting it, and what it says |
@@ -24,7 +24,7 @@ The order we build it in is the [roadmap](../specs/roadmap.md).
 
 ## What this is
 
-Bowl & Page is a public website. You jot down what you ate and how you felt, and that finds a badge. Behind every badge is one piece of nutrition knowledge. Logging feels like keeping a diary, and learning feels like collecting badges.
+Bowl & Page is a public website. You jot down what you ate and how you felt, and that brings a badge, still in pencil. Behind every badge is one piece of nutrition knowledge, and a right answer colours it in. All of them together are a book that anyone can read. Logging feels like keeping a diary, and learning feels like colouring in.
 
 We are building **v0, a test with friends**: a live site, but only for people who got an invite, and all of it free. **v1** is the version that opens to everyone. What v1 needs is in [Before v1](before-v1.md). The site is in English only.
 
@@ -38,13 +38,14 @@ We are building **v0, a test with friends**: a live site, but only for people wh
 **v0 does**
 
 - One box to write in, at any time. If you don't say when, it means now.
-- 100 badges. A meal finds a badge, and a right answer colours it in and puts it on the cover of the Food Almanac. Behind them are 47 nutrition concepts in six levels.
-- The Food Almanac, a textbook written with meals you have eaten. It has six chapters and shares the 47 concepts with the badges. The cover holds the badges you collected, and the back lets you look things up by food.
+- 100 badges. A meal brings a badge, and a right answer colours it in and puts it on the cover of the Food Almanac. Behind them are 47 nutrition concepts in six levels.
+- The Food Almanac, a small textbook that is open to everyone from the first day. It has six chapters and shares the 47 concepts with the badges. The cover holds the badges you collected, and the back lets you look things up by food.
 - A summary every week.
 - The site works on a phone and on a computer, and you can also log through a Telegram bot.
 
 **Maybe in v1 or v2**
 
+- Lessons [told with your own meals](food-almanac.md#later-told-with-your-own-meals)
 - Meal plans, photos, blood sugar, an MCP server, and a chat that goes back and forth
 
 **Never**
@@ -60,23 +61,23 @@ The whole app has one rule above all others: **badges reward logging, noticing a
 
 1. **Write one sentence** about what you ate or how you felt.
 2. **AI sorts it and it's saved.** If you don't say when, it means now.
-3. **It finds a badge.** A pencil outline appears, with one question.
-4. **Answer the question.** It uses your own meal.
+3. **It brings a badge.** A pencil outline flies out of the sentence, with one question.
+4. **Answer the question.** When it can, it’s about your own meal.
 5. **The badge is coloured in** once you're right. After a wrong answer you can choose again right away.
-6. **It is stamped with the date.** The next meal finds the next badge.
+6. **It is stamped with the date.** The next meal brings the next badge.
 
-On a day you don't want to learn, you can just log. A question can be skipped. The outline stays, and you can answer it later.
+On a day you don't want to learn, you can just log. A question can be skipped. The badge stays in pencil, and you can answer it later. On a day you only want to read, the whole book is open.
 
 ## The pages
 
-There are eight pages, designed for a phone first and then widened for a computer. The style is quiet and simple, like a paper diary. A badge nobody has found is an empty place, a found one is a pencil outline, and a right answer colours it in and dates it. There is one set of colours, wine and butter, with a light paper cover, and the whole page turns butter after a right answer. The values are in [`design/palette.css`](../design/palette.css).
+There are eight pages, designed for a phone first and then widened for a computer. The style is quiet and simple, like a paper diary. A badge is a pencil outline until a right answer colours it in and dates it. There is one set of colours, wine and butter, with a light paper cover, and the whole page turns butter after a right answer. The values are in [`design/palette.css`](../design/palette.css).
 
 | Page | What is on it |
 | --- | --- |
 | Home | The first line says that your food will teach you something: “Your meals have something to teach you”. It doesn't sell itself as easy logging or as a Duolingo. The picture is a table of food. The empty plate in the middle holds the title and a box where you can write three entries without an account, and you can pick up the foods around it. Details are under [Home: a table of food](home-and-sign-in.md#home-a-table-of-food) |
 | Sign in | How many entries you tried and how many badges you have, and one “Continue with Google” button |
-| Today | The box, today's entries, the badge you just found and its question. On a phone, the question comes right after the sentence. Without Telegram connected, one line suggests it |
-| Food Almanac | The cover, six chapters of lessons, blanks to fill in, margins, one picture to play with in each chapter, and Foods, A to Z at the back |
+| Today | The box, today's entries, the badge it brought and its question. On a phone, the question comes right after the sentence. Without Telegram connected, one line suggests it |
+| Food Almanac | The cover, six chapters of lessons with a question each, margins, one picture to play with in each chapter, and Foods, A to Z at the back. All of it can be read without an account |
 | Chapter challenge | Five questions about one chapter |
 | Week | The weekly summary. You can look at earlier ones, and export a day or a week |
 | Connecting Telegram, inside Settings | Three steps, a QR code and the state of the connection |
@@ -95,7 +96,8 @@ Use the same word in specs, code and on the site.
 | Badge | A drawing you collect. Knowledge badges (47) teach something, food badges (36) mark a first time, hidden badges (17) are a surprise |
 | Section | One lesson. Every section has one knowledge badge, with the same `id` |
 | Chapter | One of the six parts of the Food Almanac. `badges.json` calls it `page` |
+| In pencil | A knowledge badge whose question hasn't been answered right yet. All 47 start like this |
+| Bring | What an entry does with a badge: "Beef brings Iron" |
 | Chapter challenge | Five questions about one chapter. Four right earns the chapter's stamp |
 | Trial | Up to three entries without an account, kept for seven days |
-| Uncut section | One of the 12 sections you can only read in full after signing in |
 | Invite | A link Zoe makes for one friend. It opens the table with a name tag: their name and a line from her |
