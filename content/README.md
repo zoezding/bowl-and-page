@@ -13,6 +13,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | `sections/` | The 47 lessons | `003-badges` brings the first ones |
 | `questions.json` | Review and page challenge questions | `005-reviews` |
 | `headlines.json` | Made-up headlines for practice | With the last chapter |
+| [`food-facts/`](food-facts/README.md) | One small fact for each of the 36 food badges, and the 16 questions on the home page | Here now |
 
 The plan of the feature that first needs a file decides its exact format.
 
