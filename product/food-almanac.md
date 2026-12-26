@@ -6,7 +6,7 @@ It is a small nutrition textbook, and all of it is open from the first day. Ever
 
 - Its six chapters are the six levels. A section teaches one thing in about 80 English words.
 - A section has three steps: **Read**, **Put it back** and **One question**. As you read about a food, it stands up on its mat. Putting it back means placing the foods on their mats again. That is practice, and you can skip it. The question comes last, and a right answer colours the badge in. Big or small risk has no foods, so its second step is called **Try it**.
-- Words come first. Some words in the text can be tapped, and open an explanation, a small picture or another section. Each chapter has only one picture to play with.
+- Words come first. Some words in the text can be tapped, and open an explanation, a small picture or another section. A word whose picture isn’t drawn yet can’t be tapped. Each chapter has only one picture to play with.
 - A badge's drawing is also the picture of its section. Badges and lessons are in one book: the cover shows what you collected, the six chapters show what there is to learn, and Foods, A to Z at the back shows what you ate.
 - The lessons are written and checked beforehand, and told with everyday meals. Telling them with your own meals [comes later](#later-told-with-your-own-meals).
 - Once all 47 badges are coloured in, you can export the book, with your date stamps and what you wrote in the margins.

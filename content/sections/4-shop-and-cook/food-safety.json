@@ -36,6 +36,38 @@
     "in an unopened package, not safety",
     "Smell can’t tell you."
   ],
+  "mats": [
+    {
+      "name": "The fridge",
+      "holds": [
+        {
+          "word": "cooked food, within two hours",
+          "says": "within two hours"
+        }
+      ]
+    },
+    {
+      "name": "4°C to 60°C",
+      "holds": [
+        {
+          "word": "germs grow fast",
+          "says": "grow fast"
+        },
+        {
+          "word": "room temperature"
+        }
+      ]
+    },
+    {
+      "name": "74°C",
+      "holds": [
+        {
+          "word": "leftovers, reheated",
+          "says": "reheat them"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Cooked rice goes into the fridge within ____.",

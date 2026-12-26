@@ -34,6 +34,36 @@
     "diabetes",
     "blood_sugar_medicine"
   ],
+  "mats": [
+    {
+      "name": "It rose less after",
+      "holds": [
+        {
+          "word": "a walk soon after eating",
+          "says": "walked soon after eating"
+        },
+        {
+          "word": "to the bus"
+        },
+        {
+          "word": "around the block"
+        }
+      ]
+    },
+    {
+      "name": "It rose more after",
+      "holds": [
+        {
+          "word": "sitting still",
+          "says": "sat still"
+        },
+        {
+          "word": "a walk before the meal",
+          "says": "before the meal"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Working muscles take up ____ from your blood.",

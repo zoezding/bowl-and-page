@@ -22,6 +22,47 @@
       "They have written a fat you can see, or one tucked inside a food. The other half comes from the example."
     ]
   },
+  "mats": [
+    {
+      "name": "Easy to see",
+      "holds": [
+        {
+          "word": "oil",
+          "says": "like oil"
+        },
+        {
+          "word": "butter",
+          "says": "or butter"
+        }
+      ]
+    },
+    {
+      "name": "Tucked inside",
+      "holds": [
+        {
+          "word": "nuts",
+          "picture": "nuts"
+        },
+        {
+          "word": "salmon",
+          "picture": "fish"
+        },
+        {
+          "word": "cheese",
+          "picture": "yogurt-and-cheese"
+        },
+        {
+          "word": "eggs",
+          "picture": "eggs",
+          "says": "cheese, eggs"
+        },
+        {
+          "word": "avocado",
+          "says": "eggs and avocado"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "The oil in a salad dressing helps you absorb vitamins A, D, E and ____.",

@@ -19,14 +19,16 @@ function read<Page>(address: string): Promise<Page> {
   return page as Promise<Page>;
 }
 
-const addressOf = (section: string) => `/api/sections/${section}`;
+/** Readers count chapters from 1. */
+export const addressOfChapter = (number: number) => `/almanac/chapters/${number + 1}`;
+export const addressOfSection = (id: string) => `/almanac/${id}`;
 
 /** Reads the sections of a chapter ahead, so turning a page doesn't wait. */
 export const readAhead = (chapter: Chapter) =>
-  chapter.sections.forEach(({ id }) => read(addressOf(id)).catch(() => {}));
+  chapter.sections.forEach(({ id }) => read(`/api/sections/${id}`).catch(() => {}));
 
-export const useChapter = (number: number) => usePage<Chapter>(`/api/chapters/${number}`);
-export const useSection = (id: string) => usePage<Section>(addressOf(id));
+export const useChapters = () => usePage<Chapter[]>("/api/chapters");
+export const useSection = (id: string) => usePage<Section>(`/api/sections/${id}`);
 
 function usePage<Page>(address: string) {
   const [page, setPage] = useState<Page | null>(null);
