@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
 
-// The six badges that food can bring. Vite turns each file into an address.
+// The badges of the first chapter, and the six that food can bring for now.
+// Vite turns each file into an address.
 const files = import.meta.glob<string>(
-  "../../../content/badges/{outline,colour}/{iron,water,fats,bones,colours,the-route}.svg",
+  [
+    "../../../content/badges/{outline,colour}/{vegetables-and-fruits,grain-foods,protein-foods}.svg",
+    "../../../content/badges/{outline,colour}/{oils-sauces-and-spreads,drinks-count}.svg",
+    "../../../content/badges/{outline,colour}/{taking-a-dish-apart,the-plate-picture}.svg",
+    "../../../content/badges/{outline,colour}/{iron,water,fats,bones,colours,the-route}.svg",
+  ],
   { query: "?url", import: "default", eager: true },
 );
 

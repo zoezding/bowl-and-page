@@ -48,7 +48,7 @@ Two or three friends try the small slice. After step 2 a few more are invited. T
 
 These don't need each other, but the home page goes before the first badge, because both start the page.
 
-- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there. Running it is put off, and nothing before 1.2 needs the report.
+- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there, and so is [the first report](../server/TestData/reading-report-claude-haiku-5-5.md): Haiku 5.5 isn't good enough yet. Which model we start with is still open, and nothing before 1.2 needs to know.
   - Done when: the report is in the repo. It says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
 - [x] **0.2 Can Swift run a badge rule?** The [first nine](../product/badge-rules.md#first-nine-that-surprise) of the badge list in Rego, with their test cases in one file, and the Swift code that asks it.
   - Done when: three bowls of beef noodle soup bring Iron, Water and The route in `opa test` and in `swift test`.
@@ -194,9 +194,9 @@ Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges
 
 It needs no account, no database and no AI, so it can go first. Every page says that a dietitian hasn't reviewed it yet.
 
-- [ ] **2.1 The first chapter.** Its opening and its seven sections: read, answer, colour in. It is the test of what a section feels like, so the other 40 wait for it. This is [#25](https://github.com/zoezding/bowl-and-page/pull/25), which also asks where stickers stay until there is a database.
+- [ ] **2.1 The first chapter.** Its opening and its seven sections: read, answer, colour in. It is the test of what a section feels like. Home gets a link to the book, and stickers stay in the browser until there is a database.
   - Done when: Zoe has read all seven and coloured in all seven badges, on her computer and on her phone, and says whether it is fun.
-- [ ] **2.2 The other 40 sections.** The other five openings and closing lines, the words to tap, and the green that rubs off in *Colours*. The mats, and what stands on them, move from the design code [into `sections/`](content-files.md#english-that-still-sits-in-the-design-code). Home gets a link to the book.
+- [ ] **2.2 The other 40 sections.** The other five openings and closing lines, the words to tap, and the green that rubs off in *Colours*. The mats, and what stands on them, move from the design code [into `sections/`](content-files.md#english-that-still-sits-in-the-design-code).
   - Done when: a test opens all 47, finds a drawing or a card for everything that stands up, and answers every question. Zoe has read each chapter once.
 - [ ] **2.3 Put it back.** The second step, with the two sections that are about an order, “Try it” in *Big or small risk*, and the numbers to practise with in *% Daily Value*.
   - Done when: all 47 can be done by dragging, by tapping and from the keyboard, and “Skip to the question” always works.

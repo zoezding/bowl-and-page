@@ -1,7 +1,8 @@
 import Hummingbird
 
-/// The two addresses of the first badge, only there with `FIRST_BADGE=true`. They save
-/// nothing and log nothing that someone wrote. `openapi.yaml` describes them.
+/// Where the first badge sends a meal, only there with `FIRST_BADGE=true`. It saves nothing
+/// and logs nothing that someone wrote. `openapi.yaml` describes it. The question is
+/// answered at `/api/answers`, like every question of the book.
 func addFirstBadgeRoutes(to router: Router<AppRequestContext>, content: FirstBadgeContent) {
     router.post("/api/entries") { request, context -> EntryReply in
         let entry = try await request.decode(as: NewEntry.self, context: context)
@@ -9,14 +10,6 @@ func addFirstBadgeRoutes(to router: Router<AppRequestContext>, content: FirstBad
             throw HTTPError(.unprocessableContent, message: "too_long")
         }
         return content.reply(to: entry)
-    }
-
-    router.post("/api/answers") { request, context -> AnswerReply in
-        let answer = try await request.decode(as: NewAnswer.self, context: context)
-        guard let reply = content.reply(to: answer) else {
-            throw HTTPError(.unprocessableContent, message: "no_such_choice")
-        }
-        return reply
     }
 }
 
@@ -52,20 +45,6 @@ struct FoundBadge: Codable {
     var broughtBy: FoundFood?
 }
 
-struct NewAnswer: Decodable {
-    var badge: String
-    var choice: String
-}
-
-struct AnswerReply: ResponseEncodable {
-    var right: Bool
-    /// After a wrong answer.
-    var hint: String?
-    /// After the right answer.
-    var lesson: [String]?
-    var sources: [FirstLesson.Source]?
-}
-
 extension FirstBadgeContent {
     func reply(to entry: NewEntry) -> EntryReply {
         // Before anything else.
@@ -78,7 +57,7 @@ extension FirstBadgeContent {
         }
         guard
             let pick = TrialBadge.pick(foods: foods.map(\.id), found: entry.found),
-            let badge = badges[pick.badge]
+            let badge = book.section(pick.badge)
         else {
             return EntryReply(foods: foods)
         }
@@ -93,17 +72,5 @@ extension FirstBadgeContent {
                 broughtBy: foods.first { $0.id == pick.food }
             )
         )
-    }
-
-    /// Nil when there is no such badge, or it has no such choice.
-    func reply(to answer: NewAnswer) -> AnswerReply? {
-        guard let badge = badges[answer.badge], badge.choices.contains(answer.choice) else {
-            return nil
-        }
-        let question = badge.lesson.question.example
-        if answer.choice == question.answer {
-            return AnswerReply(right: true, lesson: badge.lesson.example, sources: badge.lesson.sources)
-        }
-        return AnswerReply(right: false, hint: question.hint)
     }
 }

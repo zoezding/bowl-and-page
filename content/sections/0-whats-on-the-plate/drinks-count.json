@@ -28,6 +28,43 @@
       "Just “coffee” doesn’t say whether it had milk. Leave it out, and don’t ask."
     ]
   },
+  "mats": [
+    {
+      "name": "Just drinks",
+      "holds": [
+        {
+          "word": "tea",
+          "picture": "tea",
+          "says": "Water, tea"
+        },
+        {
+          "word": "black coffee",
+          "picture": "coffee",
+          "says": "tea and black coffee"
+        },
+        {
+          "word": "almond milk",
+          "picture": "nuts"
+        },
+        {
+          "word": "juice",
+          "picture": "juice"
+        }
+      ]
+    },
+    {
+      "name": "Bring a protein food",
+      "holds": [
+        {
+          "word": "a latte"
+        },
+        {
+          "word": "soy milk",
+          "picture": "milk"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Tea, black coffee, latte. The one that brings a protein food is the ____.",

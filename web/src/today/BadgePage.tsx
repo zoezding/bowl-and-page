@@ -1,7 +1,5 @@
 import { Fragment, useEffect, useRef, type Ref } from "react";
-import type { FoundBadge } from "./api";
-import { useDrawings } from "./drawings";
-import { PencilBadge } from "./PencilBadge";
+import { Badge } from "../badges/Badge";
 import type { Entry } from "./Today";
 import styles from "./Today.module.css";
 
@@ -45,7 +43,14 @@ export function BadgePage({ entry, emergency, arriving, spot, onAnswer, onColour
       <div className={styles.wall}>
         <div ref={spot} className={styles.spot}>
           {entry && badge && !arriving ? (
-            <Drawing key={entry.id} entry={entry} badge={badge} onColoured={onColoured} />
+            <Badge
+              key={entry.id}
+              id={badge.id}
+              name={badge.name}
+              coloured={entry.coloured}
+              date={entry.writtenAt}
+              onColoured={onColoured}
+            />
           ) : (
             !arriving && <div className={styles.ring} />
           )}
@@ -60,21 +65,6 @@ export function BadgePage({ entry, emergency, arriving, spot, onAnswer, onColour
         {!arriving && <Words key={entry?.id} entry={entry} onAnswer={onAnswer} />}
       </div>
     </section>
-  );
-}
-
-function Drawing({ entry, badge, onColoured }: { entry: Entry; badge: FoundBadge; onColoured: () => void }) {
-  const drawings = useDrawings(badge.id);
-  const done = entry.coloured === "already";
-  return (
-    <>
-      <div className={styles.shadow} />
-      {done && <Rays />}
-      {drawings && (
-        <PencilBadge {...drawings} label={badge.name} coloured={entry.coloured} onColoured={onColoured} />
-      )}
-      {done && <DateStamp date={entry.writtenAt} />}
-    </>
   );
 }
 
@@ -158,25 +148,3 @@ function Words({ entry, onAnswer }: { entry?: Entry; onAnswer: (choice: string) 
     </>
   );
 }
-
-const Rays = () => (
-  <svg className={styles.rays} viewBox="-100 -100 200 200" aria-hidden="true">
-    {Array.from({ length: 12 }, (_, index) => (
-      <line key={index} y1={-78} y2={index % 2 ? -88 : -95} transform={`rotate(${index * 30 + 8})`} />
-    ))}
-  </svg>
-);
-
-const month = new Intl.DateTimeFormat("en-US", { month: "short" });
-
-const DateStamp = ({ date }: { date: Date }) => (
-  <svg className={styles.stamp} viewBox="0 0 80 80" role="img" aria-label={`Coloured in on ${month.format(date)} ${date.getDate()}`}>
-    <circle cx="40" cy="40" r="38" />
-    <text x="40" y="30">
-      {month.format(date).toUpperCase()}
-    </text>
-    <text x="40" y="58" className={styles.stampDay}>
-      {date.getDate()}
-    </text>
-  </svg>
-);

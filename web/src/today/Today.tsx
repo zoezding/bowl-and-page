@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { answerQuestion, writeEntry, type AnswerReply, type EntryReply, type FoundBadge } from "./api";
+import { answerQuestion, type AnswerReply } from "../api/server";
+import { drawingOf } from "../badges/drawings";
+import { prefersStillness } from "../stillness";
+import { writeEntry, type EntryReply, type FoundBadge } from "./api";
 import { BadgePage } from "./BadgePage";
-import { drawingOf } from "./drawings";
-import { flyBird, prefersStillness, timingOf } from "./motion";
+import { flyBird, timingOf } from "./motion";
 import { Sentence } from "./Sentence";
 import styles from "./Today.module.css";
 

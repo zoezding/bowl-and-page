@@ -23,6 +23,50 @@
       "With only one, the first sentence is “Take {spread1}.”"
     ]
   },
+  "mats": [
+    {
+      "name": "No section of their own",
+      "holds": [
+        {
+          "word": "butter"
+        },
+        {
+          "word": "soy sauce",
+          "picture": "soy-sauce"
+        },
+        {
+          "word": "jam",
+          "says": "soy sauce, jam"
+        }
+      ]
+    },
+    {
+      "name": "Protein foods",
+      "holds": [
+        {
+          "word": "peanut butter",
+          "picture": "nuts"
+        },
+        {
+          "word": "hummus",
+          "picture": "beans-and-lentils"
+        }
+      ]
+    },
+    {
+      "name": "Vegetables and fruits",
+      "holds": [
+        {
+          "word": "avocado",
+          "says": "avocado goes with"
+        },
+        {
+          "word": "tomato sauce",
+          "picture": "tomatoes"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Toast, butter, a boiled egg. The Food Guide plate has no section for the ____.",

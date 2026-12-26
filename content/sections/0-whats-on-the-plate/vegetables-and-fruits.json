@@ -25,6 +25,44 @@
       "{foods} names up to three, the most recent ones."
     ]
   },
+  "mats": [
+    {
+      "name": "Vegetables and fruits",
+      "holds": [
+        {
+          "word": "spinach",
+          "picture": "leafy-greens"
+        },
+        {
+          "word": "tomatoes",
+          "picture": "tomatoes"
+        },
+        {
+          "word": "mushrooms",
+          "picture": "mushrooms"
+        },
+        {
+          "word": "berries",
+          "picture": "berries"
+        },
+        {
+          "word": "potatoes"
+        },
+        {
+          "word": "corn on the cob"
+        }
+      ]
+    },
+    {
+      "name": "Sugary drinks",
+      "holds": [
+        {
+          "word": "juice",
+          "picture": "juice"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Rice, egg, spinach. The one that shares a group with potatoes is the ____.",
@@ -33,7 +71,12 @@
         "rice",
         "egg"
       ],
-      "hint": "Try another one."
+      "hint": "Try another one.",
+      "pictures": {
+        "rice": "rice",
+        "egg": "eggs",
+        "spinach": "leafy-greens"
+      }
     },
     "own": {
       "text": "In {meal}, the food that shares a group with {alike} was the ____.",

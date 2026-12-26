@@ -20,6 +20,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `GET /api/badges` | Which badges are coloured in, with their dates, and the latest question a meal brought that is still open. The cover, the contents of each chapter and the back of the book all use it | 2 |
 | `PATCH /api/badges/{id}` | Marks a food badge "I don't eat this", or takes that back | 2 |
 | `GET /api/foods/{id}` | A food at the back of the book: the days they wrote it, and the sections it turns up in | 2 |
+| `GET /api/chapters/{chapter}` | The opening and closing text of a chapter, and its sections in order. The same for everyone | 2 |
 | `GET /api/sections/{section}` | The text of one section. It is the same for everyone and needs no sign-in, so browsers may keep it. The answer to its question isn't in it | 2 |
 | `GET`, `PATCH /api/margins/{section}` | Their own margin of a section: the latest entry that fits it, and what they wrote there. `PATCH` saves the note | 2 |
 | `POST /api/challenges/{chapter}` | Starts a challenge with five questions | 2 |

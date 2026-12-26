@@ -1,5 +1,3 @@
-export const prefersStillness = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /** When each part of a new entry happens, in milliseconds after it is written. */
 export function timingOf(words: string) {
   const count = words.trim().split(/\s+/).length;

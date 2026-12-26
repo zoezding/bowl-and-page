@@ -28,7 +28,7 @@ These words are written into the code of `design/canvas/Notes-Web.dc.html` and `
 | --- | --- | --- |
 | `FIT` | The blanks of each text, for later | Yes, as `own` |
 | `Act` | The words in the animations | Yes, as `animation` |
-| `MAP` | The mats, and which sentence makes a food stand up | Not yet |
+| `MAP` | The mats, and which sentence makes a food stand up | For the first chapter, as `mats` |
 
 ## Checks
 

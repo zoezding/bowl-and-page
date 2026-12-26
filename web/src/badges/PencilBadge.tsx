@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { prefersStillness } from "./motion";
+import { prefersStillness } from "../stillness";
 
 // Written again from design/motion/PencilBadge.jsx. It takes a coloured badge apart,
 // stroke by stroke, and draws it back over its outline in the same order.

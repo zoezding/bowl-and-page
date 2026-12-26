@@ -81,6 +81,7 @@ Everyone can read all 47 sections, put the foods back and answer. Signing in is 
 - **When to mention signing in:** in two places in the book only, as one line of text. After a right answer earns a sticker, and beside the cover. No pop-ups, and never in the middle of a question.
 - **Tell the truth:** say how many days the stickers stay. No countdowns, and no “only a few places left”.
 - **Nothing is stored until someone answers a question.** Only then is there an anonymous record, and it is deleted after seven days. It is the same with and without an invite.
+- **Until there are accounts,** the stickers stay in the browser, with the day each one was coloured in and no end date. We get no record of them. After a right answer the page says “It stays in this browser. Sign-ups open later.” Anyone can open the book from the link on Home.
 
 ## Later: told with your own meals
 

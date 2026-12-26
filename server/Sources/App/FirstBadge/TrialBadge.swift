@@ -27,6 +27,9 @@ enum TrialBadge {
     /// Any meal can bring this one, when nothing in `order` does.
     static let anyMeal = "the-route"
 
+    /// Every badge it can pick.
+    static let all = Set(order.map { $0.badge } + [anyMeal])
+
     /// - Returns: the badge, and the food that brought it. The food is nil when
     ///   the whole meal did. Nothing at all when no new badge fits.
     static func pick(foods: [String], found: [String]) -> (badge: String, food: String?)? {

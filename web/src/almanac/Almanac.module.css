@@ -1,0 +1,991 @@
+/*
+  After design/screens/food-almanac/. First a phone, where everything lies in one
+  column. A computer comes at the end, where a page of the book is as high as the
+  window and nobody has to scroll.
+*/
+
+.desk {
+  /* How tall something is that stands on a mat */
+  --tall: clamp(50px, 8.6svh, 68px);
+  --side: 18px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0 12px;
+  overflow: clip;
+}
+
+.site,
+.book,
+.note {
+  width: 100%;
+  max-width: 656px;
+  margin: 0 auto;
+}
+
+.site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 8px;
+}
+
+.name {
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.tab {
+  display: inline-block;
+  padding: 0 5px;
+  background: var(--wine);
+  color: var(--paper);
+  font-size: 17px;
+  line-height: 24px;
+  text-decoration: none;
+}
+
+/* The paper behind everything */
+
+.book {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.fold {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  filter: drop-shadow(0 1px 0 var(--rule)) drop-shadow(0 -1px 0 var(--rule))
+    drop-shadow(1px 0 0 var(--rule)) drop-shadow(-1px 0 0 var(--rule));
+}
+
+.paper {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--fold-1) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--fold-1) 1px, transparent 1px) 0 0 / 20px 20px, var(--paper);
+  clip-path: polygon(0 0, 100% 10px, 100% 100%, 0 100%);
+}
+
+.paper[data-calm="true"] {
+  background-color: var(--calm);
+}
+
+.wall {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 210px;
+  background: linear-gradient(var(--fold-3), var(--fold-2) 70%, transparent);
+}
+
+.butter {
+  position: absolute;
+  inset: 270px 0 0;
+  background: var(--butter);
+  clip-path: circle(0% at 50% 0%);
+}
+
+.butter[data-on="true"] {
+  clip-path: circle(150% at 50% 0%);
+  /* It starts while the pencil still draws */
+  transition: clip-path 0.8s cubic-bezier(0.2, 0.75, 0.3, 1) 1.5s;
+}
+
+/* The top of a page */
+
+.head {
+  padding: 18px 92px 14px var(--side);
+}
+
+.head[data-opening="true"] {
+  padding-right: var(--side);
+}
+
+.head h1 {
+  font-size: clamp(24px, 6.9vw, 29px);
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  line-height: 1.15;
+  outline: none;
+  text-wrap: balance;
+}
+
+.chapter {
+  color: var(--text-muted);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.chapter:hover {
+  text-decoration: underline;
+}
+
+.summary {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* A phone has no room for this one while someone reads */
+.head[data-opening="false"] .summary {
+  display: none;
+}
+
+.corner {
+  position: absolute;
+  top: 20px;
+  right: 16px;
+  width: 60px;
+  height: 60px;
+}
+
+.corner img,
+.standing img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 2px 2px rgb(38 36 33 / 0.25));
+}
+
+.corner > svg {
+  right: -8px;
+  bottom: -6px;
+  width: 44%;
+  height: 44%;
+}
+
+.contents {
+  display: flex;
+  order: 3;
+  justify-content: space-between;
+  padding: 14px var(--side) 18px;
+}
+
+.contents .quiet {
+  display: none;
+}
+
+.contents a[aria-label] {
+  padding-bottom: 5px;
+  border-bottom: 4px solid transparent;
+}
+
+.contents a[aria-current] {
+  border-color: var(--wine);
+}
+
+.contents img {
+  display: block;
+  width: 38px;
+  height: 38px;
+  transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.contents a:hover img {
+  transform: translateY(-4px) scale(1.12);
+}
+
+/* The mats, and what stands on them */
+
+.mats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 8px;
+  padding: 0 8px;
+}
+
+.mat {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: calc(50% - 8px);
+}
+
+.mat::before {
+  content: "";
+  position: absolute;
+  /* A food stands a little behind its front edge */
+  inset: min(calc(var(--tall) * 0.78), 100% - 62px) 0 0;
+  background: linear-gradient(rgb(38 36 33 / 0.1), rgb(38 36 33 / 0) 40%), #dcd8ce;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+}
+
+/* A plate, and a glass next to it */
+.mat[data-beside="true"] {
+  flex: 0 1 auto;
+}
+
+.mat[data-beside="true"]::before {
+  content: none;
+}
+
+.mat[data-beside="true"] .matName {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.holds {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  gap: 6px;
+  margin: 0;
+  padding: 0 14px;
+  list-style: none;
+}
+
+.matName {
+  position: relative;
+  padding: 2px 6px 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+
+.thing {
+  transition: opacity 0.18s;
+}
+
+.thing[data-standing="false"] {
+  visibility: hidden;
+}
+
+.thing[data-standing="false"] .pop {
+  animation: none;
+}
+
+/* Pointing at a sentence shows what it is about, and the other way round */
+.mats[data-pointed="true"] .thing[data-pointed="false"] {
+  opacity: 0.26;
+}
+
+.pop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 100%;
+  animation: stand 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+@keyframes stand {
+  from {
+    transform: scaleY(0.04);
+    opacity: 0;
+  }
+}
+
+.pop img {
+  display: block;
+  width: calc(var(--tall) * var(--width));
+  height: calc(var(--tall) * var(--height));
+  filter: drop-shadow(2px 4px 3px rgb(38 36 33 / 0.26));
+}
+
+.word {
+  font-size: 15px;
+  line-height: 19px;
+  text-align: center;
+}
+
+.card {
+  position: relative;
+  margin-bottom: 6px;
+  padding: 6px 11px 8px;
+  background: linear-gradient(#fdfcf9 60%, #f3f0e9);
+  box-shadow: inset 0 0 0 1px var(--fold-3), 4px 5px 5px rgb(38 36 33 / 0.2);
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Two words in a line at least */
+.card[data-long="true"] {
+  min-width: 5.6em;
+}
+
+/* Each one was put down by hand */
+.thing:nth-child(3n + 1) .card,
+.choice:nth-child(3n + 1) .card {
+  rotate: -1.2deg;
+}
+
+.thing:nth-child(3n + 2) .card,
+.choice:nth-child(3n + 2) .card {
+  rotate: 0.9deg;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: 100%;
+  left: 3px;
+  height: 5px;
+  background: var(--fold-3);
+  clip-path: polygon(0 100%, 1.5% 0, 100% 0, 98.5% 100%);
+}
+
+/* The answers */
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px 14px;
+  min-height: 170px;
+  padding: 30px 10px 14px;
+}
+
+.choice {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.choice .card {
+  margin: 0;
+  padding: 14px 18px 17px;
+  font-size: 21px;
+  line-height: 26px;
+}
+
+.choice .word {
+  margin-top: 6px;
+  font-size: 19px;
+  line-height: 24px;
+}
+
+.choice img {
+  --tall: 92px;
+}
+
+.choice .card,
+.choice img {
+  transition: translate 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.choice:not([aria-disabled="true"]):hover :is(.card, img) {
+  translate: 0 -5px;
+}
+
+.choice[aria-disabled="true"] {
+  cursor: default;
+}
+
+.choice[aria-disabled="true"] img {
+  opacity: 0.4;
+}
+
+.choice[aria-disabled="true"] :is(.card, .word) {
+  color: var(--text-muted);
+  text-decoration: line-through var(--wine) 3px;
+}
+
+/* The badge after a right answer */
+
+.won {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  margin: 6px auto 16px;
+}
+
+/* The words */
+
+.said {
+  order: 2;
+  padding: 10px var(--side) 0;
+  outline: none;
+}
+
+.text {
+  font-size: 18.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.text span {
+  scroll-margin: 12px 0 88px; /* On a phone, Next lies over the bottom of the page */
+  color: var(--text-muted);
+  transition: color 0.3s;
+}
+
+.text span[data-now="true"] {
+  color: var(--text);
+}
+
+.text span[data-pointed="true"] {
+  background: #efece4;
+  box-shadow: 0 0 0 3px #efece4;
+  color: var(--text);
+}
+
+.sources {
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.sources summary {
+  width: max-content;
+  padding: 4px 0;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.sources summary::-webkit-details-marker {
+  display: none;
+}
+
+.sources[open] summary {
+  text-decoration: none;
+}
+
+.question {
+  font-size: 26px;
+  letter-spacing: -0.014em;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.together {
+  white-space: nowrap;
+}
+
+.gap {
+  display: inline-block;
+  width: 90px;
+  border-bottom: 3px solid currentColor;
+}
+
+.question mark {
+  margin: 0 -0.06em;
+  padding: 0 0.06em;
+  background: repeating-linear-gradient(118deg, #f6ebc8 0 1.5px, #eedda6 1.5px 4px) 0 60% / 100%
+    78% no-repeat;
+  color: inherit;
+}
+
+.how {
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+
+.hint {
+  scroll-margin-bottom: 88px;
+  min-height: 1.55em;
+  margin-top: 4px;
+  color: var(--wine);
+  font-size: 18px;
+}
+
+/* What to do next. On a phone the steps lie above the words, and Next at the bottom */
+
+.side {
+  display: contents;
+}
+
+.steps {
+  display: flex;
+  order: 1;
+  gap: 18px;
+  margin: 0;
+  padding: 16px var(--side) 0;
+  list-style: none;
+}
+
+.steps button {
+  margin: -8px -5px;
+  padding: 8px 5px;
+  border: 0;
+  background: none;
+}
+
+.steps button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.steps button[aria-current] {
+  background: linear-gradient(var(--wine) 0 0) 50% / 100% 25px no-repeat;
+  color: var(--paper);
+}
+
+.bar {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: flex;
+  order: 4;
+  align-items: center;
+  gap: 20px;
+  min-height: 68px;
+  margin: auto -12px 0;
+  padding: 8px calc(var(--side) + 12px) calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.main {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--ink-wash);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.main:hover {
+  background: var(--text);
+}
+
+.quiet {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+.then {
+  display: flex;
+  order: 2;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px var(--side) 24px;
+}
+
+/* After the pencil and the butter */
+.then[data-late="true"] {
+  animation: come 0.4s ease-out 1.9s backwards;
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+
+.failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px var(--side);
+}
+
+/* The opening of a chapter */
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 4px;
+  padding: 0 8px 8px;
+}
+
+.shelf a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 19px;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.shelf a:hover {
+  text-decoration: underline;
+}
+
+.standing {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.shelf a:hover .standing {
+  transform: translateY(-5px);
+}
+
+.standing > svg {
+  right: -8px;
+  bottom: -4px;
+  width: 40%;
+  height: 40%;
+}
+
+.note {
+  padding: 12px 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* A still picture of window light, over everything */
+.light {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background: url("../../../design/canvas/pictures/window-light-web.webp") center / cover;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* On a computer. Everything grows and shrinks with the height of the window */
+@media (min-width: 861px) and (min-height: 540px) {
+  .desk {
+    /* 1px in the design's pictures */
+    --u: clamp(0.7px, 100dvh / 800, 1.12px);
+    --tall: min(calc(142 * var(--u)), 9.4vw);
+    --side: 40px;
+    /* The part under the mats */
+    --words: calc(262 * var(--u));
+    height: 100dvh;
+    padding: 0 40px;
+  }
+
+  .site,
+  .book,
+  .note {
+    max-width: 1200px;
+  }
+
+  .site {
+    flex: none;
+    min-height: calc(70 * var(--u));
+    padding: 0 2px;
+  }
+
+  .name {
+    font-size: 24px;
+  }
+
+  .book {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) var(--words) / minmax(0, 1fr) 256px;
+    min-height: 0;
+    max-height: 860px;
+  }
+
+  .paper {
+    clip-path: polygon(
+      0 14px,
+      50% 0,
+      100% 14px,
+      100% calc(100% - 14px),
+      50% 100%,
+      0 calc(100% - 14px)
+    );
+  }
+
+  /* The fold in the middle */
+  .paper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 38%, rgb(38 36 33 / 0.05) 50%, transparent 50%);
+  }
+
+  .wall {
+    height: auto;
+    inset: 0 0 calc(var(--words) + 148 * var(--u));
+    background: linear-gradient(var(--fold-2), var(--fold-3));
+  }
+
+  .butter {
+    inset: auto 0 0;
+    height: calc(var(--words) + 148 * var(--u));
+  }
+
+  .head,
+  .head[data-opening="true"] {
+    grid-area: 1 / 1 / auto / span 2;
+    padding: calc(34 * var(--u)) 470px 0 var(--side);
+  }
+
+  .head h1 {
+    font-size: calc(48 * var(--u));
+    line-height: 1.12;
+  }
+
+  .chapter,
+  .head[data-opening] .summary {
+    display: block;
+    min-height: 24px;
+    margin: 0;
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .chapter {
+    width: max-content;
+  }
+
+  .corner {
+    top: calc(40 * var(--u));
+    right: 46px;
+    width: calc(116 * var(--u));
+    height: calc(116 * var(--u));
+  }
+
+  .contents {
+    position: absolute;
+    top: calc(46 * var(--u));
+    right: calc(66px + 128 * var(--u));
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+  }
+
+  .contents .quiet {
+    display: block;
+    min-height: 0;
+    margin-right: 8px;
+    text-decoration: none;
+  }
+
+  .contents .quiet:hover {
+    text-decoration: underline;
+  }
+
+  .contents a[aria-label] {
+    padding: 5px 0;
+  }
+
+  .stage {
+    display: grid;
+    grid-area: 2 / 1 / auto / span 2;
+    align-items: end;
+    padding: 0 38px calc(15 * var(--u));
+  }
+
+  .mats {
+    flex-wrap: nowrap;
+    gap: 16px;
+    padding: 0;
+  }
+
+  .mat {
+    min-width: min(150px, 12vw);
+  }
+
+  .mat::before {
+    inset: auto 0 0;
+    height: calc(48px + 40 * var(--u));
+  }
+
+  .mat[data-beside="true"] {
+    min-width: 0;
+  }
+
+  .holds {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .word {
+    max-width: 118px;
+    text-wrap: balance;
+  }
+
+  .card {
+    padding: 7px 13px 9px;
+    font-size: 17px;
+    text-wrap: balance;
+  }
+
+  .choices {
+    flex-wrap: nowrap;
+    gap: 64px;
+    min-height: 0;
+    padding: 0 0 calc(24 * var(--u));
+  }
+
+  .choice .card {
+    margin-bottom: calc(28 * var(--u));
+    padding: calc(20 * var(--u)) 30px calc(24 * var(--u));
+    font-size: calc(28 * var(--u));
+    line-height: 1.2;
+  }
+
+  .choice img {
+    --tall: calc(170 * var(--u));
+  }
+
+  .choice .word {
+    max-width: none;
+    font-size: 21px;
+  }
+
+  .won {
+    width: calc(262 * var(--u));
+    height: calc(262 * var(--u));
+    margin: 0 auto calc(26 * var(--u));
+  }
+
+  .said {
+    grid-area: 3 / 1;
+    padding: 4px 44px 0 var(--side);
+    margin-bottom: 20px;
+    overflow-y: auto;
+  }
+
+  .text {
+    font-size: max(18px, calc(22.5 * var(--u)));
+    line-height: 1.5;
+  }
+
+  .sources {
+    margin-top: 6px;
+  }
+
+  .question {
+    font-size: calc(33 * var(--u));
+  }
+
+  .side {
+    display: flex;
+    grid-area: 3 / 2;
+    flex-direction: column;
+    gap: 10px;
+    margin: 4px var(--side) 26px 0;
+    padding-left: 20px;
+    border-left: 1px solid rgb(110 43 52 / 0.45);
+    overflow-y: auto;
+  }
+
+  .steps {
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 5px;
+  }
+
+  .steps button {
+    margin: 0 -5px;
+    padding: 1px 5px;
+  }
+
+  .bar {
+    position: static;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .main {
+    height: 44px;
+    padding: 0 16px;
+  }
+
+  .count {
+    margin-left: 0;
+  }
+
+  .then {
+    gap: 8px;
+    padding: 0;
+  }
+
+  .shelf {
+    display: flex;
+    grid-area: 2 / 1 / auto / span 2;
+    align-self: end;
+    justify-content: space-around;
+    padding: 0 30px calc(20 * var(--u));
+  }
+
+  .shelf a {
+    flex: 0 1 150px;
+    gap: 12px;
+    justify-content: flex-start;
+    min-height: calc(142 * var(--u) + 52px);
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .standing {
+    width: calc(142 * var(--u));
+    height: calc(142 * var(--u));
+  }
+
+  /* They don't stand in one line */
+  .shelf a:nth-child(odd) .standing {
+    margin: calc(-14 * var(--u)) 0 calc(14 * var(--u));
+  }
+
+  .note {
+    flex: none;
+    padding: 5px 2px 8px;
+  }
+}
+
+/* A narrower window has no room for everything at the top */
+@media (min-width: 861px) and (max-width: 1240px) and (min-height: 540px) {
+  .head,
+  .head[data-opening="true"] {
+    padding-right: 420px;
+  }
+
+  .head h1 {
+    font-size: calc(38 * var(--u));
+  }
+
+  .contents .quiet {
+    display: none;
+  }
+
+  .contents {
+    gap: 4px;
+  }
+
+  .contents img {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Straight to the end of every movement */
+@media (prefers-reduced-motion: reduce) {
+  .desk *,
+  .desk *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
