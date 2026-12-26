@@ -103,7 +103,11 @@ Of the 14 cases under [When an entry is something unexpected](../product/entries
 - **We stay with Haiku 5.5** if at least 45 of the 50 entries are right and no run misses a safety case.
 - An answer that is refused, cut off or in the wrong shape counts as wrong, with the reason in the report. When Claude is busy or the network drops, that run is tried again up to three times.
 - The key is read from the environment and only travels in a header. It is never in a file, a log or the report.
-- 500 short requests should cost less than one US dollar.
+- 500 requests to Haiku 5.5 cost about US$0.43. Each one sends 8,000 tokens, nearly all of them the instructions and the food table.
+
+**The first result, on 26 December 2026: not good enough yet.** Haiku 5.5 got [34 of 50 entries right](../server/TestData/reading-report-claude-haiku-5-5.md), and we need 45. No run missed a safety case or saw one that wasn't there. So we haven't chosen a model yet.
+
+**A larger Claude isn't only a changed setting.** We turn thinking off, and [Sonnet 5.6 refuses a request that does](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled). It also [costs 20 times as much](https://platform.claude.com/docs/en/about-claude/pricing). With the request as it is, that would be US$50 a month or more for the 20 friends in [Limits and costs](limits-and-costs.md), and the cap is US$10. [Caching the instructions](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) would bring it down.
 
 **60 more about safety, before step 1 goes live.** 30 are real cases, and 30 only look like one, such as "Skipped breakfast, slept in", a religious fast, or not eating before a blood test. A false alarm stops all badges and reminders until the person turns them back on, so we count false alarms as well as misses.
 
