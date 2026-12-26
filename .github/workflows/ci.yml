@@ -49,6 +49,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t bowl-and-page .
+      - name: Start it without a database, as on the live site, and open the page
+        run: |
+          docker run -d --name site --publish 8081:8080 bowl-and-page
+          curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8081/health
+          curl --fail --include http://127.0.0.1:8081/ | tee page.txt
+          grep --quiet "<title>Bowl &amp; Page</title>" page.txt
+          grep --quiet --ignore-case "^content-security-policy:" page.txt
+          script=$(grep --only-matching '/assets/index-[^"]*\.js' page.txt)
+          curl --fail --head "http://127.0.0.1:8081$script" | grep --ignore-case "^cache-control:.*immutable"
       - name: Start it next to a database and check /health
         run: |
           docker compose up -d --wait db
@@ -58,4 +67,4 @@ jobs:
             bowl-and-page
           curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health
       - if: failure()
-        run: docker logs app
+        run: docker logs site; docker logs app

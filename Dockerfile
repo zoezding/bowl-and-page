@@ -5,6 +5,8 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY openapi.yaml /src/openapi.yaml
 COPY web/ ./
+# The page takes its colours from here
+COPY design/palette.css /src/design/palette.css
 RUN npm run build
 
 # Build the server
