@@ -13,6 +13,9 @@ let package = Package(
         .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.37.0"),
         // Package.resolved holds this at 2.28.1. From 2.29 on it needs Xcode 27 to build on a Mac.
         .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.28.0"),
+        .package(url: "https://github.com/apple/swift-openapi-generator.git", from: "1.14.0"),
+        .package(url: "https://github.com/apple/swift-openapi-runtime.git", from: "1.13.0"),
+        .package(url: "https://github.com/hummingbird-project/swift-openapi-hummingbird.git", from: "2.1.0"),
         // Don't add traits here. In Swift 6.4.4 they make `swift run` hang about one time in four:
         // https://github.com/swiftlang/swift-package-manager/issues/10955
         .package(url: "https://github.com/apple/swift-configuration.git", from: "1.6.0"),
@@ -21,9 +24,21 @@ let package = Package(
         .package(url: "https://github.com/open-policy-agent/swift-opa.git", exact: "0.0.13", traits: []),
     ],
     targets: [
+        // Made from openapi.yaml at every build.
+        .target(
+            name: "API",
+            dependencies: [
+                .product(name: "OpenAPIHummingbird", package: "swift-openapi-hummingbird"),
+                .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
+            ],
+            plugins: [
+                .plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator"),
+            ]
+        ),
         .executableTarget(
             name: "App",
             dependencies: [
+                "API",
                 .product(name: "Configuration", package: "swift-configuration"),
                 .product(name: "Hummingbird", package: "hummingbird"),
                 .product(name: "PostgresNIO", package: "postgres-nio"),
@@ -42,6 +57,7 @@ let package = Package(
         .testTarget(
             name: "AppTests",
             dependencies: [
+                "API",
                 "App",
                 .product(name: "HummingbirdTesting", package: "hummingbird"),
             ]

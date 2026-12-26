@@ -151,9 +151,7 @@ struct BookTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         try Data("<h1>Bowl & Page</h1>".utf8).write(to: folder.appending(path: "index.html"))
 
-        let router = buildRouter(pageFolder: folder.path()) { true }
-        addBookRoutes(to: router, book: book)
-        addBookPages(to: router, book: book, pageFolder: folder.path())
+        let router = try buildRouter(handlers: .forTests(), pageFolder: folder.path())
         try await Application(router: router).test(.router) { client in
             try await test(client)
         }

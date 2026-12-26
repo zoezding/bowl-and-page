@@ -8,7 +8,7 @@ import Testing
 struct HealthTests {
     @Test
     func answersOKWhenTheDatabaseIsUp() async throws {
-        let app = Application(router: buildRouter { true })
+        let app = Application(router: try buildRouter(handlers: .forTests()))
         try await app.test(.router) { client in
             try await client.execute(uri: "/health", method: .get) { response in
                 #expect(response.status == .ok)
@@ -18,7 +18,7 @@ struct HealthTests {
 
     @Test
     func answersUnavailableWhenTheDatabaseIsDown() async throws {
-        let app = Application(router: buildRouter { false })
+        let app = Application(router: try buildRouter(handlers: .forTests(isDatabaseUp: false)))
         try await app.test(.router) { client in
             try await client.execute(uri: "/health", method: .get) { response in
                 #expect(response.status == .serviceUnavailable)

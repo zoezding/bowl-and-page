@@ -1,0 +1,142 @@
+import API
+import HTTPTypes
+import Hummingbird
+import HummingbirdTesting
+import Logging
+import OpenAPIRuntime
+import Synchronization
+import Testing
+
+@testable import App
+
+/// What someone wrote never comes back in an error, and never reaches the log. These run
+/// with the log as detailed as it gets, and over a real connection, because that is where
+/// Hummingbird writes down errors that nobody caught.
+@Suite
+struct PrivacyTests {
+    private let sentence = "zebra soup under a purple moon"
+
+    @Test
+    func aRequestInTheWrongShapeStaysPrivate() async throws {
+        let log = Log()
+        let app = Application(
+            router: try buildRouter(handlers: .forTests(firstBadge: true)),
+            configuration: .init(address: .hostname("127.0.0.1", port: 0)),
+            logger: log.logger
+        )
+        try await app.test(.live) { client in
+            // The words where a list should be, and no JSON at all.
+            for text in [#"{"words": "\#(sentence)", "found": "\#(sentence)"}"#, sentence] {
+                let body = ByteBuffer(string: text)
+                try await client.execute(uri: "/api/entries", method: .post, body: body) { response in
+                    #expect(response.status == .badRequest)
+                    #expect(!String(buffer: response.body).contains(sentence))
+                }
+            }
+        }
+        #expect(!log.text.contains(sentence))
+        // The log itself works.
+        #expect(log.text.contains("/api/entries"))
+    }
+
+    @Test
+    func aFailureOfOurOwnStaysPrivate() async throws {
+        let quiet = try await failing(with: [QuietErrors(), Failing()])
+        #expect(quiet.status == .internalServerError)
+        #expect(!quiet.answer.contains(sentence))
+        #expect(!quiet.log.contains(sentence))
+        #expect(quiet.log.contains("Failed to answer"))
+        #expect(quiet.log.contains("writeEntry"))
+
+        // Without our own piece the sentence is in the log, so this test would notice.
+        let loud = try await failing(with: [Failing()])
+        #expect(loud.log.contains(sentence))
+    }
+
+    @Test
+    func aBodyThatIsTooLongIsRefused() async throws {
+        let app = Application(router: try buildRouter(handlers: .forTests(firstBadge: true)))
+        let body = ByteBuffer(repeating: UInt8(ascii: "a"), count: 2 * 1024 * 1024 + 1)
+        try await app.test(.router) { client in
+            let status = try await client.execute(uri: "/api/entries", method: .post, body: body) { $0.status }
+            #expect(status == .contentTooLarge)
+        }
+    }
+
+    // MARK: Helpers
+
+    private func failing(
+        with middlewares: [any ServerMiddleware]
+    ) async throws -> (status: HTTPResponse.Status, answer: String, log: String) {
+        let log = Log()
+        let router = Router()
+        try Handlers.forTests(firstBadge: true).registerHandlers(on: router, middlewares: middlewares)
+        let app = Application(
+            router: router,
+            configuration: .init(address: .hostname("127.0.0.1", port: 0)),
+            logger: log.logger
+        )
+        let body = ByteBuffer(string: #"{"words": "\#(sentence)", "found": []}"#)
+        let (status, answer) = try await app.test(.live) { client in
+            try await client.execute(uri: "/api/entries", method: .post, body: body) { response in
+                (response.status, String(buffer: response.body))
+            }
+        }
+        return (status, answer, log.text)
+    }
+}
+
+/// Fails the way our own code would: the generated code puts what came in into the error.
+private struct Failing: ServerMiddleware {
+    struct Failure: Error {}
+
+    func intercept(
+        _ request: HTTPRequest,
+        body: HTTPBody?,
+        metadata: ServerRequestMetadata,
+        operationID: String,
+        next: @Sendable (HTTPRequest, HTTPBody?, ServerRequestMetadata) async throws -> (HTTPResponse, HTTPBody?)
+    ) async throws -> (HTTPResponse, HTTPBody?) {
+        let words = try await String(collecting: body ?? HTTPBody(), upTo: 1000)
+        throw ServerError(
+            operationID: operationID,
+            request: request,
+            requestBody: nil,
+            requestMetadata: metadata,
+            operationInput: words,
+            causeDescription: "User handler threw an error.",
+            underlyingError: Failure()
+        )
+    }
+}
+
+/// A log that remembers every line.
+private final class Log: Sendable {
+    private let lines = Mutex<[String]>([])
+
+    var text: String { lines.withLock { $0.joined(separator: "\n") } }
+
+    var logger: Logger {
+        var logger = Logger(label: "privacy-tests") { _ in Handler(keeper: self) }
+        logger.logLevel = .trace
+        return logger
+    }
+
+    private struct Handler: LogHandler {
+        let keeper: Log
+        var metadata: Logger.Metadata = [:]
+        var logLevel: Logger.Level = .trace
+
+        subscript(metadataKey key: String) -> Logger.Metadata.Value? {
+            get { metadata[key] }
+            set { metadata[key] = newValue }
+        }
+
+        func log(event: LogEvent) {
+            let error = event.error.map { "\($0)" } ?? ""
+            keeper.lines.withLock {
+                $0.append("\(event.message) \(event.metadata ?? [:]) \(metadata) \(error)")
+            }
+        }
+    }
+}
