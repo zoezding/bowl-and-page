@@ -1,0 +1,85 @@
+{
+  "id": "moving-after-a-meal",
+  "summary": "What a walk after dinner does.",
+  "example": [
+    "Working muscles take up glucose from your blood.",
+    "In small studies, blood glucose rose less when people walked soon after eating than when they sat still, or walked before the meal.",
+    "An ordinary walk counts, to the bus or around the block.",
+    "It isn’t a way to cancel out food, because food isn’t something to cancel.",
+    "If you take insulin or pills that lower blood glucose, ask your care team first."
+  ],
+  "own": {
+    "text": [
+      "Working muscles take up glucose from your blood.",
+      "That’s what your legs were doing on {day}, when you wrote {words}.",
+      "In small studies, blood glucose rose less when people walked soon after eating than when they sat still, or walked before the meal.",
+      "An ordinary walk counts, to the bus or around the block.",
+      "It isn’t a way to cancel out food, because food isn’t something to cancel.",
+      "If you take insulin or pills that lower blood glucose, ask your care team first."
+    ],
+    "blanks": {
+      "day": "Sunday",
+      "words": "“walked home after dinner”"
+    },
+    "fits": [
+      "They wrote about a walk or something as light, within two hours of a meal.",
+      "Not if they moved to make up for what they ate. The safety rules take over then."
+    ]
+  },
+  "keep": [
+    "It isn’t a way to cancel out food, because food isn’t something to cancel.",
+    "If you take insulin or pills that lower blood glucose, ask your care team first."
+  ],
+  "exampleOnlyFor": [
+    "diabetes",
+    "blood_sugar_medicine"
+  ],
+  "question": {
+    "example": {
+      "text": "Working muscles take up ____ from your blood.",
+      "answer": "glucose",
+      "others": [
+        "fibre",
+        "starch"
+      ],
+      "hint": "Starch and fibre don’t travel in the blood. This is what starch turns into."
+    }
+  },
+  "words": [
+    {
+      "word": "walk",
+      "opens": "The days they wrote about walking."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Walk the shoe along. Tap or drag it."
+      },
+      {
+        "text": "Working muscles take up glucose from your blood."
+      },
+      {
+        "text": "In small studies, it rose less when people walked soon after eating."
+      },
+      {
+        "text": "An ordinary walk counts. If you take insulin or pills that lower blood glucose, ask your care team first."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Review of walking after meals, 2023",
+      "url": "https://link.springer.com/article/10.1007/s40279-022-01808-7"
+    },
+    {
+      "name": "Diabetes Canada, exercise and blood sugar",
+      "url": "https://diabetes.ca/about-diabetes/stories/how-exercise-can-help-lower-your-blood-sugar"
+    },
+    {
+      "name": "Better Health Channel, diabetes and exercise",
+      "url": "https://betterhealth.vic.gov.au/health/conditionsandtreatments/diabetes-and-exercise"
+    }
+  ],
+  "checked": "2026-12-24"
+}

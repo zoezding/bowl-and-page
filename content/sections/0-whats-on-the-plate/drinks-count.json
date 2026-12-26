@@ -1,0 +1,98 @@
+{
+  "id": "drinks-count",
+  "summary": "Some drinks bring food with them.",
+  "example": [
+    "Some drinks are just drinks, and some bring food with them.",
+    "Water, tea and black coffee are just drinks.",
+    "A latte is mostly milk, so it brings a protein food too.",
+    "Fortified soy milk does the same.",
+    "Almond milk has much less protein, so it stays a drink.",
+    "And juice is a drink, even when it’s pure fruit."
+  ],
+  "own": {
+    "text": [
+      "Some drinks are just drinks, and some bring food with them.",
+      "{plainDrink} was just a drink.",
+      "{milkDrink} was mostly milk, so it brought a protein food too.",
+      "Fortified soy milk does the same.",
+      "Almond milk has much less protein, so it stays a drink.",
+      "And juice is a drink, even when it’s pure fruit."
+    ],
+    "blanks": {
+      "plainDrink": "Wednesday’s black coffee",
+      "milkDrink": "Friday’s latte"
+    },
+    "fits": [
+      "They have written at least one drink we can sort.",
+      "With only one, the other sentence comes from the example.",
+      "Just “coffee” doesn’t say whether it had milk. Leave it out, and don’t ask."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Tea, black coffee, latte. The one that brings a protein food is the ____.",
+      "answer": "latte",
+      "others": [
+        "tea",
+        "black coffee"
+      ],
+      "hint": "A latte is mostly milk, and milk is a protein food in Canada’s Food Guide."
+    },
+    "own": {
+      "text": "{drink} was ____.",
+      "blanks": {
+        "drink": "Friday’s latte"
+      },
+      "answer": "a drink with a protein food",
+      "others": [
+        "just a drink"
+      ],
+      "hint": "A latte is mostly milk, and milk is a protein food in Canada’s Food Guide."
+    }
+  },
+  "words": [
+    {
+      "word": "drinks",
+      "opens": "The drinks they have written."
+    }
+  ],
+  "margin": {
+    "text": "What do you usually drink with breakfast?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Two drinks go in two cups of coffee. Drag each one over."
+      },
+      {
+        "when": "The milk",
+        "text": "A latte is mostly milk, so it brings a protein food too."
+      },
+      {
+        "when": "The almond milk",
+        "text": "Almond milk has much less protein, so this stays a drink."
+      },
+      {
+        "text": "Some drinks bring food with them. A latte does. Water and black coffee are just drinks."
+      }
+    ],
+    "drawn": [
+      "Milk",
+      "Almond milk",
+      "+ protein food",
+      "still a drink"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, water and other drinks",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/make-water-drink-choice.html"
+    },
+    {
+      "name": "Health Canada, how foods are sorted for the Food Guide, 2019",
+      "url": "https://www.canada.ca/en/health-canada/services/publications/food-nutrition/2019-canada-food-guide-food-classification-system-foods-beverages-categories.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "the-plate-picture",
+  "summary": "A map, not a test.",
+  "example": [
+    "Canada’s Food Guide draws one plate.",
+    "Half is vegetables and fruits, a quarter is whole grain foods, and a quarter is protein foods, with a glass of water beside it.",
+    "The picture shows proportions, not how much to eat, and not every meal looks like it.",
+    "It works for soups, stir-fries and shared dishes too.",
+    "Think of it as a map, not a test."
+  ],
+  "own": {
+    "text": [
+      "Canada’s Food Guide draws one plate.",
+      "Half is vegetables and fruits, a quarter is whole grain foods, and a quarter is protein foods, with a glass of water beside it.",
+      "The picture shows proportions, not how much to eat, and not every meal looks like it.",
+      "It works for soups, stir-fries and shared dishes too: {meal} had something from all three parts.",
+      "Think of it as a map, not a test."
+    ],
+    "blanks": {
+      "meal": "Tuesday’s beef noodle soup"
+    },
+    "fits": [
+      "One meal has all three parts of the plate.",
+      "Without one, they read the example. Never say that something is missing."
+    ]
+  },
+  "keep": [
+    "a map, not a test"
+  ],
+  "question": {
+    "example": {
+      "text": "On the Food Guide plate, the half belongs to ____.",
+      "answer": "vegetables and fruits",
+      "others": [
+        "whole grain foods",
+        "protein foods"
+      ],
+      "hint": "That one gets a quarter. The half is the part with the most colours in the picture."
+    }
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Put the three pieces back on the plate."
+      },
+      {
+        "text": "Half is vegetables and fruits."
+      },
+      {
+        "text": "A quarter is whole grain foods."
+      },
+      {
+        "text": "A quarter is protein foods."
+      },
+      {
+        "text": "Half, a quarter and a quarter, with water. It’s a map, not a test."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, the plate",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/eating-support/cooking/make-healthy-meals-plate.html"
+    },
+    {
+      "name": "Canada’s Food Guide, cultures and food traditions",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/enjoy-your-food/cultures-traditions.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

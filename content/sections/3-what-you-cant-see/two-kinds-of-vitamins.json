@@ -1,0 +1,118 @@
+{
+  "id": "two-kinds-of-vitamins",
+  "summary": "Some dissolve in water, some in fat.",
+  "example": [
+    "Vitamins sort into two groups by what they dissolve in.",
+    "Vitamin C and the eight B vitamins dissolve in water.",
+    "They leach out into cooking water easily, and your body stores little of most of them, so they need topping up often.",
+    "Vitamins A, D, E and K dissolve in fat.",
+    "You absorb them better when the meal has some fat in it, and your body can store them.",
+    "Large doses from pills can build up."
+  ],
+  "own": {
+    "text": [
+      "Vitamins sort into two groups by what they dissolve in.",
+      "Vitamin C and the eight B vitamins dissolve in water.",
+      "They leach out into cooking water easily, and your body stores little of most of them, so they need topping up often.",
+      "Vitamins A, D, E and K dissolve in fat.",
+      "You absorb them better when the meal has some fat in it.",
+      "On {day}, the {fat} on your {dish} helped with the vitamins {vitamins} in the {vegetable}.",
+      "Your body can store them.",
+      "Large doses from pills can build up."
+    ],
+    "blanks": {
+      "day": "Saturday",
+      "fat": "olive oil",
+      "dish": "kale salad",
+      "vitamins": "A and K",
+      "vegetable": "kale"
+    },
+    "fits": [
+      "One meal has a vegetable with a lot of vitamin A, E or K, and a food with a lot of fat.",
+      "If they didn’t write the oil, don’t say there was any."
+    ]
+  },
+  "keep": [
+    "Large doses from pills can build up."
+  ],
+  "exampleOnlyFor": [
+    "pregnancy"
+  ],
+  "question": {
+    "example": {
+      "text": "Vitamin C dissolves in ____.",
+      "answer": "water",
+      "others": [
+        "fat",
+        "neither"
+      ],
+      "hint": "A, D, E and K go with fat. C isn’t one of the four."
+    },
+    "own": {
+      "text": "In {meal}, the food that helped you absorb vitamin {vitamin} was the ____.",
+      "blanks": {
+        "meal": "Saturday’s kale salad",
+        "vitamin": "K"
+      },
+      "answer": "olive oil",
+      "hint": "A, D, E and K go with fat. C isn’t one of the four."
+    }
+  },
+  "words": [
+    {
+      "word": "some fat",
+      "opens": "The lesson Fats."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Which dissolve in water, and which in fat? Drop each letter in."
+      },
+      {
+        "when": "A letter in the wrong place",
+        "text": "{letter} won’t dissolve in {liquid}. It floats back out."
+      },
+      {
+        "when": "A letter that belongs in water",
+        "text": "B and C leach out into cooking water easily."
+      },
+      {
+        "when": "A letter that belongs in fat",
+        "text": "You absorb A, D, E and K better when the meal has some fat."
+      },
+      {
+        "text": "Your body can store A, D, E and K. Large doses from pills can build up."
+      }
+    ],
+    "drawn": [
+      "Water",
+      "Fat",
+      "B",
+      "C",
+      "A",
+      "D",
+      "E",
+      "K"
+    ],
+    "blanks": {
+      "letter": "C",
+      "liquid": "fat"
+    }
+  },
+  "sources": [
+    {
+      "name": "MedlinePlus, vitamins",
+      "url": "https://www.medlineplus.gov/ency/article/002399.htm"
+    },
+    {
+      "name": "Merck Manual, vitamins",
+      "url": "https://merckmanuals.com/home/disorders-of-nutrition/vitamins/overview-of-vitamins"
+    },
+    {
+      "name": "Oklahoma State University Extension, vitamins",
+      "url": "https://extension.okstate.edu/fact-sheets/vitamins-and-the-body"
+    }
+  ],
+  "checked": "2026-12-24"
+}

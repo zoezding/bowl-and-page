@@ -1,0 +1,103 @@
+{
+  "id": "supplements",
+  "summary": "First ask what it’s for.",
+  "example": [
+    "Canada’s Food Guide says people who eat a variety of foods don’t generally need supplements.",
+    "Two exceptions are folic acid for anyone who could become pregnant, and vitamin D from age 51.",
+    "Natural doesn’t mean harmless.",
+    "Some supplements change how medicines work.",
+    "In Canada, look for a number that starts with NPN, which means Health Canada has licensed the product.",
+    "Before you start one, or stop one you were told to take, ask a pharmacist or doctor."
+  ],
+  "own": {
+    "text": [
+      "Canada’s Food Guide says people who eat a variety of foods don’t generally need supplements.",
+      "Two exceptions are folic acid for anyone who could become pregnant, and vitamin D from age 51.",
+      "Natural doesn’t mean harmless.",
+      "Some supplements change how medicines work.",
+      "In Canada, look for a number that starts with NPN on {supplement}.",
+      "It means Health Canada has licensed the product.",
+      "Before you start one, or stop one you were told to take, ask a pharmacist or doctor."
+    ],
+    "blanks": {
+      "supplement": "Monday’s multivitamin"
+    },
+    "fits": [
+      "They wrote a multivitamin or a vitamin. Never a medicine.",
+      "Don’t say whether to take it, or how much."
+    ]
+  },
+  "keep": [
+    "Before you start one, or stop one you were told to take, ask a pharmacist or doctor."
+  ],
+  "exampleOnlyFor": [
+    "pregnancy",
+    "diabetes",
+    "kidney_disease"
+  ],
+  "question": {
+    "example": {
+      "text": "You take a daily medicine and want to try a herbal supplement. First, you’d ask a ____.",
+      "answer": "pharmacist",
+      "others": [
+        "friend",
+        "store clerk"
+      ],
+      "hint": "Someone who can check it against your medicines. A pharmacist can."
+    },
+    "own": {
+      "text": "To check that Health Canada has licensed {supplement}, you’d look for an ____.",
+      "blanks": {
+        "supplement": "Monday’s multivitamin"
+      },
+      "answer": "NPN",
+      "others": [
+        "expiry date",
+        "ingredient list"
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "exceptions",
+      "opens": "The page about supplements in Canada’s Food Guide."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "First ask what it’s for. Turn the bottle to read the back."
+      },
+      {
+        "text": "NPN means Health Canada has licensed it. It doesn’t mean you need it."
+      },
+      {
+        "text": "Natural doesn’t mean harmless, and some change how medicines work. Ask a pharmacist or doctor before you start or stop one."
+      }
+    ],
+    "drawn": [
+      "?",
+      "NPN 8000 0000",
+      "Read the label"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, vitamin and mineral supplements",
+      "url": "https://food-guide.canada.ca/en/applying-guidelines/advice-vitamin-mineral-supplementation"
+    },
+    {
+      "name": "Health Canada, using natural health products safely",
+      "url": "https://www.canada.ca/en/health-canada/services/healthy-living/your-health/medical-information/safe-use-natural-health-products.html"
+    },
+    {
+      "name": "Health Canada, what an NPN means",
+      "url": "https://www.canada.ca/en/health-canada/services/healthy-living/your-health/medical-information/adulteration-natural-health-products.html"
+    },
+    {
+      "name": "NIH, what to know about supplements",
+      "url": "https://ods.od.nih.gov/factsheets/wyntk-consumer/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

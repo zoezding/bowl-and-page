@@ -1,0 +1,251 @@
+[
+  {
+    "page": 0,
+    "opening": {
+      "example": [
+        "Every meal has a few parts.",
+        "Take rice with egg and spinach.",
+        "The rice is a grain food, the egg is a protein food, and the spinach is a vegetable.",
+        "Foods are sorted into groups like these because foods in the same group tend to bring your body similar things, and no single group brings everything.",
+        "Once you can see the parts of a meal, the rest of this book gets easier."
+      ],
+      "own": {
+        "text": [
+          "Every meal has a few parts.",
+          "Take {meal}.",
+          "The {grain} are a grain food, the {protein} are protein foods, and the {vegetable} is a vegetable.",
+          "Foods are sorted into groups like these because foods in the same group tend to bring your body similar things, and no single group brings everything.",
+          "Once you can see the parts of a meal, the rest of this book gets easier."
+        ],
+        "blanks": {
+          "meal": "your Tuesday beef noodle soup",
+          "grain": "noodles",
+          "protein": "beef and egg",
+          "vegetable": "bok choy"
+        },
+        "fits": [
+          "The meal has at least two groups. With two, leave out the third part of the sentence."
+        ]
+      }
+    },
+    "closing": [
+      "You can now look at a dish and name its parts.",
+      "The next chapter asks what those parts do once you’ve eaten them."
+    ]
+  },
+  {
+    "page": 1,
+    "opening": {
+      "example": [
+        "The last chapter named the parts of a meal.",
+        "This one looks inside them.",
+        "Food carries nutrients: the things your body uses to get energy, build, repair and keep things moving.",
+        "Most foods carry several at once.",
+        "In rice with egg and spinach, the rice brings mainly carbohydrate, the egg brings protein and fat, and the spinach brings fibre and plenty of water.",
+        "The next eight pages go through these nutrients in turn."
+      ],
+      "own": {
+        "text": [
+          "The last chapter named the parts of a meal.",
+          "This one looks inside them.",
+          "Food carries nutrients: the things your body uses to get energy, build, repair and keep things moving.",
+          "Most foods carry several at once.",
+          "In {meal}, the {grain} bring mainly carbohydrate, the {protein} bring protein and fat, and the {vegetable} brings fibre and plenty of water.",
+          "The next eight pages go through these nutrients in turn."
+        ],
+        "blanks": {
+          "meal": "your Tuesday beef noodle soup",
+          "grain": "noodles",
+          "protein": "beef and egg",
+          "vegetable": "bok choy"
+        },
+        "fits": [
+          "The meal has at least two of these: a grain food, a protein food, a vegetable or fruit. Leave out the part that isn’t there, and don’t mention it."
+        ]
+      }
+    },
+    "closing": [
+      "You now know what the parts of a meal bring.",
+      "The next chapter follows them inside, and asks why some meals leave you full and others don’t."
+    ]
+  },
+  {
+    "page": 2,
+    "opening": {
+      "example": [
+        "So far, food has stayed on the plate.",
+        "This chapter follows it inside.",
+        "Take rice with chicken and broccoli.",
+        "Your stomach churns all three together for a few hours.",
+        "The rice breaks down into glucose and reaches your blood first.",
+        "The chicken takes longer.",
+        "The broccoli’s fibre goes all the way to the large intestine.",
+        "You may feel some of this, as full, or hungry again.",
+        "The rest of your day has a say in that too."
+      ],
+      "own": {
+        "text": [
+          "So far, food has stayed on the plate.",
+          "This chapter follows it inside.",
+          "Take {meal}.",
+          "Your stomach churns it all together for a few hours.",
+          "The {starch} break down into glucose and reach your blood first.",
+          "The {protein} take longer.",
+          "The fibre in the {vegetable} goes all the way to the large intestine.",
+          "You may feel some of this, as full, or hungry again.",
+          "The rest of your day has a say in that too."
+        ],
+        "blanks": {
+          "meal": "Tuesday’s beef noodle soup",
+          "starch": "noodles",
+          "protein": "beef and egg",
+          "vegetable": "bok choy"
+        },
+        "fits": [
+          "The meal has a starch, a protein food, and a vegetable or fruit with fibre. If one isn’t there, use the example, and don’t say what is missing."
+        ]
+      }
+    },
+    "closing": [
+      "You’ve followed a meal from the first bite to the last of the fibre, and seen that food is only part of how you feel.",
+      "The next chapter looks for what you can’t see at all: vitamins and minerals."
+    ]
+  },
+  {
+    "page": 3,
+    "opening": {
+      "example": [
+        "Until now, this book has covered things you can see on a plate or feel after a meal.",
+        "This chapter is about things too small to see.",
+        "Vitamins and minerals don’t give you energy.",
+        "They help your body do its work: carry oxygen, build bone, use the energy in food.",
+        "You need tiny amounts, mostly from food.",
+        "In beef noodle soup, the beef brings iron, the bok choy brings vitamins C and K, and the broth brings sodium."
+      ],
+      "own": {
+        "text": [
+          "Until now, this book has covered things you can see on a plate or feel after a meal.",
+          "This chapter is about things too small to see.",
+          "Vitamins and minerals don’t give you energy.",
+          "They help your body do its work: carry oxygen, build bone, use the energy in food.",
+          "You need tiny amounts, mostly from food.",
+          "In {meal}, the {food1} bring {nutrients1}, the {food2} bring {nutrients2}, and the {food3} brings {nutrients3}."
+        ],
+        "blanks": {
+          "meal": "Thursday’s lentil soup",
+          "food1": "lentils",
+          "nutrients1": "iron and potassium",
+          "food2": "tomatoes",
+          "nutrients2": "vitamin C",
+          "food3": "broth",
+          "nutrients3": "sodium"
+        },
+        "fits": [
+          "At least two foods in the meal are in the table of vitamins and minerals. Name at most two nutrients for each."
+        ]
+      },
+      "exampleOnlyFor": [
+        "pregnancy"
+      ]
+    },
+    "closing": [
+      "You’ve gone from a whole plate down to things too small to see.",
+      "The next chapter goes to the store and the kitchen, and asks what a label can tell you."
+    ]
+  },
+  {
+    "page": 4,
+    "opening": {
+      "example": [
+        "This chapter leaves the table and goes to the store.",
+        "Most packaged food in Canada carries the same few clues: a serving size, a column of percentages, an ingredient list, and sometimes a symbol on the front.",
+        "None of them tells you whether to buy something.",
+        "They tell you what’s inside, so you can decide.",
+        "A cup of instant noodles, for example, will tell you how salty it is and what it’s mostly made of."
+      ],
+      "own": {
+        "text": [
+          "This chapter leaves the table and goes to the store.",
+          "Most packaged food in Canada carries the same few clues: a serving size, a column of percentages, an ingredient list, and sometimes a symbol on the front.",
+          "None of them tells you whether to buy something.",
+          "They tell you what’s inside, so you can decide.",
+          "The next time you pick up {food}, turn it over and see what comes first on the list."
+        ],
+        "blanks": {
+          "food": "the granola bar you had on Monday"
+        },
+        "fits": [
+          "They have written a packaged food.",
+          "We don’t know what its label says. Only ask them to look."
+        ]
+      }
+    },
+    "closing": [
+      "You can now read a package, front and back, and keep what you cook safe.",
+      "The last chapter turns to something trickier than a label: what people say about food, and how to tell whether to believe it."
+    ]
+  },
+  {
+    "page": 5,
+    "opening": {
+      "example": [
+        "You’ve read your meals, your body and your labels.",
+        "What’s left is harder to read: what people say about food.",
+        "A headline says soup cuts colds by a third.",
+        "A friend swears by oat milk.",
+        "Most of these claims aren’t lies.",
+        "They’re small findings, told in a loud voice.",
+        "Four questions turn the volume down.",
+        "What kind of study was it?",
+        "Who was in it?",
+        "How big was the difference?",
+        "What else could explain it?"
+      ],
+      "own": {
+        "text": [
+          "You’ve read your meals, your body and your labels.",
+          "What’s left is harder to read: what people say about food.",
+          "On {day} you wrote, {claim}",
+          "Maybe it does.",
+          "Four questions help you find out.",
+          "What kind of study was it?",
+          "Who was in it?",
+          "How big was the difference?",
+          "What else could explain it?"
+        ],
+        "blanks": {
+          "day": "Thursday",
+          "claim": "“read that green tea helps you live longer.”"
+        },
+        "fits": [
+          "They wrote something they heard.",
+          "Quote it and ask the four questions. Never say whether it is right."
+        ]
+      },
+      "exampleOnlyFor": [
+        "pregnancy",
+        "diabetes",
+        "kidney_disease"
+      ]
+    },
+    "closing": [
+      "You started with a plate and ended with a headline.",
+      "In between, you learned what food does, where it goes, what you can’t see, and how to read a package.",
+      "The meals in these pages are yours, so this book is too.",
+      "New studies will come, and some pages will change.",
+      "When one does, a note in the margin will say what’s different and why.",
+      "Keep writing down whatever you eat.",
+      "There’s always another page to retell."
+    ],
+    "closingWithFewMeals": [
+      "You started with a plate and ended with a headline.",
+      "In between, you learned what food does, where it goes, what you can’t see, and how to read a package.",
+      "The meals in these pages are examples for now.",
+      "Write down a few of your own, and they’ll take their place.",
+      "New studies will come, and some pages will change.",
+      "When one does, a note in the margin will say what’s different and why.",
+      "Keep writing down whatever you eat.",
+      "There’s always another page to retell."
+    ]
+  }
+]
