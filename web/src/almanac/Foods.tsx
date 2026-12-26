@@ -53,12 +53,14 @@ export function Foods({ chapters }: { chapters: Chapter[] }) {
             <h2 className={styles.foodName}>{food.name}</h2>
             <p className={styles.text}>{food.fact}</p>
             <p className={styles.how}>A food gets its colour the first time you write it.</p>
-            <p className={styles.slipSources}>
-              Source:{" "}
-              <a href={food.source.url} target="_blank" rel="noreferrer">
-                {food.source.name}
-              </a>
-            </p>
+            {food.source && (
+              <p className={styles.slipSources}>
+                Source:{" "}
+                <a href={food.source.url} target="_blank" rel="noreferrer">
+                  {food.source.name}
+                </a>
+              </p>
+            )}
           </div>
           <div className={styles.side}>
             <ReadMore food={food} chapters={chapters} />
