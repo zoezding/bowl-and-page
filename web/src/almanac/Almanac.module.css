@@ -288,7 +288,8 @@
   }
 }
 
-.pop img {
+.pop img,
+.waiting img {
   display: block;
   width: calc(var(--tall) * var(--width));
   height: calc(var(--tall) * var(--height));
@@ -344,6 +345,111 @@
   clip-path: polygon(0 100%, 1.5% 0, 100% 0, 98.5% 100%);
 }
 
+/* Putting things back */
+
+.matName button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+  font-weight: inherit;
+}
+
+/* On a phone a mat grows when something is put on it, so the empty ones leave room for the rest */
+.book[data-step="practise"] .thing[data-standing="false"] {
+  display: none;
+}
+
+.book[data-step="practise"] .holds {
+  min-height: 34px;
+}
+
+.mats[data-holding="true"] .mat {
+  cursor: pointer;
+}
+
+.mats[data-holding="true"] .matName button {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.mats[data-holding="true"] .mat:hover::before,
+.mat[data-under="true"]::before {
+  background-color: #c4beb1;
+}
+
+.gap[data-under="true"] {
+  background: #efece4;
+}
+
+.movable {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.movable[data-flying="true"] {
+  position: relative;
+  z-index: 7;
+  cursor: grabbing;
+}
+
+.tray {
+  --tall: clamp(46px, 7.6svh, 58px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  padding: 12px 0 4px;
+}
+
+.waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* What is in it moves, not the button itself, or it would slip away from under a mouse */
+.waiting > * {
+  transition: translate 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.waiting:hover > * {
+  translate: 0 -4px;
+}
+
+.waiting[aria-pressed="true"] > * {
+  translate: 0 -6px;
+}
+
+.waiting[aria-pressed="true"] :is(.word, .card) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.task {
+  font-size: 23px;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+.crowd button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 /* The answers */
 
 .choices {
@@ -354,12 +460,6 @@
   gap: 18px 14px;
   min-height: 170px;
   padding: 30px 10px 14px;
-}
-
-.choice {
-  padding: 0;
-  border: 0;
-  background: none;
 }
 
 .choice .card {
@@ -384,7 +484,7 @@
   transition: translate 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-.choice:not([aria-disabled="true"]):hover :is(.card, img) {
+.choice:not([aria-disabled="true"], [data-flying="true"]):hover :is(.card, img) {
   translate: 0 -5px;
 }
 
@@ -736,7 +836,8 @@
 }
 
 /* A phone has no room for all of them */
-.outlined ~ .count {
+.outlined ~ .count,
+.steps .count {
   display: none;
 }
 
@@ -756,6 +857,7 @@
 }
 
 .crowd .card {
+  pointer-events: none;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1100,6 +1202,15 @@
     overflow-y: auto;
   }
 
+  .book[data-step="practise"] .thing[data-standing="false"] {
+    display: list-item;
+  }
+
+  /* What is dragged out of here must not be cut off */
+  .book[data-step="practise"] .said {
+    overflow: visible;
+  }
+
   .text {
     font-size: max(18px, calc(22.5 * var(--u)));
     line-height: 1.5;
@@ -1151,10 +1262,13 @@
     padding: 0 16px;
   }
 
-  .count,
-  .outlined ~ .count {
+  .steps .count {
     display: inline;
-    margin-left: 0;
+    margin-left: 12px;
+  }
+
+  .bar .count {
+    display: none;
   }
 
   .then {
@@ -1166,6 +1280,20 @@
 
   .then .quiet {
     min-height: 32px;
+  }
+
+  .tray {
+    --tall: calc(84 * var(--u));
+    gap: 6px 20px;
+    padding-top: calc(12 * var(--u));
+  }
+
+  .task {
+    font-size: calc(30 * var(--u));
+  }
+
+  .said .how {
+    margin-top: 2px;
   }
 
   .crowd {
