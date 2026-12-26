@@ -74,6 +74,32 @@ struct ContentTests {
         }
     }
 
+    /// Something stands up when the text reaches it, so its words have to be in the text.
+    @Test(arguments: try LessonFile.all())
+    func matsBelongToTheText(_ file: LessonFile) {
+        // The other chapters get their mats when they open.
+        #expect(file.lesson.mats != nil || !file.folder.hasPrefix("0-"))
+
+        let sentences = file.lesson.example.map { $0.lowercased() }
+        for thing in (file.lesson.mats ?? []).flatMap(\.holds) {
+            let words = (thing.says ?? thing.word).lowercased()
+            #expect(sentences.contains { $0.contains(words) }, "\(words)")
+        }
+
+        let question = file.lesson.question.example
+        if let pictures = question.pictures {
+            let choices = [question.answer].compactMap { $0 } + (question.others ?? [])
+            #expect(Set(pictures.keys) == Set(choices))
+        }
+
+        let used = (file.lesson.mats ?? []).flatMap(\.holds).compactMap(\.picture)
+            + (question.pictures.map { Array($0.values) } ?? [])
+        for name in used {
+            let picture = content.deletingLastPathComponent().appending(path: "web/src/pictures/\(name).webp")
+            #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(name)")
+        }
+    }
+
     @Test(arguments: try LessonFile.all())
     func movingPictureHasItsWords(_ file: LessonFile) {
         let animation = file.lesson.animation
@@ -164,6 +190,7 @@ struct Lesson: Decodable, Sendable {
     let example: [String]
     let own: OwnText?
     let keep: [String]?
+    let mats: [Mat]?
     let question: LessonQuestions
     let words: [TappableWord]?
     let margin: Margin?
@@ -185,6 +212,7 @@ struct Lesson: Decodable, Sendable {
         }
         texts += [margin?.text, card?.title].compactMap { $0 } + (card?.text ?? [])
         texts += animation.lines.map(\.text) + (animation.drawn ?? [])
+        texts += (mats ?? []).flatMap { [$0.name] + $0.holds.map(\.word) }
         return texts
     }
 
@@ -202,6 +230,18 @@ struct Lesson: Decodable, Sendable {
         /// For a question where every choice is right, and what shows after one.
         let choices: [String]?
         let says: String?
+        let pictures: [String: String]?
+    }
+
+    struct Mat: Decodable, Sendable {
+        let name: String
+        let holds: [Thing]
+
+        struct Thing: Decodable, Sendable {
+            let word: String
+            let picture: String?
+            let says: String?
+        }
     }
 
     struct TappableWord: Decodable, Sendable {

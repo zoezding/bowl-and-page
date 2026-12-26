@@ -37,6 +37,51 @@
       "Count only what they wrote and what the dish always has. “Dumplings” is a wrapper, so it counts as a grain food."
     ]
   },
+  "mats": [
+    {
+      "name": "The grain",
+      "holds": [
+        {
+          "word": "wheat wrapper"
+        }
+      ]
+    },
+    {
+      "name": "The protein food",
+      "holds": [
+        {
+          "word": "pork",
+          "picture": "meat"
+        }
+      ]
+    },
+    {
+      "name": "The vegetable or fruit",
+      "holds": [
+        {
+          "word": "cabbage",
+          "picture": "leafy-greens"
+        }
+      ]
+    },
+    {
+      "name": "Won’t fit anywhere",
+      "holds": [
+        {
+          "word": "chocolate",
+          "picture": "chocolate"
+        },
+        {
+          "word": "chips",
+          "picture": "chips"
+        },
+        {
+          "word": "chili flakes",
+          "picture": "chilli"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "A pork and cabbage dumpling holds ____ groups.",

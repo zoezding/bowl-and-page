@@ -3,7 +3,7 @@ import facts from "../../../content/food-facts/food-facts.json";
 /** The foods on the table, with the small fact each one tells. */
 export interface Food {
   name: string;
-  /** In `pictures/`. */
+  /** A drawing in `src/pictures/`. */
   picture: string;
   /** How tall the picture is when it is 1 wide. */
   ratio: number;
@@ -22,97 +22,97 @@ function tell(badge: string) {
 export const foods = {
   noodles: {
     name: "Noodles",
-    picture: "noodles.webp",
+    picture: "noodles",
     ratio: 1.158,
     ...tell("noodles"),
   },
   eggs: {
     name: "Eggs",
-    picture: "eggs.webp",
+    picture: "eggs",
     ratio: 1.01,
     ...tell("eggs"),
   },
   greens: {
     name: "Leafy greens",
-    picture: "leafy-greens.webp",
+    picture: "leafy-greens",
     ratio: 0.972,
     ...tell("leafy-greens"),
   },
   meat: {
     name: "Beef",
-    picture: "meat.webp",
+    picture: "meat",
     ratio: 0.852,
     ...tell("meat"),
   },
   tomatoes: {
     name: "Tomatoes",
-    picture: "tomatoes.webp",
+    picture: "tomatoes",
     ratio: 0.9,
     ...tell("tomatoes"),
   },
   bread: {
     name: "Bread",
-    picture: "bread.webp",
+    picture: "bread",
     ratio: 0.754,
     ...tell("bread"),
   },
   coffee: {
     name: "Coffee",
-    picture: "coffee.webp",
+    picture: "coffee",
     ratio: 1.031,
     ...tell("coffee"),
   },
   citrus: {
     name: "Oranges",
-    picture: "citrus.webp",
+    picture: "citrus",
     ratio: 1.051,
     ...tell("citrus"),
   },
   rice: {
     name: "Rice",
-    picture: "rice.webp",
+    picture: "rice",
     ratio: 0.876,
     ...tell("rice"),
   },
   mushrooms: {
     name: "Mushrooms",
-    picture: "mushrooms.webp",
+    picture: "mushrooms",
     ratio: 0.85,
     ...tell("mushrooms"),
   },
   berries: {
     name: "Berries",
-    picture: "berries.webp",
+    picture: "berries",
     ratio: 0.935,
     ...tell("berries"),
   },
   fish: {
     name: "Fish",
-    picture: "fish.webp",
+    picture: "fish",
     ratio: 0.593,
     ...tell("fish"),
   },
   peppers: {
     name: "Peppers",
-    picture: "peppers.webp",
+    picture: "peppers",
     ratio: 1.18,
     ...tell("peppers"),
   },
   beans: {
     name: "Beans",
-    picture: "beans-and-lentils.webp",
+    picture: "beans-and-lentils",
     ratio: 0.996,
     ...tell("beans-and-lentils"),
   },
   chocolate: {
     name: "Chocolate",
-    picture: "chocolate.webp",
+    picture: "chocolate",
     ratio: 1.221,
     ...tell("chocolate"),
   },
   nuts: {
     name: "Nuts",
-    picture: "nuts.webp",
+    picture: "nuts",
     ratio: 1.042,
     ...tell("nuts"),
   },

@@ -12,8 +12,8 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Step 0 |
 | `foods.json` | Every food we recognise, its group, nutrients and other names | Step 1 |
 | `replies.json` | Every other fixed reply, with the safety messages | Step 1 |
-| [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now. The site shows all of them in step 2 |
-| `chapters.json` | How each of the six chapters opens and closes | Here now. The site shows them in step 2 |
+| [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now. The site shows those of the first chapter |
+| `chapters.json` | How each of the six chapters opens and closes | Here now. The site shows the first |
 | [`food-almanac/`](food-almanac/README.md) | The text of the book as it was written: six chapters, 94 spare questions, the food table and the writing rules | Here now |
 | `questions.json` | Spare questions and chapter challenge questions | Here now. The site asks them in step 2 |
 | `headlines.json` | Made-up headlines for practice | Step 6 |

@@ -54,6 +54,26 @@
   pointer-events: none;
 }
 
+/* Like the smallest words, the link keeps its size in a low window */
+.pages {
+  position: absolute;
+  z-index: 30;
+  right: calc(28px / var(--fit));
+  top: calc(36px - 22px / var(--fit));
+  font-size: calc(17px / var(--fit));
+  line-height: calc(24px / var(--fit));
+}
+
+.pages a {
+  display: block;
+  padding: calc(10px / var(--fit)) calc(12px / var(--fit));
+  text-decoration: none;
+}
+
+.pages a:hover {
+  text-decoration: underline;
+}
+
 /* The plate: two shadows, its rim from the side, and the plate itself */
 
 .farShadow,
@@ -293,6 +313,11 @@
   .name {
     padding: 18px 20px;
     font-size: 21px;
+  }
+
+  .pages {
+    right: calc(8px / var(--fit));
+    top: calc(32px - 22px / var(--fit));
   }
 
   .words {

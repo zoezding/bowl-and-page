@@ -6,17 +6,13 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { Link } from "react-router";
+import { pictureOf } from "../pictures";
 import { foods, type FoodId } from "./foods";
 import styles from "./Home.module.css";
 import { calm, Light } from "./light";
 import { phone, type Places, web } from "./places";
 import { Table } from "./table";
-
-const pictures = import.meta.glob<string>("./pictures/*.webp", {
-  query: "?url",
-  import: "default",
-  eager: true,
-});
 
 const smallScreen = matchMedia("(max-width: 719px)");
 
@@ -130,6 +126,9 @@ function TableOfFood({ places }: { places: Places }) {
         onPointerMove={(event) => table.current?.follow(event.nativeEvent)}
       >
         <header className={styles.name}>Bowl &amp; Page</header>
+        <nav className={styles.pages} aria-label="Pages">
+          <Link to="/almanac">Almanac</Link>
+        </nav>
         <main>
           <div data-part="plate" className={styles.farShadow} aria-hidden="true" />
           <div data-part="plate" className={styles.nearShadow} aria-hidden="true" />
@@ -144,7 +143,7 @@ function TableOfFood({ places }: { places: Places }) {
                 className={styles.shadow}
                 style={sizeOf(place)}
               >
-                <img src={pictureOf(place.food)} alt="" />
+                <img src={pictureOf(foods[place.food].picture)} alt="" />
               </span>
             ))}
           </div>
@@ -181,7 +180,7 @@ function TableOfFood({ places }: { places: Places }) {
                 // `hold` deals with a mouse and a finger, so this is the keyboard.
                 onClick={() => table.current?.hasJustDropped || serve(place.food)}
               >
-                <img src={pictureOf(place.food)} alt="" draggable={false} />
+                <img src={pictureOf(foods[place.food].picture)} alt="" draggable={false} />
               </button>
             ))}
             {places.foods.map(({ food }) => (
@@ -198,8 +197,6 @@ function TableOfFood({ places }: { places: Places }) {
     </div>
   );
 }
-
-const pictureOf = (food: FoodId) => pictures[`./pictures/${foods[food].picture}`];
 
 /** The table moves the middle of a food's bottom edge, so that point sits at 0, 0. */
 function sizeOf({ food, width }: Places["foods"][number]): CSSProperties {
