@@ -6,8 +6,11 @@ import type { FoodId } from "./foods";
  * and down is towards you.
  */
 export interface Places {
-  /** The screen that these numbers were drawn for. */
-  screen: { width: number; height: number };
+  /**
+   * The screen that these numbers were drawn for. In a window lower than `leastHeight`
+   * everything gets smaller together, so nobody has to scroll.
+   */
+  screen: { width: number; height: number; leastHeight: number };
   plate: {
     radius: number;
     /** How far down the screen its middle is, in percent. */
@@ -41,7 +44,7 @@ export interface Places {
 }
 
 export const web: Places = {
-  screen: { width: 1280, height: 800 },
+  screen: { width: 1280, height: 800, leastHeight: 780 },
   plate: { radius: 302, fromAbove: 53, fromChair: 60 },
   chair: { tip: 55, zoom: 1.3, leastZoom: 0.88, distance: 1500, time: 1250 },
   served: { width: 150, fromAbove: -170, fromChair: -226 },
@@ -69,7 +72,7 @@ export const web: Places = {
 
 /** A phone has room for ten. */
 export const phone: Places = {
-  screen: { width: 390, height: 844 },
+  screen: { width: 390, height: 844, leastHeight: 700 },
   plate: { radius: 180, fromAbove: 45.5, fromChair: 49 },
   chair: { tip: 50, zoom: 1.12, leastZoom: 0.96, distance: 1100, time: 1100 },
   served: { width: 92, fromAbove: -108, fromChair: -128 },

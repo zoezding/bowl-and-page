@@ -1,14 +1,27 @@
 /* Sizes and colours are those of Seat-Web and Seat-Phone in design/canvas/. */
 
+/* The page fits in the window. Only below three quarters of its size it scrolls */
+.window {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 585px;
+  overflow: clip;
+}
+
 .home {
+  --fit: 1; /* Home.tsx makes this smaller in a low window */
   --size: 604px;
   --middle: 53%;
   --middle-seated: 60%;
   --paper-grain: url("./pictures/paper.webp") 0 0 / 320px 320px;
-  position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 780px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / var(--fit));
+  height: calc(100% / var(--fit));
+  transform: scale(var(--fit));
+  transform-origin: 0 0;
   overflow: clip;
   background: var(--paper-grain), var(--paper);
 }
@@ -258,17 +271,21 @@
   padding: 34px 40px 10px;
   background: linear-gradient(transparent, var(--paper) 52%);
   color: #565249;
-  font-size: 14px;
-  line-height: 20px;
+  /* The smallest words keep their size */
+  font-size: calc(14px / var(--fit));
+  line-height: calc(20px / var(--fit));
   pointer-events: none;
 }
 
 @media (max-width: 719px) {
+  .window {
+    min-height: 525px;
+  }
+
   .home {
     --size: 360px;
     --middle: 45.5%;
     --middle-seated: 49%;
-    min-height: 700px;
   }
 
   .name {

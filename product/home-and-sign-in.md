@@ -92,3 +92,4 @@ Home has four movements of its own, also chosen by Zoe.
 - **The questions are written beforehand.** There are 16, with the food facts under `content/`, and AI writes none of them. Without an invite, tapping a food shows the answer on the plate, with no card.
 - **The moment from writing a meal to its question doesn't change.**
 - If someone turned motion off in their system, the page starts already seated, and the light stays at the present time.
+- **It fits in the window, so nobody has to scroll.** In a low window everything gets smaller together, down to three quarters. Only below that, such as on a phone held sideways, does it scroll.
