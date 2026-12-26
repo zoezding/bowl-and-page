@@ -1100,7 +1100,11 @@
       "id": "challenge-1-2",
       "section": "whole-and-refined-grains",
       "text": "What does a refined grain lose?",
-      "answer": "The bran and germ"
+      "answer": "The bran and germ",
+      "others": [
+        "The starchy middle",
+        "Nothing but its colour"
+      ]
     },
     {
       "id": "challenge-1-3",
@@ -1116,7 +1120,11 @@
       "id": "challenge-1-4",
       "section": "protein",
       "text": "What is protein made of?",
-      "answer": "Amino acids"
+      "answer": "Amino acids",
+      "others": [
+        "Chains of sugar",
+        "Bran and germ"
+      ]
     },
     {
       "id": "challenge-1-5",
@@ -1131,7 +1139,11 @@
       "id": "challenge-1-6",
       "section": "fats",
       "text": "Vitamins A, D, E and K need something to be absorbed well. What is it?",
-      "answer": "Fat"
+      "answer": "Fat",
+      "others": [
+        "Fibre",
+        "Starch"
+      ]
     },
     {
       "id": "challenge-1-7",
@@ -1155,7 +1167,11 @@
       "id": "challenge-2-1",
       "section": "the-route",
       "text": "Where do most nutrients enter your body?",
-      "answer": "The small intestine"
+      "answer": "The small intestine",
+      "others": [
+        "The stomach",
+        "The large intestine"
+      ]
     },
     {
       "id": "challenge-2-2",
@@ -1180,19 +1196,31 @@
       "id": "challenge-2-4",
       "section": "carbs-become-glucose",
       "text": "What does the starch in bread turn into?",
-      "answer": "Glucose"
+      "answer": "Glucose",
+      "others": [
+        "Amino acids",
+        "Fibre"
+      ]
     },
     {
       "id": "challenge-2-5",
       "section": "insulin",
       "text": "What tells your cells to take glucose in?",
-      "answer": "Insulin"
+      "answer": "Insulin",
+      "others": [
+        "Fibre",
+        "Iron"
+      ]
     },
     {
       "id": "challenge-2-6",
       "section": "glycemic-index",
       "text": "Can GI tell you what a whole dinner did?",
-      "answer": "No, it describes one food eaten alone"
+      "answer": "No, it describes one food eaten alone",
+      "others": [
+        "Yes, it was made for whole meals",
+        "Yes, but only for cooked dinners"
+      ]
     },
     {
       "id": "challenge-2-7",
@@ -1207,7 +1235,11 @@
       "id": "challenge-2-8",
       "section": "moving-after-a-meal",
       "text": "What do working muscles take up from your blood?",
-      "answer": "Glucose"
+      "answer": "Glucose",
+      "others": [
+        "Fibre",
+        "Starch"
+      ]
     },
     {
       "id": "challenge-3-1",
@@ -1222,7 +1254,11 @@
       "id": "challenge-3-2",
       "section": "energy-helpers",
       "text": "Do B vitamins give you energy themselves?",
-      "answer": "No, they help you use the energy in food"
+      "answer": "No, they help you use the energy in food",
+      "others": [
+        "Yes, they are your body’s main fuel",
+        "Yes, but only the ones that come in pills"
+      ]
     },
     {
       "id": "challenge-3-3",
@@ -1237,7 +1273,11 @@
       "id": "challenge-3-4",
       "section": "vitamin-c-helps-iron",
       "text": "What in lentil soup with tomatoes helps you absorb the iron?",
-      "answer": "The vitamin C in the tomatoes"
+      "answer": "The vitamin C in the tomatoes",
+      "others": [
+        "The fibre in the lentils",
+        "The sodium in the broth"
+      ]
     },
     {
       "id": "challenge-3-5",
@@ -1253,25 +1293,41 @@
       "id": "challenge-3-6",
       "section": "sodium-and-potassium",
       "text": "Where does most of the sodium in a bowl of ramen come from?",
-      "answer": "The broth"
+      "answer": "The broth",
+      "others": [
+        "The egg",
+        "The green onions"
+      ]
     },
     {
       "id": "challenge-3-7",
       "section": "colours",
       "text": "What can your body turn the orange in carrots into?",
-      "answer": "Vitamin A"
+      "answer": "Vitamin A",
+      "others": [
+        "Vitamin C",
+        "Vitamin K"
+      ]
     },
     {
       "id": "challenge-3-8",
       "section": "small-but-needed",
       "text": "What is added to table salt in Canada?",
-      "answer": "Iodine"
+      "answer": "Iodine",
+      "others": [
+        "Iron",
+        "Vitamin D"
+      ]
     },
     {
       "id": "challenge-4-1",
       "section": "serving-size",
       "text": "Is the serving size a recommendation?",
-      "answer": "No, it’s what people typically eat in one sitting"
+      "answer": "No, it’s what people typically eat in one sitting",
+      "others": [
+        "Yes, it’s how much Health Canada says to eat",
+        "Yes, it’s the most you can eat in one day"
+      ]
     },
     {
       "id": "challenge-4-2",
@@ -1296,13 +1352,21 @@
       "id": "challenge-4-4",
       "section": "sugars-other-names",
       "text": "Where do you look for added sugars on a Canadian label?",
-      "answer": "In the brackets after Sugars"
+      "answer": "In the brackets after Sugars",
+      "others": [
+        "After the word Contains",
+        "On the Sugars line of the table"
+      ]
     },
     {
       "id": "challenge-4-5",
       "section": "the-high-in-symbol",
       "text": "A cheese has no “High in” symbol. Does that mean it’s low in saturated fat?",
-      "answer": "No, most cheeses don’t have to show it"
+      "answer": "No, most cheeses don’t have to show it",
+      "others": [
+        "Yes, no symbol always means low",
+        "Yes, the symbol covers every food"
+      ]
     },
     {
       "id": "challenge-4-6",
@@ -1335,49 +1399,81 @@
       "id": "challenge-5-1",
       "section": "link-or-cause",
       "text": "Blueberry eaters remember more. What else could explain it?",
-      "answer": "They may also live differently in other ways"
+      "answer": "They may also live differently in other ways",
+      "others": [
+        "Nothing, so it has to be the berries",
+        "Nothing, because the study was large"
+      ]
     },
     {
       "id": "challenge-5-2",
       "section": "kinds-of-studies",
       "text": "What can a trial show that a survey can’t?",
-      "answer": "Whether the food itself made the difference"
+      "answer": "Whether the food itself made the difference",
+      "others": [
+        "What thousands of people usually eat",
+        "Which foods people say they like most"
+      ]
     },
     {
       "id": "challenge-5-3",
       "section": "who-was-studied",
       "text": "Twelve athletes, two weeks. Who does it apply to?",
-      "answer": "Those athletes, and maybe not you"
+      "answer": "Those athletes, and maybe not you",
+      "others": [
+        "Everyone who likes to exercise",
+        "Everyone, if the result was strong"
+      ]
     },
     {
       "id": "challenge-5-4",
       "section": "big-or-small-risk",
       "text": "“Raises the risk by 50%.” Which number is missing?",
-      "answer": "The starting number"
+      "answer": "The starting number",
+      "others": [
+        "The size of the change",
+        "None, it says it all"
+      ]
     },
     {
       "id": "challenge-5-5",
       "section": "patterns-over-superfoods",
       "text": "Why do studies look at whole diets, not one berry?",
-      "answer": "One food is a small part of what people eat"
+      "answer": "One food is a small part of what people eat",
+      "others": [
+        "Single foods have no nutrients in them",
+        "Studies of one food are not allowed"
+      ]
     },
     {
       "id": "challenge-5-6",
       "section": "supplements",
       "text": "You take a daily medicine. Who do you ask before starting a supplement?",
-      "answer": "A pharmacist or doctor"
+      "answer": "A pharmacist or doctor",
+      "others": [
+        "A friend who takes one",
+        "The website that sells it"
+      ]
     },
     {
       "id": "challenge-5-7",
       "section": "recommended-amounts",
       "text": "Is the daily value your personal target?",
-      "answer": "No, it’s one number set for labels"
+      "answer": "No, it’s one number set for labels",
+      "others": [
+        "Yes, it’s worked out for your age",
+        "Yes, everyone needs exactly that much"
+      ]
     },
     {
       "id": "challenge-5-8",
       "section": "needs-change",
       "text": "Whose needs might differ from the label’s?",
-      "answer": "Someone who is pregnant, for example"
+      "answer": "Someone who is pregnant, for example",
+      "others": [
+        "Nobody’s, the label fits everyone",
+        "Only people who don’t read labels"
+      ]
     }
   ]
 }

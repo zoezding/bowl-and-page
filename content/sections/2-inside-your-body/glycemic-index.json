@@ -50,7 +50,8 @@
       "others": [
         "cold",
         "at night"
-      ]
+      ],
+      "hint": "{meal} had several foods in it. GI looks at just one."
     }
   },
   "words": [

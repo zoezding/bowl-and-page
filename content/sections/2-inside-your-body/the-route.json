@@ -40,9 +40,11 @@
     "own": {
       "text": "In {meal}, one food with fibre that travels on to the large intestine was the ____.",
       "blanks": {
-        "meal": "Tuesday’s beef noodle soup"
+        "meal": "Tuesday’s beef noodle soup",
+        "choice": "Beef"
       },
       "answer": "bok choy",
+      "hint": "Fibre comes from plants. {choice} doesn’t bring any.",
       "notes": [
         "A food with some fibre is right too. The other choices have none at all."
       ]

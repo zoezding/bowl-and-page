@@ -163,7 +163,8 @@ Words in the picture: B.
 
 - **Example:** Beef or lentils: the iron that’s easier to absorb is in the ____. The answer is beef.
 - **Yours:** In `{Thursday's lentil soup}`, most of the iron came from the ____. The answer is lentils.
-- **When wrong:** “Lentils do bring iron. Meat brings some in a form that’s easier to absorb.”
+- **When wrong, the example:** “Lentils do bring iron. Meat brings some in a form that’s easier to absorb.”
+- **When wrong, yours:** “Meat, beans and tofu bring a lot of iron. Look for one of those.”
 
 **Words to tap, and the margin**
 
@@ -207,7 +208,8 @@ Words in the picture: Lungs; The rest of you; Fe.
 
 - **Example:** Tomato, butter, rice. The one that helps you absorb the iron in lentils is ____. The answer is tomato.
 - **Yours:** In `{Thursday's lentil soup}`, the food that helped with the iron was the ____.
-- **When wrong:** “Butter brings fat, which helps vitamins A, D, E and K. For iron, look for vitamin C.”
+- **When wrong, the example:** “Butter brings fat, which helps vitamins A, D, E and K. For iron, look for vitamin C.”
+- **When wrong, yours:** “Vitamin C is the helper here. Look for a fruit or a vegetable.” Never offer meat or fish as a wrong choice. They help with the iron too.
 
 **Words to tap, and the margin**
 
@@ -251,7 +253,8 @@ Words in the picture: Fe.
 
 - **Example:** The vitamin that helps you absorb calcium is vitamin ____. The answer is D. The other two choices are C and B12.
 - **Yours:** In `{Tuesday's beef noodle soup}`, the food that brought the most calcium was the ____. The answer is bok choy.
-- **When wrong:** “Vitamin C helps with iron. Calcium has a different partner.”
+- **When wrong, the example:** “Vitamin C helps with iron. Calcium has a different partner.”
+- **When wrong, yours:** “Milk, yogurt and cheese bring a lot of calcium, and so do some leafy greens.”
 
 **Words to tap, and the margin**
 
@@ -295,7 +298,8 @@ Words in the picture: Calcium.
 
 - **Example:** Soy sauce, a banana, plain rice. The one that brings the most sodium is ____. The answer is soy sauce.
 - **Yours:** In `{Tuesday's beef noodle soup}`, most of the sodium came from the ____. The answer is broth.
-- **When wrong:** “Bananas bring potassium. Sodium comes mostly with salt.”
+- **When wrong, the example:** “Bananas bring potassium. Sodium comes mostly with salt.”
+- **When wrong, yours:** “Sodium comes mostly with salt. Think of soup, bread, cheese and sauces.”
 
 **Words to tap, and the margin**
 
@@ -341,7 +345,8 @@ Words in the picture: Sodium; Potassium.
 
 - **Example:** Your body can turn the orange in carrots into vitamin ____. The answer is A. The other two choices are C and D.
 - **Yours:** One food in your diary that your body can get vitamin A from is ____. The other choices only use foods without vitamin A in the table.
-- **When wrong:** “Vitamin D is rare in plants. This one is for your eyes.”
+- **When wrong, the example:** “Vitamin D is rare in plants. This one is for your eyes.”
+- **When wrong, yours:** “Colour is the clue here. Look for something orange or dark green.” Never offer an orange as a wrong choice. The hint would point at it.
 
 **Words to tap, and the margin**
 
@@ -388,7 +393,8 @@ Words in the picture: Carrots; Greens; Tomatoes; Berries; Potatoes.
 
 - **Example:** In Canada, the mineral added to table salt is ____. The answer is iodine. The other two choices are iron and zinc.
 - **Yours:** In `{Tuesday's beef noodle soup}`, the food that brought the most zinc was the ____. The answer is beef.
-- **When wrong:** “Iron is added to white flour. Salt gets a different one.”
+- **When wrong, the example:** “Iron is added to white flour. Salt gets a different one.”
+- **When wrong, yours:** “Meat, shellfish, beans and nuts bring zinc. Look for one of those.”
 
 **Words to tap, and the margin**
 
@@ -446,18 +452,16 @@ The vitamin C in a soup comes out of its vegetables, so only mention it when the
 
 Pick five of the eight, and use their own meals where possible.
 
-| Section | Example | Answer |
-| --- | --- | --- |
-| 1 | Which vitamins need fat to be absorbed well: B and C, or A, D, E and K? | A, D, E and K |
-| 2 | Do B vitamins give you energy themselves? | No, they help you use the energy in food |
-| 3 | Beef or spinach: whose iron is easier to absorb? | Beef |
-| 4 | What in lentil soup with tomatoes helps you absorb the iron? | The vitamin C in the tomatoes |
-| 5 | Name a food with calcium that isn’t milk or cheese. | Bok choy |
-| 6 | Where does most of the sodium in a bowl of ramen come from? | The broth |
-| 7 | What can your body turn the orange in carrots into? | Vitamin A |
-| 8 | What is added to table salt in Canada? | Iodine |
-
-The choices in question 5 are bok choy, white rice and an apple.
+| Section | Example | Answer | The other choices |
+| --- | --- | --- | --- |
+| 1 | Which vitamins need fat to be absorbed well: B and C, or A, D, E and K? | A, D, E and K | B and C |
+| 2 | Do B vitamins give you energy themselves? | No, they help you use the energy in food | Yes, they are your body’s main fuel / Yes, but only the ones that come in pills |
+| 3 | Beef or spinach: whose iron is easier to absorb? | Beef | Spinach |
+| 4 | What in lentil soup with tomatoes helps you absorb the iron? | The vitamin C in the tomatoes | The fibre in the lentils / The sodium in the broth |
+| 5 | Name a food with calcium that isn’t milk or cheese. | Bok choy | White rice / An apple |
+| 6 | Where does most of the sodium in a bowl of ramen come from? | The broth | The egg / The green onions |
+| 7 | What can your body turn the orange in carrots into? | Vitamin A | Vitamin C / Vitamin K |
+| 8 | What is added to table salt in Canada? | Iodine | Iron / Vitamin D |
 
 ## Sentences to test with
 

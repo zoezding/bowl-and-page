@@ -27,7 +27,7 @@
   },
   "question": {
     "example": {
-      "text": "In a bean burrito, the grain food is the ____.",
+      "text": "In a bean burrito, the part that started out in a field of grain is the ____.",
       "answer": "tortilla",
       "others": [
         "beans",
@@ -36,14 +36,18 @@
       "hint": "Look for something made from rice, wheat or oats."
     },
     "own": {
-      "text": "In {meal}, the grain food was the ____.",
+      "text": "In {meal}, the part that started out in a field of grain was the ____.",
       "blanks": {
         "meal": "Tuesday’s beef noodle soup",
         "choice": "Beef",
         "group": "a protein food"
       },
       "answer": "noodles",
-      "hint": "{choice} is {group}. Look for something made from rice, wheat or oats."
+      "hint": "{choice} is {group}. Look for something made from rice, wheat or oats.",
+      "notes": [
+        "Never offer corn as a choice.",
+        "If glass noodles are the only grain food in the meal, ask “In {meal}, the grain food was the ____.” They aren’t made from grain."
+      ]
     }
   },
   "words": [

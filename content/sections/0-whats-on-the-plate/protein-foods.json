@@ -32,7 +32,7 @@
   },
   "question": {
     "example": {
-      "text": "Toast with peanut butter and jam. The protein food is the ____.",
+      "text": "Toast with peanut butter and jam. The one that shares a group with yogurt is the ____.",
       "answer": "peanut butter",
       "others": [
         "jam",
@@ -41,16 +41,18 @@
       "hint": "Think of meat, fish, eggs, beans, nuts or dairy."
     },
     "own": {
-      "text": "One protein food in {meal} was the ____.",
+      "text": "One food in {meal} that shares a group with {alike} is the ____.",
       "blanks": {
         "meal": "Tuesday’s beef noodle soup",
+        "alike": "yogurt",
         "choice": "Noodles",
         "group": "a grain food"
       },
       "answer": "beef",
       "hint": "{choice} are {group}. Think of meat, fish, eggs, beans, nuts or dairy.",
       "notes": [
-        "When a meal has two protein foods, both are right, but only one is among the choices."
+        "When a meal has two protein foods, both are right, but only one is among the choices.",
+        "If the meal has yogurt, {alike} is a protein food they didn’t write in it, such as lentils."
       ]
     }
   },

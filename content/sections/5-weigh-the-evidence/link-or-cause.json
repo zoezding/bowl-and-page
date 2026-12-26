@@ -14,7 +14,7 @@
       "You wrote, {claim}",
       "If the study only watched what people did, that’s a link.",
       "{food} could be the reason.",
-      "But people who drink a lot of it may also live differently in other ways.",
+      "But people who often have it may also live differently in other ways.",
       "Researchers adjust for what they can measure, never for everything.",
       "When a headline says linked to, it means two things showed up together."
     ],
@@ -43,19 +43,62 @@
       "hint": "The study saw them together. It didn’t test which one led to the other."
     },
     "own": {
-      "text": "What else could be different about people who drink a lot of {food}?",
+      "text": "People who often have {food} may also ____.",
       "blanks": {
         "food": "green tea"
       },
+      "choices": [
+        "move more",
+        "smoke less",
+        "have more money"
+      ],
+      "says": "Could be. If the study only watched what people did, it found a link. The {food} could be the reason, and so could the rest of how they live.",
       "notes": [
-        "All three choices are right. Each one brings a sentence that says why."
+        "All three choices are right, and each one brings up what is in `says`."
       ]
     }
   },
   "words": [
     {
       "word": "linked to",
-      "opens": "A table of words in headlines, and what they usually mean."
+      "opens": "A table of words in headlines, and what they usually mean.",
+      "table": [
+        {
+          "words": "linked to, associated with",
+          "means": "They turned up together. The cause isn’t clear yet",
+          "section": "link-or-cause"
+        },
+        {
+          "words": "causes, prevents",
+          "means": "Only fair to say with a trial behind it",
+          "section": "kinds-of-studies"
+        },
+        {
+          "words": "may, could",
+          "means": "Nothing is settled yet",
+          "section": "kinds-of-studies"
+        },
+        {
+          "words": "in mice, in the lab",
+          "means": "Not tried in people yet",
+          "section": "who-was-studied"
+        },
+        {
+          "words": "up to 50%",
+          "means": "The biggest result, not the usual one",
+          "section": "big-or-small-risk"
+        },
+        {
+          "words": "doubles, cuts by half",
+          "means": "The number it started from is missing",
+          "section": "big-or-small-risk"
+        },
+        {
+          "words": "superfood, miracle, detox",
+          "means": "Common in ads, with no agreed definition",
+          "section": "patterns-over-superfoods"
+        }
+      ]
     }
   ],
   "margin": {
