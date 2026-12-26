@@ -48,6 +48,7 @@ export function Home() {
 }
 
 function TableOfFood({ places }: { places: Places }) {
+  const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const table = useRef<Table>(null);
   // You look down on the table first, and sit down after two seconds.
@@ -56,6 +57,13 @@ function TableOfFood({ places }: { places: Places }) {
 
   useEffect(() => {
     const home = host.current!;
+    const around = frame.current!;
+    // In a low window everything gets smaller, down to three quarters.
+    const fit = () => {
+      const size = around.offsetHeight / places.screen.leastHeight;
+      home.style.setProperty("--fit", `${Math.min(1, size)}`);
+    };
+    fit();
     const all = (part: string) => [...home.querySelectorAll<HTMLElement>(`[data-part="${part}"]`)];
     const hour = hourNow();
     const light = Light.over(home, places === web);
@@ -73,8 +81,11 @@ function TableOfFood({ places }: { places: Places }) {
     );
     table.current = made;
 
-    const sizes = new ResizeObserver(() => made.resize());
-    sizes.observe(home);
+    const sizes = new ResizeObserver(() => {
+      fit();
+      made.resize();
+    });
+    sizes.observe(around);
     const sight = new IntersectionObserver((seen) => light?.see(seen.at(-1)!.isIntersecting));
     sight.observe(home);
     const clock = setInterval(() => made.setHour(hourNow()), 5 * 60_000);
@@ -110,78 +121,80 @@ function TableOfFood({ places }: { places: Places }) {
     table.current?.hold(event.nativeEvent, i, () => serve(food));
 
   return (
-    <div
-      ref={host}
-      className={[styles.home, isSeated && styles.seated, served && styles.served]
-        .filter(Boolean)
-        .join(" ")}
-      onPointerMove={(event) => table.current?.follow(event.nativeEvent)}
-    >
-      <header className={styles.name}>Bowl &amp; Page</header>
-      <main>
-        <div data-part="plate" className={styles.farShadow} aria-hidden="true" />
-        <div data-part="plate" className={styles.nearShadow} aria-hidden="true" />
-        <div data-part="plate" className={styles.rim} aria-hidden="true" />
-        <div data-part="plate" className={styles.plate} />
+    <div ref={frame} className={styles.window}>
+      <div
+        ref={host}
+        className={[styles.home, isSeated && styles.seated, served && styles.served]
+          .filter(Boolean)
+          .join(" ")}
+        onPointerMove={(event) => table.current?.follow(event.nativeEvent)}
+      >
+        <header className={styles.name}>Bowl &amp; Page</header>
+        <main>
+          <div data-part="plate" className={styles.farShadow} aria-hidden="true" />
+          <div data-part="plate" className={styles.nearShadow} aria-hidden="true" />
+          <div data-part="plate" className={styles.rim} aria-hidden="true" />
+          <div data-part="plate" className={styles.plate} />
 
-        <div className={styles.shadows} aria-hidden="true">
-          {places.foods.map((place) => (
-            <span
-              key={place.food}
-              data-part="shadow"
-              className={styles.shadow}
-              style={sizeOf(place)}
-            >
-              <img src={pictureOf(place.food)} alt="" />
-            </span>
-          ))}
-        </div>
-
-        <div className={styles.words}>
-          {!served && (
-            <>
-              <h1 className={styles.title}>Your meals have something to teach you.</h1>
-              <p className={styles.friends}>We’re testing with a few friends right now.</p>
-              <p className={styles.pick}>Pick anything on the table.</p>
-            </>
-          )}
-          <div aria-live="polite">
-            {served && (
-              <div key={served} className={styles.answer}>
-                <p className={styles.fact}>{foods[served].fact}</p>
-                <p className={styles.later}>Sign-ups open later.</p>
-              </div>
-            )}
+          <div className={styles.shadows} aria-hidden="true">
+            {places.foods.map((place) => (
+              <span
+                key={place.food}
+                data-part="shadow"
+                className={styles.shadow}
+                style={sizeOf(place)}
+              >
+                <img src={pictureOf(place.food)} alt="" />
+              </span>
+            ))}
           </div>
-        </div>
 
-        <div className={styles.foods}>
-          {places.foods.map((place, i) => (
-            <button
-              key={place.food}
-              type="button"
-              data-part="food"
-              className={styles.food}
-              style={sizeOf(place)}
-              aria-label={foods[place.food].name}
-              aria-pressed={served === place.food}
-              onPointerDown={(event) => hold(event, i, place.food)}
-              // `hold` deals with a mouse and a finger, so this is the keyboard.
-              onClick={() => table.current?.hasJustDropped || serve(place.food)}
-            >
-              <img src={pictureOf(place.food)} alt="" draggable={false} />
-            </button>
-          ))}
-          {places.foods.map(({ food }) => (
-            <p key={food} data-part="card" className={styles.card} aria-hidden="true">
-              {foods[food].question}
-            </p>
-          ))}
-        </div>
-      </main>
-      <footer className={styles.note}>
-        General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.
-      </footer>
+          <div className={styles.words}>
+            {!served && (
+              <>
+                <h1 className={styles.title}>Your meals have something to teach you.</h1>
+                <p className={styles.friends}>We’re testing with a few friends right now.</p>
+                <p className={styles.pick}>Pick anything on the table.</p>
+              </>
+            )}
+            <div aria-live="polite">
+              {served && (
+                <div key={served} className={styles.answer}>
+                  <p className={styles.fact}>{foods[served].fact}</p>
+                  <p className={styles.later}>Sign-ups open later.</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.foods}>
+            {places.foods.map((place, i) => (
+              <button
+                key={place.food}
+                type="button"
+                data-part="food"
+                className={styles.food}
+                style={sizeOf(place)}
+                aria-label={foods[place.food].name}
+                aria-pressed={served === place.food}
+                onPointerDown={(event) => hold(event, i, place.food)}
+                // `hold` deals with a mouse and a finger, so this is the keyboard.
+                onClick={() => table.current?.hasJustDropped || serve(place.food)}
+              >
+                <img src={pictureOf(place.food)} alt="" draggable={false} />
+              </button>
+            ))}
+            {places.foods.map(({ food }) => (
+              <p key={food} data-part="card" className={styles.card} aria-hidden="true">
+                {foods[food].question}
+              </p>
+            ))}
+          </div>
+        </main>
+        <footer className={styles.note}>
+          General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.
+        </footer>
+      </div>
     </div>
   );
 }

@@ -101,6 +101,8 @@ const isOver = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && 
 export class Table {
   private width = 0;
   private height = 0;
+  /** How much smaller the page is shown, in a low window. The pointer counts in the window. */
+  private fit = 1;
   private view!: View;
   private readonly pieces: Piece[];
   private served: FoodId | null = null;
@@ -163,6 +165,7 @@ export class Table {
 
   resize() {
     const { offsetWidth: width, offsetHeight: height } = this.host;
+    this.fit = this.host.getBoundingClientRect().width / width || 1;
     if (!width || (width === this.width && height === this.height)) return;
     this.width = width;
     this.height = height;
@@ -268,8 +271,8 @@ export class Table {
     const { width, height, pointer } = this;
     if (!width) return;
     const box = this.host.getBoundingClientRect();
-    const x = event.clientX - box.left;
-    const y = event.clientY - box.top;
+    const x = (event.clientX - box.left) / this.fit;
+    const y = (event.clientY - box.top) / this.fit;
     const spot = this.onTable(x, y);
     this.light?.follow(this.view.x + spot.x, this.view.fromAboveY + spot.y);
 
@@ -305,8 +308,8 @@ export class Table {
     this.wake();
 
     const move = (now: PointerEvent) => {
-      const x = now.clientX - event.clientX;
-      const y = now.clientY - event.clientY;
+      const x = (now.clientX - event.clientX) / this.fit;
+      const y = (now.clientY - event.clientY) / this.fit;
       far = Math.max(far, Math.hypot(x, y));
       const spot = this.onTable(start.x + x, start.y + y);
       piece.x.at = spot.x;
