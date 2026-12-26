@@ -51,6 +51,8 @@ Section 2 builds on 1, section 5 on 2, and sections 4 and 6 on 3. Sections 7 and
 - The product is invented. Don't use a real brand. The picture says “A made-up product”.
 - The percentages were worked out from Canada's Daily Values, so the numbers can't just be changed.
 - A real label also has Calories and a few other lines. The picture only draws the lines it explains, and says that it shows only a part.
+- Its six places are the amount at the top, the 50% of the sodium, the first ingredient, the brackets after sugars, the symbol and the word Multigrain on the front.
+- Everything on the package and the six sentences are in [`chapters.json`](../chapters.json), under `figure`. A test works the percentages out again.
 - This picture isn't replaced with their meals.
 
 ## 1. Serving size
