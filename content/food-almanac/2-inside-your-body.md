@@ -47,11 +47,14 @@ Sections 5 and 6 build on 4, and section 7 on 6. Sections 1, 2, 3 and 8 stand al
 ### Opening picture: move the time and see how far the meal has got
 
 - Five moments: the first bite, one hour, three hours, eight hours, the next day.
-- Three foods have three shapes, so colour isn't the only way to tell them apart.
+- The noodles, beef and bok choy of the bowl move from the mouth to the stomach, the small intestine and the large intestine. What the body has taken in turns to pencil.
+- The three foods have three shapes, so colour isn't the only way to tell them apart.
 - Each moment has four sentences, one for each food and one for blood glucose. Someone who can't see the picture gets the same information from the words.
-- When they wrote a feeling, a small dot marks its time on the slider, and tapping it shows their words. It only shows when. It doesn't say which food caused it.
-- It can use another meal, by the same rules as above.
+- One line always says that the times are rough.
+- Later: when they wrote a feeling, a small dot marks its time on the slider, and tapping it shows their words. It only shows when. It doesn't say which food caused it.
+- Later it can use another meal, by the same rules as above.
 - No blood glucose curve and no values.
+- The foods, the five moments and their sentences are in [`chapters.json`](../chapters.json), under `figure`.
 
 ## 1. The route
 

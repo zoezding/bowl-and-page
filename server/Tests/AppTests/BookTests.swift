@@ -162,7 +162,12 @@ struct BookTests {
             }
             for ask in figure.asks {
                 #expect(!ask.says.isEmpty, "\(ask.name)")
-                #expect(words.isSuperset(of: (ask.strong ?? []) + (ask.light ?? [])), "\(ask.name)")
+                let named = (ask.strong ?? []) + (ask.light ?? []) + (ask.taken ?? [])
+                #expect(words.isSuperset(of: named), "\(ask.name)")
+                if let at = ask.at {
+                    #expect(at.count == figure.foods.count, "\(ask.name)")
+                    #expect(at.allSatisfy { (figure.places ?? []).indices.contains($0) }, "\(ask.name)")
+                }
                 if let section = ask.leadsTo {
                     #expect(book.section(section) != nil, "\(section)")
                 }

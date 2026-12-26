@@ -80,6 +80,119 @@
   color: var(--paper);
 }
 
+/* On its way through the body. On a phone each food has a lane of its own */
+
+.way {
+  --tall: 46px;
+  --lane: 54px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
+  height: calc(var(--lane) * 3 + 50px);
+}
+
+.way > :not(.travelling) {
+  min-width: 0;
+}
+
+.way > :not(.travelling)::before {
+  inset: 26px 0 0;
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 100%, 0 100%);
+}
+
+.way > :not(.travelling) p {
+  min-height: 50px;
+  padding-inline: 2px;
+  font-size: 15px;
+}
+
+.travelling {
+  position: absolute;
+  width: max-content;
+  top: calc(var(--turn) * var(--lane));
+  left: calc((var(--at) + 0.5) * 25%);
+  height: var(--lane);
+  justify-content: flex-end;
+  translate: -50%;
+  transition: left 0.8s cubic-bezier(0.4, 0.1, 0.2, 1) calc(var(--turn) * 0.08s);
+}
+
+.travelling > * {
+  translate: none !important;
+  transition: opacity 0.5s, filter 0.5s;
+}
+
+/* The body has it now */
+.travelling[data-taken="true"] img {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+/* A phone has no room for the names. The sentences below begin with them */
+.travelling span {
+  display: none;
+}
+
+/* Five moments on one line */
+
+.time {
+  padding-top: 12px;
+}
+
+.time input {
+  display: block;
+  width: 80%;
+  height: 34px;
+  margin: 0 auto;
+  background: linear-gradient(var(--text) 0 0) 50% / 100% 2px no-repeat;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: grab;
+}
+
+.time input::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  border: 4px solid var(--paper);
+  border-radius: 50%;
+  background: var(--wine);
+  box-shadow: 0 0 0 2px var(--wine);
+  -webkit-appearance: none;
+}
+
+.time input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 4px solid var(--paper);
+  border-radius: 50%;
+  background: var(--wine);
+  box-shadow: 0 0 0 2px var(--wine);
+}
+
+.moments {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  font-size: 15px;
+  line-height: 18px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.moments span {
+  padding: 2px 0 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.moments span[data-now="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
 /* The same in words */
 
 .says {
@@ -87,6 +200,19 @@
   font-size: 20px;
   line-height: 1.35;
   text-wrap: pretty;
+}
+
+.says[data-many="true"] {
+  display: grid;
+  gap: 7px;
+  font-size: 17px;
+}
+
+.note {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 /* A computer */
@@ -107,8 +233,67 @@
     padding: calc(6 * var(--u)) 60px;
   }
 
+  .way {
+    --tall: calc(84 * var(--u));
+    gap: 16px;
+    height: calc(var(--tall) + 24px + 48 * var(--u));
+  }
+
+  .way > :not(.travelling)::before {
+    inset: auto 0 0;
+    height: calc(52 * var(--u) + 24px);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+  }
+
+  .way > :not(.travelling) p {
+    min-height: 0;
+    padding-bottom: calc(8 * var(--u));
+    font-size: 16px;
+  }
+
+  .travelling {
+    top: 0;
+    /* Side by side, so that all three fit on one mat */
+    margin-left: calc((var(--turn) - 1) * 84px);
+    height: auto;
+  }
+
+  .travelling span {
+    display: block;
+  }
+
+  .travelling[data-taken="true"] span {
+    color: var(--text-muted);
+  }
+
+  .time {
+    padding-top: calc(8 * var(--u));
+  }
+
+  .time input {
+    height: 30px;
+  }
+
+  .moments {
+    font-size: 16px;
+  }
+
+  .moments span {
+    padding-bottom: 0;
+  }
+
   .says {
     min-height: 0;
     font-size: calc(28 * var(--u));
+  }
+
+  .says[data-many="true"] {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 30px;
+    font-size: max(16px, calc(20 * var(--u)));
+  }
+
+  .note {
+    margin-top: 6px;
   }
 }

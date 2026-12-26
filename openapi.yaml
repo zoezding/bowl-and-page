@@ -206,16 +206,23 @@ components:
     Figure:
       description: The picture to play with in the other chapters. Every tap brings one answer.
       type: object
-      required: [kind, title, start, foods, asks]
+      required: [kind, title, foods, asks]
       properties:
         kind:
           description: Which picture it is. The page knows how to draw each.
           type: string
-          enum: [nutrients]
+          enum: [nutrients, hours]
         title: { type: string }
         start:
-          description: What it says before anything is tapped.
+          description: What it says before anything is tapped. Without it, the first answer is open.
           type: string
+        note:
+          description: A line that always stays, such as that the times are rough.
+          type: string
+        places:
+          description: Where the foods can be.
+          type: array
+          items: { type: string }
         foods:
           type: array
           items:
@@ -246,6 +253,14 @@ components:
           items: { type: string }
         light:
           description: The foods that bring some of it.
+          type: array
+          items: { type: string }
+        at:
+          description: Where each food is, in the order of the foods. Places are counted from 0.
+          type: array
+          items: { type: integer }
+        taken:
+          description: The foods that the body has taken in.
           type: array
           items: { type: string }
     Section:
