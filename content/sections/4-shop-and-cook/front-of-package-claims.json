@@ -1,0 +1,99 @@
+{
+  "id": "front-of-package-claims",
+  "summary": "What multigrain does and doesn’t tell you.",
+  "example": [
+    "The front of a package is partly advertising, and each word says something narrow.",
+    "Multigrain means more than one grain, not whole grain.",
+    "In Canada, even 100% whole wheat bread may be missing part of the kernel, so it isn’t always whole grain.",
+    "Look for the words whole grain near the top of the ingredient list.",
+    "No added sugar isn’t the same as low in sugar, since fruit has its own.",
+    "The front hints.",
+    "The list answers."
+  ],
+  "own": {
+    "text": [
+      "The front of a package is partly advertising, and each word says something narrow.",
+      "Multigrain means more than one grain, not whole grain.",
+      "In Canada, even 100% whole wheat bread may be missing part of the kernel, so {food} may or may not be whole grain.",
+      "The ingredient list will say.",
+      "Look for the words whole grain near the top of the ingredient list.",
+      "No added sugar isn’t the same as low in sugar, since fruit has its own.",
+      "The front hints.",
+      "The list answers."
+    ],
+    "blanks": {
+      "food": "Wednesday’s whole wheat toast"
+    },
+    "fits": [
+      "Their own words say whole wheat, multigrain or no added sugar."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Multigrain, whole wheat, whole grain. The words that promise the whole kernel are ____.",
+      "answer": "whole grain",
+      "others": [
+        "multigrain",
+        "whole wheat"
+      ],
+      "hint": "Multi means many. It tells you how many grains, not how much of each one is left."
+    },
+    "own": {
+      "text": "To find out whether {food} was whole grain, you’d check the ____.",
+      "blanks": {
+        "food": "Wednesday’s whole wheat toast"
+      },
+      "answer": "ingredient list",
+      "others": [
+        "colour",
+        "price"
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "kernel",
+      "opens": "The grain cut open in Whole and refined grains."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Tap the megaphone, then turn the box around."
+      },
+      {
+        "when": "It shouts “Multigrain!”",
+        "text": "More than one grain. That isn’t the same as whole grain."
+      },
+      {
+        "when": "It shouts “100% whole wheat!”",
+        "text": "In Canada, even that may be missing part of the kernel."
+      },
+      {
+        "when": "It shouts “No added sugar!”",
+        "text": "That isn’t the same as low in sugar. Fruit has its own."
+      },
+      {
+        "text": "Look for the words whole grain near the top of the list. The front hints. The list answers."
+      }
+    ],
+    "drawn": [
+      "Ingredients: wheat flour, water, oats, Sugars (honey), barley, yeast, salt"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, whole grains",
+      "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/whole-grains-facts.html"
+    },
+    {
+      "name": "Health Canada, multigrain and whole grain",
+      "url": "https://www.canada.ca/en/health-canada/services/canada-food-guide/resources/healthy-eating-recommendations/eat-a-variety/whole-grain/get-facts.html"
+    },
+    {
+      "name": "Canadian Food Inspection Agency, “no added sugars”",
+      "url": "https://inspection.canada.ca/en/food-labels/labelling/industry/nutrient-content/no-added-sugars"
+    }
+  ],
+  "checked": "2026-12-24"
+}

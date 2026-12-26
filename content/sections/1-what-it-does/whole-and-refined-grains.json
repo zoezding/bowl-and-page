@@ -1,0 +1,81 @@
+{
+  "id": "whole-and-refined-grains",
+  "summary": "What brown rice keeps and white rice loses.",
+  "example": [
+    "A grain of rice or wheat has three parts: an outer layer called bran, a small germ that could grow into a new plant, and a starchy middle.",
+    "Whole grains keep all three.",
+    "Refined grains, like white rice and white flour, lose the bran and germ, and some fibre, vitamins and minerals go with them.",
+    "In Canada, white flour has iron and a few of those vitamins added back."
+  ],
+  "own": {
+    "text": [
+      "A grain of rice or wheat has three parts: an outer layer called bran, a small germ that could grow into a new plant, and a starchy middle.",
+      "Whole grains keep all three, like {wholeGrain}.",
+      "Refined grains, like {refinedGrain}, lose the bran and germ, and some fibre, vitamins and minerals go with them.",
+      "In Canada, white flour has iron and a few of those vitamins added back."
+    ],
+    "blanks": {
+      "wholeGrain": "the oatmeal you had on Monday",
+      "refinedGrain": "Friday’s white rice"
+    },
+    "fits": [
+      "They wrote which kind it was, such as oatmeal, brown rice, white rice or white bread.",
+      "Just “rice” or “bread” doesn’t say. Don’t guess, and don’t ask.",
+      "Whole wheat bread isn’t used here. In Canada it may not be whole grain."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Brown rice keeps its ____. White rice doesn’t.",
+      "answer": "bran and germ",
+      "others": [
+        "starch",
+        "water"
+      ],
+      "hint": "Both kinds keep the starchy middle. Think of the outer layer and the part that could sprout."
+    },
+    "own": {
+      "text": "{grain} was a ____ grain.",
+      "blanks": {
+        "grain": "Monday’s oatmeal"
+      },
+      "answer": "whole",
+      "others": [
+        "refined"
+      ],
+      "hint": "Both kinds keep the starchy middle. Think of the outer layer and the part that could sprout."
+    }
+  },
+  "words": [
+    {
+      "word": "three parts",
+      "opens": "A grain cut open. Each part says what it is."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Rub the grain, the way a mill does."
+      },
+      {
+        "text": "The outer layer is bran. It holds most of the fibre."
+      },
+      {
+        "text": "The small germ could grow into a new plant."
+      },
+      {
+        "text": "What’s left is the starchy middle: white rice, white flour."
+      },
+      {
+        "text": "In Canada, iron and a few vitamins are added back to white flour. The fibre isn’t."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, whole grains",
+      "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/whole-grains-facts.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

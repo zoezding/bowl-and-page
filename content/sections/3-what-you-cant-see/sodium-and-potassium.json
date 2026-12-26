@@ -1,0 +1,107 @@
+{
+  "id": "sodium-and-potassium",
+  "summary": "Two minerals that balance your body’s water.",
+  "example": [
+    "Sodium and potassium work as a pair, keeping fluid balanced in and around your cells.",
+    "Most sodium comes from salt added before food reaches you: in soup, bread, cheese and sauces.",
+    "Potassium comes from potatoes, beans, bananas, greens, yogurt and fish.",
+    "Over time, a lot of sodium and not much potassium can raise blood pressure.",
+    "If you have kidney disease or take blood pressure pills, ask your doctor before adding more potassium or using a salt substitute."
+  ],
+  "own": {
+    "text": [
+      "Sodium and potassium work as a pair, keeping fluid balanced in and around your cells.",
+      "Most sodium comes from salt added before food reaches you: in soup, bread, cheese and sauces.",
+      "In {meal}, most of the sodium was in the {salty}.",
+      "Potassium came from the {potassium1} and the {potassium2}.",
+      "Over time, a lot of sodium and not much potassium can raise blood pressure.",
+      "If you have kidney disease or take blood pressure pills, ask your doctor before adding more potassium or using a salt substitute."
+    ],
+    "blanks": {
+      "meal": "Tuesday’s beef noodle soup",
+      "salty": "broth",
+      "potassium1": "bok choy",
+      "potassium2": "beef"
+    },
+    "fits": [
+      "They have written a food with a lot of sodium. If nothing they wrote has potassium, that sentence comes from the example."
+    ]
+  },
+  "keep": [
+    "If you have kidney disease or take blood pressure pills, ask your doctor before adding more potassium or using a salt substitute."
+  ],
+  "exampleOnlyFor": [
+    "pregnancy",
+    "kidney_disease",
+    "blood_pressure_medicine"
+  ],
+  "question": {
+    "example": {
+      "text": "Soy sauce, a banana, plain rice. The one that brings the most sodium is ____.",
+      "answer": "soy sauce",
+      "others": [
+        "a banana",
+        "plain rice"
+      ],
+      "hint": "Bananas bring potassium. Sodium comes mostly with salt."
+    },
+    "own": {
+      "text": "In {meal}, most of the sodium came from the ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup"
+      },
+      "answer": "broth"
+    }
+  },
+  "words": [
+    {
+      "word": "Potassium",
+      "opens": "The foods with potassium they have written."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Two minerals, one seesaw. Load both sides."
+      },
+      {
+        "when": "The soy sauce",
+        "text": "Most sodium comes from salt added before food reaches you."
+      },
+      {
+        "when": "The bread",
+        "text": "Bread and cheese bring sodium too."
+      },
+      {
+        "when": "The banana",
+        "text": "Bananas bring potassium."
+      },
+      {
+        "when": "The beans",
+        "text": "So do beans."
+      },
+      {
+        "when": "The greens",
+        "text": "Greens, potatoes, yogurt and fish as well."
+      },
+      {
+        "text": "They work as a pair. With kidney disease or blood pressure pills, ask your doctor before adding potassium or using a salt substitute."
+      }
+    ],
+    "drawn": [
+      "Sodium",
+      "Potassium"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, sodium",
+      "url": "https://www.canada.ca/en/health-canada/services/nutrients/sodium.html"
+    },
+    {
+      "name": "NIH, potassium",
+      "url": "https://ods.od.nih.gov/factsheets/potassium-Consumer/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

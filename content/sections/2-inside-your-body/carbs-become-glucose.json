@@ -1,0 +1,97 @@
+{
+  "id": "carbs-become-glucose",
+  "summary": "How rice ends up in your blood.",
+  "example": [
+    "Digestion takes starch apart into glucose, a small sugar.",
+    "Most other sugars end up as glucose too, some after a stop in the liver.",
+    "Glucose passes from the small intestine into your blood, which carries it around your body.",
+    "In most people the level rises after rice or bread, peaks about an hour later, then drifts back down over the next few hours.",
+    "That rise is normal.",
+    "It’s energy being delivered."
+  ],
+  "own": {
+    "text": [
+      "Digestion takes the starch in {starch} apart into glucose, a small sugar.",
+      "Most other sugars end up as glucose too, some after a stop in the liver.",
+      "Glucose passes from the small intestine into your blood, which carries it around your body.",
+      "In most people the level rises after a meal like that, peaks about an hour later, then drifts back down over the next few hours.",
+      "That rise is normal.",
+      "It’s energy being delivered."
+    ],
+    "blanks": {
+      "starch": "Tuesday’s noodles"
+    },
+    "fits": [
+      "The meal has a food with a lot of starch."
+    ]
+  },
+  "exampleOnlyFor": [
+    "diabetes",
+    "blood_sugar_medicine"
+  ],
+  "question": {
+    "example": {
+      "text": "Rice, salmon, olive oil. The one that turns mostly into glucose is ____.",
+      "answer": "rice",
+      "others": [
+        "salmon",
+        "olive oil"
+      ],
+      "hint": "Look for the starch."
+    },
+    "own": {
+      "text": "In {meal}, most of the glucose came from the ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup",
+        "choice": "Beef",
+        "becomes": "amino acids and fat"
+      },
+      "answer": "noodles",
+      "hint": "{choice} turns mainly into {becomes}. Look for the starch."
+    }
+  },
+  "words": [
+    {
+      "word": "starch",
+      "opens": "The lesson Carbohydrates."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Rub the toast to digest it."
+      },
+      {
+        "text": "Digestion takes starch apart into glucose, a small sugar."
+      },
+      {
+        "text": "Glucose passes into your blood, which carries it around your body."
+      },
+      {
+        "text": "The level rises, then drifts back down. That rise is normal. It’s energy being delivered."
+      }
+    ],
+    "drawn": [
+      "Blood"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Cal State textbook, blood glucose",
+      "url": "https://pressbooks.calstate.edu/nutritionandfitness/chapter/blood-glucose-regulation/"
+    },
+    {
+      "name": "UCSF, blood glucose",
+      "url": "https://diabetesteachingcenter.ucsf.edu/managing-blood-glucose"
+    },
+    {
+      "name": "Blood glucose of 36 people without diabetes, measured all day",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10973852"
+    },
+    {
+      "name": "Blood glucose of 514 people without diabetes, measured all day",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12457981"
+    }
+  ],
+  "checked": "2026-12-24"
+}

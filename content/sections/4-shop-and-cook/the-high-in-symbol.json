@@ -1,0 +1,87 @@
+{
+  "id": "the-high-in-symbol",
+  "summary": "The magnifying glass on the front.",
+  "example": [
+    "Since January 2026, many packaged foods in Canada carry a black and white magnifying glass on the front.",
+    "It says High in, followed by saturated fat, sugars or sodium.",
+    "It’s quick, and it saves you turning the box over.",
+    "But it covers only those three, and some foods don’t have to show it, such as most cheeses, honey and raw steak.",
+    "So no symbol doesn’t always mean low, and a symbol doesn’t mean you can’t buy it."
+  ],
+  "own": {
+    "text": [
+      "Since January 2026, many packaged foods in Canada carry a black and white magnifying glass on the front.",
+      "It says High in, followed by saturated fat, sugars or sodium.",
+      "It’s quick, and it saves you turning the box over.",
+      "You may have seen it on {food}.",
+      "But it covers only those three, and some foods don’t have to show it, such as most cheeses, honey and raw steak.",
+      "So no symbol doesn’t always mean low, and a symbol doesn’t mean you can’t buy it."
+    ],
+    "blanks": {
+      "food": "Friday’s frozen pizza"
+    },
+    "fits": [
+      "They have written a food that often carries the symbol, by the food table. Only write “may”."
+    ]
+  },
+  "keep": [
+    "So no symbol doesn’t always mean low, and a symbol doesn’t mean you can’t buy it."
+  ],
+  "question": {
+    "example": {
+      "text": "The symbol can tell you a food is high in saturated fat, sugars or ____.",
+      "answer": "sodium",
+      "others": [
+        "fibre",
+        "protein"
+      ],
+      "hint": "It flags three things only. The third one comes mostly from salt."
+    }
+  },
+  "words": [
+    {
+      "word": "those three",
+      "opens": "The lessons Kinds of fat, Sugar’s other names, and Sodium and potassium."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Drag the magnifying glass over each food."
+      },
+      {
+        "when": "The crackers",
+        "text": "The front says so. It covers saturated fat, sugars and sodium, and nothing else."
+      },
+      {
+        "when": "The cheese",
+        "text": "Most cheeses don’t have to show it."
+      },
+      {
+        "when": "The raw steak",
+        "text": "Raw steak doesn’t either."
+      },
+      {
+        "text": "So no symbol doesn’t always mean low, and a symbol doesn’t mean you can’t buy it."
+      }
+    ],
+    "drawn": [
+      "Crackers",
+      "Cheese",
+      "Raw steak",
+      "High in Sodium",
+      "No symbol"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, the symbol on the front",
+      "url": "https://www.canada.ca/en/health-canada/services/publications/food-nutrition/get-facts-front-package-nutrition-symbol.html"
+    },
+    {
+      "name": "Canadian Food Inspection Agency, the symbol on the front",
+      "url": "https://inspection.canada.ca/en/food-labels/labelling/industry/nutrition-labelling/fop-nutrition-symbol"
+    }
+  ],
+  "checked": "2026-12-24"
+}

@@ -1,0 +1,101 @@
+{
+  "id": "link-or-cause",
+  "summary": "Together isn’t the same as because.",
+  "example": [
+    "In a large study, older women who ate more berries lost memory a little more slowly.",
+    "That’s a link.",
+    "The berries could be the reason.",
+    "But people who eat a lot of berries may also move more, smoke less or have more money, and any of those could help.",
+    "Researchers adjust for what they can measure, never for everything.",
+    "When a headline says linked to, it means two things showed up together."
+  ],
+  "own": {
+    "text": [
+      "You wrote, {claim}",
+      "If the study only watched what people did, that’s a link.",
+      "{food} could be the reason.",
+      "But people who drink a lot of it may also live differently in other ways.",
+      "Researchers adjust for what they can measure, never for everything.",
+      "When a headline says linked to, it means two things showed up together."
+    ],
+    "blanks": {
+      "claim": "“read that green tea helps you live longer.”",
+      "food": "Green tea"
+    },
+    "fits": [
+      "They wrote something they heard, with a food in it and something it helps or harms.",
+      "We haven’t read the study, so keep the “if”."
+    ]
+  },
+  "exampleOnlyFor": [
+    "pregnancy",
+    "diabetes",
+    "kidney_disease"
+  ],
+  "question": {
+    "example": {
+      "text": "Tea drinkers in a study slept better. The study found a ____.",
+      "answer": "link",
+      "others": [
+        "cause",
+        "cure"
+      ],
+      "hint": "The study saw them together. It didn’t test which one led to the other."
+    },
+    "own": {
+      "text": "What else could be different about people who drink a lot of {food}?",
+      "blanks": {
+        "food": "green tea"
+      },
+      "notes": [
+        "All three choices are right. Each one brings a sentence that says why."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "linked to",
+      "opens": "A table of words in headlines, and what they usually mean."
+    }
+  ],
+  "margin": {
+    "text": "{feeling} came after {food} three times. What else was the same on those days?",
+    "blanks": {
+      "feeling": "Sleepy",
+      "food": "noodles"
+    },
+    "when": "After the same everyday feeling has followed the same food three times. Never a feeling the safety rules cover"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Pull the berries down. What lights the bulb?"
+      },
+      {
+        "text": "More berries, and the bulb comes on. So was it the berries?"
+      },
+      {
+        "text": "People who eat a lot of berries may also do these. They all came down together."
+      },
+      {
+        "text": "That’s a link. Any of them could be the reason, so it isn’t a cause yet."
+      }
+    ],
+    "drawn": [
+      "move more",
+      "smoke less",
+      "have more money"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Devore and others, berries and memory, 2012",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22535616/"
+    },
+    {
+      "name": "NIH, how to report on nutrition research",
+      "url": "https://nih.gov/about-nih/what-we-do/science-health-public-trust/perspectives/challenges-communicating-about-nutrition-research"
+    }
+  ],
+  "checked": "2026-12-24"
+}

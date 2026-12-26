@@ -1,0 +1,99 @@
+{
+  "id": "what-keeps-you-full",
+  "summary": "Why some breakfasts last until lunch.",
+  "example": [
+    "Fullness starts with stretch.",
+    "Your stomach senses how much is in it and tells your brain, and your gut adds its own signals as food arrives.",
+    "Protein, fat and fibre tend to slow the stomach down, so those signals can last longer.",
+    "Solid food tends to hold you longer than a drink does.",
+    "That’s one reason eggs on whole grain toast can last longer than a glass of juice."
+  ],
+  "own": {
+    "text": [
+      "Fullness starts with stretch.",
+      "Your stomach senses how much is in it and tells your brain, and your gut adds its own signals as food arrives.",
+      "Protein, fat and fibre tend to slow the stomach down, so those signals can last longer.",
+      "{meal} had some of each.",
+      "That may be part of why you wrote {words}."
+    ],
+    "blanks": {
+      "meal": "Monday’s oatmeal with walnuts",
+      "words": "“still full at noon”"
+    },
+    "fits": [
+      "A feeling of being full came after the meal, and the meal has a lot of protein, fat or fibre.",
+      "Without the feeling, leave out the last sentence.",
+      "If they wrote that they were soon hungry again, use Hunger has many causes instead."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Eggs, tea, jam. The one that tends to stay in your stomach longest is ____.",
+      "answer": "eggs",
+      "others": [
+        "tea",
+        "jam"
+      ],
+      "hint": "Look for protein, fat or fibre."
+    },
+    "own": {
+      "text": "In {meal}, one food that may have slowed your stomach down was the ____.",
+      "blanks": {
+        "meal": "Monday’s oatmeal with walnuts and honey",
+        "choice": "Honey",
+        "brings": "mostly sugars"
+      },
+      "answer": "walnuts",
+      "hint": "{choice} is {brings} and tends to leave the stomach sooner. Look for protein, fat or fibre.",
+      "notes": [
+        "The other choices have almost no protein, fat or fibre."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "Fullness",
+      "opens": "The meals after which they wrote that they were full, with their words."
+    },
+    {
+      "word": "fibre",
+      "says": "Some fibre, like the kind in oats and beans, turns to gel and slows things down. Other kinds mostly add bulk."
+    }
+  ],
+  "margin": {
+    "text": "You wrote “still full” after these three meals. What do you notice about them?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Take hold of an hourglass and turn it over."
+      },
+      {
+        "text": "Protein, fat and fibre tend to slow the stomach down."
+      },
+      {
+        "text": "So those signals can last longer. That’s one reason eggs on toast can outlast a glass of juice."
+      }
+    ],
+    "drawn": [
+      "Juice",
+      "Eggs on toast"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Nutrition textbook, how the body regulates eating",
+      "url": "https://openwa.pressbooks.pub/tccnutrition/chapter/chapter-8-regulation-of-energy-intake/"
+    },
+    {
+      "name": "Review of solid and liquid foods and fullness, 2020",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7395742"
+    },
+    {
+      "name": "MedlinePlus, soluble and insoluble fibre",
+      "url": "https://medlineplus.gov/ency/article/002136.htm"
+    }
+  ],
+  "checked": "2026-12-24"
+}

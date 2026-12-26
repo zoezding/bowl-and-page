@@ -1,0 +1,80 @@
+{
+  "id": "fats",
+  "summary": "It does more than add flavour.",
+  "example": [
+    "Fat stores energy, helps form the thin wall around every cell, and helps you absorb vitamins A, D, E and K.",
+    "It’s also a big part of how food tastes and feels.",
+    "Some fat is easy to see, like oil or butter.",
+    "Some is tucked inside nuts, salmon, cheese, eggs and avocado."
+  ],
+  "own": {
+    "text": [
+      "Fat stores energy, helps form the thin wall around every cell, and helps you absorb vitamins A, D, E and K.",
+      "It’s also a big part of how food tastes and feels.",
+      "Some fat is easy to see, like the {seen}.",
+      "Some is tucked inside food, like {tucked}."
+    ],
+    "blanks": {
+      "seen": "butter on Wednesday’s toast",
+      "tucked": "Tuesday’s egg"
+    },
+    "fits": [
+      "They have written a fat you can see, or one tucked inside a food. The other half comes from the example."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "The oil in a salad dressing helps you absorb vitamins A, D, E and ____.",
+      "answer": "K",
+      "others": [
+        "C",
+        "B12"
+      ],
+      "hint": "Vitamin C dissolves in water, so it doesn’t need fat. Four letters do: A, D, E and one more."
+    },
+    "own": {
+      "text": "In {meal}, the food with fat tucked inside was the ____.",
+      "blanks": {
+        "meal": "Saturday’s avocado toast"
+      },
+      "answer": "avocado"
+    }
+  },
+  "words": [
+    {
+      "word": "easy to see",
+      "opens": "The fats you can see that they have written."
+    },
+    {
+      "word": "tucked inside",
+      "opens": "The foods with fat inside that they have written."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Tap the avocado to press out some fat."
+      },
+      {
+        "text": "Fat helps form the thin wall around every cell."
+      },
+      {
+        "text": "One wall, all the way round."
+      },
+      {
+        "text": "It also stores energy and helps you absorb vitamins A, D, E and K."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, fats",
+      "url": "https://www.canada.ca/en/health-canada/services/nutrients/fats.html"
+    },
+    {
+      "name": "Nutrition textbook, lipids",
+      "url": "https://openwa.pressbooks.pub/tccnutrition/chapter/chapter-11-lipids/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

@@ -1,0 +1,112 @@
+{
+  "id": "daily-value",
+  "summary": "A little or a lot, at a glance.",
+  "example": [
+    "The percentages on the right compare one serving with a daily amount set for labels.",
+    "In Canada, the rule of thumb is printed under the table: 5% or less is a little, 15% or more is a lot.",
+    "It works in both directions.",
+    "You might want a lot of fibre and a little sodium.",
+    "The daily amount is one number for everyone, so use it to compare foods.",
+    "It isn’t a target for you, and there’s nothing to add up."
+  ],
+  "own": {
+    "text": [
+      "The percentages on the right compare one serving with a daily amount set for labels.",
+      "In Canada, the rule of thumb is printed under the table: 5% or less is a little, 15% or more is a lot.",
+      "It works in both directions.",
+      "On {food1}, you could look for {nutrients1}.",
+      "On {food2}, {nutrients2}.",
+      "The daily amount is one number for everyone, so use it to compare foods.",
+      "It isn’t a target for you, and there’s nothing to add up."
+    ],
+    "blanks": {
+      "food1": "Monday’s cereal",
+      "nutrients1": "fibre and iron",
+      "food2": "Friday’s instant noodles",
+      "nutrients2": "sodium"
+    },
+    "fits": [
+      "They have written a packaged food. The food table says which line to look at.",
+      "If they copied a percentage from a label, we may say it is a little or a lot. Never say what that means for them."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Sodium 28%. In one serving, that’s ____.",
+      "answer": "a lot",
+      "others": [
+        "a little",
+        "about average"
+      ],
+      "hint": "In Canada, a lot starts at 15%."
+    },
+    "own": {
+      "text": "{nutrient} {percent}. In one serving, that’s ____.",
+      "blanks": {
+        "nutrient": "Sodium",
+        "percent": "52%"
+      },
+      "answer": "a lot",
+      "others": [
+        "a little",
+        "about average"
+      ],
+      "hint": "In Canada, a lot starts at 15%.",
+      "notes": [
+        "Only when they copied a percentage from a label."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "fibre",
+      "opens": "The lesson Fibre."
+    },
+    {
+      "word": "iron",
+      "opens": "The lesson Iron."
+    },
+    {
+      "word": "sodium",
+      "opens": "The lesson Sodium and potassium."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Drag around the ring. How much is a little, and how much is a lot?"
+      },
+      {
+        "when": "At 5% or less",
+        "text": "5% or less is a little."
+      },
+      {
+        "when": "From 6% to 14%",
+        "text": "Somewhere in between."
+      },
+      {
+        "when": "At 15% or more",
+        "text": "15% or more is a lot."
+      },
+      {
+        "text": "It works both ways: maybe a lot of fibre, a little sodium. Use it to compare foods. It isn’t a target for you."
+      }
+    ],
+    "drawn": [
+      "A little",
+      "In between",
+      "A lot"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, what 5% and 15% mean",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/eating-support/choosing-food-drinks/how-use-labels-make-healthier-choices.html"
+    },
+    {
+      "name": "Health Canada, nutrition facts table",
+      "url": "https://www.canada.ca/en/health-canada/services/food-labelling-changes/nutrition-facts-table.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

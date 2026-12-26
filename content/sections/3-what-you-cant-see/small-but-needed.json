@@ -1,0 +1,112 @@
+{
+  "id": "small-but-needed",
+  "summary": "Tiny amounts, big jobs.",
+  "example": [
+    "Some minerals do their work in very small amounts.",
+    "Iodine is one.",
+    "Your thyroid, a small gland in your neck, uses it to make hormones that set the pace for your cells.",
+    "Seafood and dairy bring some, and in Canada it has been added to table salt since 1949.",
+    "Sea salt and pink salt often don’t have it.",
+    "Zinc is another.",
+    "It helps wounds heal and helps your immune system work.",
+    "Meat, shellfish, beans and nuts bring it."
+  ],
+  "own": {
+    "text": [
+      "Some minerals do their work in very small amounts.",
+      "Iodine is one.",
+      "Your thyroid, a small gland in your neck, uses it to make hormones that set the pace for your cells.",
+      "{iodine1} and {iodine2} both brought some iodine.",
+      "In Canada, it has been added to table salt since 1949.",
+      "Sea salt and pink salt often don’t have it.",
+      "Zinc is another.",
+      "It helps wounds heal and helps your immune system work.",
+      "The {zinc1} in {meal1} and the {zinc2} in {meal2} brought zinc."
+    ],
+    "blanks": {
+      "iodine1": "Sunday’s shrimp",
+      "iodine2": "Monday’s yogurt",
+      "zinc1": "beef",
+      "meal1": "Tuesday’s soup",
+      "zinc2": "walnuts",
+      "meal2": "Monday’s oatmeal"
+    },
+    "fits": [
+      "They have written a food with a lot of iodine or zinc. The other half comes from the example.",
+      "If they wrote salt, don’t say it had iodine. We don’t know which kind it was."
+    ]
+  },
+  "exampleOnlyFor": [
+    "pregnancy"
+  ],
+  "question": {
+    "example": {
+      "text": "In Canada, the mineral added to table salt is ____.",
+      "answer": "iodine",
+      "others": [
+        "iron",
+        "zinc"
+      ],
+      "hint": "Iron is added to white flour. Salt gets a different one."
+    },
+    "own": {
+      "text": "In {meal}, the food that brought the most zinc was the ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup"
+      },
+      "answer": "beef"
+    }
+  },
+  "words": [
+    {
+      "word": "thyroid",
+      "opens": "A small picture of where it is in the neck."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Look closely. Drag the glass over each pile of salt."
+      },
+      {
+        "when": "The table salt",
+        "text": "In Canada, iodine has been added to table salt since 1949."
+      },
+      {
+        "when": "The sea salt",
+        "text": "Sea salt often doesn’t have it."
+      },
+      {
+        "when": "The pink salt",
+        "text": "Pink salt often doesn’t either."
+      },
+      {
+        "text": "Your thyroid uses tiny amounts of iodine. Seafood and dairy bring some too. Zinc is another small one with big jobs."
+      }
+    ],
+    "drawn": [
+      "Table salt",
+      "Sea salt",
+      "Pink salt"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Food and Drug Regulations, table salt",
+      "url": "https://laws-lois.justice.gc.ca/eng/Regulations/c.r.c.,_c._870/section-B.17.003-20241218.html"
+    },
+    {
+      "name": "Health Canada, iodine",
+      "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/food-nutrition-surveillance/health-nutrition-surveys/canadian-health-measures-survey/iodine-nutrition-biomarkers-cycle-1-canadian-health-measures-survey-food-nutrition-surveillance-health-canada.html"
+    },
+    {
+      "name": "McMaster University, iodine",
+      "url": "https://brighterworld.mcmaster.ca/?p=78004"
+    },
+    {
+      "name": "NIH, zinc",
+      "url": "https://ods.od.nih.gov/factsheets/zinc-HealthProfessional/"
+    }
+  ],
+  "checked": "2026-12-24"
+}
