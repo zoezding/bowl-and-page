@@ -5,41 +5,6 @@ on:
 permissions:
   contents: read
 jobs:
-  linux:
-    runs-on: ubuntu-latest
-    container: swift:6.4.4
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v7
-      - uses: open-policy-agent/setup-opa@v2.4.0
-        with:
-          version: 1.23.0
-      - run: policy/build.sh
-      - name: Resolve
-        run: |
-          swift package resolve > /dev/null 2>&1
-          echo RESOLVED-START; cat Package.resolved; echo RESOLVED-END
-        working-directory: server
-      - name: Build
-        shell: bash {0}
-        run: |
-          timeout 1500 swift build --build-tests > /tmp/b.log 2>&1; c=$?
-          sed 's/\x1b\[[0-9;]*m//g' /tmp/b.log | grep -E "error:|warning: |Build complete" | grep -vE "checkouts" | sort -u | cut -c1-300 | head -60; exit $c
-        working-directory: server
-      - name: Generated files
-        shell: bash {0}
-        if: always()
-        run: find server/.build -name 'Types*.swift' -o -name 'Server.swift' | grep -i openapi | xargs wc -l | tail -12
-      - name: Test
-        shell: bash {0}
-        run: timeout 600 swift test --skip-build 2>&1 | grep -vE "started\.$|passed after" | tail -80; exit ${PIPESTATUS[0]}
-        working-directory: server
-      - name: Rename one field, and build again
-        shell: bash {0}
-        run: |
-          sed -i 's/leadsTo/pointsTo/' openapi.yaml
-          cd server; timeout 900 swift build > /tmp/r.log 2>&1; echo "swift build ended with $?"
-          sed 's/\x1b\[[0-9;]*m//g' /tmp/r.log | grep -E "error:|Build complete" | sort -u | cut -c1-300 | head
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -53,27 +18,41 @@ jobs:
           curl --include http://127.0.0.1:8081/api/sections/colours | head -c 1500
           curl --silent --output /dev/null --write-out '%{http_code}\n' --json '{"words": "Beef noodle soup", "found": []}' http://127.0.0.1:8081/api/entries
           docker stats --no-stream; docker images bowl-and-page
-  mac:
-    runs-on: macos-26
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install Swift the way the README says
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The real page with the real server
         run: |
-          curl -sSfO https://download.swift.org/swiftly/darwin/swiftly.pkg
-          installer -pkg swiftly.pkg -target CurrentUserHomeDirectory
-          ~/.swiftly/bin/swiftly init --assume-yes --skip-install --quiet-shell-followup
-          . "$HOME/.swiftly/env.sh"; swiftly install --assume-yes; hash -r; swift --version
-      - name: Build
-        shell: bash {0}
-        run: |
-          . "$HOME/.swiftly/env.sh"; hash -r; cd server
-          time swift build > /tmp/b.log 2>&1; c=$?
-          sed 's/\x1b\[[0-9;]*m//g' /tmp/b.log | grep -E "error:|Build complete" | sort -u | cut -c1-300 | head -30; exit $c
-      - name: Rename one field, and build again
-        shell: bash {0}
-        run: |
-          . "$HOME/.swiftly/env.sh"; hash -r
-          sed -i '' 's/leadsTo/pointsTo/' openapi.yaml
-          cd server; swift build > /tmp/r.log 2>&1; echo "swift build ended with $?"
-          sed 's/\x1b\[[0-9;]*m//g' /tmp/r.log | grep -E "error:|Build complete" | sort -u | cut -c1-300 | head
+          mkdir walk && cd walk && npm init -y >/dev/null && npm install playwright-core >/dev/null 2>&1
+          cat > walk.mjs <<'JS'
+          import { chromium } from "playwright-core";
+          const browser = await chromium.launch({ channel: "chrome" });
+          const site = "http://127.0.0.1:8081";
+          const page = await browser.newPage({ viewport: { width: 1312, height: 640 }, reducedMotion: "reduce" });
+          const errors = [];
+          page.on("pageerror", (e) => errors.push(String(e)));
+          page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+          const chapters = await (await fetch(site + "/api/chapters")).json();
+          const ids = chapters.flatMap((c) => c.sections.map((s) => s.id));
+          let done = 0, tries = 0;
+          for (const id of ids) {
+            const section = await (await fetch(site + "/api/sections/" + id)).json();
+            await page.goto(site + "/almanac/" + id);
+            await page.getByRole("button", { name: "One question" }).click();
+            let isRight = false;
+            for (const { word } of section.choices) {
+              tries++;
+              const answered = page.waitForResponse((r) => r.url().endsWith("/api/answers"));
+              await page.locator("main button").filter({ hasText: word }).first().click();
+              const reply = await (await answered).json();
+              if (reply.right) { await page.getByText("Coloured in.").waitFor(); isRight = true; break; }
+              if (!reply.hint) console.log("no hint", id, word);
+            }
+            if (isRight) done++; else console.log("NOT COLOURED", id);
+          }
+          console.log("sections", ids.length, "coloured in", done, "answers sent", tries);
+          console.log("stickers kept", await page.evaluate(() => Object.keys(JSON.parse(localStorage["bowl-and-page.stickers"])).length));
+          console.log("errors in the browser", errors.length, errors.slice(0, 5));
+          await browser.close();
+          JS
+          node walk.mjs
