@@ -145,7 +145,7 @@
   font-weight: 400;
 }
 
-.friends {
+.about {
   max-width: 400px;
   margin: 20px auto 0;
   font-size: 27px;
@@ -314,8 +314,8 @@
     line-height: 35px;
   }
 
-  .friends {
-    max-width: 230px;
+  .about {
+    max-width: 280px;
     margin-top: 12px;
     font-size: 19px;
     line-height: 25px;

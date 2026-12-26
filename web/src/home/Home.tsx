@@ -152,8 +152,11 @@ function TableOfFood({ places }: { places: Places }) {
           <div className={styles.words}>
             {!served && (
               <>
-                <h1 className={styles.title}>Your meals have something to teach you.</h1>
-                <p className={styles.friends}>We’re testing with a few friends right now.</p>
+                <h1 className={styles.title}>
+                  A small book <br />
+                  about what you ate
+                </h1>
+                <p className={styles.about}>A food diary that explains what’s on your plate.</p>
                 <p className={styles.pick}>Pick anything on the table.</p>
               </>
             )}
@@ -192,7 +195,8 @@ function TableOfFood({ places }: { places: Places }) {
           </div>
         </main>
         <footer className={styles.note}>
-          General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.
+          We’re testing with a few friends right now. General knowledge, not medical advice. A
+          dietitian hasn’t reviewed it yet.
         </footer>
       </div>
     </div>
