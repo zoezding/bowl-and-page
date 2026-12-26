@@ -312,8 +312,8 @@
 
 .place {
   /* Easier to hit than the line is high */
-  margin: -3px 0 -3px -3px;
-  padding: 3px;
+  margin: -3px -1px;
+  padding: 3px 1px;
   border: 0;
   background: none;
   font-weight: inherit;
