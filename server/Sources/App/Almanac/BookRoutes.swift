@@ -102,6 +102,7 @@ struct ChapterReply: ResponseEncodable {
     var opening: [String]
     var closing: [String]
     var sections: [Entry]
+    var bowl: Bowl?
 
     struct Entry: Encodable {
         var id: String
@@ -113,6 +114,7 @@ struct ChapterReply: ResponseEncodable {
         name = chapter.name
         opening = chapter.opening
         closing = chapter.closing
+        bowl = chapter.bowl
         sections = chapter.sections.compactMap { id in
             book.section(id).map { Entry(id: id, name: $0.name) }
         }

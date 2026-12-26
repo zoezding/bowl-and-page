@@ -136,6 +136,21 @@ struct BookTests {
         }
     }
 
+    // MARK: Pictures to play with
+
+    @Test
+    func everyFoodInTheBowlHasAMatAndAPicture() throws {
+        let bowl = try #require(book.chapters[0].bowl)
+        #expect(Set(bowl.foods.map(\.mat)) == Set(bowl.mats.indices))
+        #expect(bowl.foods.count <= 7)
+        for food in bowl.foods {
+            let picture = repository.appending(path: "web/src/pictures/\(food.picture).webp")
+            #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(food.word)")
+            // The hint names the mat, in lower case.
+            #expect(food.hint.contains(bowl.mats[food.mat].lowercased()), "\(food.word)")
+        }
+    }
+
     // MARK: Badges that act
 
     /// Each scene asks for its words by their number, so it has to find as many as it asks for.

@@ -178,6 +178,30 @@ components:
             properties:
               id: { type: string }
               name: { type: string }
+        bowl:
+          description: The picture to play with in the first chapter. Its foods go onto its mats.
+          type: object
+          required: [title, mats, foods, done]
+          properties:
+            title: { type: string }
+            mats:
+              type: array
+              items: { type: string }
+            foods:
+              type: array
+              items:
+                type: object
+                required: [word, picture, mat, hint]
+                properties:
+                  word: { type: string }
+                  picture: { type: string }
+                  mat:
+                    description: Counted from 0.
+                    type: integer
+                  hint:
+                    description: After the wrong mat.
+                    type: string
+            done: { type: string }
     Section:
       type: object
       required: [id, chapter, name, summary, text, mats, words, question, choices, sources]

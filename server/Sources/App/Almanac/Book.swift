@@ -38,7 +38,8 @@ struct Book: Sendable {
                     name: own.first?.pageName ?? "",
                     opening: text.opening.example,
                     closing: text.closing,
-                    sections: own.map(\.id)
+                    sections: own.map(\.id),
+                    bowl: text.bowl
                 )
             )
         }
@@ -85,6 +86,7 @@ struct Book: Sendable {
         var page: Int
         var opening: Opening
         var closing: [String]
+        var bowl: Bowl?
 
         struct Opening: Decodable {
             var example: [String]
@@ -117,6 +119,26 @@ struct BookChapter: Sendable {
     var closing: [String]
     /// The ids of its sections, in order.
     var sections: [String]
+    /// The picture to play with in the first chapter.
+    var bowl: Bowl?
+}
+
+/// A bowl to take apart: its foods, and the mats they belong on.
+struct Bowl: Codable, Sendable {
+    var title: String
+    var mats: [String]
+    var foods: [Food]
+    /// What it says once the bowl is empty.
+    var done: String
+
+    struct Food: Codable, Sendable {
+        var word: String
+        var picture: String
+        /// Counted from 0.
+        var mat: Int
+        /// After the wrong mat.
+        var hint: String
+    }
 }
 
 struct BookSection: Sendable {

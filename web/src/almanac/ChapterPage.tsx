@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { drawingOf } from "../badges/drawings";
 import { DateStamp } from "../badges/Badge";
 import styles from "./Almanac.module.css";
+import { Bowl } from "./Bowl";
 import { addressOfChapter, addressOfSection, type Chapter } from "./book";
 import { Paper, useHeading } from "./Paper";
 import { dateOf, useStickers } from "./stickers";
@@ -10,12 +12,19 @@ import { dateOf, useStickers } from "./stickers";
 export function ChapterPage({ chapter, following }: { chapter: Chapter; following?: Chapter }) {
   const stickers = useStickers();
   const heading = useHeading(chapter.name);
-  const { sections } = chapter;
+  /** They play with the picture of this chapter. */
+  const [isPlaying, setPlaying] = useState<boolean>();
+  const play = () => {
+    setPlaying(true);
+    // On a phone the button is far below the picture.
+    window.scrollTo(0, 0);
+  };
+  const { sections, bowl } = chapter;
   const count = sections.filter(({ id }) => stickers[id]).length;
   const next = sections.find(({ id }) => !stickers[id]);
 
   return (
-    <main className={styles.book}>
+    <main className={styles.book} data-playing={isPlaying}>
       <Paper />
       <div className={styles.head} data-opening="true">
         <h1 ref={heading} tabIndex={-1}>
@@ -30,24 +39,42 @@ export function ChapterPage({ chapter, following }: { chapter: Chapter; followin
         </p>
       </div>
 
-      <nav className={styles.shelf} aria-label="Contents">
-        {sections.map(({ id, name }) => {
-          const day = stickers[id];
-          return (
-            <Link key={id} to={addressOfSection(id)}>
-              <span className={styles.standing}>
-                <img src={drawingOf(id, day ? "colour" : "outline")} alt="" />
-                {day && <DateStamp date={dateOf(day)} />}
-              </span>
-              {name}
-            </Link>
-          );
-        })}
-      </nav>
+      {bowl && isPlaying ? (
+        <Bowl bowl={bowl} onClose={() => setPlaying(false)} />
+      ) : (
+        <>
+          <nav className={styles.shelf} aria-label="Contents">
+            {sections.map(({ id, name }) => {
+              const day = stickers[id];
+              return (
+                <Link key={id} to={addressOfSection(id)}>
+                  <span className={styles.standing}>
+                    <img src={drawingOf(id, day ? "colour" : "outline")} alt="" />
+                    {day && <DateStamp date={dateOf(day)} />}
+                  </span>
+                  {name}
+                </Link>
+              );
+            })}
+          </nav>
 
-      <div className={styles.said}>
-        <p className={styles.text}>{chapter.opening.join(" ")}</p>
-      </div>
+          <div className={styles.said}>
+            <p className={styles.text}>{chapter.opening.join(" ")}</p>
+            {bowl && (
+              <div className={styles.more}>
+                <button
+                  type="button"
+                  className={styles.quiet}
+                  autoFocus={isPlaying === false}
+                  onClick={play}
+                >
+                  {bowl.title}
+                </button>
+              </div>
+            )}
+          </div>
+        </>
+      )}
       <div className={styles.side}>
         {next ? (
           <div className={styles.then}>
