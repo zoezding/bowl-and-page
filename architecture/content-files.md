@@ -16,7 +16,7 @@ The lessons, questions and foods were written as pages first, in [`content/food-
 | `replies.json` | Every fixed reply. Their words are in [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Safety messages](../product/safety-messages.md) |
 | `emergency.json` | The emergency line, the words that bring it up, and sentences to test them with. The browser and the server read the same file |
 | `table.json` | The 16 foods on the table of the home page |
-| `pages/` | Privacy policy and Your health data |
+| `pages/` | Privacy policy and Your health data, as plain HTML, so we need no library to show them |
 
 Which section looks for what in a meal is in [Which section uses which column](../content/food-almanac/foods.md#which-section-uses-which-column). The badge engine follows it, and so does the line in the margin. The order of the list is in [Badge rules](../product/badge-rules.md#the-list).
 
@@ -35,7 +35,8 @@ These words are written into the code of `design/canvas/Notes-Web.dc.html` and `
 They run on every push, and nothing goes live while one fails.
 
 - All 47 sections have a badge, two spare questions, a source and a checked date.
-- A text is at most 80 words and its one line at most 10. None of the words we never use appears.
+- An example is at most 80 words and the one line at most 10. The text with their own meals can run a little longer. None of the words we never use appears.
+- Every question has its other choices, and a hint for a wrong answer.
 - The right answer and the other choices of every question agree with the food table.
 - Every blank has an example that fills it.
 - The examples and the spare questions say the same as the pages in `food-almanac/`.

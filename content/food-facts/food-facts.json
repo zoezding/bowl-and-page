@@ -4,7 +4,11 @@
     "name": "Rice",
     "fact": "Rice fields are flooded partly to keep weeds down.",
     "question": "Why are rice fields flooded?",
-    "source": null
+    "source": {
+      "name": "Rice Today, from the International Rice Research Institute",
+      "url": "https://ricetoday.irri.org/work-needed-to-weed-out-farmers-problem/"
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "noodles",
@@ -14,7 +18,8 @@
     "source": {
       "name": "Nature, 2005",
       "url": "https://link.springer.com/article/10.1038/437967a"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "bread",
@@ -24,7 +29,8 @@
     "source": {
       "name": "Exploratorium",
       "url": "https://annex.exploratorium.edu/cooking/bread/bread_science.html"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "oats",
@@ -34,7 +40,8 @@
     "source": {
       "name": "Harvard Nutrition Source",
       "url": "https://nutritionsource.hsph.harvard.edu/what-is-a-healthy-diet/whole-grains/oats/"
-    }
+    },
+    "checked": null
   },
   {
     "id": "tortillas",
@@ -44,7 +51,8 @@
     "source": {
       "name": "CIMMYT",
       "url": "https://www.cimmyt.org/?p=161686"
-    }
+    },
+    "checked": null
   },
   {
     "id": "quinoa",
@@ -54,7 +62,8 @@
     "source": {
       "name": "MedlinePlus",
       "url": "https://medlineplus.gov/ency/patientinstructions/000731.htm"
-    }
+    },
+    "checked": null
   },
   {
     "id": "leafy-greens",
@@ -64,7 +73,8 @@
     "source": {
       "name": "Live Science",
       "url": "https://www.livescience.com/planet-earth/plants/are-kale-broccoli-and-brussels-sprouts-really-all-the-same-plant"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "roots",
@@ -74,7 +84,8 @@
     "source": {
       "name": "UC Davis",
       "url": "https://www.ucdavis.edu/news/carrot-genome-paints-picture-domestication-could-help-improve-crops"
-    }
+    },
+    "checked": null
   },
   {
     "id": "mushrooms",
@@ -84,7 +95,8 @@
     "source": {
       "name": "American Society for Microbiology",
       "url": "https://asm.org/articles/2021/january/three-reasons-fungi-are-not-plants"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "tomatoes",
@@ -94,7 +106,8 @@
     "source": {
       "name": "Science Notes",
       "url": "https://sciencenotes.org/is-a-strawberry-a-berry-why-the-answer-is-surprisingly-no/"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "peppers",
@@ -104,7 +117,8 @@
     "source": {
       "name": "University of Connecticut",
       "url": "https://homegarden.cahnr.uconn.edu/wp-content/uploads/sites/3479/2022/08/Peppers.pdf"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "citrus",
@@ -114,7 +128,8 @@
     "source": {
       "name": "A*STAR",
       "url": "https://research.a-star.edu.sg/articles/highlights/sweet-success-with-citrus/"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "berries",
@@ -124,7 +139,8 @@
     "source": {
       "name": "Colorado State University",
       "url": "https://www.lsop.colostate.edu/?p=4277"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "bananas",
@@ -134,7 +150,8 @@
     "source": {
       "name": "Africa Check",
       "url": "https://africacheck.org/fact-checks/fbchecks/yes-banana-plants-are-big-herbs-bananas-actually-berries"
-    }
+    },
+    "checked": null
   },
   {
     "id": "melon",
@@ -144,7 +161,8 @@
     "source": {
       "name": "US Botanic Garden",
       "url": "https://www.usbg.gov/sites/default/files/images/cucurbits_science_page.pdf"
-    }
+    },
+    "checked": null
   },
   {
     "id": "eggs",
@@ -154,7 +172,8 @@
     "source": {
       "name": "Texas A&M",
       "url": "https://agrilifetoday.tamu.edu/2025/04/01/why-are-eggs-different-colors/"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "meat",
@@ -164,7 +183,8 @@
     "source": {
       "name": "USDA",
       "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/color-meat-and-poultry"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "poultry",
@@ -174,7 +194,8 @@
     "source": {
       "name": "USDA",
       "url": "https://www.govinfo.gov/content/pkg/GOVPUB-A110-PURL-gpo14986/pdf/GOVPUB-A110-PURL-gpo14986.pdf"
-    }
+    },
+    "checked": null
   },
   {
     "id": "fish",
@@ -184,7 +205,8 @@
     "source": {
       "name": "Dalhousie University",
       "url": "https://www.dal.ca/news/2023/03/21/farmed-salmon-colour-healthy-antioxidant.html"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "beans-and-lentils",
@@ -194,7 +216,8 @@
     "source": {
       "name": "US Forest Service",
       "url": "https://www.fs.usda.gov/wildflowers/ethnobotany/food/legumes.shtml"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "tofu",
@@ -204,7 +227,8 @@
     "source": {
       "name": "Wikipedia",
       "url": "https://en.wikipedia.org/wiki/Tofu"
-    }
+    },
+    "checked": null
   },
   {
     "id": "yogurt-and-cheese",
@@ -214,7 +238,8 @@
     "source": {
       "name": "Wikipedia",
       "url": "https://en.wikipedia.org/wiki/Yogurt"
-    }
+    },
+    "checked": null
   },
   {
     "id": "nuts",
@@ -224,7 +249,8 @@
     "source": {
       "name": "National Park Service",
       "url": "https://www.nps.gov/jica/planyourvisit/the-mighty-peanut.htm"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "pop",
@@ -234,7 +260,8 @@
     "source": {
       "name": "USC, History of the Soda Fountain",
       "url": "https://scalar.usc.edu/works/history-of-the-soda-fountain/inventor"
-    }
+    },
+    "checked": null
   },
   {
     "id": "tea",
@@ -244,7 +271,8 @@
     "source": {
       "name": "University of Oxford",
       "url": "https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/CD/Camellia"
-    }
+    },
+    "checked": null
   },
   {
     "id": "coffee",
@@ -254,7 +282,8 @@
     "source": {
       "name": "University of Maryland",
       "url": "https://science.umd.edu/classroom/bsci124/lec28.html"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "milk",
@@ -264,14 +293,16 @@
     "source": {
       "name": "McGill",
       "url": "https://www.mcgill.ca/oss/article/general-science-you-asked/why-milk-white-and-not-green-grass"
-    }
+    },
+    "checked": null
   },
   {
     "id": "juice",
     "name": "Juice",
     "fact": "“From concentrate” means water was taken out, then put back.",
     "question": null,
-    "source": null
+    "source": null,
+    "checked": null
   },
   {
     "id": "soy-sauce",
@@ -281,14 +312,16 @@
     "source": {
       "name": "McGill",
       "url": "https://mcgill.ca/oss/node/9508"
-    }
+    },
+    "checked": null
   },
   {
     "id": "olive-oil",
     "name": "Olive oil",
     "fact": "Olives are a fruit, so olive oil is pressed from fruit.",
     "question": null,
-    "source": null
+    "source": null,
+    "checked": null
   },
   {
     "id": "chilli",
@@ -298,7 +331,8 @@
     "source": {
       "name": "Review paper, 2023",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10296967"
-    }
+    },
+    "checked": null
   },
   {
     "id": "garlic",
@@ -308,7 +342,8 @@
     "source": {
       "name": "Scripps Research",
       "url": "https://www.scripps.edu/newsandviews/e_20050620/garlic.html"
-    }
+    },
+    "checked": null
   },
   {
     "id": "chocolate",
@@ -318,7 +353,8 @@
     "source": {
       "name": "Frontiers for Young Minds",
       "url": "https://kids.frontiersin.org/articles/10.3389/frym.2020.00033"
-    }
+    },
+    "checked": "2026-12-26"
   },
   {
     "id": "cake",
@@ -328,7 +364,8 @@
     "source": {
       "name": "Physics World",
       "url": "https://physicsworld.com/?p=81820"
-    }
+    },
+    "checked": null
   },
   {
     "id": "chips",
@@ -338,7 +375,8 @@
     "source": {
       "name": "University of Connecticut",
       "url": "https://homegarden.cahnr.uconn.edu/wp-content/uploads/sites/3479/2022/08/Peppers.pdf"
-    }
+    },
+    "checked": null
   },
   {
     "id": "ice-cream",
@@ -348,6 +386,7 @@
     "source": {
       "name": "University of Guelph",
       "url": "https://books.lib.uoguelph.ca/icecreamtechnologyebook/chapter/freezing-whipping-of-ice-cream"
-    }
+    },
+    "checked": null
   }
 ]

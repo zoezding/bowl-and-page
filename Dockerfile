@@ -5,6 +5,9 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY openapi.yaml /src/openapi.yaml
 COPY web/ ./
+# The page takes its colours and its facts from here
+COPY design/palette.css /src/design/palette.css
+COPY content/food-facts /src/content/food-facts
 RUN npm run build
 
 # Build the server

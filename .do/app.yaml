@@ -1,0 +1,43 @@
+# The live site on DigitalOcean App Platform. How to use this file:
+# architecture/deployment.md#putting-it-online
+#
+# App Platform keeps its own copy. A change here only counts once it is uploaded there too.
+name: bowl-and-page
+region: tor
+
+services:
+  - name: site
+    github:
+      repo: zoezding/bowl-and-page
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    dockerfile_path: Dockerfile
+    http_port: 8080
+    # The smallest one: 512 MB, US$5 a month
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    instance_count: 1
+    health_check:
+      http_path: /health
+    envs:
+      - key: LOG_LEVEL
+        value: info
+
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /
+      component:
+        name: site
+
+domains:
+  - domain: bowlandpage.com
+    type: PRIMARY
+  - domain: www.bowlandpage.com
+    type: ALIAS
+
+# These go to the email address of the account
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED

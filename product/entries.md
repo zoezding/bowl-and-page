@@ -13,7 +13,7 @@ You write one sentence. AI sorts it and it's saved. You fix it only if it's wron
 - The result shows as soon as it's saved, with one tap to undo or edit. Don't ask “Are you sure?” first. Undoing an entry also takes away the question and the food badge it just brought. A badge that is already coloured in stays.
 - After many entries in a day, every one can still be seen, and the text doesn't shrink. With more than eight, the last six show and the earlier ones fold up. “Show 8 earlier” opens them all.
 - The original words of a saved entry are kept for good. An amount that wasn't given isn't guessed.
-- “Last night” and “at 8” use the person's own time zone. A meal from yesterday that someone adds today goes on yesterday, in the diary and in Week alike. Today answers with one line that says which day it was saved to, and its question still comes up in Today. If one entry covers two days, both days show that line.
+- “Last night” and “at 8” use the person's own time zone. It comes from the browser, and Settings can change it. Entries they already have stay on their day. A meal from yesterday that someone adds today goes on yesterday, in the diary and in Week alike. Today answers with one line that says which day it was saved to, and its question still comes up in Today. If one entry covers two days, both days show that line.
 - If they only wrote “lunch”, use the mealtime they set in Settings. If they never set one, it's 8:00, 12:00 or 18:00.
 - A feeling on its own can bring a badge too.
 - AI only recognises foods. Which group a food belongs to and what nutrients it brings come from the food table, under `content/`.
@@ -26,7 +26,7 @@ v0 has no chat. You write one entry and the site answers once, with a sentence w
 
 | Case | Example | What happens |
 | --- | --- | --- |
-| Too long | More than 500 characters | Near the limit, show how many characters are left. Over it, don't send. Keep the text and ask for one meal at a time. Telegram doesn't cut it off either, and answers with the same sentence |
+| Too long | More than 500 characters | Near the limit, show how many characters are left. Over it, don't send. Keep the text and say “That’s 12 characters over. Try one meal at a time.” Telegram doesn't cut it off either, and answers with the same sentence |
 | Not in English | “tomate con huevo” | Accept it. Keep the original words and save the foods under their English names. The interface, lessons and questions stay in English, and the margins of the book don't quote this entry. Its question has three buttons, because there are no English words to tap |
 | Nothing to do with food, drink or feelings | “Fix my printer” | Don't save it. Keep the text in the box and answer “Not saved. This diary is for food and how you feel.” The website also offers “It is food. Save it anyway”, which saves the words as they are, with no badge or question. Sleep, walking and stress do count, so save those |
 | Unreadable | “asdfgh” | Don't save it. Keep the text and answer “Not saved. That one was hard to read.” Something recognisable, such as “🍕” alone, is saved |

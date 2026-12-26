@@ -4,7 +4,7 @@ The cover says Food Almanac, the navigation says Almanac, and a sentence says th
 
 It is a small nutrition textbook, and all of it is open from the first day. Everyone reads the same pages, signed in or not. What you write in your diary never changes the book. It does two things: a meal brings you to a page, and a right answer colours in that page's badge.
 
-- Its six chapters are the six levels. A section teaches one thing in at most 80 English words.
+- Its six chapters are the six levels. A section teaches one thing in about 80 English words.
 - A section has three steps: **Read**, **Put it back** and **One question**. As you read about a food, it stands up on its mat. Putting it back means placing the foods on their mats again. That is practice, and you can skip it. The question comes last, and a right answer colours the badge in. Big or small risk has no foods, so its second step is called **Try it**.
 - Words come first. Some words in the text can be tapped, and open an explanation, a small picture or another section. Each chapter has only one picture to play with.
 - A badge's drawing is also the picture of its section. Badges and lessons are in one book: the cover shows what you collected, the six chapters show what there is to learn, and Foods, A to Z at the back shows what you ate.
@@ -96,4 +96,5 @@ If we build it, these rules hold.
   3. Once chosen, it stays, unless the person changes it. Otherwise it would be different on every visit.
   4. If that meal is deleted or changed, use another one. If none fits, go back to the example.
   5. An entry from a day with a feeling that belongs to Safety never goes into the text.
+- **The text can run a little longer** than 80 words, because their own words can be long.
 - **Questions about their days.** The margin questions of Hunger has many causes, What keeps you full and Link or cause name days they wrote on. They only show after the same thing happened three times or more.

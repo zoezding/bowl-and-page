@@ -237,4 +237,4 @@ AI sorts a sentence into foods, feelings and times. It never writes the nutritio
 
 - [Every screen](screens/README.md), on the web and on a phone
 - [All 100 badges](../content/badges/README.md)
-- [What gets built, and in what order](../specs/roadmap.md)
+- [What gets built, and in what order](../architecture/build-order.md)

@@ -15,13 +15,14 @@ There is one list of badges, and it is the same for everyone, on trial or signed
 - **One entry brings at most one knowledge badge.** There is no limit for a day. Every page is open to read and answer anyway, so writing or eating more is never the faster way.
 - **A badge has come up** once an entry brought it, whether they answered its question or not. Reading its page in the book doesn't count.
 - **No badge waits for another one.** The list puts the easier ones first, so Carbs become glucose comes before Insulin.
+- **Food we don't recognise still counts as a meal,** so it can bring The route. An alcoholic drink is written down like anything else, but never brings a badge.
 - **The dish says how much it has left.** “20 more to learn from this bowl” counts the badges that fit this entry and are still in pencil, without the one that just came up.
 
 ## The list
 
 ### First, nine that surprise
 
-They need nothing else to be understood. A trial has three entries, so it mostly finds these.
+They need nothing else to be understood. A trial has three entries, so it mostly brings these.
 
 | | They write | It brings | Its one line |
 | --- | --- | --- | --- |
@@ -106,7 +107,7 @@ This bowl has noodles, beef, an egg, bok choy and broth. By what each section ne
 | 20 | Energy helpers | Beef and egg | 3 |
 | 21 | Sodium and potassium | Broth | 3 |
 
-The first three are what a trial finds. After 21, the bowl brings back the ones that are still in pencil, one at a time.
+The first three are what a trial of three such bowls brings. After 21, the bowl brings back the ones that are still in pencil, one at a time.
 
 ## Food badges
 

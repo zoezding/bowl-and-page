@@ -28,14 +28,14 @@ The rule is one list, read [from top to bottom](../product/badge-rules.md#one-li
 
 ## Building it
 
-swift-opa can't read Rego itself. `opa build --target plan` compiles the rules first. The `Dockerfile` gets a step for it once the server uses them.
+swift-opa can't read Rego itself. `opa build --target plan` compiles the rules first. `policy/build.sh` does it, for the tests and for the image alike, and the compiled folder isn't committed. The `Dockerfile` gets a step for it once the server uses them.
 
 swift-opa is pinned to exactly 0.0.13. It isn't at 1.0 yet, and that release alone had two breaking changes. Run the tests of the rules before moving to a newer one.
 
 ## What we have tried
 
-The first nine rows of the list have run in Swift. Three bowls of beef noodle soup bring Iron, Water and The route, in that order. The other rows are written in step 2, with the table of [21 bowls](../product/badge-rules.md#what-if-someone-always-eats-beef-noodle-soup) as their test.
+The first nine rows of the list have run in Swift. Rego and Swift read the same file of test cases, so they can't drift apart. Three bowls of beef noodle soup bring Iron, Water and The route, in that order. The other rows are written in step 2, with the table of [21 bowls](../product/badge-rules.md#what-if-someone-always-eats-beef-noodle-soup) as their test.
 
 ## If swift-opa lets us down
 
-The rules sit behind a Swift protocol. If the 21 rows don't pass in Swift within three days, we write the rules as a Swift function. The tests stay the same.
+The rules sit behind a Swift protocol, in the target `BadgeRules` in `server/`. If the 21 rows don't pass in Swift within three days, we write the rules as a Swift function. The tests stay the same.

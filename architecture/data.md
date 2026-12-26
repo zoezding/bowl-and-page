@@ -31,11 +31,27 @@ Two things that look like tables are not:
 - **Badges, sections, questions and foods are files** in [`content/`](content-files.md).
 - **There is no table for trials.** Someone who isn't signed in is a `User` without a Google account who expires after seven days. That way nothing has to be moved when they sign in.
 
-The columns of the first four are in the [plan of `001-foundation`](../specs/001-foundation/plan.md#data).
+## The first four tables
+
+Step 0 makes these. An `invites` row stands for a link, `users` for a person, `sessions` for a browser, and `entries` for what they wrote.
+
+| Table | Columns |
+| --- | --- |
+| `invites` | `id`, `code_hash` (unique), `name`, `line`, `foods`, `created_at` |
+| `users` | `id`, `invite_id`, `google_id` (unique), `email`, `time_zone`, `adult_at`, `ai_consent_at`, `created_at`, `expires_at` |
+| `sessions` | `token_hash`, `user_id`, `expires_at` |
+| `entries` | `id`, `user_id`, `words`, `written_at`, `time_zone`, `day` |
+
+- **When an account is deleted,** the user, their sessions and entries and their invite go in one transaction.
+- **When a trial runs out,** the user, their sessions and entries go. The invite stays, so the link starts over.
+- **A trial entry locks its invite while it is saved,** so two at once can't make four.
 
 ## What the database itself makes sure of
 
 - A Google account ID appears once, and so does an invite code.
+- A user has a Google account or a date to expire, never both and never neither.
+- At most one user with a Google account points at an invite.
+- The words of an entry are at most 500 characters.
 - The id of an `Entry` appears once for each place it can come from.
 - A person has at most one row in `UserBadge` for each badge.
 - Deleting a `User` deletes everything that hangs on it.
