@@ -1,0 +1,112 @@
+{
+  "id": "colours",
+  "summary": "Colour is a clue, not a code.",
+  "example": [
+    "The orange in carrots is beta-carotene, which your body can turn into vitamin A, and your eyes need vitamin A.",
+    "Dark leafy greens have it too, hidden under the green, along with vitamin K, which helps blood clot.",
+    "The red in tomatoes and the purple in blueberries are pigments, not vitamins.",
+    "Pale foods bring plenty too: potatoes and cauliflower both have vitamin C.",
+    "So colour is a clue, not a code, and there’s no need to collect them all."
+  ],
+  "own": {
+    "text": [
+      "The orange in {orange} is beta-carotene, which your body can turn into vitamin A, and your eyes need vitamin A.",
+      "{green} has it too, hidden under the green, along with vitamin K, which helps blood clot.",
+      "The red in tomatoes and the purple in blueberries are pigments, not vitamins.",
+      "Pale foods bring plenty too: potatoes and cauliflower both have vitamin C.",
+      "So colour is a clue, not a code, and there’s no need to collect them all."
+    ],
+    "blanks": {
+      "orange": "Saturday’s sweet potato",
+      "green": "Tuesday’s bok choy"
+    },
+    "fits": [
+      "They have written an orange or a dark green vegetable or fruit.",
+      "Go by the food table and never guess a colour. Carrots can be purple, and peppers come in many colours."
+    ]
+  },
+  "exampleOnlyFor": [
+    "pregnancy",
+    "blood_thinner"
+  ],
+  "question": {
+    "example": {
+      "text": "Your body can turn the orange in carrots into vitamin ____.",
+      "answer": "A",
+      "others": [
+        "C",
+        "D"
+      ],
+      "hint": "Vitamin D is rare in plants. This one is for your eyes."
+    },
+    "own": {
+      "text": "One food in your diary that your body can get vitamin A from is ____.",
+      "answer": "sweet potato",
+      "notes": [
+        "The other choices are only foods without vitamin A in the food table."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "colour",
+      "opens": "The vegetables and fruits they have written, sorted by colour, dark and pale."
+    }
+  ],
+  "margin": {
+    "text": "What colour shows up most in your diary?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Tap a paint to see what its colour is made of."
+      },
+      {
+        "when": "The orange paint",
+        "text": "Orange is beta-carotene. Your body can turn it into vitamin A."
+      },
+      {
+        "when": "The green paint",
+        "text": "Greens have beta-carotene too, hidden under the green, and vitamin K."
+      },
+      {
+        "when": "The red paint",
+        "text": "Red is a pigment, not a vitamin."
+      },
+      {
+        "when": "The blue paint",
+        "text": "Purple and blue are pigments too."
+      },
+      {
+        "when": "The white paint",
+        "text": "Pale foods bring plenty. Potatoes and cauliflower have vitamin C."
+      },
+      {
+        "text": "So colour is a clue, not a code, and there’s no need to collect them all."
+      }
+    ],
+    "drawn": [
+      "Carrots",
+      "Greens",
+      "Tomatoes",
+      "Berries",
+      "Potatoes"
+    ]
+  },
+  "sources": [
+    {
+      "name": "NIH, vitamin A",
+      "url": "https://ods.od.nih.gov/factsheets/VitaminA-Consumer/"
+    },
+    {
+      "name": "NIH, vitamin K",
+      "url": "https://ods.od.nih.gov/factsheets/vitaminK-Consumer?print=1"
+    },
+    {
+      "name": "British Heart Foundation, colourful foods",
+      "url": "https://www.bhf.org.uk/informationsupport/heart-matters-magazine/nutrition/5-a-day/colourful-foods"
+    }
+  ],
+  "checked": "2026-12-24"
+}

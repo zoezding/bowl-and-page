@@ -1,0 +1,103 @@
+{
+  "id": "vegetables-and-fruits",
+  "summary": "A wide group, and potatoes are in it.",
+  "example": [
+    "Vegetables and fruits share one group, and it’s a wide one: spinach, tomatoes, mushrooms, apples, berries.",
+    "Fresh, frozen and canned ones all count.",
+    "Potatoes belong here too, even though they’re starchy, and so do corn on the cob and fresh peas.",
+    "Juice is the odd one out.",
+    "Canada’s Food Guide lists it with sugary drinks, not with fruit."
+  ],
+  "own": {
+    "text": [
+      "Vegetables and fruits share one group, and it’s a wide one.",
+      "Yours so far: {foods}.",
+      "Fresh, frozen and canned ones all count.",
+      "Potatoes belong here too, even though they’re starchy, and so do corn on the cob and fresh peas.",
+      "Juice is the odd one out.",
+      "Canada’s Food Guide lists it with sugary drinks, not with fruit."
+    ],
+    "blanks": {
+      "foods": "bok choy, tomatoes and blueberries"
+    },
+    "fits": [
+      "They have written at least one vegetable or fruit.",
+      "{foods} names up to three, the most recent ones."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Rice, egg, spinach. The vegetable is the ____.",
+      "answer": "spinach",
+      "others": [
+        "rice",
+        "egg"
+      ],
+      "hint": "Try another one."
+    },
+    "own": {
+      "text": "In {meal}, the vegetable was the ____.",
+      "blanks": {
+        "meal": "Thursday’s lentil soup with tomatoes",
+        "choice": "Lentils",
+        "group": "a protein food"
+      },
+      "answer": "tomatoes",
+      "hint": "{choice} are {group}. Try another one.",
+      "notes": [
+        "The other choices come from the same meal."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "Yours so far",
+      "opens": "The vegetables and fruits they have written."
+    }
+  ],
+  "margin": {
+    "text": "Which of these came fresh, and which from the freezer?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Drag what belongs here over to the greens and the apple."
+      },
+      {
+        "text": "Fresh, frozen and canned ones all count."
+      },
+      {
+        "when": "The potatoes",
+        "text": "Potatoes belong here too, even though they’re starchy."
+      },
+      {
+        "when": "The juice",
+        "text": "Juice is the odd one out. The Food Guide lists it with sugary drinks."
+      },
+      {
+        "when": "At the end, if the juice was already tried",
+        "text": "A wide group: greens, fruit, mushrooms, berries, potatoes. Not juice."
+      },
+      {
+        "when": "At the end, if the juice came last",
+        "text": "Potatoes belong here too. Juice is the odd one out, listed with sugary drinks."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, vegetables and fruits",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/eat-variety/eat-vegetables-fruits.html"
+    },
+    {
+      "name": "Health Canada, how foods are sorted for the Food Guide, 2019",
+      "url": "https://www.canada.ca/en/health-canada/services/publications/food-nutrition/2019-canada-food-guide-food-classification-system-foods-beverages-categories.html"
+    },
+    {
+      "name": "Canada’s Food Guide, sugary drinks",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/make-water-drink-choice/sugary-drinks.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

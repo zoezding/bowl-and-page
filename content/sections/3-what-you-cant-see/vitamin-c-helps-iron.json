@@ -1,0 +1,92 @@
+{
+  "id": "vitamin-c-helps-iron",
+  "summary": "Why lime belongs with beans.",
+  "example": [
+    "Vitamin C helps your body take up the iron in plant foods.",
+    "It works when the two are in the same meal: lentils with tomato, tofu with peppers, beans with a squeeze of lime.",
+    "Meat and fish help plant iron along too.",
+    "Heat and long boiling lower vitamin C, so quick cooking, or something raw on the side, keeps more of it.",
+    "Beans and grains can meet over a whole day.",
+    "This pair works best on one plate."
+  ],
+  "own": {
+    "text": [
+      "Vitamin C helps your body take up the iron in plant foods.",
+      "It works when the two are in the same meal, the way the {vitaminC} and {iron} were on {day}.",
+      "Meat and fish help plant iron along too.",
+      "Heat and long boiling lower vitamin C, so quick cooking, or something raw on the side, keeps more of it.",
+      "Beans and grains can meet over a whole day.",
+      "This pair works best on one plate."
+    ],
+    "blanks": {
+      "vitaminC": "tomatoes",
+      "iron": "lentils",
+      "day": "Thursday"
+    },
+    "fits": [
+      "One meal has a food with nonheme iron and a food with a lot of vitamin C.",
+      "Don’t use a meal of beans without vitamin C as an example, and don’t suggest adding anything."
+    ]
+  },
+  "exampleOnlyFor": [
+    "pregnancy"
+  ],
+  "question": {
+    "example": {
+      "text": "Tomato, butter, rice. The one that helps you absorb the iron in lentils is ____.",
+      "answer": "tomato",
+      "others": [
+        "butter",
+        "rice"
+      ],
+      "hint": "Butter brings fat, which helps vitamins A, D, E and K. For iron, look for vitamin C."
+    },
+    "own": {
+      "text": "In {meal}, the food that helped with the iron was the ____.",
+      "blanks": {
+        "meal": "Thursday’s lentil soup"
+      },
+      "answer": "tomatoes"
+    }
+  },
+  "words": [
+    {
+      "word": "the same meal",
+      "opens": "The meals that had both."
+    }
+  ],
+  "margin": {
+    "text": "Which dish from home already puts these two together?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Iron from plants is harder to take up. Drag the vitamin C onto the cart."
+      },
+      {
+        "text": "One more."
+      },
+      {
+        "text": "Same meal, and off it goes."
+      },
+      {
+        "text": "Lentils with tomato, tofu with peppers, or beans with a squeeze of lime. This pair works best on one plate."
+      }
+    ],
+    "drawn": [
+      "Fe"
+    ]
+  },
+  "sources": [
+    {
+      "name": "NIH, iron",
+      "url": "https://ods.od.nih.gov/factsheets/iron-Consumer/"
+    },
+    {
+      "name": "NIH, vitamin C",
+      "url": "https://ods.od.nih.gov/factsheets/VitaminC-consumer/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

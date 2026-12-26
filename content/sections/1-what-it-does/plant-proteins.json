@@ -1,0 +1,81 @@
+{
+  "id": "plant-proteins",
+  "summary": "Beans and grains cover for each other.",
+  "example": [
+    "Plants can supply all the amino acids you need.",
+    "The mix just varies.",
+    "Grains like wheat and rice are lower in one called lysine.",
+    "Beans and lentils have plenty of lysine, but less of another, methionine.",
+    "Eat both and they cover for each other, which is why rice and beans, or bread and lentil soup, make such a steady pair.",
+    "They don’t have to be in the same meal."
+  ],
+  "own": {
+    "text": [
+      "Plants can supply all the amino acids you need.",
+      "The mix just varies.",
+      "Grains like wheat and rice are lower in one called lysine.",
+      "Beans and lentils have plenty of lysine, but less of another, methionine.",
+      "Eat both and they cover for each other, the way the {pair} did on {day}.",
+      "They don’t have to be in the same meal."
+    ],
+    "blanks": {
+      "pair": "lentils and bread",
+      "day": "Thursday"
+    },
+    "fits": [
+      "On one day they wrote a bean and a grain. Tofu counts as a bean."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Beans and ____ cover for each other.",
+      "answer": "rice",
+      "others": [
+        "olive oil",
+        "apples"
+      ],
+      "hint": "Look for a grain."
+    },
+    "own": {
+      "text": "On {day}, the food that covered for the {bean} was the ____.",
+      "blanks": {
+        "day": "Thursday",
+        "bean": "lentils",
+        "choice": "Olive oil"
+      },
+      "answer": "bread",
+      "hint": "{choice} has almost no protein. Look for a grain."
+    }
+  },
+  "words": [
+    {
+      "word": "both",
+      "opens": "The days they wrote a bean and a grain."
+    }
+  ],
+  "margin": {
+    "text": "Do you know a dish from home that pairs beans with a grain?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Fit the rice into the beans."
+      },
+      {
+        "text": "Grains are lower in lysine, and beans have plenty. They don’t have to be in the same meal."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Mariotti and Gardner, protein in vegetarian diets, 2019",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6893534"
+    },
+    {
+      "name": "Academy of Nutrition and Dietetics, vegetarian diets, 2025",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39923894/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

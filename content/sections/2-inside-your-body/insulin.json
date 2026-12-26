@@ -1,0 +1,88 @@
+{
+  "id": "insulin",
+  "summary": "The message that lets glucose in.",
+  "example": [
+    "When blood glucose rises, your pancreas, an organ behind the stomach, releases insulin.",
+    "Insulin is a hormone, a message carried in the blood.",
+    "It tells muscle, fat and liver cells to take glucose in, to use now or store for later.",
+    "Between meals insulin falls, and the liver lets some stored glucose back out.",
+    "In diabetes, the body makes little or no insulin, or doesn’t respond to it fully, so blood glucose stays higher."
+  ],
+  "own": {
+    "text": [
+      "After {starch}, blood glucose rises, and in most people the pancreas, an organ behind the stomach, releases insulin.",
+      "Insulin is a hormone, a message carried in the blood.",
+      "It tells muscle, fat and liver cells to take glucose in, to use now or store for later.",
+      "Between meals insulin falls, and the liver lets some stored glucose back out.",
+      "In diabetes, the body makes little or no insulin, or doesn’t respond to it fully, so blood glucose stays higher."
+    ],
+    "blanks": {
+      "starch": "Friday’s rice"
+    },
+    "fits": [
+      "The meal has a food with a lot of starch, and they have already found Carbs become glucose."
+    ]
+  },
+  "exampleOnlyFor": [
+    "diabetes",
+    "blood_sugar_medicine"
+  ],
+  "question": {
+    "example": {
+      "text": "After a meal with bread, the hormone that tells cells to take glucose in is ____.",
+      "answer": "insulin",
+      "others": [
+        "starch",
+        "fibre"
+      ],
+      "hint": "Starch and fibre come from food. This is a message your body sends."
+    },
+    "own": {
+      "text": "Overnight, between {dinner} and {breakfast}, stored glucose came from your ____.",
+      "blanks": {
+        "dinner": "Friday’s dinner",
+        "breakfast": "Saturday’s breakfast"
+      },
+      "answer": "liver",
+      "others": [
+        "stomach",
+        "large intestine"
+      ],
+      "hint": "The stomach mixes food. Stored glucose waits in another organ."
+    }
+  },
+  "words": [
+    {
+      "word": "pancreas",
+      "opens": "A small picture of where it is in the body."
+    },
+    {
+      "word": "liver",
+      "opens": "A small picture of where it is in the body."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Insulin is the key. Take it to the door."
+      },
+      {
+        "text": "It tells muscle, fat and liver cells to take glucose in."
+      },
+      {
+        "text": "Cells use it now or store it for later. Between meals, insulin falls again."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "UCSF, blood glucose",
+      "url": "https://diabetesteachingcenter.ucsf.edu/managing-blood-glucose"
+    },
+    {
+      "name": "Cal State textbook, blood glucose",
+      "url": "https://pressbooks.calstate.edu/nutritionandfitness/chapter/blood-glucose-regulation/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

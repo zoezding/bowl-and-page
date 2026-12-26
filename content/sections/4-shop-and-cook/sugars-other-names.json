@@ -1,0 +1,99 @@
+{
+  "id": "sugars-other-names",
+  "summary": "Look inside the brackets.",
+  "example": [
+    "Sugar has many names: molasses, honey, glucose-fructose, maple syrup, fruit juice concentrate.",
+    "In Canada, the ones added to a food are usually gathered in one place on the ingredient list, in brackets after the word Sugars, so you don’t have to hunt.",
+    "The number in the nutrition facts table is different.",
+    "It counts all the sugars together, including the ones milk and fruit have naturally.",
+    "That’s why plain yogurt shows a number for sugars but none on its ingredient list."
+  ],
+  "own": {
+    "text": [
+      "Sugar has many names: molasses, honey, glucose-fructose, maple syrup, fruit juice concentrate.",
+      "In Canada, the ones added to a food are usually gathered in one place on the ingredient list, in brackets after the word Sugars.",
+      "That’s where to look on {food1} or {food2}.",
+      "The number in the nutrition facts table is different.",
+      "It counts all the sugars together, including the ones milk and fruit have naturally.",
+      "That’s why plain yogurt shows a number for sugars but none on its ingredient list."
+    ],
+    "blanks": {
+      "food1": "Wednesday’s jam",
+      "food2": "Monday’s flavoured yogurt"
+    },
+    "fits": [
+      "They have written a packaged food that often has sugar added, by the food table.",
+      "Say where to look. Never say what is in it."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "“Sugars (cane sugar, honey).” This food has ____ added sugars.",
+      "answer": "two kinds of",
+      "others": [
+        "no",
+        "one kind of"
+      ],
+      "hint": "Count the names inside the brackets."
+    },
+    "own": {
+      "text": "“{ingredients}.” This food has ____ added sugars.",
+      "blanks": {
+        "ingredients": "Sugars (honey, cane sugar)"
+      },
+      "answer": "two kinds of",
+      "others": [
+        "no",
+        "one kind of"
+      ],
+      "hint": "Count the names inside the brackets.",
+      "notes": [
+        "Only when they copied a list of ingredients."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "many names",
+      "opens": "A list of common names."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Someone’s in disguise. Take off the glasses."
+      },
+      {
+        "when": "The glasses",
+        "text": "Molasses is one name. Glucose-fructose is another."
+      },
+      {
+        "when": "The nose",
+        "text": "Fruit juice concentrate counts too."
+      },
+      {
+        "when": "The moustache",
+        "text": "Honey is sugar too, and so is maple syrup."
+      },
+      {
+        "text": "In Canada, sugars added to a food are usually gathered in brackets, after the word Sugars."
+      }
+    ],
+    "drawn": [
+      "Molasses",
+      "Fruit juice concentrate",
+      "Honey"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Health Canada, sugars on labels",
+      "url": "https://www.canada.ca/en/health-canada/services/nutrients/sugars/using-food-labels.html"
+    },
+    {
+      "name": "Food and Drug Regulations, how sugars are listed",
+      "url": "https://laws.justice.gc.ca/eng/regulations/c.r.c.,_c._870/section-B.01.008.3-20220621.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

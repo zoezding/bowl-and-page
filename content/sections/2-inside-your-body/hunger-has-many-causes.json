@@ -1,0 +1,118 @@
+{
+  "id": "hunger-has-many-causes",
+  "summary": "It’s about your day, not only your food.",
+  "example": [
+    "Being hungry soon after a meal doesn’t mean you ate the wrong thing.",
+    "Food is one cause among several.",
+    "A long gap since you last ate is another.",
+    "After short nights, people in studies say they feel hungrier.",
+    "Stress can go either way: some people lose their appetite, others want to eat more.",
+    "Even the smell of fresh bread can do it.",
+    "Hunger is a signal, and eating is a normal answer to it."
+  ],
+  "own": {
+    "text": [
+      "Being hungry soon after a meal doesn’t mean you ate the wrong thing.",
+      "Food is one cause among several.",
+      "A long gap since you last ate is another.",
+      "On {day} you wrote {hungry}.",
+      "You also wrote {cause}.",
+      "After short nights, people in studies say they feel hungrier, so that may be part of it.",
+      "Stress can go either way: some people lose their appetite, others want to eat more.",
+      "Even the smell of fresh bread can do it.",
+      "Hunger is a signal, and eating is a normal answer to it."
+    ],
+    "blanks": {
+      "day": "Thursday",
+      "hungry": "“starving by 10”",
+      "cause": "“slept badly”"
+    },
+    "fits": [
+      "They wrote that they were hungry, and on the same day something about sleep, stress or a long gap.",
+      "If they only wrote that they were hungry, quote it and go on with the example. Don’t look for a cause.",
+      "Code works out the gap from the times of two meals. A meal may be missing, so write “the last meal you wrote down was at {time}”."
+    ]
+  },
+  "keep": [
+    "Being hungry soon after a meal doesn’t mean you ate the wrong thing.",
+    "Hunger is a signal, and eating is a normal answer to it."
+  ],
+  "question": {
+    "example": {
+      "text": "After a short night, people in studies tend to feel ____.",
+      "answer": "hungrier",
+      "others": [
+        "fuller",
+        "no different"
+      ],
+      "hint": "Think of a morning after a short night."
+    },
+    "own": {
+      "text": "On {day} you were {hungry}. What else did you write that day?",
+      "blanks": {
+        "day": "Thursday",
+        "hungry": "“starving by 10”"
+      },
+      "answer": "“slept badly”",
+      "notes": [
+        "Every choice is something they wrote. The other choices come from other days.",
+        "After a wrong answer, show what they wrote that day. Don’t say it was wrong."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "short nights",
+      "opens": "The days they wrote about sleep."
+    },
+    {
+      "word": "Stress",
+      "opens": "The days they wrote about stress."
+    }
+  ],
+  "margin": {
+    "text": "You wrote “hungry” on these three days. What else was going on?",
+    "when": "After three times"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Being hungry soon after a meal doesn’t mean you ate the wrong thing. Tap each one."
+      },
+      {
+        "when": "The moon",
+        "text": "After short nights, people in studies say they feel hungrier."
+      },
+      {
+        "when": "The alarm clock",
+        "text": "A long gap since you last ate is one."
+      },
+      {
+        "when": "The lightning",
+        "text": "Stress can go either way. Some people lose their appetite, others want more."
+      },
+      {
+        "text": "Hunger is a signal, and eating is a normal answer to it."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Review of trials on short sleep and hunger, 2019",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30870662/"
+    },
+    {
+      "name": "Review of short sleep and hormones, 2025",
+      "url": "https://www.mdpi.com/2673-4168/5/2/48"
+    },
+    {
+      "name": "American Psychiatric Association, stress and eating",
+      "url": "https://www.psychiatry.org/news-room/apa-blogs/how-stress-affects-eating-habits"
+    },
+    {
+      "name": "Nutrition textbook, how the body regulates eating",
+      "url": "https://openwa.pressbooks.pub/tccnutrition/chapter/chapter-8-regulation-of-energy-intake/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

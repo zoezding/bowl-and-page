@@ -1,0 +1,103 @@
+{
+  "id": "taking-a-dish-apart",
+  "summary": "One dumpling, three groups.",
+  "example": [
+    "Most dishes hold more than one group.",
+    "A pork and cabbage dumpling has a wheat wrapper, pork and cabbage: three groups in one bite.",
+    "With any dish, ask three questions.",
+    "What’s the grain?",
+    "What’s the protein food?",
+    "What’s the vegetable or fruit?",
+    "Some things won’t fit anywhere, like chocolate, chips or chili flakes.",
+    "That’s fine.",
+    "They still belong in your diary."
+  ],
+  "own": {
+    "text": [
+      "Most dishes hold more than one group.",
+      "{dish} had {grain}, {protein} and {vegetable}: {count} groups in one dish.",
+      "With any dish, ask three questions.",
+      "What’s the grain?",
+      "What’s the protein food?",
+      "What’s the vegetable or fruit?",
+      "Some things won’t fit anywhere, like chocolate, chips or chili flakes.",
+      "That’s fine.",
+      "They still belong in your diary."
+    ],
+    "blanks": {
+      "dish": "Tuesday’s beef noodle soup",
+      "grain": "noodles",
+      "protein": "beef and egg",
+      "vegetable": "bok choy",
+      "count": "three"
+    },
+    "fits": [
+      "One dish holds at least two groups.",
+      "With two groups, name two and write “two groups”.",
+      "Count only what they wrote and what the dish always has. “Dumplings” is a wrapper, so it counts as a grain food."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "A pork and cabbage dumpling holds ____ groups.",
+      "answer": "three",
+      "others": [
+        "two",
+        "four"
+      ],
+      "hint": "Name them one by one: the wrapper, the pork, the cabbage."
+    },
+    "own": {
+      "text": "{dish} held ____ groups.",
+      "blanks": {
+        "dish": "Friday’s kimchi fried rice with egg",
+        "foods": "the rice, the kimchi, the egg"
+      },
+      "answer": "three",
+      "others": [
+        "two",
+        "four"
+      ],
+      "hint": "Name them one by one: {foods}.",
+      "notes": [
+        "Count only what they wrote."
+      ]
+    }
+  },
+  "words": [
+    {
+      "word": "{dish}",
+      "opens": "The bowl from the start of the chapter, with this dish in it."
+    }
+  ],
+  "margin": {
+    "text": "Which dish in your diary holds the most groups?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Pull the burger apart, up or down."
+      },
+      {
+        "text": "Grain, vegetable, protein food. Three groups in one bite."
+      }
+    ],
+    "drawn": [
+      "Grain food",
+      "Vegetable",
+      "Protein food"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Canada’s Food Guide, the plate",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/eating-support/cooking/make-healthy-meals-plate.html"
+    },
+    {
+      "name": "Health Canada, how foods are sorted for the Food Guide, 2019",
+      "url": "https://www.canada.ca/en/health-canada/services/publications/food-nutrition/2019-canada-food-guide-food-classification-system-foods-beverages-categories.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}

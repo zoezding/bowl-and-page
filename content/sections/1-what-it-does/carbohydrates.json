@@ -1,0 +1,93 @@
+{
+  "id": "carbohydrates",
+  "summary": "Starch and sugar, turned into energy.",
+  "example": [
+    "Carbohydrates are one of your body’s main sources of energy.",
+    "They come in two everyday forms.",
+    "Starch is long chains of sugar, packed into rice, bread, noodles, potatoes and beans.",
+    "Sugars are the small ones, in fruit, milk, honey and sweets.",
+    "Your body breaks most of both down into glucose, a sugar your cells run on.",
+    "A third kind, fibre, doesn’t break down like that, so it gets its own note."
+  ],
+  "own": {
+    "text": [
+      "Carbohydrates are one of your body’s main sources of energy.",
+      "They come in two everyday forms.",
+      "Starch is long chains of sugar, packed into {starch1} and {starch2}, and into {starches} too.",
+      "Sugars are the small ones, in {sweet}, {sweets}.",
+      "Your body breaks most of both down into glucose, a sugar your cells run on.",
+      "A third kind, fibre, doesn’t break down like that, so it gets its own note."
+    ],
+    "blanks": {
+      "starch1": "Tuesday’s noodles",
+      "starch2": "Friday’s rice",
+      "starches": "bread, potatoes and beans",
+      "sweet": "the jam on Wednesday’s toast",
+      "sweets": "fruit, milk and honey"
+    },
+    "fits": [
+      "They have written at least one food with a lot of starch.",
+      "If they haven’t written anything sweet, the sentence about sugars comes from the example.",
+      "{starches} and {sweets} leave out the foods they have written."
+    ]
+  },
+  "question": {
+    "example": {
+      "text": "Honey and rice both bring carbohydrates. In rice, most of it is ____.",
+      "answer": "starch",
+      "others": [
+        "sugar",
+        "fibre"
+      ],
+      "hint": "Honey is the one that’s mostly sugar."
+    },
+    "own": {
+      "text": "In {meal}, most of the starch came from the ____.",
+      "blanks": {
+        "meal": "Tuesday’s beef noodle soup",
+        "choice": "Beef",
+        "brings": "protein and fat"
+      },
+      "answer": "noodles",
+      "hint": "{choice} brings {brings}. Look for the grain or the potato."
+    }
+  },
+  "words": [
+    {
+      "word": "starch",
+      "opens": "The foods with starch they have written."
+    },
+    {
+      "word": "Sugars",
+      "opens": "The foods with sugars they have written."
+    },
+    {
+      "word": "glucose",
+      "opens": "The lesson Carbs become glucose."
+    }
+  ],
+  "margin": {
+    "text": "Which starchy food shows up most in your diary?",
+    "when": "After three meals"
+  },
+  "animation": {
+    "lines": [
+      {
+        "text": "Take hold of the last sugar and pull."
+      },
+      {
+        "text": "Starch is a long chain of sugars, packed into rice, bread and noodles."
+      },
+      {
+        "text": "Your body takes the chain apart into glucose, a sugar your cells run on."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Human Nutrition, functions of carbohydrates",
+      "url": "https://ecampusontario.pressbooks.pub/humannutrition/chapter/the-functions-of-carbohydrates-in-the-body/"
+    }
+  ],
+  "checked": "2026-12-24"
+}

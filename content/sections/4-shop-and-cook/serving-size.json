@@ -1,0 +1,83 @@
+{
+  "id": "serving-size",
+  "summary": "Every number on the label starts here.",
+  "example": [
+    "The serving size sits at the top of the nutrition facts table, and every number below it is for that amount.",
+    "It’s based on what people typically eat in one sitting.",
+    "It isn’t advice about how much to eat, and yours can be bigger or smaller.",
+    "It matters most when you compare.",
+    "In Canada, similar foods use similar serving sizes, so two yogurts can go side by side.",
+    "When they don’t match, compare the same amount of each."
+  ],
+  "own": {
+    "text": [
+      "The serving size sits at the top of the nutrition facts table, and every number below it is for that amount.",
+      "It’s based on what people typically eat in one sitting.",
+      "It isn’t advice about how much to eat, and yours can be bigger or smaller.",
+      "It matters most when you compare.",
+      "In Canada, similar foods use similar serving sizes, so {food} and the one next to it on the shelf can go side by side.",
+      "When they don’t match, compare the same amount of each."
+    ],
+    "blanks": {
+      "food": "Monday’s yogurt"
+    },
+    "fits": [
+      "They have written a packaged food.",
+      "Never compare how much they ate with the serving size."
+    ]
+  },
+  "keep": [
+    "It isn’t advice about how much to eat, and yours can be bigger or smaller."
+  ],
+  "question": {
+    "example": {
+      "text": "A label says “Per 1 cup.” The numbers below are for ____.",
+      "answer": "one cup",
+      "others": [
+        "the whole box",
+        "one day"
+      ],
+      "hint": "Look right under the words Nutrition Facts. The numbers follow that amount."
+    }
+  },
+  "words": [
+    {
+      "word": "serving size",
+      "opens": "The label at the start of the chapter, with the serving size lit up."
+    }
+  ],
+  "animation": {
+    "lines": [
+      {
+        "text": "Two yogurts, two serving sizes. Drag the right one to the same level."
+      },
+      {
+        "text": "Every number on the label is for the amount at the top."
+      },
+      {
+        "text": "Same amount, fair comparison. The serving size isn’t advice about how much to eat."
+      }
+    ],
+    "drawn": [
+      "Yogurt A",
+      "Yogurt B",
+      "Per {grams} g",
+      "Sugars {sugars} g"
+    ],
+    "blanks": {
+      "grams": "175",
+      "sugars": "9"
+    }
+  },
+  "sources": [
+    {
+      "name": "Health Canada, nutrition facts table",
+      "url": "https://www.canada.ca/en/health-canada/services/food-labelling-changes/nutrition-facts-table.html"
+    },
+    {
+      "name": "Canada’s Food Guide, food labels",
+      "url": "https://www.canada.ca/en/health-canada/services/food-guide/explore/healthy-eating-recommendations/use-food-labels.html"
+    }
+  ],
+  "checked": "2026-12-24"
+}
