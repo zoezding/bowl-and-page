@@ -1,3 +1,5 @@
+import facts from "../../../content/food-facts/food-facts.json";
+
 /** The foods on the table, with the small fact each one tells. */
 export interface Food {
   name: string;
@@ -10,120 +12,109 @@ export interface Food {
   fact: string;
 }
 
-// Each source was opened and compared with its fact on 26 December 2026. The list is in
-// specs/000-live-site/facts.md. No fact says whether a food is good for you.
+/** The question and the fact of a food badge, as `content/food-facts/` has them. */
+function tell(badge: string) {
+  const food = facts.find(({ id }) => id === badge);
+  if (!food?.question) throw new Error(`content/food-facts has no question about ${badge}`);
+  return { question: food.question, fact: food.fact };
+}
+
 export const foods = {
   noodles: {
     name: "Noodles",
     picture: "noodles.webp",
     ratio: 1.158,
-    question: "How old can a bowl of noodles be?",
-    fact: "Archaeologists in China found a bowl of noodles about 4,000 years old.",
+    ...tell("noodles"),
   },
   eggs: {
     name: "Eggs",
     picture: "eggs.webp",
     ratio: 1.01,
-    question: "What do a hen’s earlobes tell you about her eggs?",
-    fact: "A hen’s earlobes often hint at the colour of her eggs.",
+    ...tell("eggs"),
   },
   greens: {
     name: "Leafy greens",
     picture: "leafy-greens.webp",
     ratio: 0.972,
-    question: "What do kale, cabbage and broccoli have in common?",
-    fact: "Kale, cabbage and broccoli are all one species, bred into different shapes.",
+    ...tell("leafy-greens"),
   },
   meat: {
     name: "Beef",
     picture: "meat.webp",
     ratio: 0.852,
-    question: "If it isn’t blood, what makes raw beef red?",
-    fact: "Most of the red in raw meat isn’t blood. It’s a protein called myoglobin.",
+    ...tell("meat"),
   },
   tomatoes: {
     name: "Tomatoes",
     picture: "tomatoes.webp",
     ratio: 0.9,
-    question: "What does a botanist call a tomato?",
-    fact: "To a botanist, a tomato is a berry.",
+    ...tell("tomatoes"),
   },
   bread: {
     name: "Bread",
     picture: "bread.webp",
     ratio: 0.754,
-    question: "What makes the holes in bread?",
-    fact: "Yeast eats the sugars in dough and gives off gas. The holes are the bubbles.",
+    ...tell("bread"),
   },
   coffee: {
     name: "Coffee",
     picture: "coffee.webp",
     ratio: 1.031,
-    question: "What fruit does a coffee bean come from?",
-    fact: "A coffee bean is the seed of a small fruit called a coffee cherry.",
+    ...tell("coffee"),
   },
   citrus: {
     name: "Oranges",
     picture: "citrus.webp",
     ratio: 1.051,
-    question: "Which two fruits made the first orange?",
-    fact: "The orange began as a cross between a mandarin and a pomelo.",
+    ...tell("citrus"),
   },
   rice: {
     name: "Rice",
     picture: "rice.webp",
     ratio: 0.876,
-    question: "Why are rice fields flooded?",
-    fact: "Rice fields are flooded partly to keep weeds down.",
+    ...tell("rice"),
   },
   mushrooms: {
     name: "Mushrooms",
     picture: "mushrooms.webp",
     ratio: 0.85,
-    question: "If a mushroom isn’t a plant, what is it?",
-    fact: "Mushrooms aren’t plants. They’re fungi, a kingdom of their own.",
+    ...tell("mushrooms"),
   },
   berries: {
     name: "Berries",
     picture: "berries.webp",
     ratio: 0.935,
-    question: "What are the “seeds” on a strawberry?",
-    fact: "Each “seed” on a strawberry is really a tiny fruit.",
+    ...tell("berries"),
   },
   fish: {
     name: "Fish",
     picture: "fish.webp",
     ratio: 0.593,
-    question: "Where do salmon get their colour?",
-    fact: "Salmon get their colour from what they eat.",
+    ...tell("fish"),
   },
   peppers: {
     name: "Peppers",
     picture: "peppers.webp",
     ratio: 1.18,
-    question: "Why is a green pepper green?",
-    fact: "A green pepper is usually one that hasn’t ripened yet.",
+    ...tell("peppers"),
   },
   beans: {
     name: "Beans",
     picture: "beans-and-lentils.webp",
     ratio: 0.996,
-    question: "How do bean plants get food out of the air?",
-    fact: "Bacteria on bean roots turn nitrogen from the air into food for the plant.",
+    ...tell("beans-and-lentils"),
   },
   chocolate: {
     name: "Chocolate",
     picture: "chocolate.webp",
     ratio: 1.221,
-    question: "What happens to cacao beans before they’re roasted?",
-    fact: "Cacao beans are fermented before roasting. Much of the flavour starts there.",
+    ...tell("chocolate"),
   },
   nuts: {
     name: "Nuts",
     picture: "nuts.webp",
     ratio: 1.042,
-    question: "Do peanuts grow on trees?",
-    fact: "Peanuts grow underground, and they’re related to peas.",
+    ...tell("nuts"),
   },
 } satisfies Record<string, Food>;
 

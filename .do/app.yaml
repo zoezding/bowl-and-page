@@ -1,5 +1,5 @@
 # The live site on DigitalOcean App Platform. How to use this file:
-# specs/000-live-site/plan.md#putting-it-online
+# architecture/deployment.md#putting-it-online
 #
 # App Platform keeps its own copy. A change here only counts once it is uploaded there too.
 name: bowl-and-page

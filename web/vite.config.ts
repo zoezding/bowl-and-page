@@ -6,7 +6,7 @@ const server = "http://127.0.0.1:8080";
 export default defineConfig({
   plugins: [react()],
   server: {
-    // The page takes its colours from design/.
+    // The page takes its colours from design/ and its facts from content/.
     fs: { allow: [".."] },
     // In development Vite serves the page and passes these on to the Swift server.
     proxy: {
