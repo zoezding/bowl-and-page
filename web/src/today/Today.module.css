@@ -22,7 +22,7 @@
   position: relative;
   display: grid;
   grid-template-columns: 3fr 2fr;
-  min-height: 710px;
+  min-height: 780px;
   filter: drop-shadow(0 1px 0 var(--rule)) drop-shadow(0 -1px 0 var(--rule))
     drop-shadow(1px 0 0 var(--rule)) drop-shadow(-1px 0 0 var(--rule));
 }
@@ -39,11 +39,13 @@
 .left {
   display: flex;
   flex-direction: column;
-  padding: 30px 40px 34px 38px;
+  grid-area: 1 / 1;
+  padding: 30px 40px 110px 38px;
   clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
 }
 
 .right {
+  grid-area: 1 / 2;
   margin-left: -1px;
   clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 calc(100% - 14px));
 }
@@ -190,9 +192,13 @@
   font-weight: 500;
 }
 
+/* At the foot of the left page. On a phone it comes last. */
 .small {
-  max-width: 34em;
-  margin-top: auto;
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: end;
+  max-width: 36em;
+  padding: 0 40px 34px 38px;
   color: var(--text-muted);
   font-size: 15px;
 }
@@ -446,7 +452,7 @@
   }
 
   .left {
-    padding: 22px 20px 26px;
+    padding: 22px 20px 20px;
     clip-path: polygon(0 0, 100% 6px, 100% calc(100% - 6px), 0 100%);
   }
 
@@ -501,6 +507,8 @@
   }
 
   .small {
+    padding: 14px 20px 18px;
+    background: var(--paper);
     font-size: 13.5px;
   }
 

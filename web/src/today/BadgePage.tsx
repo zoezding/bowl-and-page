@@ -23,7 +23,7 @@ export function BadgePage({ entry, emergency, arriving, spot, onAnswer, onColour
   // On a phone this page is below the sentence, so bring it into view.
   useEffect(() => {
     if (entry || emergency) page.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [entry?.id, entry?.answer, emergency]);
+  }, [entry?.id, entry?.hint, entry?.answer, arriving, emergency]);
 
   if (emergency) {
     return (

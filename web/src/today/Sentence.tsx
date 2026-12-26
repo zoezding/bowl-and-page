@@ -48,7 +48,8 @@ export function Sentence({ entry, arriving, open, onOpen, end }: Props) {
       {learned && <mark className={styles.learned}>{appearing(words.slice(from, to))}</mark>}
       {appearing(words.slice(to))}
       <span ref={end} />
-      {badge && (answer !== undefined || !open) && !arriving && (
+      {/* While its badge is on the right page, wait until the pencil is done. */}
+      {badge && !arriving && (!open || entry.coloured === "already") && (
         <button
           type="button"
           className={styles.sticker}

@@ -27,6 +27,7 @@ interface Box {
 /**
  * Pops the bird out of the sentence at `from`, then flies it to `to`.
  * Both are measured from the bird's own parent, so scrolling doesn't move them.
+ * Before and after its flight, the style sheet hides it.
  */
 export function flyBird(bird: HTMLElement, from: Box, to: Box, timing: ReturnType<typeof timingOf>) {
   const place = (x: number, y: number, width: number, turn: number) =>
@@ -41,6 +42,7 @@ export function flyBird(bird: HTMLElement, from: Box, to: Box, timing: ReturnTyp
       const inset = (from.width * (1 - size)) / 2;
       frames.push({
         offset: time / length,
+        visibility: "visible",
         transform: place(from.x + inset, from.y + inset, from.width * size, -40 * (1 - size)),
       });
     } else {
@@ -48,6 +50,7 @@ export function flyBird(bird: HTMLElement, from: Box, to: Box, timing: ReturnTyp
       const between = (a: number, b: number) => a + (b - a) * way;
       frames.push({
         offset: time / length,
+        visibility: "visible",
         transform: place(
           between(from.x, to.x),
           between(from.y, to.y),

@@ -46,6 +46,12 @@ export function Today() {
   const open = entries.find((entry) => entry.id === openId);
   const arriving = entries.find((entry) => entry.id === arrivingId);
 
+  /** Turns to an entry. If a pencil was still at work on another one, that one is done. */
+  const turnTo = (id: number, all: Entry[]) => {
+    setEntries(all.map((entry) => (entry.coloured === "now" ? { ...entry, coloured: "already" } : entry)));
+    setOpenId(id);
+  };
+
   const change = (id: number, changes: Partial<Entry>) =>
     setEntries((all) => all.map((entry) => (entry.id === id ? { ...entry, ...changes } : entry)));
 
@@ -120,8 +126,7 @@ export function Today() {
       crossedOut: [],
       coloured: "no",
     };
-    setEntries([...entries, entry]);
-    setOpenId(id);
+    turnTo(id, [...entries, entry]);
     setArrivingId(id);
     setDraft("");
     // Put a phone's keyboard away, because it covers the question.
@@ -176,7 +181,8 @@ export function Today() {
                   open={entry.id === openId && !emergency}
                   onOpen={() => {
                     setEmergency("");
-                    setOpenId(entry.id);
+                    setArrivingId(null);
+                    turnTo(entry.id, entries);
                   }}
                   end={entry.id === arrivingId ? sentenceEnd : undefined}
                 />
@@ -203,11 +209,6 @@ export function Today() {
           <p className={styles.note} role="alert">
             {note}
           </p>
-
-          <p className={styles.small}>
-            General knowledge, not medical advice. A dietitian hasn’t reviewed it yet. Nothing here is
-            saved: reloading the page starts over.
-          </p>
         </section>
 
         <BadgePage
@@ -218,6 +219,11 @@ export function Today() {
           onAnswer={(choice) => open && answer(open, choice)}
           onColoured={() => open && change(open.id, { coloured: "already" })}
         />
+
+        <p className={styles.small}>
+          General knowledge, not medical advice. A dietitian hasn’t reviewed it yet. Nothing here is
+          saved: reloading the page starts over.
+        </p>
       </main>
 
       {arriving?.badge && (
