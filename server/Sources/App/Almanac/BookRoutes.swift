@@ -3,23 +3,15 @@ import Hummingbird
 
 /// The addresses of the Food Almanac. They are the same for everyone, and save nothing.
 /// `openapi.yaml` describes them.
-///
-/// - Parameter alsoAnswers: sections of closed chapters whose question can be answered all the same.
-func addBookRoutes(to router: Router<AppRequestContext>, book: Book, alsoAnswers: Set<String> = []) {
-    router.get("/api/chapters/{chapter}") { _, context -> ChapterReply in
-        guard
-            let number = context.parameters.get("chapter", as: Int.self),
-            let chapter = book.openChapter(number)
-        else {
-            throw HTTPError(.notFound)
-        }
-        return ChapterReply(chapter, in: book)
+func addBookRoutes(to router: Router<AppRequestContext>, book: Book) {
+    router.get("/api/chapters") { _, _ in
+        book.chapters.map { ChapterReply($0, in: book) }
     }
 
     router.get("/api/sections/{section}") { _, context -> SectionReply in
         guard
             let id = context.parameters.get("section"),
-            let section = book.openSection(id)
+            let section = book.section(id)
         else {
             throw HTTPError(.notFound)
         }
@@ -28,7 +20,7 @@ func addBookRoutes(to router: Router<AppRequestContext>, book: Book, alsoAnswers
 
     router.post("/api/answers") { request, context -> AnswerReply in
         let answer = try await request.decode(as: NewAnswer.self, context: context)
-        guard alsoAnswers.contains(answer.badge) || book.openSection(answer.badge) != nil else {
+        guard book.section(answer.badge) != nil else {
             throw HTTPError(.notFound)
         }
         guard let reply = book.reply(to: answer) else {
@@ -59,8 +51,18 @@ func addBookPages(to router: Router<AppRequestContext>, book: Book, pageFolder: 
     router.get("/almanac") { _, _ -> Response in
         try send()
     }
+    // Readers count chapters from 1.
+    router.get("/almanac/chapters/{number}") { _, context -> Response in
+        guard
+            let number = context.parameters.get("number", as: Int.self),
+            book.chapters.contains(where: { $0.number == number - 1 })
+        else {
+            throw HTTPError(.notFound)
+        }
+        return try send()
+    }
     router.get("/almanac/{section}") { _, context -> Response in
-        guard let id = context.parameters.get("section"), book.openSection(id) != nil else {
+        guard let id = context.parameters.get("section"), book.section(id) != nil else {
             throw HTTPError(.notFound)
         }
         return try send()
@@ -98,8 +100,12 @@ struct SectionReply: ResponseEncodable {
     var summary: String
     var text: [String]
     var mats: [Lesson.Mat]
+    var crowd: [Lesson.Crowd]?
+    var rubOff: Int?
+    var words: [Lesson.Word]
     var question: String
     var choices: [Choice]
+    var card: Lesson.Card?
     var sources: [Lesson.Source]
 
     struct Choice: Encodable {
@@ -116,8 +122,12 @@ struct SectionReply: ResponseEncodable {
         summary = lesson.summary
         text = lesson.example
         mats = lesson.mats ?? []
+        crowd = lesson.crowd
+        rubOff = lesson.rubOff
+        words = (lesson.words ?? []).filter(\.opensSomething)
         self.question = question.text
         choices = section.choices.map { Choice(word: $0, picture: question.pictures?[$0]) }
+        card = lesson.card
         sources = lesson.sources
     }
 }

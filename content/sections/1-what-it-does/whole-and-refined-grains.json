@@ -24,6 +24,37 @@
       "Whole wheat bread isn’t used here. In Canada it may not be whole grain."
     ]
   },
+  "mats": [
+    {
+      "name": "Refined grains lose",
+      "holds": [
+        {
+          "word": "the bran",
+          "says": "lose the bran"
+        },
+        {
+          "word": "the germ",
+          "says": "lose the bran"
+        },
+        {
+          "word": "some fibre"
+        },
+        {
+          "word": "some vitamins and minerals",
+          "says": "vitamins and minerals go"
+        }
+      ]
+    },
+    {
+      "name": "Refined grains keep",
+      "holds": [
+        {
+          "word": "the starchy middle",
+          "says": "lose the bran"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Brown rice keeps its ____. White rice doesn’t.",

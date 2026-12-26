@@ -16,7 +16,7 @@ export const App = () => (
   <BrowserRouter>
     <Suspense>
       <Routes>
-        <Route path="/almanac/:section?" element={<Almanac />} />
+        <Route path="/almanac/*" element={<Almanac />} />
         {FirstBadge && <Route path="/first-badge" element={<FirstBadge />} />}
         <Route path="*" element={<Home />} />
       </Routes>

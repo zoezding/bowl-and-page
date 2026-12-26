@@ -29,6 +29,41 @@
   "keep": [
     "If you have an allergy, read both every time, because recipes change."
   ],
+  "mats": [
+    {
+      "name": "Weighs the most",
+      "holds": [
+        {
+          "word": "the first one listed",
+          "says": "from most to least"
+        }
+      ]
+    },
+    {
+      "name": "Vitamin C",
+      "holds": [
+        {
+          "word": "ascorbic acid"
+        }
+      ]
+    },
+    {
+      "name": "Baking soda",
+      "holds": [
+        {
+          "word": "sodium bicarbonate"
+        }
+      ]
+    },
+    {
+      "name": "Allergens",
+      "holds": [
+        {
+          "word": "after the word Contains"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "“Oats, sugars (honey), almonds, salt.” There’s more ____ than anything else.",
@@ -54,7 +89,10 @@
   "words": [
     {
       "word": "ascorbic acid",
-      "opens": "Vitamin C, in the lesson Two kinds of vitamins."
+      "opens": "Vitamin C, in the lesson Two kinds of vitamins.",
+      "leadsTo": [
+        "two-kinds-of-vitamins"
+      ]
     }
   ],
   "animation": {

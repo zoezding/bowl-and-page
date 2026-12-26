@@ -29,6 +29,47 @@
     "pregnancy",
     "blood_thinner"
   ],
+  "mats": [
+    {
+      "name": "Vitamin A",
+      "holds": [
+        {
+          "word": "carrots",
+          "picture": "roots"
+        },
+        {
+          "word": "leafy greens",
+          "picture": "leafy-greens",
+          "says": "hidden under the green"
+        }
+      ]
+    },
+    {
+      "name": "Vitamin C",
+      "holds": [
+        {
+          "word": "potatoes"
+        },
+        {
+          "word": "cauliflower"
+        }
+      ]
+    },
+    {
+      "name": "A pigment, not a vitamin",
+      "holds": [
+        {
+          "word": "red in tomatoes",
+          "picture": "tomatoes"
+        },
+        {
+          "word": "purple in blueberries",
+          "picture": "berries"
+        }
+      ]
+    }
+  ],
+  "rubOff": 1,
   "question": {
     "example": {
       "text": "Your body can turn the orange in carrots into vitamin ____.",
