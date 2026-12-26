@@ -35,7 +35,7 @@ These don't need each other, but the home page goes before the first badge, beca
 
 - [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model).
   - Done when: the report is in the repo. It says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
-- [ ] **0.2 Can Swift run a badge rule?** The [trial list](../product/badge-rules.md#what-the-three-trial-entries-find) in Rego, with its test cases in one file, and the Swift code that asks it.
+- [x] **0.2 Can Swift run a badge rule?** The [trial list](../product/badge-rules.md#what-the-three-trial-entries-find) in Rego, with its test cases in one file, and the Swift code that asks it.
   - Done when: three bowls of beef noodle soup bring Iron, Water and The route in `opa test` and in `swift test`.
 - [ ] **0.3 Run the server on Zoe's computer.** The code is there.
   - Done when: a fresh clone runs on her Mac by following the README, and `/health` answers `200`.
