@@ -1937,6 +1937,18 @@
 }
 
 /* Straight to the end of every movement */
+/* In a small window on a computer the picture needs the room of the title. A screen reader still finds it */
+
+@media (min-width: 861px) and (min-height: 540px) and (max-width: 1100px),
+  (min-width: 861px) and (min-height: 540px) and (max-height: 599px) {
+  .book[data-playing="true"] .head {
+    height: 0;
+    overflow: hidden;
+    padding-block: 0;
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .desk *,
   .desk *::before {
