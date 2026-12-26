@@ -212,11 +212,12 @@ components:
           items: { $ref: "#/components/schemas/Source" }
     Food:
       type: object
-      required: [id, name, fact, source, sections]
+      required: [id, name, fact, sections]
       properties:
         id: { type: string }
         name: { type: string }
         fact: { type: string }
+        # Missing when everyone can see it for themselves.
         source: { $ref: "#/components/schemas/Source" }
         sections:
           description: The ids of the sections it turns up in, in the order of the book.
