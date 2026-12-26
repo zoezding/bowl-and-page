@@ -1,6 +1,6 @@
 # Overview
 
-The map of the whole product. Each feature's own folder has the detail.
+The map of the whole product. The [product spec](product/README.md) has every rule, and each feature's own folder has the detail.
 
 ## What it is
 
@@ -16,7 +16,7 @@ We are building **v0**: a live site for friends who were sent an invite. It is f
 | Sign in | Keep what you wrote, with Google |
 | Today | Write, and answer the question your meal brings |
 | Food Almanac | The book: a cover of collected badges, six chapters, and foods from A to Z |
-| Page challenge | Five questions about one chapter |
+| Chapter challenge | Five questions about one chapter |
 | Week | A summary of the past week |
 | Settings | Account, time zone, export and delete, and connecting Telegram |
 
@@ -32,7 +32,7 @@ A feature gets its folder when we start its spec. Until then this row is all the
 | `002-log-a-meal` | Turning a sentence into foods, feelings and claims. Emergencies and other surprises | Planned |
 | `003-badges` | Finding a badge, its question, colouring it in | Planned |
 | `004-field-notes` | The book, with your own meals in it | Planned |
-| `005-reviews` | Reviews, page challenges, and what happens when there is no new badge | Planned |
+| `005-reviews` | Chapter challenges, and what happens when there is no new badge | Planned |
 | `006-telegram` | Logging from Telegram, and the bot's questions | Planned |
 | `007-week` | The weekly summary and the hidden badges | Planned |
 | `008-open-to-everyone` | What v1 needs before anyone can sign up | Later |
@@ -52,7 +52,6 @@ Use the same word in specs, code and on the site.
 | Badge | A drawing you collect. Knowledge badges (47) teach something, food badges (36) mark a first time, hidden badges (17) are a surprise |
 | Section | One lesson. Every section has one knowledge badge, with the same `id` |
 | Chapter | One of the six parts of the Food Almanac. `badges.json` calls it `page` |
-| Review | A question about a badge you already have, some days later |
-| Page challenge | Five questions about one chapter |
+| Chapter challenge | Five questions about one chapter. Four right earns the chapter's stamp |
 | Trial | Up to three entries without an account, kept for seven days |
 | Uncut section | One of the 12 sections you can only read in full after signing in |

@@ -17,7 +17,8 @@ Specs, code, comments, commit messages, branch names and pull requests are in En
 
 | What | Where |
 | --- | --- |
-| What people can do | `specs/NNN-name/spec.md` |
+| The whole product, with every rule | `specs/product/` |
+| What people can do in one feature | `specs/NNN-name/spec.md` |
 | How one feature is built | `specs/NNN-name/plan.md` |
 | A technical choice every feature shares | `specs/architecture.md` |
 | Words, lessons and foods the site shows | `content/` |

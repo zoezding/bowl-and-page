@@ -4,12 +4,15 @@ We decide what to build in writing, then build it. The spec is what we review. T
 
 | File | What it holds |
 | --- | --- |
-| [overview.md](overview.md) | The product, its pages, the features in order, and the words we use |
+| [product/](product/README.md) | The whole product: every rule, page and reply |
+| [overview.md](overview.md) | A short map: the pages, the features in order, and the words we use |
 | [constitution.md](constitution.md) | Rules that hold for every feature |
 | [architecture.md](architecture.md) | The parts, and the choices every feature shares |
 | `NNN-name/` | One feature: its spec, its plan and its tasks |
 
 A feature's folder holds all sides of it. What people can do is in `spec.md`, how it looks is linked from there to [`design/screens/`](../design/screens/README.md), and how we build it is in `plan.md`.
+
+A feature's spec takes its part from the product spec and adds the detail. If the two disagree, ask Zoe which one is right and fix the other in the same pull request.
 
 ## The steps
 
