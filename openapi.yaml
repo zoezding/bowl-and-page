@@ -73,6 +73,23 @@ paths:
               schema: { $ref: "#/components/schemas/Section" }
         "404":
           description: There is no such section.
+  /api/animations/{section}:
+    get:
+      operationId: getAnimation
+      summary: What a badge says while it acts out its section. The page asks for it once the badge is coloured in.
+      parameters:
+        - name: section
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The words, in the order the scene knows them.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Animation" }
+        "404":
+          description: There is no such section.
   /api/answers:
     post:
       operationId: answerQuestion
@@ -210,6 +227,17 @@ components:
         sources:
           type: array
           items: { $ref: "#/components/schemas/Source" }
+    Animation:
+      type: object
+      required: [spoken, written]
+      properties:
+        spoken:
+          type: array
+          items: { type: string }
+        written:
+          description: What is written in the picture. Some have blanks, such as `{grams}`.
+          type: array
+          items: { type: string }
     Food:
       type: object
       required: [id, name, fact, sections]
