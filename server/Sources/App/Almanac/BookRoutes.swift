@@ -22,6 +22,17 @@ func addBookRoutes(to router: Router<AppRequestContext>, book: Book) {
         return SectionReply(id: id, section)
     }
 
+    // Not in the section, because these words say more about the answer than its text does.
+    router.get("/api/animations/{section}") { _, context -> AnimationReply in
+        guard
+            let id = context.parameters.get("section"),
+            let animation = book.section(id)?.lesson.animation
+        else {
+            throw HTTPError(.notFound)
+        }
+        return AnimationReply(spoken: animation.lines.map(\.text), written: animation.drawn ?? [])
+    }
+
     router.post("/api/answers") { request, context -> AnswerReply in
         let answer = try await request.decode(as: NewAnswer.self, context: context)
         guard book.section(answer.badge) != nil else {
@@ -148,6 +159,11 @@ struct SectionReply: ResponseEncodable {
         card = lesson.card
         sources = lesson.sources
     }
+}
+
+struct AnimationReply: ResponseEncodable {
+    var spoken: [String]
+    var written: [String]
 }
 
 struct NewAnswer: Decodable {

@@ -184,6 +184,9 @@
 }
 
 .corner {
+  padding: 0;
+  border: 0;
+  background: none;
   position: absolute;
   top: 20px;
   right: 16px;
@@ -551,6 +554,72 @@
   width: 190px;
   height: 190px;
   margin: 6px auto 16px;
+}
+
+/* Not `visibility`, because the strokes of the drawing set their own */
+.won[data-acting="true"] {
+  opacity: 0;
+}
+
+/* The badge that acts. On a phone it lies where the badge was */
+
+.act {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  right: 14px;
+  left: 14px;
+}
+
+.act canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  touch-action: pan-y;
+}
+
+.saying {
+  display: flow-root;
+  min-height: 72px;
+  padding-top: 9px;
+}
+
+.saying p {
+  font-size: 16px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.controls {
+  display: flex;
+  float: right;
+  margin: 0 0 4px 12px;
+}
+
+.controls button {
+  min-width: 40px;
+  min-height: 40px;
+  background: none;
+}
+
+.controls button:last-child {
+  padding: 0;
+  border: 0;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.stage {
+  position: relative;
+}
+
+/* Room for it, because it is higher than the badge */
+.book:is([data-step="right"], [data-acting="true"]) .stage {
+  min-height: calc((min(100vw, 680px) - 52px) * 0.7 + 84px);
+}
+
+.book[data-step="right"] .won {
+  margin-top: calc((min(100vw, 680px) - 52px) * 0.35 - 95px);
 }
 
 /* The words */
@@ -1444,9 +1513,52 @@
   }
 
   .won {
-    width: calc(238 * var(--u));
-    height: calc(238 * var(--u));
-    margin: 0 auto calc(46 * var(--u));
+    /* In the middle of the stage that it will open */
+    position: absolute;
+    top: calc(24 * var(--u) + (274 - 226) / 2 * var(--u));
+    right: calc(40px + (392 - 226) / 2 * var(--u));
+    width: calc(226 * var(--u));
+    height: calc(226 * var(--u));
+    margin: 0 !important;
+  }
+
+  /* At the top right, where the contents were */
+  .act {
+    top: calc(24 * var(--u));
+    right: 40px;
+    left: auto;
+    width: calc(392 * var(--u));
+  }
+
+  .saying {
+    min-height: 0;
+    padding-top: 6px;
+  }
+
+  .saying p {
+    font-size: 15.5px;
+    line-height: 1.3;
+  }
+
+  .controls button {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .controls .outlined {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+
+  .book .stage,
+  .book:is([data-step="right"], [data-acting="true"]) .stage {
+    position: static;
+    min-height: 0;
+  }
+
+  .book[data-acting="true"] :is(.contents, .corner),
+  .book[data-step="right"] .contents {
+    visibility: hidden;
   }
 
   .said {

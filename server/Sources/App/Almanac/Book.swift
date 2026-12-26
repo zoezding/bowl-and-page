@@ -146,6 +146,7 @@ struct Lesson: Decodable, Sendable {
     var question: Asked
     var words: [Word]?
     var card: Card?
+    var animation: Animation
     var sources: [Source]
 
     struct Mat: Codable, Sendable {
@@ -210,6 +211,17 @@ struct Lesson: Decodable, Sendable {
         var title: String
         var text: [String]
         var sources: [Source]
+    }
+
+    /// The words of the badge that acts out its lesson.
+    struct Animation: Decodable, Sendable {
+        var lines: [Line]
+        /// What is written in its picture.
+        var drawn: [String]?
+
+        struct Line: Decodable, Sendable {
+            var text: String
+        }
     }
 
     struct Asked: Decodable, Sendable {
