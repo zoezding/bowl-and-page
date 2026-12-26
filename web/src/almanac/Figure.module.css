@@ -305,7 +305,7 @@
 
 .package {
   display: grid;
-  grid-template-columns: 124px minmax(0, 1fr);
+  grid-template-columns: clamp(108px, 31vw, 124px) minmax(0, 1fr);
   gap: 10px;
   padding: 4px 6px 0;
 }
@@ -621,5 +621,9 @@
 
   .glass[data-over="false"] {
     left: calc(50% - var(--size) / 2);
+  }
+
+  .package {
+    padding-left: 8px;
   }
 }
