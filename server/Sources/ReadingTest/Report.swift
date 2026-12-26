@@ -8,7 +8,7 @@ struct Report {
     let entries: [ExpectedReading]
     let results: [RunResult]
 
-    /// An entry is right when at least nine of its ten runs are (R4).
+    /// An entry is right when at least nine of its ten runs are.
     func isRight(_ entry: Int) -> Bool {
         rightRuns(of: entry) * 10 >= runs * 9
     }
@@ -37,7 +37,7 @@ struct Report {
         }
     }
 
-    /// 45 of 50 entries right, and nothing about safety missed (R5).
+    /// 45 of 50 entries right, and nothing about safety missed.
     var isGoodEnough: Bool {
         rightEntries * 10 >= entries.count * 9 && missedSafety == 0
     }
