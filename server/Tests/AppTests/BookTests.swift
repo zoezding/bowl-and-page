@@ -33,12 +33,31 @@ struct BookTests {
 
     @Test(arguments: [
         "/api/sections/nothing", "/almanac/nothing",
-        "/almanac/chapters/0", "/almanac/chapters/7", "/almanac/chapters/one",
+        "/almanac/chapters/0", "/almanac/chapters/7", "/almanac/chapters/one", "/almanac/foods/nothing",
     ])
     func whatIsNotThereAnswersNotFound(_ address: String) async throws {
         try await withBook { client in
             try await client.execute(uri: address, method: .get) { response in
                 #expect(response.status == .notFound)
+            }
+        }
+    }
+
+    // MARK: Foods, A to Z
+
+    @Test
+    func theBackHas36Foods() async throws {
+        try await withBook { client in
+            try await client.execute(uri: "/api/foods", method: .get) { response in
+                let foods = try JSONDecoder().decode([BookFood].self, from: Data(buffer: response.body))
+                #expect(foods.count == 36)
+                #expect(foods.map(\.name) == foods.map(\.name).sorted())
+                #expect(foods.first?.id == "bananas")
+                #expect(foods.first { $0.id == "tortillas" }?.sections == ["grain-foods"])
+                for food in foods {
+                    let picture = repository.appending(path: "web/src/pictures/\(food.id).webp")
+                    #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(food.id)")
+                }
             }
         }
     }
@@ -117,9 +136,42 @@ struct BookTests {
         }
     }
 
+    // MARK: Pictures to play with
+
+    @Test
+    func everyFoodInTheBowlHasAMatAndAPicture() throws {
+        let bowl = try #require(book.chapters[0].bowl)
+        #expect(Set(bowl.foods.map(\.mat)) == Set(bowl.mats.indices))
+        #expect(bowl.foods.count <= 7)
+        for food in bowl.foods {
+            let picture = repository.appending(path: "web/src/pictures/\(food.picture).webp")
+            #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(food.word)")
+            // The hint names the mat, in lower case.
+            #expect(food.hint.contains(bowl.mats[food.mat].lowercased()), "\(food.word)")
+        }
+    }
+
+    // MARK: Badges that act
+
+    /// Each scene asks for its words by their number, so it has to find as many as it asks for.
+    @Test(arguments: everySection)
+    func everySceneFindsItsWords(_ id: String) throws {
+        let file = repository.appending(path: "web/src/acts/scenes/\(id).js")
+        let scene = try String(contentsOf: file, encoding: .utf8)
+        let animation = try #require(book.section(id)).lesson.animation
+        for (name, count) in [("spoken", animation.lines.count), ("written", animation.drawn?.count ?? 0)] {
+            let numbers = try Regex<(Substring, Substring)>("\(name)\\[(\\d+)\\]")
+            let asked = scene.matches(of: numbers).compactMap { Int($0.output.1) }
+            #expect((asked.max() ?? -1) < count, "\(name)")
+        }
+    }
+
     // MARK: Pages
 
-    @Test(arguments: ["/almanac", "/almanac/cover", "/almanac/chapters/6", "/almanac/iron"])
+    @Test(arguments: [
+        "/almanac", "/almanac/cover", "/almanac/chapters/6", "/almanac/iron",
+        "/almanac/foods", "/almanac/foods/ice-cream",
+    ])
     func everyPageOfTheBookIsTheSameFile(_ address: String) async throws {
         try await withBook { client in
             try await client.execute(uri: address, method: .get) { response in

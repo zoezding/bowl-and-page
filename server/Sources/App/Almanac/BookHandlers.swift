@@ -6,10 +6,24 @@ extension Handlers {
         .ok(.init(body: .json(book.chapters.map { .init($0, in: book) })))
     }
 
+    func getFoods(_ input: Operations.GetFoods.Input) -> Operations.GetFoods.Output {
+        .ok(.init(body: .json(book.foods.map { .init($0) })))
+    }
+
     func getSection(_ input: Operations.GetSection.Input) -> Operations.GetSection.Output {
         let id = input.path.section
         guard let section = book.section(id) else { return .notFound }
         return .ok(.init(body: .json(.init(id: id, section))))
+    }
+
+    /// Not in the section, because these words say more about the answer than its text does.
+    func getAnimation(_ input: Operations.GetAnimation.Input) -> Operations.GetAnimation.Output {
+        guard let animation = book.section(input.path.section)?.lesson.animation else { return .notFound }
+        let words = Components.Schemas.Animation(
+            spoken: animation.lines.map(\.text),
+            written: animation.drawn ?? []
+        )
+        return .ok(.init(body: .json(words)))
     }
 
     func answerQuestion(_ input: Operations.AnswerQuestion.Input) -> Operations.AnswerQuestion.Output {
@@ -58,7 +72,33 @@ extension Components.Schemas.Chapter {
             closing: chapter.closing,
             sections: chapter.sections.compactMap { id in
                 book.section(id).map { .init(id: id, name: $0.name) }
-            }
+            },
+            bowl: chapter.bowl.map { .init($0) }
+        )
+    }
+}
+
+extension Components.Schemas.Bowl {
+    init(_ bowl: Bowl) {
+        self.init(
+            title: bowl.title,
+            mats: bowl.mats,
+            foods: bowl.foods.map {
+                .init(word: $0.word, picture: $0.picture, mat: $0.mat, hint: $0.hint)
+            },
+            done: bowl.done
+        )
+    }
+}
+
+extension Components.Schemas.Food {
+    init(_ food: BookFood) {
+        self.init(
+            id: food.id,
+            name: food.name,
+            fact: food.fact,
+            source: food.source.map { .init($0) },
+            sections: food.sections
         )
     }
 }

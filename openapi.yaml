@@ -56,6 +56,18 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Chapter" }
+  /api/foods:
+    get:
+      operationId: getFoods
+      summary: The 36 foods at the back of the book, from A to Z. The same for everyone.
+      responses:
+        "200":
+          description: The foods, in alphabetical order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Food" }
   /api/sections/{section}:
     get:
       operationId: getSection
@@ -72,6 +84,23 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Section" }
+        "404":
+          description: There is no such section.
+  /api/animations/{section}:
+    get:
+      operationId: getAnimation
+      summary: What a badge says while it acts out its section. The page asks for it once the badge is coloured in.
+      parameters:
+        - name: section
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The words, in the order the scene knows them.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Animation" }
         "404":
           description: There is no such section.
   /api/answers:
@@ -165,12 +194,38 @@ components:
         sections:
           type: array
           items: { $ref: "#/components/schemas/SectionTitle" }
+        bowl: { $ref: "#/components/schemas/Bowl" }
     SectionTitle:
       type: object
       required: [id, name]
       properties:
         id: { type: string }
         name: { type: string }
+    Bowl:
+      description: The picture to play with in the first chapter. Its foods go onto its mats.
+      type: object
+      required: [title, mats, foods, done]
+      properties:
+        title: { type: string }
+        mats:
+          type: array
+          items: { type: string }
+        foods:
+          type: array
+          items: { $ref: "#/components/schemas/BowlFood" }
+        done: { type: string }
+    BowlFood:
+      type: object
+      required: [word, picture, mat, hint]
+      properties:
+        word: { type: string }
+        picture: { type: string }
+        mat:
+          description: Counted from 0.
+          type: integer
+        hint:
+          description: After the wrong mat.
+          type: string
     Section:
       type: object
       required: [id, chapter, name, summary, text, mats, words, question, choices, sources]
@@ -221,6 +276,30 @@ components:
         right:
           description: Once it is done.
           type: string
+    Animation:
+      type: object
+      required: [spoken, written]
+      properties:
+        spoken:
+          type: array
+          items: { type: string }
+        written:
+          description: What is written in the picture. Some have blanks, such as `{grams}`.
+          type: array
+          items: { type: string }
+    Food:
+      type: object
+      required: [id, name, fact, sections]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        fact: { type: string }
+        # Missing when everyone can see it for themselves.
+        source: { $ref: "#/components/schemas/Source" }
+        sections:
+          description: The ids of the sections it turns up in, in the order of the book.
+          type: array
+          items: { type: string }
     Mat:
       type: object
       required: [name, holds]

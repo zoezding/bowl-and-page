@@ -1,15 +1,17 @@
 import { useEffect } from "react";
 import { Link, Navigate, useLocation, useMatch, useNavigationType } from "react-router";
 import styles from "./Almanac.module.css";
-import { readAhead, useChapters, type Chapter } from "./book";
+import { readAhead, readBackAhead, useChapters, type Chapter } from "./book";
 import { ChapterPage } from "./ChapterPage";
 import { Cover } from "./Cover";
 import { Folds } from "./Folds";
+import { Foods } from "./Foods";
 import { Failed, Paper } from "./Paper";
 import { SectionPage } from "./SectionPage";
 import { useStickers } from "./stickers";
+import { TurningPage } from "./TurningPage";
 
-/** The Food Almanac: a cover, six chapters, and the folds under each page that lead to the others. */
+/** The Food Almanac: a cover, six chapters, Foods, A to Z at the back, and the folds under each page that lead to the others. */
 export function Almanac() {
   const { page: chapters, hasFailed, tryAgain } = useChapters();
   const { pathname } = useLocation();
@@ -17,7 +19,7 @@ export function Almanac() {
 
   // A new page starts at its top. Going back, the browser knows where they were.
   useEffect(() => {
-    if (howWeCame !== "POP") scrollTo(0, 0);
+    if (howWeCame === "PUSH") scrollTo(0, 0);
   }, [pathname, howWeCame]);
 
   return (
@@ -52,10 +54,12 @@ export function Almanac() {
 
 /** The page at this address, and the folds under it. */
 function Book({ chapters }: { chapters: Chapter[] }) {
+  const stickers = useStickers();
   // Someone without a single sticker starts at the first chapter, and everyone else at the cover.
   const isStart = useMatch("/almanac") !== null;
-  const hasStickers = Object.keys(useStickers()).length > 0;
-  const isCover = useMatch("/almanac/cover") !== null || (isStart && hasStickers);
+  const isCover =
+    useMatch("/almanac/cover") !== null || (isStart && Object.keys(stickers).length > 0);
+  const isBack = useMatch("/almanac/foods/*") !== null;
   const chapterMatch = useMatch("/almanac/chapters/:number");
   const id = useMatch("/almanac/:section")?.params.section;
   const chapter = id
@@ -65,28 +69,25 @@ function Book({ chapters }: { chapters: Chapter[] }) {
   useEffect(() => {
     if (chapter) readAhead(chapter);
   }, [chapter]);
+  useEffect(() => void readBackAhead(), []);
 
-  if (isCover) {
-    return (
-      <>
-        <Cover chapters={chapters} />
-        <Folds chapters={chapters} open="cover" />
-      </>
-    );
-  }
-  if (!chapter) return <Navigate to="/almanac" replace />;
+  if (!isCover && !isBack && !chapter) return <Navigate to="/almanac" replace />;
+  const open = isCover ? "cover" : isBack ? "foods" : chapter!.number;
+  const part = open === "cover" ? 0 : open === "foods" ? chapters.length + 1 : open + 1;
   return (
     <>
-      {id ? (
-        <SectionPage key={id} chapters={chapters} chapter={chapter} id={id} />
-      ) : (
-        <ChapterPage
-          key={chapter.number}
-          chapter={chapter}
-          following={chapters[chapter.number + 1]}
-        />
-      )}
-      <Folds chapters={chapters} open={chapter.number} />
+      <TurningPage part={part} chapters={chapters} stickers={stickers}>
+        {open === "cover" ? (
+          <Cover chapters={chapters} />
+        ) : open === "foods" ? (
+          <Foods chapters={chapters} />
+        ) : id ? (
+          <SectionPage key={id} chapters={chapters} chapter={chapter!} id={id} />
+        ) : (
+          <ChapterPage key={open} chapter={chapter!} following={chapters[open + 1]} />
+        )}
+      </TurningPage>
+      <Folds chapters={chapters} open={open} />
     </>
   );
 }

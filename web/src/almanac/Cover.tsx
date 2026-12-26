@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Badge } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
@@ -73,7 +73,7 @@ function Stickers({ mine, picked, onTap }: StickersProps) {
     tapped.current = onTap;
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const room = pile.current!;
     const elements = [...room.children] as HTMLElement[];
     const made = new Pile(room, elements, 14, (element) => tapped.current(element.dataset.id!));
