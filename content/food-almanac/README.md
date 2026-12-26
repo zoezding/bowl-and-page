@@ -98,10 +98,6 @@ These changes are suggested in the original and not accepted yet. The pages here
 | Where | Now | Suggested |
 | --- | --- | --- |
 | Writing rules, dietitian | Before it goes live | Before v1 opens to everyone. The product spec already says this |
-| Level 0, section 1, blank | The vegetable is the ____ | The one that shares a group with potatoes is the ____. The word “vegetable” gives the answer away |
-| Level 0, section 2, blank | The grain food is the ____ | The part that started out in a field of grain is the ____ |
-| Level 0, section 3, blank | The protein food is the ____ | The one that shares a group with yogurt is the ____ |
-| Level 0, section 4, blank | The spread is the ____ | The Food Guide plate has no section for the ____ |
 | Level 1, opening and section 1; Level 3, section 3 | “eight notes”, “its own note”, “the next note” | “pages” and “page”, now that the book isn’t called Field Notes |
 | Level 5, section 7 | Reading to the end and pressing Check in brings the outline | Reaching the question brings it. The button is gone from the design |
 

@@ -66,8 +66,8 @@ Sections 1 to 5 can come in any order. Section 6 needs two of the first three se
 
 **Fill in the blank**
 
-- **Example:** Rice, egg, spinach. The vegetable is the ____. The answer is spinach.
-- **Yours:** In `{Thursday's lentil soup with tomatoes}`, the vegetable was the ____. The other choices come from the same meal.
+- **Example:** Rice, egg, spinach. The one that shares a group with potatoes is the ____. The answer is spinach.
+- **Yours:** In `{Thursday's lentil soup with tomatoes}`, the food that shares a group with potatoes was the ____. The other choices come from the same meal. If this meal has potatoes, replace potatoes with a vegetable they didn't write in it.
 - **When wrong:** “`{Lentils}` are a protein food. Try another one.”
 
 **Words to tap, and the margin**
@@ -110,8 +110,8 @@ Sections 1 to 5 can come in any order. Section 6 needs two of the first three se
 
 **Fill in the blank**
 
-- **Example:** In a bean burrito, the grain food is the ____. The answer is tortilla. The other two choices are beans and salsa.
-- **Yours:** In `{Tuesday's beef noodle soup}`, the grain food was the ____.
+- **Example:** In a bean burrito, the part that started out in a field of grain is the ____. The answer is tortilla. The other two choices are beans and salsa.
+- **Yours:** In `{Tuesday's beef noodle soup}`, the part that started out in a field of grain was the ____. Never offer corn as a choice. If the only grain in this meal is glass noodles, still ask “the grain food was the ____”, because they aren't made from grain.
 - **When wrong:** “`{Beef}` is a protein food. Look for something made from rice, wheat or oats.”
 
 **Words to tap, and the margin**
@@ -154,8 +154,8 @@ Sections 1 to 5 can come in any order. Section 6 needs two of the first three se
 
 **Fill in the blank**
 
-- **Example:** Toast with peanut butter and jam. The protein food is the ____. The answer is peanut butter.
-- **Yours:** One protein food in `{Tuesday's beef noodle soup}` was the ____. If there are two, both are right, but only one appears among the choices.
+- **Example:** Toast with peanut butter and jam. The one that shares a group with yogurt is the ____. The answer is peanut butter.
+- **Yours:** One food in `{Tuesday's beef noodle soup}` that shares a group with yogurt is the ____. If this meal has yogurt, replace yogurt with a protein food they didn't write in it, such as lentils. If there are two, both are right, but only one appears among the choices.
 - **When wrong:** “`{Noodles}` are a grain food. Think of meat, fish, eggs, beans, nuts or dairy.”
 
 **Words to tap, and the margin**
@@ -199,8 +199,8 @@ Sections 1 to 5 can come in any order. Section 6 needs two of the first three se
 
 **Fill in the blank**
 
-- **Example:** Toast, butter, a boiled egg. The spread is the ____. The answer is butter.
-- **Yours:** On `{Wednesday's toast}`, the spread was the ____. If they never wrote one, use the example.
+- **Example:** Toast, butter, a boiled egg. The Food Guide plate has no section for the ____. The answer is butter.
+- **Yours:** Of everything on `{Wednesday's toast}`, the Food Guide plate has no section for the ____. The other two choices only use foods from the three groups. If they never wrote one, use the example.
 - **When wrong:** “`{Egg}` is a protein food. Look for something you spread, pour or drizzle.”
 
 **Words to tap, and the margin**
@@ -375,13 +375,13 @@ A dietitian should look closely at the groups we decided ourselves, where the of
 
 Five questions, each about a different skill. Use their own meals where possible, and the example otherwise.
 
-| Question | What it tests | Example | Answer |
-| --- | --- | --- | --- |
-| 1 | Which group a food belongs to | Which group do lentils belong to? | Protein foods |
-| 2 | Finding the odd one out | Rice, tofu, noodles, bread. Which one is the odd one out? | Tofu |
-| 3 | Taking a dish apart | How many groups are in a cheese and tomato sandwich? | Three |
-| 4 | A food on the border | Corn on the cob: vegetable or grain food? | Vegetable |
-| 5 | The plate | Which two parts of the plate are the same size? | Whole grain foods and protein foods |
+| Question | What it tests | Example | Answer | The other choices |
+| --- | --- | --- | --- | --- |
+| 1 | Which group a food belongs to | Which group do lentils belong to? | Protein foods | Vegetables and fruits / Grain foods |
+| 2 | Finding the odd one out | Rice, tofu, noodles, bread. Which one is the odd one out? | Tofu | Rice / Noodles / Bread |
+| 3 | Taking a dish apart | How many groups are in a cheese and tomato sandwich? | Three | Two / Four |
+| 4 | A food on the border | Corn on the cob: vegetable or grain food? | Vegetable | Grain food |
+| 5 | The plate | Which two parts of the plate are the same size? | Whole grain foods and protein foods | Vegetables and grain foods / Vegetables and protein foods |
 
 Four right earns the big stamp. For a wrong one, turn straight to the section that explains it.
 

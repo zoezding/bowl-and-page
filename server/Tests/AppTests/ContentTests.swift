@@ -18,7 +18,8 @@ struct ContentTests {
         #expect(lesson.id == file.name)
         #expect(wordCount(lesson.summary) <= 10)
         #expect(!lesson.sources.isEmpty)
-        #expect(lesson.sources.allSatisfy { $0.url.hasPrefix("https://") })
+        let sources = lesson.sources + (lesson.card?.sources ?? [])
+        #expect(sources.allSatisfy { $0.url.hasPrefix("https://") })
         let hasDate = lesson.checked.wholeMatch(of: /\d{4}-\d{2}-\d{2}/) != nil
         #expect(hasDate)
 
@@ -42,7 +43,7 @@ struct ContentTests {
     @Test(arguments: try LessonFile.all())
     func lessonSaysWhatTheBookSays(_ file: LessonFile) throws {
         let page = try bookPage(file.folder)
-        for sentence in [file.lesson.summary] + file.lesson.example {
+        for sentence in [file.lesson.summary, file.lesson.question.example.text] + file.lesson.example {
             let isInTheBook = page.contains(sentence)
             #expect(isInTheBook, "\(sentence)")
         }
@@ -55,9 +56,18 @@ struct ContentTests {
         #expect(example.others?.isEmpty == false)
         #expect(example.hint != nil)
 
-        for question in [example, file.lesson.question.own].compactMap({ $0 }) {
+        // In one question any choice is right, and in the other a wrong answer
+        // shows what they wrote that day. The rest need a hint.
+        let own = file.lesson.question.own
+        if let own, own.choices == nil {
+            #expect(own.answer != nil)
+            #expect(own.hint != nil || file.name == "hunger-has-many-causes")
+        }
+
+        for question in [example, own].compactMap({ $0 }) {
             #expect(question.text.contains("____") || question.text.hasSuffix("?"))
-            #expect(blankNames(in: question.text + (question.hint ?? "")) == Set((question.blanks ?? [:]).keys))
+            let text = [question.text, question.hint, question.says].compactMap { $0 }.joined(separator: " ")
+            #expect(blankNames(in: text) == Set((question.blanks ?? [:]).keys))
             if let answer = question.answer {
                 #expect(!(question.others ?? []).contains(answer))
             }
@@ -70,6 +80,15 @@ struct ContentTests {
         let text = (animation.lines.map(\.text) + (animation.drawn ?? [])).joined(separator: " ")
         #expect(!animation.lines.isEmpty)
         #expect(blankNames(in: text) == Set((animation.blanks ?? [:]).keys))
+    }
+
+    @Test
+    func wordsInHeadlinesLeadToALesson() throws {
+        let files = try LessonFile.all()
+        let lessons = Set(files.map(\.name))
+        let rows = files.flatMap { $0.lesson.words ?? [] }.flatMap { $0.table ?? [] }
+        #expect(!rows.isEmpty)
+        #expect(rows.allSatisfy { lessons.contains($0.section) })
     }
 
     @Test
@@ -93,7 +112,6 @@ struct ContentTests {
         #expect(Set(spare.keys) == lessons)
         #expect(spare.values.allSatisfy { $0.count == 2 })
         #expect(questions.spare.allSatisfy { $0.others?.count == 2 && $0.hint != nil })
-        #expect(questions.challenge.allSatisfy { lessons.contains($0.section) })
 
         let page = try bookPage("spare-questions")
         for question in questions.spare {
@@ -105,6 +123,21 @@ struct ContentTests {
         #expect(Set(all.map(\.id)).count == all.count)
         for question in all {
             #expect(!(question.others ?? []).contains(question.answer), "\(question.id)")
+        }
+    }
+
+    /// A challenge question is one row in the table of its chapter.
+    @Test
+    func everyChallengeQuestionIsInItsChapter() throws {
+        let files = try LessonFile.all()
+        for question in try Questions.all().challenge {
+            let file = try #require(files.first { $0.name == question.section }, "\(question.id)")
+            let others = question.others ?? []
+            #expect(!others.isEmpty, "\(question.id)")
+
+            let row = "| \(question.text) | \(question.answer) | \(others.joined(separator: " / ")) |"
+            let isInTheBook = try bookPage(file.folder).contains(row)
+            #expect(isInTheBook, "\(question.id)")
         }
     }
 
@@ -143,9 +176,13 @@ struct Lesson: Decodable, Sendable {
     var shown: [String] {
         var texts = [summary] + example + (own?.text ?? [])
         for question in [question.example, question.own].compactMap({ $0 }) {
-            texts += [question.text, question.answer, question.hint].compactMap { $0 } + (question.others ?? [])
+            texts += [question.text, question.answer, question.hint, question.says].compactMap { $0 }
+            texts += (question.others ?? []) + (question.choices ?? [])
         }
-        texts += (words ?? []).compactMap(\.says)
+        for word in words ?? [] {
+            texts += [word.says].compactMap { $0 }
+            texts += (word.table ?? []).flatMap { [$0.words, $0.means] }
+        }
         texts += [margin?.text, card?.title].compactMap { $0 } + (card?.text ?? [])
         texts += animation.lines.map(\.text) + (animation.drawn ?? [])
         return texts
@@ -162,11 +199,21 @@ struct Lesson: Decodable, Sendable {
         let answer: String?
         let others: [String]?
         let hint: String?
+        /// For a question where every choice is right, and what shows after one.
+        let choices: [String]?
+        let says: String?
     }
 
     struct TappableWord: Decodable, Sendable {
         let word: String
         let says: String?
+        let table: [Row]?
+
+        struct Row: Decodable, Sendable {
+            let words: String
+            let means: String
+            let section: String
+        }
     }
 
     struct Margin: Decodable, Sendable {
@@ -176,6 +223,7 @@ struct Lesson: Decodable, Sendable {
     struct Card: Decodable, Sendable {
         let title: String
         let text: [String]
+        let sources: [Source]
     }
 
     struct Animation: Decodable, Sendable {

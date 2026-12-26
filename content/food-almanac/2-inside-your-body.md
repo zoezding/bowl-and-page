@@ -72,7 +72,8 @@ Section 4 comes before 5 and 6, and section 6 before 7. Sections 1, 2, 3 and 8 c
 
 - **Example:** Most nutrients enter your body from the ____. The answer is small intestine. The other two choices are stomach and large intestine.
 - **Yours:** In `{Tuesday's beef noodle soup}`, one food with fibre that travels on to the large intestine was the ____.
-- **When wrong:** “The stomach mixes. Most of the crossing happens at the next stop.”
+- **When wrong, the example:** “The stomach mixes. Most of the crossing happens at the next stop.”
+- **When wrong, yours:** “Fibre comes from plants. `{Beef}` doesn’t bring any.”
 
 **Words to tap, and the margin**
 
@@ -287,7 +288,8 @@ Words in the picture: Blood.
 
 - **Example:** Steel-cut oats or instant oats: the one with the lower GI is ____. The answer is steel-cut oats.
 - **Yours:** GI can’t describe `{Tuesday's beef noodle soup}` as a whole, because it measures foods eaten ____. The answer is alone. The other two choices are cold and at night.
-- **When wrong:** “Both are oats. One is cut into bigger pieces, so it takes longer to digest.”
+- **When wrong, the example:** “Both are oats. One is cut into bigger pieces, so it takes longer to digest.”
+- **When wrong, yours:** “`{Tuesday's beef noodle soup}` had several foods in it. GI looks at just one.”
 
 **Words to tap, and the margin**
 
@@ -449,18 +451,16 @@ We split a meal into these five moments ourselves. A dietitian should look at it
 
 Pick five of the eight. Sections 3, 6 and 8 only use the example. For the rest, use their own meals where possible.
 
-| Section | Example | Answer |
-| --- | --- | --- |
-| 1 | Where do most nutrients enter your body? | The small intestine |
-| 2 | Eggs or jam: which tends to slow your stomach down? | Eggs |
-| 3 | Besides food, name one thing that can change how hungry you feel. | Sleep |
-| 4 | What does the starch in bread turn into? | Glucose |
-| 5 | What tells your cells to take glucose in? | Insulin |
-| 6 | Can GI tell you what a whole dinner did? | No, it describes one food eaten alone |
-| 7 | Rice alone, or rice with chicken and vegetables: after which does blood glucose tend to rise less? | Rice with chicken and vegetables |
-| 8 | What do working muscles take up from your blood? | Glucose |
-
-The choices in question 3 are sleep, the colour of your plate, and the day of the week.
+| Section | Example | Answer | The other choices |
+| --- | --- | --- | --- |
+| 1 | Where do most nutrients enter your body? | The small intestine | The stomach / The large intestine |
+| 2 | Eggs or jam: which tends to slow your stomach down? | Eggs | Jam |
+| 3 | Besides food, name one thing that can change how hungry you feel. | Sleep | The colour of your plate / The day of the week |
+| 4 | What does the starch in bread turn into? | Glucose | Amino acids / Fibre |
+| 5 | What tells your cells to take glucose in? | Insulin | Fibre / Iron |
+| 6 | Can GI tell you what a whole dinner did? | No, it describes one food eaten alone | Yes, it was made for whole meals / Yes, but only for cooked dinners |
+| 7 | Rice alone, or rice with chicken and vegetables: after which does blood glucose tend to rise less? | Rice with chicken and vegetables | Rice alone |
+| 8 | What do working muscles take up from your blood? | Glucose | Fibre / Starch |
 
 ## Sentences to test with
 

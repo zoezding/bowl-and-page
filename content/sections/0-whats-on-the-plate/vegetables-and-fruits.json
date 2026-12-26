@@ -27,7 +27,7 @@
   },
   "question": {
     "example": {
-      "text": "Rice, egg, spinach. The vegetable is the ____.",
+      "text": "Rice, egg, spinach. The one that shares a group with potatoes is the ____.",
       "answer": "spinach",
       "others": [
         "rice",
@@ -36,16 +36,18 @@
       "hint": "Try another one."
     },
     "own": {
-      "text": "In {meal}, the vegetable was the ____.",
+      "text": "In {meal}, the food that shares a group with {alike} was the ____.",
       "blanks": {
         "meal": "Thursday’s lentil soup with tomatoes",
+        "alike": "potatoes",
         "choice": "Lentils",
         "group": "a protein food"
       },
       "answer": "tomatoes",
       "hint": "{choice} are {group}. Try another one.",
       "notes": [
-        "The other choices come from the same meal."
+        "The other choices come from the same meal.",
+        "If the meal has potatoes, {alike} is a vegetable they didn’t write in it."
       ]
     }
   },

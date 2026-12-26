@@ -15,7 +15,7 @@
       "They ask thousands of people what they eat and follow them for years.",
       "They’re where many links are first noticed, but they rarely settle the cause alone.",
       "Others change something.",
-      "To test {claim}, chance would decide who drinks {food} and who doesn’t, for years.",
+      "To test {claim}, chance would decide who gets {food} and who doesn’t, for years.",
       "That’s hard to do, so many claims like this one rest on studies that watch.",
       "Trials about food are often small and short, because few people let a stranger plan their dinners for ten years."
     ],
@@ -71,6 +71,20 @@
       "Trials are few, and most have been small and short.",
       "People also don’t all define it the same way.",
       "So the link is worth taking seriously, and the reasons are still being worked out."
+    ],
+    "sources": [
+      {
+        "name": "BMJ, review of studies that watch, 2024",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10899807"
+      },
+      {
+        "name": "Frontiers in Nutrition, review of the trials, 2024",
+        "url": "https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2024.1421728"
+      },
+      {
+        "name": "Food & Nutrition Research, how it is defined, 2025",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12255158/"
+      }
     ]
   },
   "animation": {

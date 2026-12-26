@@ -62,7 +62,7 @@ Section 1 comes before 2, section 2 before 3, and section 7 before 8. Sections 4
 
 **With your own meals**
 
-> …You wrote, `{“read that green tea helps you live longer.”}` If the study only watched what people did, that’s a link. `{Green tea}` could be the reason. But people who drink a lot of it may also live differently in other ways. …
+> …You wrote, `{“read that green tea helps you live longer.”}` If the study only watched what people did, that’s a link. `{Green tea}` could be the reason. But people who often have it may also live differently in other ways. …
 
 - **What fits:** a claim they heard with a food and something it does, for better or worse.
 - **We haven't read that study, so use “if”.** Don't say which kind it was.
@@ -70,8 +70,8 @@ Section 1 comes before 2, section 2 before 3, and section 7 before 8. Sections 4
 **Fill in the blank**
 
 - **Example:** Tea drinkers in a study slept better. The study found a ____. The answer is link. The other two choices are cause and cure.
-- **Yours:** What else could be different about people who drink a lot of `{green tea}`? All three choices are right, and after choosing, one sentence says why.
-- **When wrong:** “The study saw them together. It didn’t test which one led to the other.”
+- **Yours:** People who often have `{green tea}` may also ____. The choices are move more, smoke less and have more money. All three are right, and each one brings up “Could be. If the study only watched what people did, it found a link. The `{green tea}` could be the reason, and so could the rest of how they live.”
+- **When wrong, the example:** “The study saw them together. It didn’t test which one led to the other.”
 
 **Words to tap, and the margin**
 
@@ -107,7 +107,7 @@ Words in the picture: move more; smoke less; have more money.
 
 **With your own meals**
 
-> …Others change something. To test `{“green tea helps you live longer”}`, chance would decide who drinks `{green tea}` and who doesn’t, for years. That’s hard to do, so many claims like this one rest on studies that watch. …
+> …Others change something. To test `{“green tea helps you live longer”}`, chance would decide who gets `{green tea}` and who doesn’t, for years. That’s hard to do, so many claims like this one rest on studies that watch. …
 
 - **What fits:** a claim they heard. Without one, it waits for the weekly headline. See “One headline a week” below.
 
@@ -203,8 +203,9 @@ Words in the picture: A; B; They chose; Chance chose.
 **Fill in the blank**
 
 - **Example:** The risk went from 4 in 1,000 to 6 in 1,000. A headline could call that ____. The answer is 50% higher. The other two choices are 2% higher and 6% higher.
-- **Yours:** which number is missing from this week's headline? The answer is the starting number.
-- **When wrong:** “From 4 to 6 is half of 4 again. In people, it’s 2 more in every 1,000.”
+- **Yours:** This week’s headline said `{“Radishes cut the risk by a quarter.”}` Which number is missing? The answer is The starting number. The other two choices are The size of the change and None, it says it all.
+- **When wrong, the example:** “From 4 to 6 is half of 4 again. In people, it’s 2 more in every 1,000.”
+- **When wrong, yours:** “It tells you how big the change is. A change from what?”
 
 **Words to tap, and the margin**
 
@@ -291,7 +292,8 @@ Words in the picture: +50%; 2 → 3 in 10,000.
 
 - **Example:** You take a daily medicine and want to try a herbal supplement. First, you’d ask a ____. The answer is pharmacist. The other two choices are friend and store clerk.
 - **Yours:** To check that Health Canada has licensed `{Monday's multivitamin}`, you’d look for an ____. The answer is NPN. The other two choices are expiry date and ingredient list.
-- **When wrong:** “Someone who can check it against your medicines. A pharmacist can.”
+- **When wrong, the example:** “Someone who can check it against your medicines. A pharmacist can.”
+- **When wrong, yours:** “Look for three letters with a number after them.”
 
 **Words to tap, and the margin**
 
@@ -476,16 +478,16 @@ A meal rarely leads to sections 2, 3 and 4. So the weekly summary ends with one 
 
 Pick five of the eight. The questions use made-up headlines, not claims they heard.
 
-| Section | Example | Answer |
-| --- | --- | --- |
-| 1 | Blueberry eaters remember more. What else could explain it? | They may also live differently in other ways |
-| 2 | What can a trial show that a survey can’t? | Whether the food itself made the difference |
-| 3 | Twelve athletes, two weeks. Who does it apply to? | Those athletes, and maybe not you |
-| 4 | “Raises the risk by 50%.” Which number is missing? | The starting number |
-| 5 | Why do studies look at whole diets, not one berry? | One food is a small part of what people eat |
-| 6 | You take a daily medicine. Who do you ask before starting a supplement? | A pharmacist or doctor |
-| 7 | Is the daily value your personal target? | No, it’s one number set for labels |
-| 8 | Whose needs might differ from the label’s? | Someone who is pregnant, for example |
+| Section | Example | Answer | The other choices |
+| --- | --- | --- | --- |
+| 1 | Blueberry eaters remember more. What else could explain it? | They may also live differently in other ways | Nothing, so it has to be the berries / Nothing, because the study was large |
+| 2 | What can a trial show that a survey can’t? | Whether the food itself made the difference | What thousands of people usually eat / Which foods people say they like most |
+| 3 | Twelve athletes, two weeks. Who does it apply to? | Those athletes, and maybe not you | Everyone who likes to exercise / Everyone, if the result was strong |
+| 4 | “Raises the risk by 50%.” Which number is missing? | The starting number | The size of the change / None, it says it all |
+| 5 | Why do studies look at whole diets, not one berry? | One food is a small part of what people eat | Single foods have no nutrients in them / Studies of one food are not allowed |
+| 6 | You take a daily medicine. Who do you ask before starting a supplement? | A pharmacist or doctor | A friend who takes one / The website that sells it |
+| 7 | Is the daily value your personal target? | No, it’s one number set for labels | Yes, it’s worked out for your age / Yes, everyone needs exactly that much |
+| 8 | Whose needs might differ from the label’s? | Someone who is pregnant, for example | Nobody’s, the label fits everyone / Only people who don’t read labels |
 
 ## Sentences to test with
 
@@ -518,6 +520,7 @@ Pick five of the eight. The questions use made-up headlines, not claims they hea
 For most papers, only the abstract was read. Read them in full and check again before this goes live.
 
 - **How studies work:** [NIH, how to write about nutrition studies](https://nih.gov/about-nih/what-we-do/science-health-public-trust/perspectives/challenges-communicating-about-nutrition-research); the debate about studies that watch, [for](https://pmc.ncbi.nlm.nih.gov/articles/PMC6054238) and [against](https://pmc.ncbi.nlm.nih.gov/articles/PMC6054237)
+- **Ultra-processed food:** [Lane and others, a review of studies that watch, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10899807); [Aramburu and others, a review of the four trials so far, 2024](https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2024.1421728); [six ways to define it, 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12255158/)
 - **Berries and memory:** [Devore and others, 2012](https://pubmed.ncbi.nlm.nih.gov/22535616/)
 - **The trial in a research centre:** [Hall and others, 2019](https://pubmed.ncbi.nlm.nih.gov/31105044/); [the NIH's summary](https://www.nih.gov/news-events/nih-research-matters/eating-highly-processed-foods-linked-weight-gain)
 - **How to talk about risk:** [Cochrane, 2011](https://www.cochrane.org/CD006776)

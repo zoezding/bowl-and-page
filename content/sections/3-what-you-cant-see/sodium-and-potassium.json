@@ -50,7 +50,8 @@
       "blanks": {
         "meal": "Tuesday’s beef noodle soup"
       },
-      "answer": "broth"
+      "answer": "broth",
+      "hint": "Sodium comes mostly with salt. Think of soup, bread, cheese and sauces."
     }
   },
   "words": [

@@ -34,7 +34,7 @@ sections/
   5-weigh-the-evidence/
 ```
 
-A lesson's file name is its badge's `id`, such as `0-whats-on-the-plate/grain-foods.json`. [`sections/README.md`](sections/README.md) says what is in a file and what still has to be written.
+A lesson's file name is its badge's `id`, such as `0-whats-on-the-plate/grain-foods.json`. [`sections/README.md`](sections/README.md) says what is in a file.
 
 In `chapters.json`, `closingWithFewMeals` is the end of the book for someone whose own meals fill less than half of it.
 
@@ -47,18 +47,17 @@ The first question about a lesson is in its own file. `questions.json` holds the
 | `spare` | 94 questions, two for each lesson, for after a wrong answer |
 | `challenge` | 45 questions, a pool for each chapter. A chapter challenge asks five of them. `section` is the lesson to turn to after a wrong answer |
 
-24 challenge questions have no `others` yet: their wrong choices still have to be written.
-
 ## Checks
 
 `server/Tests/AppTests/ContentTests.swift` reads the lessons, chapters and questions, and stops the build if one of these fails:
 
 - Every lesson has a badge, two spare questions, a source and a checked date.
-- The example of a lesson is at most 80 words, and its one sentence at most 10.
-- Every sentence of an example, and every spare question, is also in `food-almanac/`.
+- The example of a lesson is at most 80 words, and its one sentence at most 10. The text told with the reader's own meal can run a little longer.
+- Every sentence of an example, every question about one, and every spare and challenge question is also in `food-almanac/`.
 - Every blank has an example that can fill it.
 - The words in `keep` are in both texts, and every word you can tap is in one of them.
 - None of the words we never use is in anything a reader sees.
-- No question has its answer among the other choices.
+- Every question has its other choices, and none of them is the answer. When code picks them from a meal, `others` is left out.
+- Every lesson question has a hint for a wrong answer. Two don't need one: in *Link or cause* all choices are right, and *Hunger has many causes* shows what the reader wrote that day.
 
 Once `foods.json` is here, it will also check that the right and wrong answers agree with it.
