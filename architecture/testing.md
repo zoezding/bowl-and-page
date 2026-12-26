@@ -13,6 +13,7 @@
 | The whole way | Playwright goes from an invite link to a right answer, on a phone and on a computer | Every pull request, from task S.4 on |
 
 - Tests that need PostgreSQL use the one in `compose.yaml` on our own computer, and GitHub starts the same version. Without a database they fail. They are never skipped.
-- GitHub Actions runs `swift test`, `opa test`, and checks and builds the page. Task 0.6 protects `main`, so that all of them have to pass before a merge.
+- GitHub Actions runs `swift test`, `opa test`, and checks and builds the page. `main` is protected: every change needs a pull request, and `server`, `web` and `image` have to pass before a merge. This holds for Zoe too.
+- The rules for `main` are on GitHub, under Settings, Rules, Rulesets. They know the three checks by name. If a job in `ci.yml` gets a new name, change it there too, or nothing can be merged.
 - The 75 sentences are under "Sentences to test with" in each chapter of [`content/food-almanac/`](../content/food-almanac/README.md). The 28 are two for each case in [Entries](../product/entries.md#when-an-entry-is-something-unexpected).
 - Test sentences are made up. The repo is public, so no real diary entry goes in.
