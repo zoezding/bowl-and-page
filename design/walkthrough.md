@@ -50,114 +50,124 @@ Every badge is drawn in coloured pencil. There are 47 knowledge badges, 36 food 
 
 They make up the six chapters of the book in the next part.
 
-*What’s on the plate*
+<p>
+<em>What’s on the plate</em><br>
+<img src="../content/badges/colour/vegetables-and-fruits.svg" width="72" alt="Vegetables and fruits" title="Vegetables and fruits">
+<img src="../content/badges/colour/grain-foods.svg" width="72" alt="Grain foods" title="Grain foods">
+<img src="../content/badges/colour/protein-foods.svg" width="72" alt="Protein foods" title="Protein foods">
+<img src="../content/badges/colour/oils-sauces-and-spreads.svg" width="72" alt="Oils, sauces and spreads" title="Oils, sauces and spreads">
+<img src="../content/badges/colour/drinks-count.svg" width="72" alt="Drinks count" title="Drinks count">
+<img src="../content/badges/colour/taking-a-dish-apart.svg" width="72" alt="Taking a dish apart" title="Taking a dish apart">
+<img src="../content/badges/colour/the-plate-picture.svg" width="72" alt="The plate picture" title="The plate picture">
+</p>
 
-<img src="../content/badges/colour/vegetables-and-fruits.svg" width="84" alt="Vegetables and fruits" title="Vegetables and fruits">
-<img src="../content/badges/colour/grain-foods.svg" width="84" alt="Grain foods" title="Grain foods">
-<img src="../content/badges/colour/protein-foods.svg" width="84" alt="Protein foods" title="Protein foods">
-<img src="../content/badges/colour/oils-sauces-and-spreads.svg" width="84" alt="Oils, sauces and spreads" title="Oils, sauces and spreads">
-<img src="../content/badges/colour/drinks-count.svg" width="84" alt="Drinks count" title="Drinks count">
-<img src="../content/badges/colour/taking-a-dish-apart.svg" width="84" alt="Taking a dish apart" title="Taking a dish apart">
-<img src="../content/badges/colour/the-plate-picture.svg" width="84" alt="The plate picture" title="The plate picture">
+<p>
+<em>What it does</em><br>
+<img src="../content/badges/colour/carbohydrates.svg" width="72" alt="Carbohydrates" title="Carbohydrates">
+<img src="../content/badges/colour/whole-and-refined-grains.svg" width="72" alt="Whole and refined grains" title="Whole and refined grains">
+<img src="../content/badges/colour/fibre.svg" width="72" alt="Fibre" title="Fibre">
+<img src="../content/badges/colour/protein.svg" width="72" alt="Protein" title="Protein">
+<img src="../content/badges/colour/plant-proteins.svg" width="72" alt="Plant proteins" title="Plant proteins">
+<img src="../content/badges/colour/fats.svg" width="72" alt="Fats" title="Fats">
+<img src="../content/badges/colour/kinds-of-fat.svg" width="72" alt="Kinds of fat" title="Kinds of fat">
+<img src="../content/badges/colour/water.svg" width="72" alt="Water" title="Water">
+</p>
 
-*What it does*
+<p>
+<em>Inside your body</em><br>
+<img src="../content/badges/colour/the-route.svg" width="72" alt="The route" title="The route">
+<img src="../content/badges/colour/what-keeps-you-full.svg" width="72" alt="What keeps you full" title="What keeps you full">
+<img src="../content/badges/colour/hunger-has-many-causes.svg" width="72" alt="Hunger has many causes" title="Hunger has many causes">
+<img src="../content/badges/colour/carbs-become-glucose.svg" width="72" alt="Carbs become glucose" title="Carbs become glucose">
+<img src="../content/badges/colour/insulin.svg" width="72" alt="Insulin" title="Insulin">
+<img src="../content/badges/colour/glycemic-index.svg" width="72" alt="Glycemic index" title="Glycemic index">
+<img src="../content/badges/colour/eating-foods-together.svg" width="72" alt="Eating foods together" title="Eating foods together">
+<img src="../content/badges/colour/moving-after-a-meal.svg" width="72" alt="Moving after a meal" title="Moving after a meal">
+</p>
 
-<img src="../content/badges/colour/carbohydrates.svg" width="84" alt="Carbohydrates" title="Carbohydrates">
-<img src="../content/badges/colour/whole-and-refined-grains.svg" width="84" alt="Whole and refined grains" title="Whole and refined grains">
-<img src="../content/badges/colour/fibre.svg" width="84" alt="Fibre" title="Fibre">
-<img src="../content/badges/colour/protein.svg" width="84" alt="Protein" title="Protein">
-<img src="../content/badges/colour/plant-proteins.svg" width="84" alt="Plant proteins" title="Plant proteins">
-<img src="../content/badges/colour/fats.svg" width="84" alt="Fats" title="Fats">
-<img src="../content/badges/colour/kinds-of-fat.svg" width="84" alt="Kinds of fat" title="Kinds of fat">
-<img src="../content/badges/colour/water.svg" width="84" alt="Water" title="Water">
+<p>
+<em>What you can’t see</em><br>
+<img src="../content/badges/colour/two-kinds-of-vitamins.svg" width="72" alt="Two kinds of vitamins" title="Two kinds of vitamins">
+<img src="../content/badges/colour/energy-helpers.svg" width="72" alt="Energy helpers" title="Energy helpers">
+<img src="../content/badges/colour/iron.svg" width="72" alt="Iron" title="Iron">
+<img src="../content/badges/colour/vitamin-c-helps-iron.svg" width="72" alt="Vitamin C helps iron" title="Vitamin C helps iron">
+<img src="../content/badges/colour/bones.svg" width="72" alt="Bones" title="Bones">
+<img src="../content/badges/colour/sodium-and-potassium.svg" width="72" alt="Sodium and potassium" title="Sodium and potassium">
+<img src="../content/badges/colour/colours.svg" width="72" alt="Colours" title="Colours">
+<img src="../content/badges/colour/small-but-needed.svg" width="72" alt="Small but needed" title="Small but needed">
+</p>
 
-*Inside your body*
+<p>
+<em>Shop and cook</em><br>
+<img src="../content/badges/colour/serving-size.svg" width="72" alt="Serving size" title="Serving size">
+<img src="../content/badges/colour/daily-value.svg" width="72" alt="% Daily Value" title="% Daily Value">
+<img src="../content/badges/colour/ingredient-order.svg" width="72" alt="Ingredient order" title="Ingredient order">
+<img src="../content/badges/colour/sugars-other-names.svg" width="72" alt="Sugar’s other names" title="Sugar’s other names">
+<img src="../content/badges/colour/the-high-in-symbol.svg" width="72" alt="The “High in” symbol" title="The “High in” symbol">
+<img src="../content/badges/colour/front-of-package-claims.svg" width="72" alt="Front-of-package claims" title="Front-of-package claims">
+<img src="../content/badges/colour/processing.svg" width="72" alt="Processing" title="Processing">
+<img src="../content/badges/colour/food-safety.svg" width="72" alt="Food safety" title="Food safety">
+</p>
 
-<img src="../content/badges/colour/the-route.svg" width="84" alt="The route" title="The route">
-<img src="../content/badges/colour/what-keeps-you-full.svg" width="84" alt="What keeps you full" title="What keeps you full">
-<img src="../content/badges/colour/hunger-has-many-causes.svg" width="84" alt="Hunger has many causes" title="Hunger has many causes">
-<img src="../content/badges/colour/carbs-become-glucose.svg" width="84" alt="Carbs become glucose" title="Carbs become glucose">
-<img src="../content/badges/colour/insulin.svg" width="84" alt="Insulin" title="Insulin">
-<img src="../content/badges/colour/glycemic-index.svg" width="84" alt="Glycemic index" title="Glycemic index">
-<img src="../content/badges/colour/eating-foods-together.svg" width="84" alt="Eating foods together" title="Eating foods together">
-<img src="../content/badges/colour/moving-after-a-meal.svg" width="84" alt="Moving after a meal" title="Moving after a meal">
-
-*What you can’t see*
-
-<img src="../content/badges/colour/two-kinds-of-vitamins.svg" width="84" alt="Two kinds of vitamins" title="Two kinds of vitamins">
-<img src="../content/badges/colour/energy-helpers.svg" width="84" alt="Energy helpers" title="Energy helpers">
-<img src="../content/badges/colour/iron.svg" width="84" alt="Iron" title="Iron">
-<img src="../content/badges/colour/vitamin-c-helps-iron.svg" width="84" alt="Vitamin C helps iron" title="Vitamin C helps iron">
-<img src="../content/badges/colour/bones.svg" width="84" alt="Bones" title="Bones">
-<img src="../content/badges/colour/sodium-and-potassium.svg" width="84" alt="Sodium and potassium" title="Sodium and potassium">
-<img src="../content/badges/colour/colours.svg" width="84" alt="Colours" title="Colours">
-<img src="../content/badges/colour/small-but-needed.svg" width="84" alt="Small but needed" title="Small but needed">
-
-*Shop and cook*
-
-<img src="../content/badges/colour/serving-size.svg" width="84" alt="Serving size" title="Serving size">
-<img src="../content/badges/colour/daily-value.svg" width="84" alt="% Daily Value" title="% Daily Value">
-<img src="../content/badges/colour/ingredient-order.svg" width="84" alt="Ingredient order" title="Ingredient order">
-<img src="../content/badges/colour/sugars-other-names.svg" width="84" alt="Sugar’s other names" title="Sugar’s other names">
-<img src="../content/badges/colour/the-high-in-symbol.svg" width="84" alt="The “High in” symbol" title="The “High in” symbol">
-<img src="../content/badges/colour/front-of-package-claims.svg" width="84" alt="Front-of-package claims" title="Front-of-package claims">
-<img src="../content/badges/colour/processing.svg" width="84" alt="Processing" title="Processing">
-<img src="../content/badges/colour/food-safety.svg" width="84" alt="Food safety" title="Food safety">
-
-*Weigh the evidence*
-
-<img src="../content/badges/colour/link-or-cause.svg" width="84" alt="Link or cause" title="Link or cause">
-<img src="../content/badges/colour/kinds-of-studies.svg" width="84" alt="Kinds of studies" title="Kinds of studies">
-<img src="../content/badges/colour/who-was-studied.svg" width="84" alt="Who was studied" title="Who was studied">
-<img src="../content/badges/colour/big-or-small-risk.svg" width="84" alt="Big or small risk" title="Big or small risk">
-<img src="../content/badges/colour/patterns-over-superfoods.svg" width="84" alt="Patterns over superfoods" title="Patterns over superfoods">
-<img src="../content/badges/colour/supplements.svg" width="84" alt="Supplements" title="Supplements">
-<img src="../content/badges/colour/recommended-amounts.svg" width="84" alt="Recommended amounts" title="Recommended amounts">
-<img src="../content/badges/colour/needs-change.svg" width="84" alt="Needs change" title="Needs change">
+<p>
+<em>Weigh the evidence</em><br>
+<img src="../content/badges/colour/link-or-cause.svg" width="72" alt="Link or cause" title="Link or cause">
+<img src="../content/badges/colour/kinds-of-studies.svg" width="72" alt="Kinds of studies" title="Kinds of studies">
+<img src="../content/badges/colour/who-was-studied.svg" width="72" alt="Who was studied" title="Who was studied">
+<img src="../content/badges/colour/big-or-small-risk.svg" width="72" alt="Big or small risk" title="Big or small risk">
+<img src="../content/badges/colour/patterns-over-superfoods.svg" width="72" alt="Patterns over superfoods" title="Patterns over superfoods">
+<img src="../content/badges/colour/supplements.svg" width="72" alt="Supplements" title="Supplements">
+<img src="../content/badges/colour/recommended-amounts.svg" width="72" alt="Recommended amounts" title="Recommended amounts">
+<img src="../content/badges/colour/needs-change.svg" width="72" alt="Needs change" title="Needs change">
+</p>
 
 **Food badges** mark the first time you write a food. Cake gets one just like spinach does, and each comes with one surprising line, such as "A hen's earlobes often hint at the colour of her eggs."
 
-<img src="../content/badges/colour/rice.svg" width="60" alt="Rice" title="Rice">
-<img src="../content/badges/colour/noodles.svg" width="60" alt="Noodles" title="Noodles">
-<img src="../content/badges/colour/bread.svg" width="60" alt="Bread" title="Bread">
-<img src="../content/badges/colour/oats.svg" width="60" alt="Oats" title="Oats">
-<img src="../content/badges/colour/tortillas.svg" width="60" alt="Tortillas" title="Tortillas">
-<img src="../content/badges/colour/quinoa.svg" width="60" alt="Quinoa" title="Quinoa">
-<img src="../content/badges/colour/leafy-greens.svg" width="60" alt="Leafy greens" title="Leafy greens">
-<img src="../content/badges/colour/roots.svg" width="60" alt="Roots" title="Roots">
-<img src="../content/badges/colour/mushrooms.svg" width="60" alt="Mushrooms" title="Mushrooms">
-<img src="../content/badges/colour/tomatoes.svg" width="60" alt="Tomatoes" title="Tomatoes">
-<img src="../content/badges/colour/peppers.svg" width="60" alt="Peppers" title="Peppers">
-<img src="../content/badges/colour/citrus.svg" width="60" alt="Citrus" title="Citrus">
-<img src="../content/badges/colour/berries.svg" width="60" alt="Berries" title="Berries">
-<img src="../content/badges/colour/bananas.svg" width="60" alt="Bananas" title="Bananas">
-<img src="../content/badges/colour/melon.svg" width="60" alt="Melon" title="Melon">
-<img src="../content/badges/colour/eggs.svg" width="60" alt="Eggs" title="Eggs">
-<img src="../content/badges/colour/meat.svg" width="60" alt="Meat" title="Meat">
-<img src="../content/badges/colour/poultry.svg" width="60" alt="Poultry" title="Poultry">
-<img src="../content/badges/colour/fish.svg" width="60" alt="Fish" title="Fish">
-<img src="../content/badges/colour/beans-and-lentils.svg" width="60" alt="Beans and lentils" title="Beans and lentils">
-<img src="../content/badges/colour/tofu.svg" width="60" alt="Tofu" title="Tofu">
-<img src="../content/badges/colour/yogurt-and-cheese.svg" width="60" alt="Yogurt and cheese" title="Yogurt and cheese">
-<img src="../content/badges/colour/nuts.svg" width="60" alt="Nuts" title="Nuts">
-<img src="../content/badges/colour/pop.svg" width="60" alt="Pop" title="Pop">
-<img src="../content/badges/colour/tea.svg" width="60" alt="Tea" title="Tea">
-<img src="../content/badges/colour/coffee.svg" width="60" alt="Coffee" title="Coffee">
-<img src="../content/badges/colour/milk.svg" width="60" alt="Milk" title="Milk">
-<img src="../content/badges/colour/juice.svg" width="60" alt="Juice" title="Juice">
-<img src="../content/badges/colour/soy-sauce.svg" width="60" alt="Soy sauce" title="Soy sauce">
-<img src="../content/badges/colour/olive-oil.svg" width="60" alt="Olive oil" title="Olive oil">
-<img src="../content/badges/colour/chilli.svg" width="60" alt="Chilli" title="Chilli">
-<img src="../content/badges/colour/garlic.svg" width="60" alt="Garlic" title="Garlic">
-<img src="../content/badges/colour/chocolate.svg" width="60" alt="Chocolate" title="Chocolate">
-<img src="../content/badges/colour/cake.svg" width="60" alt="Cake" title="Cake">
-<img src="../content/badges/colour/chips.svg" width="60" alt="Chips" title="Chips">
-<img src="../content/badges/colour/ice-cream.svg" width="60" alt="Ice cream" title="Ice cream">
+<p>
+<img src="../content/badges/colour/rice.svg" width="56" alt="Rice" title="Rice">
+<img src="../content/badges/colour/noodles.svg" width="56" alt="Noodles" title="Noodles">
+<img src="../content/badges/colour/bread.svg" width="56" alt="Bread" title="Bread">
+<img src="../content/badges/colour/oats.svg" width="56" alt="Oats" title="Oats">
+<img src="../content/badges/colour/tortillas.svg" width="56" alt="Tortillas" title="Tortillas">
+<img src="../content/badges/colour/quinoa.svg" width="56" alt="Quinoa" title="Quinoa">
+<img src="../content/badges/colour/leafy-greens.svg" width="56" alt="Leafy greens" title="Leafy greens">
+<img src="../content/badges/colour/roots.svg" width="56" alt="Roots" title="Roots">
+<img src="../content/badges/colour/mushrooms.svg" width="56" alt="Mushrooms" title="Mushrooms">
+<img src="../content/badges/colour/tomatoes.svg" width="56" alt="Tomatoes" title="Tomatoes">
+<img src="../content/badges/colour/peppers.svg" width="56" alt="Peppers" title="Peppers">
+<img src="../content/badges/colour/citrus.svg" width="56" alt="Citrus" title="Citrus">
+<img src="../content/badges/colour/berries.svg" width="56" alt="Berries" title="Berries">
+<img src="../content/badges/colour/bananas.svg" width="56" alt="Bananas" title="Bananas">
+<img src="../content/badges/colour/melon.svg" width="56" alt="Melon" title="Melon">
+<img src="../content/badges/colour/eggs.svg" width="56" alt="Eggs" title="Eggs">
+<img src="../content/badges/colour/meat.svg" width="56" alt="Meat" title="Meat">
+<img src="../content/badges/colour/poultry.svg" width="56" alt="Poultry" title="Poultry">
+<img src="../content/badges/colour/fish.svg" width="56" alt="Fish" title="Fish">
+<img src="../content/badges/colour/beans-and-lentils.svg" width="56" alt="Beans and lentils" title="Beans and lentils">
+<img src="../content/badges/colour/tofu.svg" width="56" alt="Tofu" title="Tofu">
+<img src="../content/badges/colour/yogurt-and-cheese.svg" width="56" alt="Yogurt and cheese" title="Yogurt and cheese">
+<img src="../content/badges/colour/nuts.svg" width="56" alt="Nuts" title="Nuts">
+<img src="../content/badges/colour/pop.svg" width="56" alt="Pop" title="Pop">
+<img src="../content/badges/colour/tea.svg" width="56" alt="Tea" title="Tea">
+<img src="../content/badges/colour/coffee.svg" width="56" alt="Coffee" title="Coffee">
+<img src="../content/badges/colour/milk.svg" width="56" alt="Milk" title="Milk">
+<img src="../content/badges/colour/juice.svg" width="56" alt="Juice" title="Juice">
+<img src="../content/badges/colour/soy-sauce.svg" width="56" alt="Soy sauce" title="Soy sauce">
+<img src="../content/badges/colour/olive-oil.svg" width="56" alt="Olive oil" title="Olive oil">
+<img src="../content/badges/colour/chilli.svg" width="56" alt="Chilli" title="Chilli">
+<img src="../content/badges/colour/garlic.svg" width="56" alt="Garlic" title="Garlic">
+<img src="../content/badges/colour/chocolate.svg" width="56" alt="Chocolate" title="Chocolate">
+<img src="../content/badges/colour/cake.svg" width="56" alt="Cake" title="Cake">
+<img src="../content/badges/colour/chips.svg" width="56" alt="Chips" title="Chips">
+<img src="../content/badges/colour/ice-cream.svg" width="56" alt="Ice cream" title="Ice cream">
+</p>
 
 **Hidden badges** have no empty place, so you only learn that one exists when you get it. These are two of the 17, for writing your first line and for writing down how a meal felt:
 
-<img src="../content/badges/colour/first-line.svg" width="84" alt="First line" title="First line">
-<img src="../content/badges/colour/how-it-felt.svg" width="84" alt="How it felt" title="How it felt">
+<p>
+<img src="../content/badges/colour/first-line.svg" width="72" alt="First line" title="First line">
+<img src="../content/badges/colour/how-it-felt.svg" width="72" alt="How it felt" title="How it felt">
+</p>
 
 You can find two new knowledge badges a day from your meals, however much you eat.
 
