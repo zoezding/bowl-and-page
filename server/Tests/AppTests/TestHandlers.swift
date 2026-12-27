@@ -61,6 +61,7 @@ struct EmptyDiary: Diary {
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
     func badges(in browser: SessionToken, at now: Date) async throws -> Badges? { nil }
+    func entries(with food: String, in browser: SessionToken, at now: Date) async throws -> [Badges.Quote] { [] }
     func colour(
         _ badge: String, in browser: SessionToken, from timeZone: TimeZone, at now: Date
     ) async throws -> Kept? { nil }
@@ -70,6 +71,9 @@ struct EmptyDiary: Diary {
     func settings(
         in browser: SessionToken, changing change: SettingsChange, at now: Date
     ) async throws -> DiarySettings? { nil }
+    func leaveOut(
+        _ food: String, _ isLeftOut: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> Bool { false }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
 }
@@ -92,6 +96,7 @@ struct AlwaysWritten: Diary {
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
     func badges(in browser: SessionToken, at now: Date) async throws -> Badges? { nil }
+    func entries(with food: String, in browser: SessionToken, at now: Date) async throws -> [Badges.Quote] { [] }
     func colour(
         _ badge: String, in browser: SessionToken, from timeZone: TimeZone, at now: Date
     ) async throws -> Kept? { nil }
@@ -101,6 +106,9 @@ struct AlwaysWritten: Diary {
     func settings(
         in browser: SessionToken, changing change: SettingsChange, at now: Date
     ) async throws -> DiarySettings? { nil }
+    func leaveOut(
+        _ food: String, _ isLeftOut: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> Bool { false }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {

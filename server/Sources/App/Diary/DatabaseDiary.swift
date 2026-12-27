@@ -10,10 +10,13 @@ import PostgresNIO
 struct DatabaseDiary: Diary {
     var postgres: PostgresClient
     var logger: Logger
+    var table: FoodTable
     /// Three on the live site.
     var entriesPerInvite: Int
 
     private static let trialSeconds: Double = 7 * 24 * 60 * 60
+    /// As many as the page of a food shows.
+    private static let daysOfAFood = 4
 
     func owner(in browser: SessionToken, at now: Date) async throws -> DiaryOwner? {
         try await postgres.withTransaction(logger: logger) { connection -> DiaryOwner? in
@@ -379,15 +382,17 @@ struct DatabaseDiary: Diary {
             badges.coloured = try await connection.query(
                 """
                 SELECT badge, day::text, entry_id FROM user_badges
-                WHERE user_id = \(person.id) AND kind = 'knowledge' ORDER BY coloured_at, day, badge
+                WHERE user_id = \(person.id) ORDER BY coloured_at, day, badge
                 """,
                 logger: logger
             ).collect().map { row in
                 let (id, date, entry) = try row.decode((String, String, UUID?).self)
-                return Badges.Coloured(id: id, date: date, broughtBy: brought.first { $0.entry == entry }?.quote)
+                let quote = brought.first { $0.entry == entry && $0.badge.id == id }?.quote
+                return Badges.Coloured(id: id, date: date, broughtBy: quote)
             }
             // More than one entry can have brought it. The latest is enough.
             var named = Set(badges.coloured.map(\.id))
+            badges.leftOut = try await leftOut(by: person, on: connection).filter { !named.contains($0) }
             badges.waiting = brought.map(\.badge).filter { named.insert($0.id).inserted }
             return badges
         }
@@ -400,50 +405,113 @@ struct DatabaseDiary: Diary {
         var quote: Badges.Quote?
     }
 
+    /// The part of a query that says which entries of `theirs` can be quoted, as in `product/food-almanac.md`.
+    private static let quotable = """
+        placed AS (
+          -- The day they wrote an entry, and every day it is about.
+          SELECT id, unnest(ARRAY[day, chosen_day]) AS day FROM theirs
+          UNION ALL
+          SELECT entry_id, meals.day FROM meals JOIN theirs ON theirs.id = entry_id
+          UNION ALL
+          SELECT entry_id, feelings.day FROM feelings JOIN theirs ON theirs.id = entry_id
+        ), hard AS (
+          -- Until we have read what they wrote, it may be serious.
+          SELECT placed.day FROM placed JOIN theirs USING (id)
+          WHERE state <> 'sorted' OR safety <> '\(EntryReading.Safety.allClear.rawValue)'
+        ), quotable AS (
+          SELECT id FROM theirs
+          WHERE in_english
+            AND NOT EXISTS (SELECT FROM placed JOIN hard USING (day) WHERE placed.id = theirs.id)
+            AND NOT EXISTS (SELECT FROM claims WHERE entry_id = theirs.id AND (says_avoid OR about_dieting))
+        )
+        """
+
     /// Every badge their entries brought, the latest one first.
     private func brought(to person: Person, on connection: PostgresConnection) async throws -> [Brought] {
         try await connection.query(
             """
             WITH theirs AS (
-              -- Until we have read what they wrote, it may be serious.
-              SELECT id, day, chosen_day,
-                state <> 'sorted' OR safety <> \(EntryReading.Safety.allClear.rawValue) AS may_be_serious
-              FROM entries WHERE user_id = \(person.id)
-            ), placed AS (
-              -- The day they wrote an entry, and every day it is about.
-              SELECT id, may_be_serious, unnest(ARRAY[day, chosen_day]) AS day FROM theirs
+              SELECT * FROM entries WHERE user_id = \(person.id)
+            ), \(unescaped: Self.quotable), brought AS (
+              SELECT id AS entry_id, badge, ARRAY[badge_food] AS foods FROM theirs WHERE badge IS NOT NULL
               UNION ALL
-              SELECT theirs.id, may_be_serious, meals.day FROM meals JOIN theirs ON theirs.id = entry_id
-              UNION ALL
-              SELECT theirs.id, may_be_serious, feelings.day FROM feelings JOIN theirs ON theirs.id = entry_id
-            )
-            SELECT entries.id, badge, coalesce(edited_words, entries.words),
-              coalesce(meal.day, chosen_day, entries.day)::text, dish, meal.words,
-              in_english AND NOT EXISTS (
-                SELECT FROM placed JOIN placed AS other ON other.day = placed.day
-                WHERE placed.id = entries.id AND other.may_be_serious
-              ) AND NOT EXISTS (
-                SELECT FROM claims WHERE entry_id = entries.id AND (says_avoid OR about_dieting)
+              SELECT entry_id, badge, ARRAY(
+                SELECT food FROM unnest(\(table.withBadge.map(\.food)), \(table.withBadge.map(\.badge))) AS known (food, badge)
+                WHERE known.badge = user_badges.badge
               )
-            FROM entries LEFT JOIN LATERAL (
+              FROM user_badges WHERE user_id = \(person.id) AND kind = 'food'
+            )
+            SELECT theirs.id, brought.badge, coalesce(edited_words, theirs.words),
+              coalesce(meal.day, chosen_day, theirs.day)::text, dish, meal.words,
+              theirs.id IN (SELECT id FROM quotable)
+            FROM brought JOIN theirs ON theirs.id = entry_id LEFT JOIN LATERAL (
               -- The one with the food that brought it, or else the first.
               SELECT meals.day, dish, meal_foods.words
-              FROM meals LEFT JOIN meal_foods ON meal_id = meals.id AND food = badge_food
-              WHERE entry_id = entries.id ORDER BY food IS NULL, meals.position, meal_foods.position LIMIT 1
+              FROM meals LEFT JOIN meal_foods ON meal_id = meals.id AND food = ANY(foods)
+              WHERE entry_id = theirs.id ORDER BY food IS NULL, meals.position, meal_foods.position LIMIT 1
             ) AS meal ON true
-            WHERE user_id = \(person.id) AND badge IS NOT NULL ORDER BY written_at DESC
+            ORDER BY written_at DESC
             """,
             logger: logger
         ).collect().map { row in
             let (entry, badge, words, date, dish, food, mayBeQuoted) = try row.decode(
-                (UUID, String, String, String, String?, String?, Bool?).self
+                (UUID, String, String, String, String?, String?, Bool).self
             )
-            guard mayBeQuoted == true else { return Brought(entry: entry, badge: .init(id: badge)) }
+            guard mayBeQuoted else { return Brought(entry: entry, badge: .init(id: badge)) }
             let meal = dish.map { Badges.Meal(date: date, dish: $0, food: food) }
             return Brought(
                 entry: entry, badge: .init(id: badge, meal: meal), quote: .init(date: date, words: words)
             )
         }
+    }
+
+    func entries(
+        with food: String, in browser: SessionToken, at now: Date
+    ) async throws -> [Badges.Quote] {
+        try await postgres.withTransaction(logger: logger) { connection -> [Badges.Quote] in
+            guard let person = try await findPerson(in: browser, at: now, on: connection), !person.areBadgesStopped
+            else { return [] }
+            let foods = table.withBadge.filter { $0.badge == food }.map(\.food)
+            return try await connection.query(
+                """
+                WITH theirs AS (
+                  SELECT * FROM entries WHERE user_id = \(person.id)
+                ), \(unescaped: Self.quotable)
+                SELECT meals.day::text, coalesce(edited_words, words)
+                FROM meals JOIN theirs ON theirs.id = entry_id
+                WHERE theirs.id IN (SELECT id FROM quotable)
+                  AND EXISTS (SELECT FROM meal_foods WHERE meal_id = meals.id AND food = ANY(\(foods)))
+                GROUP BY theirs.id, meals.day, edited_words, words, written_at
+                ORDER BY meals.day DESC, written_at DESC LIMIT \(Self.daysOfAFood)
+                """,
+                logger: logger
+            ).collect().map { row in
+                let (date, words) = try row.decode((String, String).self)
+                return Badges.Quote(date: date, words: words)
+            }
+        }
+    }
+
+    func leaveOut(_ food: String, _ isLeftOut: Bool, in browser: SessionToken, at now: Date) async throws -> Bool {
+        try await postgres.withTransaction(logger: logger) { connection -> Bool in
+            guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
+            else { return false }
+            try await connection.query(
+                """
+                UPDATE users SET foods_left_out = array_remove(foods_left_out, \(food))
+                  || CASE WHEN \(isLeftOut) THEN ARRAY[\(food)] ELSE '{}' END
+                WHERE id = \(person.id)
+                """,
+                logger: logger
+            )
+            return true
+        }
+    }
+
+    private func leftOut(by person: Person, on connection: PostgresConnection) async throws -> [String] {
+        try await connection.query(
+            "SELECT unnest(foods_left_out) FROM users WHERE id = \(person.id)", logger: logger
+        ).collect().map { try $0.decode(String.self) }
     }
 
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {

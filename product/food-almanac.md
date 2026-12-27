@@ -29,7 +29,7 @@ Badges and lessons are in one book, and the navigation has a single tab for it, 
 | --- | --- | --- |
 | Cover | What I collected | Every coloured badge is a sticker you can pick up and throw. The whole page is the cover. Tap a sticker, and it comes out of the pile, with a slip beside it that says what it is and what they wrote when it came, such as “Thu, Jan 7. “Beef noodle soup with an egg and bok choy””. Tap it again to turn to its section, or to the back for a food. Tap anywhere else, and it falls back |
 | Six chapters | What there is to learn | A chapter opens with all of its badges, each with the number of its page. They are pencil outlines until they are coloured in. Beside them are the opening text, a picture to play with and the challenge. Tap a badge to turn to its section |
-| Foods, A to Z, at the back | What I ate | 36 foods in alphabetical order. Tap one for its small fact, the days you ate it, and the sections it turns up in, which are those where it stands on a mat |
+| Foods, A to Z, at the back | What I ate | 36 foods in alphabetical order. Tap one for its small fact, the latest four days you wrote it, in your own words, and the sections it turns up in, which are those where it stands on a mat |
 
 - Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter. They can open it from the contents too, and there it says “Stickers land here as you learn.” and names the first page to read, or the one that already waits.
 - A badge that is still a pencil outline isn’t on the cover. When a meal brought a question that is still open, one line under the title names the latest one, such as “Still waiting: Taking a dish apart”. Tapping it opens that page.
@@ -39,7 +39,9 @@ Badges and lessons are in one book, and the navigation has a single tab for it, 
   - After how they felt, or a meal that we [never quote](#the-margin), “From what you wrote, Hunger has many causes.”
 - A hidden badge has no outline anywhere. It appears on the cover once you have it, and opening it says what it was for.
 - The more stickers there are, the smaller they get. There is room for 100.
-- On a phone, the back first lists only the foods you wrote. One tap opens the rest.
+- The back first lists only the foods you wrote. “21 more you haven’t written yet” opens the rest, and “Only mine” closes them again. Without any, all 36 are there.
+- A food you haven’t written says “A food gets its colour the first time you write it.” Once you are signed in, you can tap “I don’t eat this” there. Then it says “Left out. The list is complete without it.”, and “Put it back” takes that back. If you write that food all the same, it gets its colour like any other.
+- While badges are stopped, the back is only a part of the book. All 36 foods are there, and nothing says what you wrote or haven’t written.
 
 ### The contents
 
@@ -101,7 +103,7 @@ A game on the left page, for anyone who feels like it. “Put them back yourself
 ## The margin
 
 - **Their own meal.** One line under the text, such as “You had this on Thursday: “Beef noodle soup with an egg and bok choy.”” For a feeling or a claim it says “You wrote this”. It’s the latest entry that fits the section, by the same table the badges use. Tapping it opens that day. Without one, there is no line, and nothing says that something is missing.
-- **Quoting.** Only quote what someone wrote, without changing a letter. Some things are never quoted, not here, not on the cover, and not at the opening of a chapter:
+- **Quoting.** Only quote what someone wrote, without changing a letter. Some things are never quoted, not here, not on the cover, not at the opening of a chapter, and not at the back:
   - An entry from a day with anything that belongs to [Safety](privacy-and-safety.md#safety), or from a day on which we couldn’t read everything yet.
   - An entry that isn’t in English.
   - An entry with a claim to avoid a food, or about losing weight, fasting or a detox.

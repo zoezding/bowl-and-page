@@ -1,6 +1,8 @@
 import BadgeRules
 import EntryReader
 import Foundation
+import Hummingbird
+import HummingbirdTesting
 import Logging
 import PostgresNIO
 import Synchronization
@@ -9,28 +11,30 @@ import Testing
 @testable import App
 @testable import EntryReader
 
-/// The badge of a food they write for the first time, and what an entry says that brings nothing. These need a
-/// real PostgreSQL.
+/// The badge of a food they write for the first time, what an entry says that brings nothing, and the foods at the
+/// back of the book. These need a real PostgreSQL.
 @Suite
 struct FoodBadgesTests {
-    /// Knows these foods, in the order of the sentence. "Yesterday" is about yesterday, and "dizzy" isn't calm.
+    /// Knows these foods, in the order of the sentence. Each part between two semicolons is a meal. "Yesterday" is
+    /// about yesterday, and "dizzy" isn't calm.
     private static let reader = StandIn { words in
         let known = [
             "beef": "beef", "bok choy": "bok-choy", "broth": "broth", "egg": "egg", "garlic": "garlic",
             "melon": "melon", "noodle": "noodles", "rice": "rice", "tea": "tea", "tofu": "tofu", "zebra": "unknown",
         ]
-        let found = known.compactMap { word, food in
-            words.range(of: word, options: .caseInsensitive).map { (at: $0, food: food) }
-        }.sorted { $0.at.lowerBound < $1.at.lowerBound }
         var reading = EntryReading.nothing
         if words.contains("dizzy") { reading.safety = .dizzyOrShaky }
-        guard !found.isEmpty || words.contains("Lunch") else { return reading }
-        let day: EntryReading.Time.Day = words.contains("Yesterday") ? .yesterday : .notSaid
-        reading.meals = [
-            .init(
-                dish: "", dishIsPlural: false, time: .init(day: day, clock: "", half: .notSaid, part: .notSaid),
-                foods: found.map { .init(words: String(words[$0.at]), food: $0.food) })
-        ]
+        for meal in words.split(separator: ";") {
+            let found = known.compactMap { word, food in
+                meal.range(of: word, options: .caseInsensitive).map { (at: $0, food: food) }
+            }.sorted { $0.at.lowerBound < $1.at.lowerBound }
+            guard !found.isEmpty || meal.contains("Lunch") else { continue }
+            let day: EntryReading.Time.Day = meal.contains("Yesterday") ? .yesterday : .notSaid
+            reading.meals.append(
+                .init(
+                    dish: "", dishIsPlural: false, time: .init(day: day, clock: "", half: .notSaid, part: .notSaid),
+                    foods: found.map { .init(words: String(meal[$0.at]), food: $0.food) }))
+        }
         return reading
     }
 
@@ -82,6 +86,16 @@ struct FoodBadgesTests {
         /// The food badge that this sentence brings.
         func food(_ words: String) async throws -> String? {
             try await entry(write(words))?.newFood
+        }
+
+        /// The ids of what is on the cover.
+        func stickers() async throws -> [String]? {
+            try await diary.badges(in: browser, at: now)?.coloured.map(\.id)
+        }
+
+        /// The days with a food, such as "2026-12-01: Melon".
+        func days(with food: String) async throws -> [String] {
+            try await diary.entries(with: food, in: browser, at: now).map { "\($0.date): \($0.words)" }
         }
 
         /// Every food badge they have, with the words of the entry that brought it.
@@ -211,7 +225,7 @@ struct FoodBadgesTests {
             // Undone, the food goes, and what they coloured in stays.
             #expect(try await ming.diary.undo(beef, in: ming.browser, at: ming.now))
             #expect(try await ming.foods() == [:])
-            #expect(try await ming.diary.badges(in: ming.browser, at: ming.now)?.coloured.map(\.id) == ["iron"])
+            #expect(try await ming.stickers() == ["iron"])
         }
     }
 
@@ -306,8 +320,107 @@ struct FoodBadgesTests {
             #expect(try await ming.foods() == ["melon": "Melon away", "tofu": "Tofu"])
             ming.day = 3
             #expect(try await ming.food("Melon") == nil)
-            // It isn't a sticker of the book yet.
-            #expect(try await ming.diary.badges(in: phone, at: ming.now)?.coloured == [])
+            #expect(try await ming.stickers() == ["melon", "tofu"])
+        }
+    }
+
+    // MARK: In the book
+
+    @Test
+    func aFoodIsAStickerWithItsWords() async throws {
+        try await withMing { (ming: Ming) async throws in
+            try await ming.write("Melon")
+            ming.day = 1
+            // One entry with two meals: yesterday’s melon brings one badge, and today’s tofu another.
+            ming.pickBadge = { _ in .init(badge: "water", food: "melon") }
+            let entry = "Yesterday melon; tofu"
+            try await ming.write(entry)
+            try await ming.colour("water")
+            let coloured = try await ming.diary.badges(in: ming.browser, at: ming.now)?.coloured
+            #expect(
+                coloured == [
+                    .init(id: "melon", date: "2026-12-01", broughtBy: .init(date: "2026-12-01", words: "Melon")),
+                    .init(id: "tofu", date: "2026-12-02", broughtBy: .init(date: "2026-12-02", words: entry)),
+                    .init(id: "water", date: "2026-12-02", broughtBy: .init(date: "2026-12-01", words: entry)),
+                ])
+        }
+    }
+
+    @Test
+    func theBackKnowsTheLatestDaysWithAFood() async throws {
+        try await withMing { (ming: Ming) async throws in
+            let lin = try await sitDown(with: newInvite(in: ming.diary), in: ming.diary)
+            try await lin.write("Rice for Lin")
+            #expect(try await ming.days(with: "rice") == [])
+
+            // In one entry, two meals on the same day are one line, and two days are two.
+            try await ming.write("Rice; rice and tea")
+            ming.day = 2
+            let two = "Yesterday rice; rice"
+            try await ming.write(two)
+            #expect(
+                try await ming.days(with: "rice") == [
+                    "2026-12-03: \(two)", "2026-12-02: \(two)", "2026-12-01: Rice; rice and tea",
+                ])
+            #expect(try await ming.days(with: "tea") == ["2026-12-01: Rice; rice and tea"])
+            // Bok choy is one of the leafy greens.
+            let greens = try await ming.write("Bok choy")
+            #expect(try await ming.days(with: "leafy-greens") == ["2026-12-03: Bok choy"])
+            _ = try await ming.diary.edit(greens, making: .init(words: "Bok choy, tea"), in: ming.browser, at: ming.now)
+            try await ming.sort(greens)
+            #expect(try await ming.days(with: "leafy-greens") == ["2026-12-03: Bok choy, tea"])
+
+            // Four are enough.
+            for day in 3...5 {
+                ming.day = Double(day)
+                try await ming.write("Rice \(day)")
+            }
+            #expect(
+                try await ming.days(with: "rice") == [
+                    "2026-12-06: Rice 5", "2026-12-05: Rice 4", "2026-12-04: Rice 3", "2026-12-03: \(two)",
+                ])
+            #expect(try await lin.days(with: "rice") == ["2026-12-01: Rice for Lin"])
+
+            try await ming.diary.postgres.query("UPDATE users SET badges_stopped_at = now()", logger: ming.diary.logger)
+            #expect(try await ming.days(with: "rice") == [])
+        }
+    }
+
+    /// "I don't eat this"
+    @Test
+    func aFoodCanBeLeftOut() async throws {
+        try await withGoogle { client, config, google in
+            let ming = GoogleAccount(id: "1001", email: "ming@example.com")
+            let lin = GoogleAccount(id: "1002", email: "lin@example.com")
+            var browsers: [Browser] = []
+            for account in [ming, lin] {
+                var browser = Browser(invite: try await newCode(["Someone"], config: config))
+                _ = try await browser.signIn(as: account, at: google, in: client)
+                browsers.append(browser)
+            }
+            let browser = browsers[0]
+            func mark(_ food: String, _ isLeftOut: Bool) async throws -> HTTPResponse.Status {
+                try await browser.ask(
+                    .patch, "/api/badges/\(food)", body: #"{"leftOut": \#(isLeftOut)}"#, in: client
+                ).status
+            }
+            for food in ["fish", "nuts", "fish"] { #expect(try await mark(food, true) == .noContent) }
+            #expect(try await browser.stickers(in: client).leftOut == ["nuts", "fish"])
+            #expect(try await browsers[1].stickers(in: client).leftOut == [])
+            #expect(try await mark("nuts", false) == .noContent)
+            #expect(try await browser.stickers(in: client).leftOut == ["fish"])
+            // Neither a page of the book nor a food that has no badge.
+            for other in ["iron", "bok-choy"] {
+                #expect(try await mark(other, true) == .notFound)
+                #expect(try await browser.ask(.get, "/api/foods/\(other)", in: client).status == .notFound)
+            }
+
+            // Someone who writes it all the same has its badge like everyone else.
+            try await run(
+                "INSERT INTO user_badges (user_id, badge, kind, day) SELECT id, 'fish', 'food', '2026-12-01' FROM users",
+                config: config)
+            #expect(try await browser.stickers(in: client).leftOut == [])
+            #expect(try await browser.stickers(in: client).coloured.map(\.id) == ["fish"])
         }
     }
 

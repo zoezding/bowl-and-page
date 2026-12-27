@@ -224,16 +224,18 @@ struct StickerTests {
                 after.waiting.map(\.id) == [
                     "needs-change", "big-or-small-risk", "link-or-cause", "hunger-has-many-causes", "fats",
                 ])
-            #expect(after.coloured.map(\.broughtBy) == [.init(date: day, words: "🍜Beef noodle soup")])
+            // The walnuts brought a food badge too, and that one was in colour before.
+            #expect(after.coloured.map(\.id) == ["nuts", "iron"])
+            #expect(after.coloured.last?.broughtBy == .init(date: day, words: "🍜Beef noodle soup"))
             let edit = #"{"words": "Beef noodle soup with an egg"}"#
             _ = try await ming.ask(.patch, "/api/entries/\(ids[0])", body: edit, in: client)
-            let edited = try await ming.stickers(in: client).coloured.first?.broughtBy
+            let edited = try await ming.stickers(in: client).coloured.last?.broughtBy
             #expect(edited == .init(date: day, words: "Beef noodle soup with an egg"))
 
             // While badges are stopped, nothing they wrote stands in the book.
             try await run("UPDATE users SET badges_stopped_at = now()", config: config)
             let stopped = try await ming.stickers(in: client)
-            #expect(stopped.waiting == [] && stopped.coloured.map(\.broughtBy) == [nil])
+            #expect(stopped.waiting == [] && stopped.coloured.map(\.broughtBy) == [nil, nil])
         }
     }
 
@@ -254,14 +256,17 @@ struct StickerTests {
             let days = try #require(try await ming.days(in: client)).map(\.date)
             let before = try await ming.stickers(in: client)
             #expect(before.waiting == [.init(id: "fats", meal: .init(date: days[0], name: "walnuts"))])
+            let walnuts = Stickers.Coloured.Quote(date: days[0], words: "Walnuts")
             let soup = Stickers.Coloured.Quote(date: days[1], words: "Yesterday beef noodle soup")
-            #expect(before.coloured.map(\.broughtBy) == [soup])
+            #expect(before.coloured.map(\.broughtBy) == [walnuts, soup])
+            #expect(try await ming.days(with: "nuts", in: client) == [walnuts])
 
             // Then something sounds serious, today. The soup was yesterday, but they wrote it today.
             _ = try await ming.write("Felt dizzy", in: client)
             let hard = try await ming.stickers(in: client)
             #expect(hard.waiting == [.init(id: "fats")])
-            #expect(hard.coloured.map(\.broughtBy) == [nil])
+            #expect(hard.coloured.map(\.broughtBy) == [nil, nil])
+            #expect(try await ming.days(with: "nuts", in: client) == [])
         }
     }
 
@@ -305,6 +310,8 @@ struct StickerTests {
                 try await run("UPDATE entries SET state = \(state) WHERE id = \(ids[1])", config: config)
                 let named = try await ming.stickers(in: client).waiting.map { $0.meal != nil }
                 #expect(named == [state == "sorted", state == "sorted"], "\(state)")
+                let words = try await ming.days(with: "nuts", in: client).map(\.words)
+                #expect(words == (state == "sorted" ? ["Walnuts"] : []), "\(state)")
             }
         }
     }
@@ -315,8 +322,10 @@ struct StickerTests {
         try await withSite(reader: Self.meals) { client, config in
             var ming = Browser(invite: try await newCode(["Ming"], config: config))
             let ids = [UUID(), UUID()]
-            ming.session = try await ming.write("Heard bread is bad", id: ids[0], start: Start(), in: client).session
-            _ = try await ming.write("Heard tea is a detox", id: ids[1], in: client)
+            ming.session = try await ming.write(
+                "Walnuts. Heard bread is bad", id: ids[0], start: Start(), in: client
+            ).session
+            _ = try await ming.write("Walnuts. Heard tea is a detox", id: ids[1], in: client)
             for (id, badge) in zip(ids, ["water", "link-or-cause"]) {
                 try await bring(badge, to: id, config: config)
             }
@@ -325,7 +334,8 @@ struct StickerTests {
             try await run(
                 "INSERT INTO user_badges SELECT user_id, badge, day, id FROM entries WHERE badge IS NOT NULL",
                 config: config)
-            #expect(try await ming.stickers(in: client).coloured.map(\.broughtBy) == [nil, nil])
+            #expect(try await ming.stickers(in: client).coloured.map(\.broughtBy) == [nil, nil, nil])
+            #expect(try await ming.days(with: "nuts", in: client) == [])
         }
     }
 
@@ -334,12 +344,13 @@ struct StickerTests {
         try await withSite(reader: Self.meals) { client, config in
             var ming = Browser(invite: try await newCode(["Ming"], config: config))
             let entry = UUID()
-            let words = "Beef noodle soup, 牛肉面"
+            let words = "Beef noodle soup, 牛肉面. Walnuts"
             ming.session = try await ming.write(words, id: entry, start: Start(), in: client).session
             try await bring("iron", to: entry, config: config)
             #expect(try await ming.stickers(in: client).waiting == [.init(id: "iron")])
             _ = try await ming.answerInTheBook("iron", "beef", in: client)
-            #expect(try await ming.stickers(in: client).coloured.map(\.broughtBy) == [nil])
+            #expect(try await ming.stickers(in: client).coloured.map(\.broughtBy) == [nil, nil])
+            #expect(try await ming.days(with: "nuts", in: client) == [])
         }
     }
 

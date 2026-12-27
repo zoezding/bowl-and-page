@@ -244,6 +244,14 @@ let tableChanges = [
             "ALTER TABLE entries ADD COLUMN more_to_learn int",
         ]
     ),
+    TableChange(
+        name: "foods they don't eat",
+        statements: [
+            // Not in `user_badges`, because a row there is a badge they have. If they write one of these all the
+            // same, they get its badge.
+            "ALTER TABLE users ADD COLUMN foods_left_out text[] NOT NULL DEFAULT '{}'"
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

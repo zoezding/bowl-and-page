@@ -4,21 +4,25 @@ import { DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
 import styles from "./Almanac.module.css";
-import { addressOfSection, useSection, type Chapter } from "./book";
+import { addressOfFood, addressOfSection, useSection, type Chapter, type Food } from "./book";
 import { Pile } from "./pile";
 import { dateOf, useBadges, useStickers, useWaiting } from "./stickers";
-import { onTheSlip } from "./where";
+import { shortDay } from "./where";
+
+type Badge = Chapter["sections"][number] | Food;
+
+const addressOf = (badge: Badge) => ("fact" in badge ? addressOfFood : addressOfSection)(badge.id);
 
 /** The cover: every coloured badge is a sticker on it. A tap lifts one out, and a slip says what it is. */
-export function Cover({ chapters }: { chapters: Chapter[] }) {
+export function Cover({ chapters, foods }: { chapters: Chapter[]; foods: Food[] }) {
   const stickers = useStickers();
   const navigate = useNavigate();
   const heading = useHeading("Food Almanac");
   const sections = useMemo(() => chapters.flatMap(({ sections }) => sections), [chapters]);
-  // In the order they were coloured in.
+  // In the order they came.
   const mine = useMemo(
-    () => Object.keys(stickers).flatMap((id) => sections.filter((section) => section.id === id)),
-    [stickers, sections],
+    () => Object.keys(stickers).flatMap((id) => [...sections, ...foods].filter((badge) => badge.id === id)),
+    [stickers, sections, foods],
   );
   const [latest] = useWaiting().flatMap(({ id }) => sections.filter((section) => section.id === id));
   const [pickedId, setPicked] = useState<string>();
@@ -30,7 +34,7 @@ export function Cover({ chapters }: { chapters: Chapter[] }) {
 
   const tap = (id: string) => {
     // Tap it again to turn to its page.
-    if (id === pickedId) navigate(addressOfSection(id));
+    if (id === picked?.id) navigate(addressOf(picked));
     else setPicked(id);
   };
 
@@ -74,14 +78,14 @@ export function Cover({ chapters }: { chapters: Chapter[] }) {
           onTap={tap}
           onPull={() => setPicked(undefined)}
         />
-        {picked && <Slip key={picked.id} id={picked.id} name={picked.name} slot={slot} />}
+        {picked && <Slip key={picked.id} badge={picked} slot={slot} />}
       </section>
     </main>
   );
 }
 
 interface StickersProps {
-  mine: Chapter["sections"];
+  mine: Badge[];
   days: Record<string, string>;
   picked?: string;
   pile: RefObject<Pile | null>;
@@ -129,30 +133,31 @@ function Stickers({ mine, days, picked, pile, onTap, onPull }: StickersProps) {
 }
 
 interface SlipProps {
-  id: string;
-  name: string;
+  badge: Badge;
   slot: RefObject<HTMLDivElement | null>;
 }
 
 /** What the lifted sticker is about. The sticker itself goes to the slot, on its left edge. */
-function Slip({ id, name, slot }: SlipProps) {
-  const { page: section } = useSection(id);
-  const from = useBadges().data?.coloured.find((badge) => badge.id === id)?.broughtBy;
+function Slip({ badge, slot }: SlipProps) {
+  const from = useBadges().data?.coloured.find(({ id }) => id === badge.id)?.broughtBy;
+  const isFood = "fact" in badge;
   return (
     <div className={styles.lifted} data-slip>
       <div className={styles.about} aria-live="polite">
-        <h2>{name}</h2>
-        <p>{section?.summary}</p>
+        <h2>{badge.name}</h2>
+        <p>{isFood ? badge.fact : <Summary id={badge.id} />}</p>
         {from && (
           <p className={styles.from}>
-            {onTheSlip(from.date)} “{from.words}”
+            {shortDay(from.date)}. “{from.words}”
           </p>
         )}
-        <Link className={styles.main} to={addressOfSection(id)}>
-          Open its page
+        <Link className={styles.main} to={addressOf(badge)}>
+          {isFood ? "Look it up in Foods" : "Open its page"}
         </Link>
       </div>
       <div ref={slot} className={styles.slot} />
     </div>
   );
 }
+
+const Summary = ({ id }: { id: string }) => useSection(id).page?.summary;

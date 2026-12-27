@@ -17,5 +17,5 @@ export function whereFrom({ heard, meal }: Schemas["WaitingBadge"], today: strin
   return meal ? `From ${when(meal.date, today)}’s ${meal.name}, ` : "From what you wrote, ";
 }
 
-/** On the slip of a sticker: "Thu, Jan 7." */
-export const onTheSlip = (day: string) => inWords(day, { weekday: "short", month: "short", day: "numeric" }) + ".";
+/** "Thu, Jan 7" */
+export const shortDay = (day: string) => inWords(day, { weekday: "short", month: "short", day: "numeric" });
