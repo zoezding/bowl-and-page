@@ -165,10 +165,3 @@ struct FirstBadgeTests {
         Application(router: try buildRouter(handlers: .forTests(firstBadge: true)))
     }
 }
-
-/// The top folder of the repo, found from where this file is.
-private let repository = URL(filePath: #filePath)
-    .deletingLastPathComponent()  // AppTests
-    .deletingLastPathComponent()  // Tests
-    .deletingLastPathComponent()  // server
-    .deletingLastPathComponent()

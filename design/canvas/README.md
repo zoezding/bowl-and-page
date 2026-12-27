@@ -76,7 +76,6 @@ The boards with a picture are listed in [`screens/`](../screens/README.md). `W` 
 | `invite/link-preview` | `Seat-Preview` |  |
 | `invite/name-tag` | `Seat-Web` | `Seat-Phone` |
 | `invite/name-tag-night` | `Feast-Web-Night` | `Feast-Phone-Night` |
-| `invite/no-name` | `Feast-Web-Open` |  |
 | `invite/seated` | `Seat-Web-Ask` | `Seat-Phone-Ask` |
 | `invite/taken` | `Seat-Web-Taken` | `Seat-Phone-Taken` |
 | `invite/in-chat-app` |  | `Seat-Phone-Inapp` |

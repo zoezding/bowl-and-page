@@ -21,7 +21,7 @@ paths:
       summary: Who is this browser? The site asks this first, and then decides which page to show.
       responses:
         "200":
-          description: For now, everyone is a stranger.
+          description: Who it is, and for a guest the seat that Zoe saved.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Session" }
@@ -132,6 +132,20 @@ components:
           description: No invite, an invite, a seat that is taken, on trial, or signed in.
           type: string
           enum: [stranger, guest, taken, trial, member]
+        seat: { $ref: "#/components/schemas/Seat" }
+    Seat:
+      description: What the name tag on the table says. Only a guest gets it, never whoever finds the seat taken.
+      type: object
+      required: [name, foods]
+      properties:
+        name: { type: string }
+        line:
+          description: What Zoe wrote to them.
+          type: string
+        foods:
+          description: Up to four foods they like, by their ids in `content/table.json`.
+          type: array
+          items: { type: string }
     NewEntry:
       type: object
       required: [words, found]
