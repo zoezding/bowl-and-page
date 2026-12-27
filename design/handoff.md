@@ -230,6 +230,7 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - **Feelings are slips of paper on the wall,** two a day at most. In a narrow fold the second one is lower. On a phone they are all there, each under its entry.
 - **At most three badges on a day,** the last ones. They turn to colour when you point at the day. A phone shows all of them under "Coloured in this week", in colour. In a window narrower than 1200 pixels they are at the foot of the fold, because they would cover the day.
 - **Four tabs don't fit beside our name on a phone,** so they are below it, across the whole width.
+- **The clipping is the last thing on the page.** On a phone it comes after "Coloured in this week". After a tap the answer takes the place of the button.
 
 ## Settings
 

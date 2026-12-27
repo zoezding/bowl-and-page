@@ -2,7 +2,7 @@
 
 All of this has to be done before the site opens to everyone:
 
-- A registered dietitian reviews every lesson, question and food fact.
+- A registered dietitian reviews every lesson, question, food fact and made-up headline.
 - A lawyer who knows the privacy laws of Canada and the United States looks it over, and says whether Quebec can be included.
 - Professionals write four kinds of messages: not wanting to live, barely eating or vomiting, feeling dizzy or shaky, and emergencies. They also read the words that bring up the first and the last. They also say whether it is right that badges stay off until the person turns them back on.
 - Data-processing agreements are signed with the AI, hosting and email providers, and there is a written plan for telling people about a data breach.

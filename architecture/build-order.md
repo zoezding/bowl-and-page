@@ -38,7 +38,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 1.8 and 1.9. Done | They can delete an entry, as the privacy page says, and correct one |
 | 0.14a. Done | The invite shows their name and Zoe's line, and they write their first entry right at the table |
 | 0.14b. Done | What they ate stands on the page, and the last few days open in the book |
-| 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
+| 0.14d and 0.18 | Zoe has read the privacy pages and [the 12 headlines](../content/food-almanac/5-weigh-the-evidence.md#one-headline-a-week), and tried the whole way on a phone |
 
 **After them, once signing in works:**
 
@@ -324,14 +324,14 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: “Save as PDF” in Safari and in Chrome gives pages with nothing cut off, and the week is a table.
 - [x] **5.5b The finished book on paper.** The Food Almanac with its stamps and notes, [once all 47 badges are coloured in](../product/food-almanac.md#the-finished-book-on-paper).
   - Done when: “Save as PDF” in Safari and in Chrome gives pages with nothing cut off, and each page has its date and what they wrote in its margin.
-- [x] **5.6 The hidden badges.** 15 of [the 17](../product/badges.md#the-17-hidden-badges), decided [in Swift](badge-engine.md#hidden-badges). Hello, bot waits for 4.3, and Headline hunter for 6.1. What counts as a try for Third time lucky is [still open](../product/before-v1.md#still-open).
+- [x] **5.6 The hidden badges.** 15 of [the 17](../product/badges.md#the-17-hidden-badges), decided [in Swift](badge-engine.md#hidden-badges). Hello, bot waits for 4.3, and Headline hunter came with 6.1. What counts as a try for Third time lucky is [still open](../product/before-v1.md#still-open).
   - Done when: each has a test for when it appears and one for when it doesn't, and nothing on the site says that one is missing.
 
 ## Step 6, the newspaper in Level 5
 
 *Done when* there are 12 headlines, reviewed, and Zoe has seen through one in her own summary.
 
-- [ ] **6.1 Twelve headlines.** Write the six that are missing, all in `content/headlines.json`. One shows in each weekly summary and says it is made up. The hidden badge Headline hunter.
+- [x] **6.1 Twelve headlines.** All in `content/headlines.json`. One shows [at the end of a week](../product/week.md#one-made-up-headline) and says it is made up. The hidden badge Headline hunter.
   - Done when: `headline` has a matching page, and seeing through one brings the badge.
 - [ ] **6.2 The opening of the last chapter.** [Question a headline](../content/food-almanac/5-weigh-the-evidence.md#opening-picture-question-a-headline): each of the four questions makes one word drop out. It came early, together with the pictures of the other chapters, and doesn't need `headlines.json`. Its words are in `content/chapters.json`.
   - Done when: it works from the keyboard, and with motion turned off the rewritten sentence shows at once, and Zoe has said yes to how it looks.

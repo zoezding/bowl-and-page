@@ -76,6 +76,7 @@ What counts:
 - **Took it apart:** a dish they named, such as beef noodle soup. A list of five foods isn't one.
 - **Read the label:** at least two ingredients, in English.
 - **A week in words:** a week that is over and has [something to say](week.md#what-code-says-about-a-week), once the end of it was in view for five seconds.
+- **Headline hunter:** the first tap on the question under [a week's headline](week.md#one-made-up-headline).
 - **Welcome back:** more than seven days between two entries.
 - **An entry that sounds serious** counts for none of them, and neither does one we haven't read yet. While badges are stopped, no hidden badge comes.
 

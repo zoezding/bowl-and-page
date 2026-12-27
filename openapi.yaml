@@ -382,6 +382,21 @@ paths:
           description: We know.
         "404":
           description: That week has no `counts`, or this browser isn’t signed in.
+  /api/weeks/{date}/headline:
+    post:
+      operationId: seeThroughHeadline
+      summary: They asked the headline of this week its question. The first time, that brings a hidden badge.
+      parameters:
+        - name: date
+          description: Any day of that week, such as 2026-12-24, where they are.
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: We know.
+        "404":
+          description: That week has no `headline`, or this browser isn’t signed in.
   /api/challenges:
     get:
       operationId: getChallenges
@@ -1250,6 +1265,7 @@ components:
             it is there without any day, too.
           type: string
         notice: { $ref: "#/components/schemas/WeekNotice" }
+        headline: { $ref: "#/components/schemas/WeekHeadline" }
         stopped:
           description: |
             Badges are stopped, since they wrote about barely eating. Then the days have their entries in words, and
@@ -1346,6 +1362,21 @@ components:
         about:
           description: The food badge it is about, or `mornings`.
           type: string
+    WeekHeadline:
+      description: A made-up headline, to practise reading the news. It is there whenever `counts` is.
+      type: object
+      required: [words, question, answer, link]
+      properties:
+        words:
+          description: Without quotation marks.
+          type: string
+        question:
+          description: What to ask it, such as “From what, to what?”
+          type: string
+        answer:
+          description: What the headline leaves out, and an accurate way to put it.
+          type: string
+        link: { $ref: "#/components/schemas/Link" }
     ColouredBadge:
       type: object
       required: [id, date]

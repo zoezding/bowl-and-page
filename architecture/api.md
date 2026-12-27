@@ -33,6 +33,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `POST /telegram/webhook` | Receives messages from Telegram | 4 |
 | `GET /api/weeks/{date}` | The week with this day: what they wrote, the badges they coloured in, [what code says about it](../product/week.md#what-code-says-about-a-week), and which other weeks there are. `latest` is the last week that is over and has an entry. Only for someone who is signed in | 5 |
 | `POST /api/weeks/{date}` | They read this week to its end. The first time, that brings a hidden badge. `404` when code had nothing to say about it | 5 |
+| `POST /api/weeks/{date}/headline` | They asked [the headline](../product/week.md#one-made-up-headline) of this week its question. The first time, that brings a hidden badge. `404` when this week has none | 6 |
 | `PATCH /api/weeks/{date}` | Keeps this week's question in Today, or takes it away. After Sunday it goes by itself | 5 |
 
 ## Rules

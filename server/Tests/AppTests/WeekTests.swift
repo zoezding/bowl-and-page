@@ -10,6 +10,29 @@ import Testing
 @testable import App
 @testable import EntryReader
 
+/// The one that each week ends with.
+@Suite
+struct HeadlinesTests {
+    /// Nothing keeps them from dating an entry before 1970, where the time of a computer goes below zero.
+    @Test(arguments: ["2026-12-28", "1969-12-01", "1899-12-25"])
+    func everyWeekKeepsItsOwn(first: String) throws {
+        let headlines = try Headlines(folder: contentFolder, book: Book(folder: contentFolder))
+        let start = try #require(moment(on: first, at: 0, in: .gmt))
+        let mondays = (0...12).map { day(of: start.addingTimeInterval(Double($0) * 7 * 24 * 60 * 60), in: .gmt) }
+        let words = mondays.compactMap { headlines.headline(ofWeekFrom: $0)?.words }
+        #expect(words.count == 13 && Set(words).count == 12 && words[0] == words[12])
+    }
+
+    @Test
+    func theHeadlineInThePicture() throws {
+        let headlines = try Headlines(folder: contentFolder, book: Book(folder: contentFolder))
+        let radishes = try #require(headlines.headline(ofWeekFrom: "2027-01-04"))
+        #expect(radishes.words == "Radishes cut the risk by a quarter" && radishes.question == "From what, to what?")
+        #expect(radishes.answer == "From 8 in 1,000 to 6 in 1,000. A quarter is right, and so is 2 fewer in every 1,000.")
+        #expect(radishes.link == .init(to: "/almanac/big-or-small-risk", name: "Big or small risk"))
+    }
+}
+
 /// What code makes of a week, and the sentences about it.
 @Suite
 struct WeekFactsTests {
@@ -573,6 +596,7 @@ struct WeekTests {
                 var counts: [Words]?
                 var tooFew: String?
                 var notice: Notice?
+                var headline: Components.Schemas.WeekHeadline?
                 var stopped: Bool?
             }
             func ask(_ date: String) async throws -> Answer {
@@ -581,6 +605,7 @@ struct WeekTests {
             }
             let running = try await ask("latest")
             #expect(running.days.count == 7 && running.weeks == [] && running.counts == nil && running.stopped == nil)
+            #expect(running.headline == nil)
             // At 11:59 they were full yesterday, which can be in this week too.
             #expect(running.tooFew?.contains(" on this page so far. ") == true)
 
@@ -609,6 +634,7 @@ struct WeekTests {
             let first = try #require(answer.counts?.first)
             #expect(first.words == "Beans and lentils" && first.about == "beans-and-lentils")
             #expect(answer.notice?.about == "beans-and-lentils")
+            #expect(answer.headline?.question.hasSuffix("?") == true)
             #expect(answer.notice?.from == "From Monday’s bean soup, Wednesday’s bean soup and Friday’s bean soup.")
             let reply = try await ming.ask(.get, "/api/weeks/\(week[3])", in: client)
             #expect(reply.status == .ok && reply.cacheControl == "private, no-store")
@@ -623,9 +649,16 @@ struct WeekTests {
                     """), "Butter has no picture and no food group")
             #expect(try await ming.ask(.get, "/api/weeks/2020-01-01", in: client).status == .notFound)
 
+            // One serious entry, and the week only shows what they wrote.
+            try await run("UPDATE entries SET safety = 'emergency' WHERE id = \(entries[0])", config: config)
+            let serious = try await ask("latest")
+            #expect(serious.counts == nil && serious.notice == nil && serious.headline == nil)
+            try await run("UPDATE entries SET safety = 'none' WHERE id = \(entries[0])", config: config)
+            #expect(try await ask("latest").headline == answer.headline)
+
             try await run("UPDATE users SET badges_stopped_at = now()", config: config)
             let stopped = try await ask("latest")
-            #expect(stopped.stopped == true && stopped.counts == nil && stopped.notice == nil)
+            #expect(stopped.stopped == true && stopped.counts == nil && stopped.notice == nil && stopped.headline == nil)
             #expect(stopped.days.map(\.date) == week)
         }
     }

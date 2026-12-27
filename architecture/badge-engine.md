@@ -38,7 +38,7 @@ The rule is one list, read [from top to bottom](../product/badge-rules.md#one-li
 [The 17](../product/badges.md#the-17-hidden-badges) are decided in Swift, by `HiddenBadges` in `server/Sources/App/Almanac/`. One query looks at everything someone did so far, and saves the ones they earned and don't have yet.
 
 - **It looks after everything that can bring one:** an entry that was just read, a new time, an answer in Today or in the book, a note in a margin, and a week they read to its end. So nothing has to count along, and a badge that was missed once comes the next time.
-- **Three can't be seen in the tables,** so whoever calls it says that they just happened: ingredients from a package, a note on a later day, and a week that was read.
+- **Four can't be seen in the tables,** so whoever calls it says that they just happened: ingredients from a package, a note on a later day, a week that was read, and a headline that was asked its question.
 - **An entry counts once it is sorted and doesn't sound serious.** While badges are stopped, none come.
 - **They never go through the rules above,** and never take the place of a knowledge badge. Today shows one beside its entry [when that brought nothing else](../product/badges.md#when-there-is-no-new-badge), and the others are on the cover.
 

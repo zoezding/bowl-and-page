@@ -463,18 +463,26 @@ Tapping linked to opens this table.
 
 A meal rarely leads to sections 2, 3 and 4. So the weekly summary ends with one made-up food headline. It asks one question, and leads to the matching section.
 
-| Made-up headline | What a tap shows | Section |
-| --- | --- | --- |
-| Barley beats the common cold | A coin toss decided who ate barley. Forty people, one month. | 2 |
-| People who cook at home are happier | A survey, done once. Nobody was asked to start cooking. | 2 |
-| Pear eaters run faster | Twelve athletes, two weeks. | 3 |
-| Parsnips protect the brain | In mice, for three weeks. | 3 |
-| Radishes cut the risk by a quarter | From 8 in 1,000 to 6 in 1,000. | 4 |
-| Turnips double the risk of a rare illness | From 1 in 100,000 to 2 in 100,000. | 4 |
+| Made-up headline | What a tap shows | An accurate way to put it | Section |
+| --- | --- | --- | --- |
+| Kohlrabi beats the common cold | A coin toss decided who ate kohlrabi. Forty people, one month. | In one small trial, the kohlrabi group had fewer colds that month. | 2 |
+| People who eat okra keep tidier homes | A survey, done once. Nobody was asked to start eating okra. | The two turned up together, and a survey can’t say why. | 2 |
+| Rutabaga ends the afternoon slump | Thirty people ate it for a week and said how they felt. No other group ate something else. | After a week many felt more awake, and they might have without rutabaga. | 2 |
+| Endive keeps your handwriting neat | It watched 4,000 people for nine years. Nobody chose for them what to eat. | People who ate more endive also wrote more neatly, and a study that only watches can’t say why. | 2 |
+| Zucchini eaters run faster | Twelve athletes, two weeks. | Twelve athletes ran a little faster, and you may not be like them. | 3 |
+| Parsnips protect the brain | In mice, for three weeks. | Parsnips did something for mice, and nobody has tried it with people. | 3 |
+| Swiss chard steadies your balance | Eight dancers, all under 25, for ten days. | Eight young dancers stood on one leg a little longer, and nobody else was tested. | 3 |
+| Fennel protects your hearing | Cells in a dish, for two days. | In a lab, fennel did something for cells in a dish, and nobody’s ears were tested. | 3 |
+| Turnips double the risk of a rare illness | From 1 in 100,000 to 2 in 100,000. | Double is right, and so is 1 more in every 100,000. | 4 |
+| Celery raises the risk of hiccups by 50% | From 10 in 1,000 to 15 in 1,000. | 50% is right, and so is 5 more in every 1,000. | 4 |
+| Eggplant cuts yawning by up to 40% | One person in thirty yawned 40% less. Most yawned as often as before. | Up to 40% is the biggest result, not the usual one. | 4 |
+| Radishes cut the risk by a quarter | From 8 in 1,000 to 6 in 1,000. | A quarter is right, and so is 2 fewer in every 1,000. | 4 |
 
 - Each one says “Made up for practice”, and ends with an accurate way to put it.
-- Don't use claims that somebody has really studied, so that nobody remembers a made-up one as true.
-- Write 12 and have them reviewed before this goes live. AI doesn't make them up on the spot.
+- **The button asks the question that fits:** “What kind of study was it?” for section 2, “Who was in it?” for section 3, and “From what, to what?” for section 4. For “up to 40%” it is “How big was the difference?”.
+- Don't use claims that somebody has really studied, so that nobody remembers a made-up one as true. Three that were in this list came too close to real studies: [barley and sneezing](https://www.mdpi.com/2072-6643/16/14/2298), [people who enjoy cooking](https://news.gallup.com/opinion/gallup/544667/cooking-eating-together-key-ingredients-wellbeing.aspx), and [pears for cyclists](https://pubmed.ncbi.nlm.nih.gov/26561314/). On 27 December 2026, a search found none about the 12 above.
+- AI doesn't make them up on the spot. All 12 are in [`headlines.json`](../headlines.json), in the order they show.
+- They need a review before anyone reads them in their own summary. Zoe reads them before the first friend signs in, and a dietitian [before v1](../../product/before-v1.md).
 
 ## The chapter challenge
 
