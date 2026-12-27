@@ -152,7 +152,7 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
   - Done when: it comes back in the right shape, and each new field has a test.
 - [x] **1.2 Does it miss anything serious?** Write 60 more sentences about safety, and two for each unexpected case that Claude recognises. Run them together with the 57 we have and the 28 that [1.1 left out](https://github.com/zoezding/bowl-and-page/pull/51). A safety entry without a usable answer counts as missed. The instructions are cached, because [what is cached costs a tenth](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
   - Done when: the report is in the repo, says which model we use, and shows no missed safety case and how many false alarms. **Nobody but Zoe gets an invite before this.**
-- [ ] **1.3 Six more tables.** `Meal`, `MealFood`, `Feeling`, `Claim`, `HealthNote` and `Usage`, and what [`Entry`](data.md) still lacks for its queue.
+- [x] **1.3 Six more tables.** `Meal`, `MealFood`, `Feeling`, `Claim`, `HealthNote` and `Usage`, and what [`Entry`](data.md) still lacks for its queue.
   - Done when: a database that already has entries from step 0 keeps them all, and deleting a person empties the new tables too.
 - [ ] **1.4 Save first, sort second.** `processEntry(id)`, the loop that looks every 5 seconds, and [the retries](jobs.md). `POST /api/entries` answers `202` after 10 seconds.
   - Done when: with Claude out of reach, an entry is saved, and sorted by itself once Claude is back. Two servers at once sort it once. A restart in the middle loses nothing.

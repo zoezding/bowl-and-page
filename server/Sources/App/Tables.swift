@@ -57,7 +57,91 @@ let tableChanges = [
             """,
             "CREATE INDEX entries_by_day ON entries (user_id, day)",
         ]
-    )
+    ),
+    TableChange(
+        name: "what Claude finds in an entry, and what it costs",
+        statements: [
+            // The table is also the queue. Entries from before this change wait in it like new ones.
+            // `give_up_at` comes with the first try, and the rest once the entry is sorted.
+            """
+            ALTER TABLE entries
+                ADD COLUMN state text NOT NULL DEFAULT 'waiting'
+                    CONSTRAINT known_state CHECK (state IN ('waiting', 'sorted', 'given_up')),
+                ADD COLUMN tries int NOT NULL DEFAULT 0,
+                ADD COLUMN next_try_at timestamptz NOT NULL DEFAULT now(),
+                ADD COLUMN give_up_at timestamptz,
+                ADD COLUMN in_english boolean,
+                ADD COLUMN safety text,
+                ADD COLUMN prompt_version text
+            """,
+            "CREATE INDEX entries_to_sort ON entries (next_try_at) WHERE state = 'waiting'",
+            // `position` is the place in the sentence, counting from 1.
+            """
+            CREATE TABLE meals (
+                id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+                entry_id uuid NOT NULL REFERENCES entries ON DELETE CASCADE,
+                position int NOT NULL,
+                dish text NOT NULL,
+                dish_is_plural boolean NOT NULL,
+                eaten_at timestamptz NOT NULL,
+                time_zone text NOT NULL,
+                day date NOT NULL,
+                UNIQUE (entry_id, position)
+            )
+            """,
+            // No `food` means that it is undecided. No `starts_at` means that its words aren't in the entry.
+            """
+            CREATE TABLE meal_foods (
+                meal_id uuid NOT NULL REFERENCES meals ON DELETE CASCADE,
+                position int NOT NULL,
+                food text,
+                words text NOT NULL,
+                starts_at int,
+                PRIMARY KEY (meal_id, position)
+            )
+            """,
+            // The meal can be one of an earlier entry. When that goes, the feeling stays.
+            """
+            CREATE TABLE feelings (
+                entry_id uuid NOT NULL REFERENCES entries ON DELETE CASCADE,
+                position int NOT NULL,
+                meal_id uuid REFERENCES meals ON DELETE SET NULL,
+                kind text NOT NULL,
+                words text NOT NULL,
+                felt_at timestamptz NOT NULL,
+                time_zone text NOT NULL,
+                day date NOT NULL,
+                PRIMARY KEY (entry_id, position)
+            )
+            """,
+            """
+            CREATE TABLE claims (
+                entry_id uuid NOT NULL REFERENCES entries ON DELETE CASCADE,
+                position int NOT NULL,
+                food text,
+                words text NOT NULL,
+                says_avoid boolean NOT NULL,
+                about_dieting boolean NOT NULL,
+                PRIMARY KEY (entry_id, position)
+            )
+            """,
+            """
+            CREATE TABLE health_notes (
+                entry_id uuid NOT NULL REFERENCES entries ON DELETE CASCADE,
+                kind text NOT NULL,
+                PRIMARY KEY (entry_id, kind)
+            )
+            """,
+            // For everyone together, so it knows nobody.
+            """
+            CREATE TABLE usage (
+                day date PRIMARY KEY,
+                calls int NOT NULL,
+                microdollars bigint NOT NULL
+            )
+            """,
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.
