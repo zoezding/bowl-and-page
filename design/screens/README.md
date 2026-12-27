@@ -91,15 +91,15 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `chapter-new` | A chapter that is mostly in pencil | [picture](food-almanac/chapter-new-web.webp) | [picture](food-almanac/chapter-new-phone.webp) |
 | `chapter-bowl` | Taking one bowl apart, onto three mats | [picture](food-almanac/chapter-bowl-web.webp) | [picture](food-almanac/chapter-bowl-phone.webp) |
 | `section-new` | A section none of your meals has to do with | [picture](food-almanac/section-new-web.webp) | [picture](food-almanac/section-new-phone.webp) |
-| `section-read` | Read: a few sentences at a time, the foods stand on mats | [picture](food-almanac/section-read-web.webp) | [picture](food-almanac/section-read-phone.webp) |
+| `section-open` | A section as it opens: the whole lesson, with its badge and the question beside it | [picture](food-almanac/section-open-web.webp) | [picture](food-almanac/section-open-phone.webp) |
 | `section-point` | Pointing at one sentence | [picture](food-almanac/section-point-web.webp) | [picture](food-almanac/section-point-phone.webp) |
-| `section-put-back` | Put it back: the foods go back on their mats | [picture](food-almanac/section-put-back-web.webp) | [picture](food-almanac/section-put-back-phone.webp) |
+| `section-put-back` | Put them back yourself: only the lesson changes, and the question stays | [picture](food-almanac/section-put-back-web.webp) | [picture](food-almanac/section-put-back-phone.webp) |
 | `section-put-back-wrong` | Wrong mat: it reads the sentence back | [picture](food-almanac/section-put-back-wrong-web.webp) | [picture](food-almanac/section-put-back-wrong-phone.webp) |
-| `section-question` | One question: the answers stand on the page | [picture](food-almanac/section-question-web.webp) | [picture](food-almanac/section-question-phone.webp) |
-| `section-right` | Right: butter, and the badge acts by itself | [picture](food-almanac/section-right-web.webp) | [picture](food-almanac/section-right-phone.webp) |
+| `section-wrong` | A wrong answer: crossed out, with a hint. The lesson stays | [picture](food-almanac/section-wrong-web.webp) | [picture](food-almanac/section-wrong-phone.webp) |
+| `section-right` | Right: butter on the page with the badge, which then acts by itself | [picture](food-almanac/section-right-web.webp) | [picture](food-almanac/section-right-phone.webp) |
 | `section-badge-question` | A section whose badge moves, before the answer | [picture](food-almanac/section-badge-question-web.webp) | [picture](food-almanac/section-badge-question-phone.webp) |
 | `section-badge-moves` | The same kind of badge, coloured in and moving | [picture](food-almanac/section-badge-moves-web.webp) | [picture](food-almanac/section-badge-moves-phone.webp) |
-| `section-finished` | A finished section, with your last meal and your notes | [picture](food-almanac/section-finished-web.webp) | [picture](food-almanac/section-finished-phone.webp) |
+| `section-finished` | A finished section: the lesson with your last meal, and the badge with your notes | [picture](food-almanac/section-finished-web.webp) | [picture](food-almanac/section-finished-phone.webp) |
 | `section-rub-off` | Colours: rubbing off the green | [picture](food-almanac/section-rub-off-web.webp) | [picture](food-almanac/section-rub-off-phone.webp) |
 | `section-no-food` | A section without foods: one more person in 10,000 | [picture](food-almanac/section-no-food-web.webp) | [picture](food-almanac/section-no-food-phone.webp) |
 | `foods` | Foods, A to Z | [picture](food-almanac/foods-web.webp) | [picture](food-almanac/foods-phone.webp) |

@@ -70,7 +70,7 @@ On a day you don't want to learn, you can just log. A question can be skipped. T
 
 ## The pages
 
-There are eight pages, designed for a phone first and then widened for a computer. The style is quiet and simple, like a paper diary. A badge is a pencil outline until a right answer colours it in and dates it. There is one set of colours, wine and butter, with a light paper cover, and the whole page turns butter after a right answer. The values are in [`design/palette.css`](../design/palette.css).
+There are eight pages, designed for a phone first and then widened for a computer. The style is quiet and simple, like a paper diary. A badge is a pencil outline until a right answer colours it in and dates it. There is one set of colours, wine and butter, with a light paper cover, and the page with the badge turns butter after a right answer. The values are in [`design/palette.css`](../design/palette.css).
 
 | Page | What is on it |
 | --- | --- |
