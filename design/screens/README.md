@@ -96,7 +96,7 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `section-put-back` | Put them back yourself: only the lesson changes, and the question stays | [picture](food-almanac/section-put-back-web.webp) | [picture](food-almanac/section-put-back-phone.webp) |
 | `section-put-back-wrong` | Wrong mat: it reads the sentence back | [picture](food-almanac/section-put-back-wrong-web.webp) | [picture](food-almanac/section-put-back-wrong-phone.webp) |
 | `section-wrong` | A wrong answer: crossed out, with a hint. The lesson stays | [picture](food-almanac/section-wrong-web.webp) | [picture](food-almanac/section-wrong-phone.webp) |
-| `section-right` | Right: butter on the page with the badge, which then acts by itself. Its sticker is in the contents | [picture](food-almanac/section-right-web.webp) | [picture](food-almanac/section-right-phone.webp) |
+| `section-right` | Right: butter on the page, and the badge acts by itself on its card. Its sticker is in the contents | [picture](food-almanac/section-right-web.webp) | [picture](food-almanac/section-right-phone.webp) |
 | `section-badge-question` | A section whose badge moves, before the answer | [picture](food-almanac/section-badge-question-web.webp) | [picture](food-almanac/section-badge-question-phone.webp) |
 | `section-badge-moves` | The same kind of badge, coloured in and moving | [picture](food-almanac/section-badge-moves-web.webp) | [picture](food-almanac/section-badge-moves-phone.webp) |
 | `section-finished` | A finished section: the lesson with your last meal, and the badge with your notes | [picture](food-almanac/section-finished-web.webp) | [picture](food-almanac/section-finished-phone.webp) |

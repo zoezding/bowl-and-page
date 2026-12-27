@@ -231,6 +231,8 @@ It needs no account, no database and no AI, so it can go first. Every page says 
   - Done when: all 47 fit in a window of 1000 by 636 without scrolling, the lesson stays the same through a wrong and a right answer, and Zoe has answered one on her computer and one on her phone.
 - [ ] **2.3c The contents beside the page.** One folded strip: the cover, the six chapters with the pages of the open one under its name, and Foods, A to Z. On a phone the chapter stays at the top, and “Contents” unfolds the strip. The badge flies there after a right answer.
   - Done when: all 47 still fit in a window of 1000 by 636 without scrolling, any page of the open chapter is one tap away on a computer and two on a phone, all of it works from the keyboard and with motion turned off, and Zoe has found her way to three pages on her computer and on her phone.
+- [ ] **2.3d Answer again.** The question of a coloured badge can be answered again. The badge acts on a card with its words, without a Stop button.
+  - Done when: in all 47 the words of the moving picture lie on their card and never touch the question, a second right answer keeps the first date, all of it works from the keyboard and with motion turned off, and Zoe has answered one again on her computer and on her phone.
 - [ ] **2.4 The cover.** Stickers to pick up and throw, and the page beside them that says where each came from.
   - Done when: 100 stickers fit and still move well on Zoe's phone, and the drawing stops when nothing moves.
 - [ ] **2.5 Foods, A to Z.** The 36 foods, each with its small fact and the sections it turns up in. None has a colour yet, because that takes a diary.

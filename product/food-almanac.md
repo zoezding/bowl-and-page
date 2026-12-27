@@ -61,7 +61,7 @@ A section is a short text with words to tap, one question, a margin and a pictur
 | Words to tap | They open an explanation, a small picture or another section |
 | Question | One question about the example, beside the text from the start, with its answers as cards or foods |
 | Margin | The latest meal of theirs that has to do with this section. Once the badge is coloured in, also a question to think about, and room to write |
-| Picture | The badge of this section, in pencil. After a right answer it’s in colour, and becomes a moving picture to play with |
+| Picture | The badge of this section, in pencil. After a right answer it’s in colour, and becomes a moving picture to play with, on a card with its words |
 | Animation | Only after a right answer. Its words are kept with the lesson, in the order they appear, and a dietitian reads them with the text. If they change here, they change in the design too |
 | Sources | Every fact has one, and a tap shows it |
 
@@ -74,7 +74,9 @@ Each chapter also has an opening text, a picture to play with, and a closing lin
 | A page opens | The badge in pencil, the question, and its answers. Tap one, or drag it into the blank | The whole text and all its foods |
 | A wrong answer | That answer is crossed out, and a hint shows under the rest. They can choose again right away | Stays as it is, so they can look it up |
 | The right answer | The page turns butter, and the pencil colours the badge in where it stands. The date comes down, a copy of the badge flies to [the contents](#the-contents), and the badge acts by itself. Then “Next page” | Stays as it is |
-| Later | The badge in colour with its date, and from then on the [margin question and room to write](#the-margin). Tap the badge to play with it again | Stays as it is |
+| Later | The badge in colour with its date, and the question again. From when there is a diary, first the [margin question and room to write](#the-margin), and “Answer again” opens the question. Tap the badge to watch it again | Stays as it is |
+
+**Answer again, as often as they like.** A coloured badge doesn’t close its question. “Answer again” is beside “Next page” after a right answer. The first date stays on the badge, no second sticker comes, and a wrong answer takes nothing away. Right again, and the page turns butter and the badge acts, as the first time.
 
 On a phone the right page comes right under the left one, and the small badge at the top of the lesson leads down to it.
 
