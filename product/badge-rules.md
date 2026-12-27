@@ -13,7 +13,7 @@ There is one list of badges, and it is the same for everyone, on trial or signed
 3. When everything that fits is coloured in, there is no new badge. See [When there is no new badge](badges.md#when-there-is-no-new-badge).
 
 - **One entry brings at most one knowledge badge.** There is no limit for a day. Every page is open to read and answer anyway, so writing or eating more is never the faster way.
-- **A badge has come up** once an entry brought it, whether they answered its question or not. Reading its page in the book doesn't count.
+- **A badge has come up** once an entry brought it, whether they answered its question or not. Reading its page in the book doesn't count. One that is coloured in never comes again.
 - **No badge waits for another one.** The list puts the easier ones first, so Carbs become glucose comes before Insulin.
 - **Food we don't recognise still counts as a meal,** so it can bring The route. An alcoholic drink is written down like anything else, but never brings a badge.
 - **The dish says how much it has left.** “20 more to learn from this bowl” counts the badges that fit this entry and are still in pencil, without the one that just came up.

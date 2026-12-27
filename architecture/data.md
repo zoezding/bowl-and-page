@@ -86,11 +86,11 @@ Task S.2 makes these.
 | `answers` | `id`, `user_id`, `entry_id`, `badge`, `question`, `choice`, `is_right`, `answered_at` |
 
 - **`badge` in `entries`** is the one it brought, and `badge_food` the food that did. While a badge is in pencil, it only stands there.
-- **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it. `coloured_at` is only for their order, and task 2.9a added it. `entry_id` is empty when no meal brought the badge.
-- **What still waits isn't saved anywhere.** It is every `badge` in `entries` that isn't in `user_badges`.
+- **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it. `coloured_at` is only for their order, and task 2.9a added it. `entry_id` is the entry with the question they answered, or for an answer in the book the latest one that brought the badge. It is empty when none did.
+- **What still waits isn't saved anywhere.** It is every `badge` in `entries` that isn't in `user_badges`. A badge in pencil [can come back](../product/badge-rules.md#one-list-from-top-to-bottom), so several entries can have the same one, and then the latest counts.
 - **`own_question` in `entries`** is the question about their own words, as it was asked, with its choices as JSON. It quotes the entry, so it goes when the entry goes. Without one, the badge asks the question of the book. Task S.3 added it.
 - **`answers` holds every choice in Today,** right or wrong. One in the book isn't saved, only the badge it colours in. Without a `choice`, they skipped the question. `question` is its id, such as `iron-own`, `iron-book` or `iron-1`, and older answers have none.
-- **Which question is up next follows from the answers.** After a wrong or skipped one, it's the next spare one of that section, then the one of the book, and then the one from longest ago.
+- **Which question is up next follows from the answers.** After a wrong or skipped one, it's the next spare one of that section, then the one of the book, and then the one from longest ago. That goes for every entry that brought the badge. Only the one about their own words is new with each entry.
 - **When an entry is undone,** its answers go with it. A coloured badge stays, without its entry.
 
 ## Changing the tables
@@ -117,7 +117,7 @@ The changes are a list in `server/Sources/App/Tables.swift`. When the server sta
 
 - **Undoing an entry** deletes the `Entry`. Its meals, its feelings and the food badge it brought go with it. A coloured badge stays. If a weekly summary used the entry, that summary is made again.
 - **"In pencil" is not a row.** A knowledge badge without a row in `UserBadge` is in pencil. Which badges have come up is read from `Entry`.
-- **Editing an entry** never changes the original words. The new ones are in `edited_words`, and everything we sorted out of the old ones goes. `chosen_at` and `chosen_day` are the time they chose. Badges they already have aren't taken back or picked again. If the entry brought no knowledge badge the first time, such as "Leftovers", we pick once more after they fill it in. Task 1.8 added the three columns.
+- **Editing an entry** never changes the original words. The new ones are in `edited_words`, and everything we sorted out of the old ones goes. `chosen_at` and `chosen_day` are the time they chose. Badges they already have aren't taken back or picked again. If the entry brought no knowledge badge the first time, such as "Lunch", we pick once more after they fill it in. Task 1.8 added the three columns.
 - **A time is saved twice:** the real moment, and the time zone at that moment. After someone moves to another time zone, an old breakfast is still a breakfast. After a flight to the west, an entry can be from tomorrow, and Today shows it until that day has come.
 - **Never hand PostgreSQL a Swift `Date` for a calendar day.** PostgresNIO sends it as a moment, and that can be a day off. Send text such as `2026-12-24`, let the database turn it into a date, and keep a test that crosses midnight.
 - **The export has whole rows,** so a new column is in it by itself. A new table needs a place in `DatabaseDiary.everything`, and a line in `LeavingTests`. Only what says nothing about them is left out: the hash of their invite, their sign-ins, and when we try to sort an entry again.

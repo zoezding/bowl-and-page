@@ -2,7 +2,7 @@
 
 182 foods. Picking a badge, the line in the margin and asking a question all use this table. It joins the tables of Levels 0, 1, 3 and 4. Where a chapter says something else, this page is right.
 
-It is the source that `content/foods.json` is made from. The groups, the nutrients, the vitamins and minerals and the food badges are in that file by now, with the fat and the colour from the notes. A test keeps the two the same. The other notes follow with the tasks that need them, and then this page goes away.
+It is the source that `content/foods.json` is made from. Everything in the tables is in that file by now, the notes too since task 2.11. A test keeps the two the same, until this page goes away.
 
 ## How to read it
 
@@ -265,7 +265,7 @@ In Levels 0 to 3, a food can lead to 28 sections. The conditions are all here, a
 | 2 | Carbs become glucose | One with **starch** | Those foods |
 | 2 | Insulin | One with **starch** | Those foods |
 | 2 | Glycemic index | One with **starch**, and at least two others | The one with **starch** |
-| 2 | Eating foods together | A staple, a protein food and a vegetable | All three |
+| 2 | Eating foods together | One with **starch**, a protein food and a vegetable in one meal | All three |
 | 3 | Two kinds of vitamins | A vegetable with **vitamin A, E or K** and one with **fat** in the same meal | That vegetable |
 | 3 | Energy helpers | One with **B vitamins**, **B12** or **folate**, not added back | Those foods |
 | 3 | Iron | One with **iron**, not added back | Those foods |
@@ -276,7 +276,7 @@ In Levels 0 to 3, a food can lead to 28 sections. The conditions are all here, a
 | 3 | Small but needed | One with **zinc** or **iodine** | Those foods |
 
 - What keeps you full, Hunger has many causes and Moving after a meal, in Level 2, are brought by feelings. Their conditions are in [that chapter](2-inside-your-body.md).
-- Level 4 uses “On the label” in the notes, and words such as frozen, canned, dried and leftovers in what people wrote.
+- Level 4 uses “On the label” in the notes, and [a few words](../../policy/README.md#what-goes-in-and-out) such as frozen, canned, dried and leftovers in what people wrote.
 - Level 5 uses claims people heard. Patterns over superfoods uses “Often called a superfood” in the notes, and Supplements uses the Supplement row.
 - By this table, beef noodle soup with an egg and bok choy fits exactly 21 badges, and brings them in the order the badge rules list.
 

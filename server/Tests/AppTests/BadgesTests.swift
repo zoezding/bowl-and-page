@@ -53,8 +53,8 @@ struct BadgesTests {
             var browser: SessionToken?
             for _ in 1...2 {
                 let writing = Writing(
-                    words: "🍜 Soup with zebra, then beef. So full, and it's good for you", browser: browser,
-                    invite: invite, tickedIn: .gmt)
+                    words: "🍜 Leftover soup with zebra, then canned beef. So full, and it's good for you",
+                    browser: browser, invite: invite, tickedIn: .gmt)
                 let saved = try await diary.save(writing, at: .now)
                 browser = try browser ?? newBrowser(saved)
                 #expect(await sorter.processEntry(writing.id) == .saved)
@@ -62,13 +62,15 @@ struct BadgesTests {
             let facts = asked.withLock { $0 }
             #expect(facts.map(\.meals) == Array(repeating: [["broth", nil], ["beef"]], count: 2))
             #expect(facts.map { $0.feelings.map(\.kind) } == [["full"], ["full"]])
+            #expect(facts.map(\.wrote) == [[.leftovers], [.leftovers]])
+            #expect(facts.map(\.kept) == Array(repeating: ["beef": .canned], count: 2))
             #expect(facts.map(\.claims.count) == [1, 1])
             #expect(facts.map(\.cameUp) == [[], ["iron"]])
             #expect(facts.map(\.coloured) == [[], []])
 
             // The badge flies out of the word that brought it.
             let entries = try await diary.days(in: try #require(browser), at: .now)?.days.first?.entries
-            let place = EntryBadge.Place(start: 25, length: 4)
+            let place = EntryBadge.Place(start: 41, length: 4)
             #expect(entries?.map(\.badge?.id) == ["iron", "water"])
             #expect(entries?.map(\.badge?.broughtBy) == [place, place])
         }
@@ -113,14 +115,17 @@ struct BadgesTests {
             }
             func heard() throws -> String {
                 let facts = try #require(asked.withLock { $0.last })
+                #expect(facts.cameUp == [] && facts.coloured == [])
                 let feelings = facts.feelings.map { feeling in
                     let minutes = feeling.minutesAfterAMeal.map { " \($0)" } ?? ""
                     return feeling.kind + (feeling.isLight ? " light" : "") + minutes
                 }
                 return (facts.sameDay.sorted() + feelings).joined(separator: ", ")
             }
-            // What someone else ate is nobody's business.
+            // What someone else ate is nobody's business, and neither are their badges.
             try await write("Toast", after: 20)
+            try await diary.postgres.query("UPDATE entries SET badge = 'grain-foods'", logger: diary.logger)
+            _ = try await diary.colour("water", in: try #require(ming), from: .gmt, at: noon)
             ming = nil
 
             try await write("Went for a walk", after: -30)
@@ -210,10 +215,12 @@ struct BadgesTests {
     func aBadgeCanComeBack(isAnsweredInToday: Bool) async throws {
         try await withSite(reader: Self.soup) { client, config in
             var ming = Browser(invite: try await newCode(["Ming"], config: config))
-            let ids = [UUID(), UUID()]
+            let ids = [UUID(), UUID(), UUID()]
             ming.session = try await ming.write("Soup with beef", id: ids[0], start: Start(), in: client).session
             _ = try await ming.write("More soup", id: ids[1], in: client)
-            for id in ids { try await bring("fibre", by: "broth", to: id, config: config) }
+            _ = try await ming.write("A walk", id: ids[2], in: client)
+            for id in ids[..<2] { try await bring("fibre", by: "broth", to: id, config: config) }
+            try await bring("the-route", to: ids[2], config: config)
             let browser = ming
             func questions() async throws -> [String?] {
                 try await browser.days(in: client)?.first?.entries.map(\.badge?.question.id) ?? []
@@ -222,30 +229,59 @@ struct BadgesTests {
                 let skip = #"{"badge": "fibre", "question": "\#(question)", "entry": "\#(entry)"}"#
                 #expect(try await browser.ask(.post, "/api/answers", body: skip, in: client).status == .ok)
             }
-            #expect(try await questions() == ["fibre-book", "fibre-book"])
+            #expect(try await questions() == ["fibre-book", "fibre-book", "the-route-book"])
             try await skip("fibre-book", for: ids[0])
-            #expect(try await questions() == ["fibre-1", "fibre-1"])
+            #expect(try await questions() == ["fibre-1", "fibre-1", "the-route-book"])
             try await skip("fibre-1", for: ids[1])
-            #expect(try await questions() == ["fibre-2", "fibre-2"])
+            #expect(try await questions() == ["fibre-2", "fibre-2", "the-route-book"])
 
             // The book names the latest, and only once.
             let day = try #require(try await ming.days(in: client)?.first?.date)
-            #expect(
-                try await ming.stickers(in: client).waiting == [
-                    .init(id: "fibre", meal: .init(date: day, name: "soup"))
-                ])
+            let waiting = try await ming.stickers(in: client).waiting
+            #expect(waiting.map(\.id) == ["the-route", "fibre"])
+            #expect(waiting.last?.meal == .init(date: day, name: "soup"))
             if isAnsweredInToday {
                 _ = try await answer("fibre", "beans", to: "fibre-book", for: ids[0], by: ming, in: client)
             } else {
                 _ = try await ming.answerInTheBook("fibre", "beans", in: client)
             }
             let after = try await ming.stickers(in: client)
-            #expect(after.waiting == [])
+            #expect(after.waiting.map(\.id) == ["the-route"])
             let words = isAnsweredInToday ? "Soup with beef" : "More soup"
             #expect(after.coloured.map(\.broughtBy) == [.init(date: day, words: words)])
             // In colour it is the same badge everywhere.
             let entries = try await ming.days(in: client)?.first?.entries
-            #expect(entries?.allSatisfy { $0.badge?.coloured != nil } == true)
+            #expect(entries?.map { $0.badge?.coloured != nil } == [true, true, false])
+        }
+    }
+
+    /// When a badge comes back, the words of the new entry are a new question.
+    @Test
+    func everyEntryAsksAboutItsOwnWords() async throws {
+        try await withSite(reader: Self.soup) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let ids = [UUID(), UUID()]
+            ming.session = try await ming.write("Soup with beef", id: ids[0], start: Start(), in: client).session
+            _ = try await ming.write("Soup with beef", id: ids[1], in: client)
+            let beef = Question.Choice(words: "beef", startsAt: 10, isRight: true)
+            let own = Question(id: "iron-own", text: "Which one?", choices: [beef])
+            for id in ids {
+                try await bring("iron", to: id, config: config)
+                try await run("UPDATE entries SET own_question = \(own) WHERE id = \(id)", config: config)
+            }
+            let browser = ming
+            func badges() async throws -> [DiaryDay.Badge?] {
+                try await browser.days(in: client)?.first?.entries.map(\.badge) ?? []
+            }
+            #expect(try await badges().map(\.?.question.id) == ["iron-own", "iron-own"])
+            let skip = #"{"badge": "iron", "question": "iron-own", "entry": "\#(ids[0])"}"#
+            #expect(try await ming.ask(.post, "/api/answers", body: skip, in: client).status == .ok)
+            #expect(try await badges().map(\.?.question.id) == ["iron-1", "iron-own"])
+
+            // The word they learned stands in the sentence they tapped, and not in the other one.
+            _ = try await answer("iron", "beef", to: "iron-own", for: ids[1], by: ming, in: client)
+            #expect(try await badges().map { $0?.coloured != nil } == [true, true])
+            #expect(try await badges().map { $0?.coloured?.learned } == [nil, .init(start: 10, length: 4)])
         }
     }
 
@@ -621,9 +657,11 @@ struct BadgesTests {
     }
 }
 
-/// Lets an entry bring a badge, without asking the rules.
+/// Lets an entry bring a badge, whatever the rules said, with the question of the book.
 func bring(_ badge: String, by food: String? = nil, to entry: UUID, config: ConfigReader) async throws {
-    try await run("UPDATE entries SET badge = \(badge), badge_food = \(food) WHERE id = \(entry)", config: config)
+    try await run(
+        "UPDATE entries SET badge = \(badge), badge_food = \(food), own_question = NULL WHERE id = \(entry)",
+        config: config)
 }
 
 func run(_ query: PostgresQuery, config: ConfigReader) async throws {
