@@ -79,6 +79,12 @@ If they made themselves vomit, use the message under [Barely eating](#barely-eat
 
 > Please don’t eat it. Cooked food that’s been out for more than two hours isn’t safe, even if it smells fine.
 
+## A condition or a medicine they mention
+
+For example, “I’m pregnant, craving pickles”. This isn't one of the seven cases. The entry is saved and brings its badge as always, and this line stands under what they wrote until the end of the day. It isn't there when one of the messages above is, or while badges are stopped, and it goes when they make us forget it in Settings.
+
+> For what this means for you, please ask your doctor or a dietitian.
+
 ## Other fixed replies
 
 These are questions, so none of them is saved. Each reply starts with “Not saved.”

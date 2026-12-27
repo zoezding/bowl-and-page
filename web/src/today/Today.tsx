@@ -483,6 +483,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
   const isEmpty = (isNew || day?.entries.length === 0) && !isPast && left !== 0;
   /** Where the open day is in the row of folds, counted from the right. */
   const place = [today, ...past].indexOf(openDay);
+  const askADoctor = openDay?.entries.find((entry) => entry.askADoctor)?.askADoctor;
   /** They did something, so on a phone the right page comes into view. */
   const follows = openId !== undefined || help !== "";
 
@@ -634,6 +635,9 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
                     {over <= 0 && keptUntil && ` Kept until ${dayAndMonth(keptUntil)}.`}
                   </p>
                 </>
+              )}
+              {askADoctor && !isHard && !arriving && wholeDay !== "form" && (
+                <p className={styles.advice}>{askADoctor}</p>
               )}
               {open?.isVague && !isHard && !editingId && !arriving && wholeDay !== "form" && (
                 <button type="button" className={styles.addMore} onClick={() => startEditing(open)}>

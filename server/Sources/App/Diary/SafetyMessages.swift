@@ -8,6 +8,8 @@ struct SafetyMessages: Sendable {
     var crisis: SafetyMessage
     /// What only Claude notices.
     private var others: File.Safety
+    /// For someone who mentions a condition or a medicine. It isn't serious, so everything else goes on.
+    var aboutAHealthNote: String { others.aboutAHealthNote }
 
     /// - Parameter folder: the repo's `content/`.
     init(folder: URL) throws {
@@ -51,6 +53,7 @@ struct SafetyMessages: Sendable {
             var stoppingMedicine: String
             var sickAfterEating: String
             var unsafeLeftovers: String
+            var aboutAHealthNote: String
         }
         var safety: Safety
     }
