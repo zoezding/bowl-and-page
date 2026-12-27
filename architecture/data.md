@@ -1,6 +1,6 @@
 # Data
 
-17 tables. All of them hang on `User`, so deleting an account deletes everything.
+17 tables. All but `Usage`, which knows nobody, hang on `User`. So deleting an account deletes everything.
 
 We write SQL by hand with [PostgresNIO](https://github.com/vapor/postgres-nio), without an ORM. [How tables change](#changing-the-tables) is further down.
 
@@ -46,6 +46,27 @@ Step 0 makes these. An `invites` row stands for a link, `users` for a person, `s
 - **When an account is deleted,** the user, their sessions and entries and their invite go in one transaction. A trial on the same invite, in another browser, stays until its date, without the invite.
 - **When a trial runs out,** the user, their sessions and entries go. The invite stays, so the link starts over.
 - **A trial entry locks its invite while it is saved,** so two at once can't make four.
+
+## The next six tables
+
+Step 1 makes these, for what Claude finds in an entry.
+
+| Table | Columns |
+| --- | --- |
+| `meals` | `id`, `entry_id`, `position`, `dish`, `dish_is_plural`, `eaten_at`, `time_zone`, `day` |
+| `meal_foods` | `meal_id`, `position`, `food`, `words`, `starts_at` |
+| `feelings` | `entry_id`, `position`, `meal_id`, `kind`, `words`, `felt_at`, `time_zone`, `day` |
+| `claims` | `entry_id`, `position`, `food`, `words`, `says_avoid`, `about_dieting` |
+| `health_notes` | `entry_id`, `kind` |
+| `usage` | `day`, `calls`, `microdollars` |
+
+`entries` becomes the queue. It gets `state`, `tries`, `next_try_at` and `give_up_at`, and what Claude says about the whole entry: `in_english`, `safety` and `prompt_version`.
+
+- **`position` is the place in the sentence,** counting from 1. `starts_at` is where the word begins, in UTF-16.
+- **What may be empty:** `food`, while it's undecided. `starts_at`, when the words aren't in the entry. `meal_id`, for a feeling that stands alone, or once its meal is gone.
+- **`state` is `waiting`, `sorted` or `given_up`.** Entries from before step 1 wait like new ones. `give_up_at` comes with the first try, so waiting for step 1 doesn't count.
+- **A health detail is there once for each entry that mentions it.** It goes when the last of them goes.
+- **`day` is the day it was eaten or felt.** The one in `entries` is the day it was written.
 
 ## Changing the tables
 

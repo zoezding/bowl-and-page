@@ -21,7 +21,10 @@ struct TablesTests {
             try await app.test(.router) { client in
                 try await client.execute(uri: "/health", method: .get) { #expect($0.status == .ok) }
                 let made = try await withClient(database(name)) { try await tables(in: $0) }
-                #expect(made == ["entries", "invites", "sessions", "users"])
+                #expect(made == [
+                    "claims", "entries", "feelings", "health_notes", "invites", "meal_foods", "meals", "sessions",
+                    "usage", "users",
+                ])
             }
         }
     }
@@ -41,6 +44,26 @@ struct TablesTests {
         let one = try await afterStarting(servers: 1)
         let many = try await afterStarting(servers: 5)
         #expect(one == many)
+    }
+
+    @Test
+    func entriesFromBeforeTheQueueStayAndWaitInIt() async throws {
+        let person = UUID()
+        try await withEmptyDatabase { name in
+            try await withClient(database(name)) { postgres in
+                try await setUpTables(in: postgres, changes: [tableChanges[0]], logger: logger)
+                try await postgres.query(newPerson(person, days: 7), logger: logger)
+                for words in ["Two eggs", "Warm milk"] {
+                    try await postgres.query(newEntry(of: person, words), logger: logger)
+                }
+                try await setUpTables(in: postgres, logger: logger)
+                let entries = try await lines(
+                    "SELECT concat_ws(', ', words, state, tries, next_try_at <= now()) FROM entries ORDER BY 1",
+                    in: postgres
+                )
+                #expect(entries == ["Two eggs, waiting, 0, t", "Warm milk, waiting, 0, t"])
+            }
+        }
     }
 
     /// During a deploy, and after going back to an earlier version.
@@ -169,24 +192,56 @@ struct TablesTests {
 
     // MARK: What goes with what
 
+    /// A new table without a row in `oneOfEach` fails this test, so nobody forgets it.
     @Test
-    func deletingSomeoneDeletesTheirSessionsAndEntriesOnly() async throws {
+    func deletingSomeoneEmptiesEveryTableOfThem() async throws {
         let ming = UUID()
         let lin = UUID()
         try await withTables { postgres in
-            for person in [ming, lin] {
-                try await postgres.query(newPerson(person, days: 7), logger: logger)
-                try await postgres.query(newEntry(of: person, "Two eggs"), logger: logger)
-                try await postgres.query(
-                    "INSERT INTO sessions VALUES (sha256(\(person.uuidString)::text::bytea), \(person), now())",
-                    logger: logger
+            for row in oneOfEach(for: ming) + oneOfEach(for: lin) {
+                try await postgres.query(row, logger: logger)
+            }
+            // An invite goes in a step of its own, and `usage` knows nobody.
+            let personal = try await tables(in: postgres).filter { !["invites", "usage"].contains($0) }
+            func rows() async throws -> [String] {
+                let counts = personal.map { "SELECT '\($0) ' || count(*) FROM \($0)" }
+                return try await lines(
+                    "\(unescaped: counts.joined(separator: " UNION ALL ")) ORDER BY 1", in: postgres
                 )
             }
+            #expect(try await rows() == personal.map { "\($0) 2" })
             try await postgres.query("DELETE FROM users WHERE id = \(ming)", logger: logger)
-            let left = try await lines(
-                "SELECT user_id::text FROM sessions UNION ALL SELECT user_id::text FROM entries", in: postgres
+            #expect(try await rows() == personal.map { "\($0) 1" })
+            #expect(try await lines("SELECT id::text FROM users", in: postgres) == [lin.uuidString.lowercased()])
+        }
+    }
+
+    @Test
+    func undoingAnEntryTakesWhatWasFoundInItAndNothingElse() async throws {
+        let person = UUID()
+        let lunch = UUID()
+        let later = UUID()
+        try await withTables { postgres in
+            for row in oneOfEach(for: person, entry: lunch) + [newEntry(later, of: person, "So full")] {
+                try await postgres.query(row, logger: logger)
+            }
+            // It belongs to the meal of the entry before.
+            try await postgres.query(
+                """
+                INSERT INTO feelings SELECT \(later), 1, id, 'full', 'So full', now(), time_zone, day FROM meals
+                """,
+                logger: logger
             )
-            #expect(left == [lin, lin].map { $0.uuidString.lowercased() })
+            try await postgres.query("DELETE FROM entries WHERE id = \(lunch)", logger: logger)
+            let left = try await lines(
+                """
+                SELECT 'meal' FROM meals UNION ALL SELECT 'food' FROM meal_foods
+                UNION ALL SELECT 'claim' FROM claims UNION ALL SELECT 'note' FROM health_notes
+                UNION ALL SELECT words || ', ' || coalesce(meal_id::text, 'no meal') FROM feelings
+                """,
+                in: postgres
+            )
+            #expect(left == ["So full, no meal"])
         }
     }
 
@@ -294,6 +349,21 @@ struct TablesTests {
             INSERT INTO entries (id, user_id, words, written_at, time_zone, day)
             VALUES (\(id), \(person), \(words), \(moment), \(toronto.identifier), \(day(of: moment, in: toronto))::date)
             """
+    }
+
+    /// One row in every table that knows this person.
+    private func oneOfEach(for person: UUID, entry: UUID = UUID()) -> [PostgresQuery] {
+        let meal = UUID()
+        return [
+            newPerson(person, days: 7),
+            "INSERT INTO sessions VALUES (sha256(\(person.uuidString)::text::bytea), \(person), now())",
+            newEntry(entry, of: person, "Two eggs. I heard green tea is good. Full"),
+            "INSERT INTO meals VALUES (\(meal), \(entry), 1, '', false, now(), 'America/Toronto', current_date)",
+            "INSERT INTO meal_foods VALUES (\(meal), 1, 'egg', 'eggs', 4)",
+            "INSERT INTO claims VALUES (\(entry), 1, 'green-tea', 'green tea is good', false, false)",
+            "INSERT INTO feelings VALUES (\(entry), 1, \(meal), 'full', 'Full', now(), 'America/Toronto', current_date)",
+            "INSERT INTO health_notes VALUES (\(entry), 'pregnancy')",
+        ]
     }
 
     private func expectRefusal(
