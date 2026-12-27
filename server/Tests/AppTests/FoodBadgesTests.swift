@@ -74,6 +74,11 @@ struct FoodBadgesTests {
             try await diary.days(in: browser, at: now)?.days.flatMap(\.entries).first { $0.id == id }
         }
 
+        /// After a right answer in the book.
+        func colour(_ badge: String) async throws {
+            _ = try await diary.colour(badge, in: browser, from: .gmt, at: now)
+        }
+
         /// The food badge that this sentence brings.
         func food(_ words: String) async throws -> String? {
             try await entry(write(words))?.newFood
@@ -92,12 +97,21 @@ struct FoodBadgesTests {
     /// Someone who has written one entry without a food in it.
     private func withMing(_ test: (Ming) async throws -> Void) async throws {
         try await withDiary { diary, invite in
-            let first = Writing(words: "Hello", invite: invite, tickedIn: .gmt)
-            let browser = try newBrowser(await diary.save(first, at: Self.start))
-            let ming = Ming(diary, in: browser)
-            try await ming.sort(first.id)
-            try await test(ming)
+            try await test(try await sitDown(with: invite, in: diary))
         }
+    }
+
+    private func sitDown(with invite: InviteCode, in diary: DatabaseDiary) async throws -> Ming {
+        let first = Writing(words: "Hello", invite: invite, tickedIn: .gmt)
+        let ming = Ming(diary, in: try newBrowser(await diary.save(first, at: Self.start)))
+        try await ming.sort(first.id)
+        return ming
+    }
+
+    private func newInvite(in diary: DatabaseDiary) async throws -> InviteCode {
+        let code = InviteCode()
+        try await diary.postgres.save(Invite(name: "Lin"), under: code, logger: diary.logger)
+        return code
     }
 
     // MARK: Which one it brings
@@ -150,6 +164,8 @@ struct FoodBadgesTests {
     @Test
     func threeADay() async throws {
         try await withMing { (ming: Ming) async throws in
+            // Badges of the book don't count.
+            for badge in ["iron", "water", "bones"] { try await ming.colour(badge) }
             for food in ["melon", "tofu", "garlic"] { #expect(try await ming.food(food) == food) }
             #expect(try await ming.food("Tea") == nil)
             #expect(try await ming.food("Yesterday rice") == nil)
@@ -159,6 +175,43 @@ struct FoodBadgesTests {
             #expect(try await ming.food("Rice") == "rice")
             #expect(try await ming.food("Egg") == "eggs")
             #expect(try await ming.food("Beef") == nil)
+        }
+    }
+
+    @Test
+    func everyoneHasTheirOwn() async throws {
+        try await withMing { (ming: Ming) async throws in
+            let lin = try await sitDown(with: newInvite(in: ming.diary), in: ming.diary)
+            for food in ["melon", "tofu", "garlic"] {
+                #expect(try await lin.food(food) == food)
+                #expect(try await ming.food(food) == food)
+            }
+            (ming.day, lin.day) = (1, 2)
+            let rice = try await ming.write("Rice")
+            try await lin.write("Rice")
+            #expect(try await ming.diary.undo(rice, in: ming.browser, at: ming.now))
+            #expect(try await ming.food("Rice") == "rice")
+        }
+    }
+
+    /// Both kinds from one entry, and only the one with a question waits for an answer.
+    @Test
+    func aFoodComesBesideTheOtherBadge() async throws {
+        try await withMing { (ming: Ming) async throws in
+            ming.pickBadge = { _ in BroughtBadge(badge: "iron", food: "beef") }
+            let beef = try await ming.write("Beef")
+            #expect(try await ming.entry(beef)?.newFood == "meat")
+            #expect(try await ming.entry(beef)?.badge?.colouredOn == nil)
+            let answer = Answer(entry: beef, badge: "iron", question: "iron-book", choice: "beef", isRight: true)
+            #expect(try await ming.diary.save(answer, in: ming.browser, at: ming.now))
+
+            let entries = try await ming.diary.days(in: ming.browser, at: ming.now)?.days.first?.entries
+            #expect(entries?.map(\.newFood) == [nil, "meat"])
+            #expect(entries?.last?.badge?.colouredOn == "2026-12-01")
+            // Undone, the food goes, and what they coloured in stays.
+            #expect(try await ming.diary.undo(beef, in: ming.browser, at: ming.now))
+            #expect(try await ming.foods() == [:])
+            #expect(try await ming.diary.badges(in: ming.browser, at: ming.now)?.coloured.map(\.id) == ["iron"])
         }
     }
 
@@ -219,8 +272,10 @@ struct FoodBadgesTests {
                 try await ming.diary.edit(entry, making: .init(words: "Tofu"), in: ming.browser, at: ming.now) == false)
             try await ming.sort(entry)
             #expect(try await ming.foods() == ["melon": "Melon"])
-            // One that brought none before can bring one now.
+            // One that brought none before can bring one now, also when its other badge is coloured in.
+            ming.pickBadge = { _ in BroughtBadge(badge: "water", food: nil) }
             let hello = try await ming.write("Hello again")
+            try await ming.colour("water")
             #expect(
                 try await ming.diary.edit(hello, making: .init(words: "Tofu"), in: ming.browser, at: ming.now) == false)
             try await ming.sort(hello)
@@ -240,15 +295,15 @@ struct FoodBadgesTests {
             ming.day = 2
             try await ming.write("Melon at home")
 
-            let code = InviteCode()
-            try await ming.diary.postgres.save(Invite(name: "Ming"), under: code, logger: ming.diary.logger)
             ming.day = 1
-            let trial = Writing(words: "Melon away", invite: code, tickedIn: .gmt)
-            let computer = try newBrowser(await ming.diary.save(trial, at: ming.now))
-            try await ming.sort(trial.id)
-            _ = try await ming.diary.signIn(account, in: computer, with: nil, at: ming.now)
+            let trial = Writing(words: "Melon away", invite: try await newInvite(in: ming.diary), tickedIn: .gmt)
+            let computer = Ming(ming.diary, in: try newBrowser(await ming.diary.save(trial, at: ming.now)))
+            computer.day = 1
+            try await computer.sort(trial.id)
+            try await computer.write("Tofu")
+            _ = try await ming.diary.signIn(account, in: computer.browser, with: nil, at: ming.now)
 
-            #expect(try await ming.foods() == ["melon": "Melon away"])
+            #expect(try await ming.foods() == ["melon": "Melon away", "tofu": "Tofu"])
             ming.day = 3
             #expect(try await ming.food("Melon") == nil)
             // It isn't a sticker of the book yet.
@@ -262,6 +317,7 @@ struct FoodBadgesTests {
     @Test
     func onlyTheFirstEntrySaysHowMuchMoreThereIs() async throws {
         try await withDiary { diary, invite in
+            _ = try await sitDown(with: newInvite(in: diary), in: diary)
             let bowl = Writing(words: "Beef noodle broth", invite: invite, tickedIn: .gmt)
             let browser = try newBrowser(await diary.save(bowl, at: Self.start))
             let ming = Ming(diary, in: browser)
@@ -302,12 +358,22 @@ struct FoodBadgesTests {
             ming.session = try await ming.write("Hello", start: Start(), in: client).session
             func latest() async throws -> DiaryDay.Entry? { try await ming.days(in: client)?.first?.entries.last }
 
+            #expect(try await latest()?.more == nil)
             var next = try #require(try await latest()?.next)
             #expect(next.id == "vegetables-and-fruits" && next.name == "Vegetables and fruits")
             #expect(!next.summary.isEmpty)
             #expect(try await ming.answerInTheBook("vegetables-and-fruits", "spinach", in: client).right)
             next = try #require(try await latest()?.next)
             #expect(next.id == "grain-foods")
+            // Not while it waits, not when it sounds serious, and not beside a badge.
+            for change: PostgresQuery in [
+                "UPDATE entries SET state = 'waiting'",
+                "UPDATE entries SET state = 'sorted', safety = \(EntryReading.Safety.dizzyOrShaky.rawValue)",
+                "UPDATE entries SET safety = \(EntryReading.Safety.allClear.rawValue), badge = 'iron'",
+            ] {
+                try await run(change, config: config)
+                #expect(try await latest()?.next == nil)
+            }
 
             // For a vague one, the page asks what was in it.
             _ = try await ming.write("Lunch", in: client)

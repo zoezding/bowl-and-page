@@ -50,7 +50,7 @@ test("how much more there is to learn, and from what", () => {
   assert.equal(more("Beef noodle soup with an egg"), "20 more to learn from this bowl");
   assert.equal(more("Oatmeal"), "20 more to learn from this bowl");
   assert.equal(more("Toast with butter"), "20 more to learn from this one");
-  assert.equal(more("Souperb bread"), "20 more to learn from this one");
+  assert.equal(more("Superbowl snacks"), "20 more to learn from this one");
   assert.equal(moreToLearn({ words: "Soup" }), undefined);
 });
 

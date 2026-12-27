@@ -22,6 +22,7 @@ test("only the food that Today tells about asks its question", () => {
     ["Beef noodle soup with an egg and bok choy", "noodles"],
     ["Beef and noodles", "meat"],
     ["Egg Fried Rice", "rice"],
+    ["Beef-noodle soup", "noodles"],
     ["Rice, eggs and coffee", "rice"],
     ["Chicken noodle soup", "noodles"],
     ["Tofu, rice and eggs", undefined],
