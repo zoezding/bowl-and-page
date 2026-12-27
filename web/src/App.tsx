@@ -7,7 +7,6 @@ import { HealthData, PrivacyPolicy } from "./privacy/Privacy";
 import { Settings } from "./settings/Settings";
 import { SignIn } from "./signIn/SignIn";
 import { isInsideAnApp } from "./today/chatApp";
-import { OpenInBrowser } from "./today/OpenInBrowser";
 import { Today } from "./today/Today";
 
 const Almanac = lazy(() =>
@@ -29,7 +28,7 @@ function Start() {
 function Invited() {
   const { data: session } = useSession();
   const isTooEarly = session?.who === "guest" && isInsideAnApp(navigator.userAgent);
-  return isTooEarly ? <OpenInBrowser /> : <Start />;
+  return isTooEarly ? <Home session={session} isInChat /> : <Start />;
 }
 
 const queries = new QueryClient();

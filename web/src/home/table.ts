@@ -105,7 +105,8 @@ export class Table {
   private fit = 1;
   private view!: View;
   private readonly pieces: Piece[];
-  private served: FoodId | null = null;
+  /** The foods on the plate. When there are more than fit, the last ones stay where they are. */
+  private served: FoodId[] = [];
   /** 0 is above the table, 1 is in the chair. */
   private lean = { at: 0, from: 0, to: 0 as 0 | 1, since: 0 };
   /** From the chair, the view follows the pointer a little. */
@@ -175,7 +176,7 @@ export class Table {
   }
 
   /** Sends everything to its place. */
-  aim(isSeated: boolean, served: FoodId | null, atOnce = false) {
+  aim(isSeated: boolean, served: FoodId[], atOnce = false) {
     const { places, lean } = this;
     const now = performance.now();
     const to = isSeated ? 1 : 0;
@@ -195,16 +196,15 @@ export class Table {
 
     this.pieces.forEach((piece, i) => {
       const place = places.foods[i]!;
-      const isServed = piece.food === served;
+      const spot = places.served.spots[served.indexOf(piece.food)];
+      const isServed = spot !== undefined;
       const size = isServed
         ? places.served.width / place.width
         : isSeated
           ? place.seatedWidth / place.width
           : this.share;
-      const onPlate = {
-        x: 0,
-        y: isSeated ? places.served.fromChair : places.served.fromAbove + (piece.height * size) / 2,
-      };
+      const [x, y] = (isSeated ? spot?.chair : spot?.above) ?? [0, 0];
+      const onPlate = { x, y: isSeated ? y : y + (piece.height * size) / 2 };
       const goal: Goal = {
         ...(isServed ? onPlate : this.homeOf(i, to)),
         size,
@@ -317,7 +317,7 @@ export class Table {
       // Lifted with nothing on the plate yet: a look at the card under it.
       if (!hasLooked && far > 60) {
         hasLooked = true;
-        if (!this.served) piece.spot = this.spotFor(i);
+        if (!this.served.length) piece.spot = this.spotFor(i);
       }
       piece.wobble.speed = clamp(piece.wobble.speed + now.movementX * 0.06, -3, 3);
       this.wake();
@@ -333,8 +333,10 @@ export class Table {
       const { x, y, upright, size } = piece;
       const middle = y.at - ((1 - upright.at) * piece.height * size.at) / 2;
       const isOnPlate = Math.hypot(x.at, middle) < this.places.plate.radius;
-      if (far < 6 || isOnPlate !== (this.served === piece.food)) {
+      if (far < 6 || isOnPlate !== this.served.includes(piece.food)) {
         serve();
+        // On a taken seat, that changes nothing.
+        this.wake();
       } else {
         if (!isOnPlate) piece.putAt[this.lean.to] = { x: x.at, y: y.at };
         this.aim(this.lean.to === 1, this.served);

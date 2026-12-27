@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
   type CSSProperties,
   type PointerEvent,
@@ -7,15 +8,21 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, Navigate } from "react-router";
 import type { Schemas } from "../api/server";
 import { GitHubLink } from "../frame/GitHubLink";
 import { pictureOf } from "../pictures";
 import { useFromGoogle } from "../signIn/fromGoogle";
+import { OpenInBrowser } from "../today/OpenInBrowser";
+import { writtenAtTheTable } from "../today/Today";
+import { TwoTicks } from "../today/TwoTicks";
+import { useWriting } from "../today/writing";
 import { foods, type FoodId } from "./foods";
 import styles from "./Home.module.css";
 import { calm, Light } from "./light";
-import { phone, type Places, web, withFavourites } from "./places";
+import { forFriend, phone, type Places, web } from "./places";
+import { Question } from "./Question";
+import { foodsIn, toggle } from "./sentence";
 import { Table } from "./table";
 
 const smallScreen = matchMedia("(max-width: 719px)");
@@ -39,9 +46,9 @@ function hourNow() {
 
 /**
  * The table of food. Without an invite, nobody can write yet, but they can pick a food. With one,
- * there is a seat with their name on it, and sitting down leads to the diary.
+ * there is a seat with their name on it, and their first entry leads to the diary.
  */
-export function Home({ session }: { session?: Schemas["Session"] }) {
+export function Home({ session, isInChat = false }: { session?: Schemas["Session"]; isInChat?: boolean }) {
   const { ending } = useFromGoogle();
   // A phone has other foods in other places, so it gets a table of its own.
   const isSmall = useSmallScreen();
@@ -51,6 +58,8 @@ export function Home({ session }: { session?: Schemas["Session"] }) {
       size={isSmall ? phone : web}
       seat={session?.seat}
       isTaken={session?.who === "taken"}
+      isFull={session?.left === 0}
+      isInChat={isInChat}
       canSignIn={session?.canSignIn ?? false}
       hasNoInvite={ending === "no-invite"}
     />
@@ -62,24 +71,38 @@ interface Props {
   seat?: Schemas["Seat"];
   /** The invite of this browser belongs to an account. */
   isTaken: boolean;
+  /** All three entries were written on another phone. */
+  isFull: boolean;
+  /** The link was opened inside a chat app, so the table waits for a real browser. */
+  isInChat: boolean;
   canSignIn: boolean;
   /** They just tried to sign in. */
   hasNoInvite: boolean;
 }
 
-function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
+function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoInvite }: Props) {
   const isWide = size === web;
   const places = useMemo(
-    () => withFavourites(size, (seat?.foods ?? []).filter((food): food is FoodId => food in foods)),
+    () => (seat ? forFriend(size, seat.foods.filter((food): food is FoodId => food in foods)) : size),
     [size, seat],
   );
-  const navigate = useNavigate();
+  const queries = useQueryClient();
+  const writing = useWriting({
+    isNew: true,
+    // From then on they have a diary, and that leads them to Today.
+    onWritten: (id) => queries.setQueryData(writtenAtTheTable, id),
+  });
+  const { words, change, write, busy, isAsking, setAsking, help, note } = writing;
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const table = useRef<Table>(null);
   // You look down on the table first. Without a name tag to read, you sit down after two seconds.
-  const [isSeated, setSeated] = useState(() => !seat && calm());
-  const [served, setServed] = useState<FoodId | null>(null);
+  // After a reload in the middle of a sentence, a friend still sits there.
+  const [isSeated, setSeated] = useState(() => (seat ? words !== "" : calm()));
+  const [picked, setPicked] = useState<FoodId | null>(null);
+  const isOnTable = (food: FoodId) => places.foods.some((place) => place.food === food);
+  const served = seat ? foodsIn(words).filter(isOnTable) : picked ? [picked] : [];
+  const isEmpty = served.length === 0;
 
   useEffect(() => {
     const home = host.current!;
@@ -123,7 +146,7 @@ function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
     };
   }, [places]);
 
-  useEffect(() => table.current?.aim(isSeated, served), [places, isSeated, served]);
+  useEffect(() => table.current?.aim(isSeated, served), [places, isSeated, served.join()]);
 
   // Daybreak: the light runs from early morning to now. After dark it starts at dusk.
   useEffect(() => table.current?.riseFrom(hourNow() > 19 ? 17.6 : 6.4), [places]);
@@ -136,19 +159,25 @@ function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
 
   // Now and then a food rocks a little, until something is picked.
   useEffect(() => {
-    if (served) return;
+    if (!isEmpty) return;
     const food = isWide ? "mushrooms" : "tomatoes";
     const rock = setInterval(() => document.hidden || table.current?.nudge(food), 6000);
     return () => clearInterval(rock);
-  }, [isWide, served]);
+  }, [isWide, isEmpty]);
 
-  // Whoever has a seat sits down, whichever food they touch. On a taken one, the plate stays as it is.
+  // A friend sits down, whichever food they touch, and it goes into their sentence. On a taken seat, the
+  // plate stays as it is.
   const serve = (food: FoodId) => {
-    if (seat) navigate("/today");
-    else if (!isTaken) setServed((now) => (now === food ? null : food));
+    if (seat) {
+      setSeated(true);
+      if (!busy) change(toggle(words, food));
+    } else if (!isTaken) setPicked((now) => (now === food ? null : food));
   };
   const hold = (event: PointerEvent, i: number, food: FoodId) =>
     table.current?.hold(event.nativeEvent, i, () => serve(food));
+
+  // It says there that sign-ups open later.
+  if (seat && isSeated && isFull) return <Navigate to="/today" replace />;
 
   return (
     <div ref={frame} className={styles.window}>
@@ -157,8 +186,9 @@ function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
         className={[
           styles.home,
           isSeated && styles.seated,
-          served && styles.served,
+          picked && styles.served,
           seat && styles.invited,
+          help && styles.hushed,
         ]
           .filter(Boolean)
           .join(" ")}
@@ -172,7 +202,7 @@ function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
           </nav>
           <GitHubLink />
         </div>
-        <main>
+        <main inert={isAsking || isInChat}>
           <div data-part="plate" className={styles.farShadow} aria-hidden="true" />
           <div data-part="plate" className={styles.nearShadow} aria-hidden="true" />
           <div data-part="plate" className={styles.rim} aria-hidden="true" />
@@ -191,10 +221,27 @@ function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
             ))}
           </div>
 
+          {seat && isSeated && !help && <NameTag name={seat.name} isBehind />}
           <div className={styles.words}>
-            {seat && <NameTag seat={seat} />}
+            {seat && !isSeated && (
+              <>
+                <NameTag {...seat} />
+                <div className={styles.sit}>
+                  <h1>Every bowl has a page</h1>
+                  <button className={styles.button} type="button" onClick={() => setSeated(true)}>
+                    Sit down
+                  </button>
+                </div>
+              </>
+            )}
+            {seat && isSeated && (
+              <Question
+                writing={writing}
+                placeholder={isWide ? "Type it, or drag it here" : "Type it, or tap a food"}
+              />
+            )}
             {isTaken && <TakenSeat canSignIn={canSignIn} />}
-            {!seat && !isTaken && !served && (
+            {!seat && !isTaken && !picked && (
               <>
                 <h1 className={styles.title}>
                   Every bowl <br />
@@ -206,16 +253,16 @@ function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
               </>
             )}
             <div aria-live="polite">
-              {served && (
-                <div key={served} className={styles.answer}>
-                  <p className={styles.fact}>{foods[served].fact}</p>
+              {picked && (
+                <div key={picked} className={styles.answer}>
+                  <p className={styles.fact}>{foods[picked].fact}</p>
                   <p className={styles.later}>Sign-ups open later.</p>
                 </div>
               )}
             </div>
           </div>
 
-          <div className={styles.foods}>
+          <div className={styles.foods} inert={help !== ""}>
             {places.foods.map((place, i) => (
               <button
                 key={place.food}
@@ -224,7 +271,7 @@ function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
                 className={styles.food}
                 style={sizeOf(place)}
                 aria-label={foods[place.food].name}
-                aria-pressed={served === place.food}
+                aria-pressed={served.includes(place.food)}
                 onPointerDown={(event) => hold(event, i, place.food)}
                 // `hold` deals with a mouse and a finger, so this is the keyboard.
                 onClick={() => table.current?.hasJustDropped || serve(place.food)}
@@ -239,6 +286,26 @@ function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
             ))}
           </div>
         </main>
+        {isInChat && (
+          <div className={styles.slip}>
+            <OpenInBrowser />
+          </div>
+        )}
+        {isAsking && (
+          <div className={styles.slip}>
+            <TwoTicks
+              isMember={false}
+              busy={busy}
+              onWrite={(start) => write({ start })}
+              onBack={() => setAsking(false)}
+            />
+            {note && (
+              <p className={styles.problem} role="alert">
+                {note}
+              </p>
+            )}
+          </div>
+        )}
         <footer className={styles.note}>
           <span>
             {!seat && !isTaken && "We’re testing with a few friends right now. "}
@@ -252,21 +319,26 @@ function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
   );
 }
 
+interface Tag {
+  name: string;
+  line?: string;
+  /** They sat down, so it stands behind the plate, with only their name. */
+  isBehind?: boolean;
+}
+
 /** What Zoe wrote on the invite. */
-const NameTag = ({ seat: { name, line } }: { seat: Schemas["Seat"] }) => (
-  <>
-    <div className={styles.tag} data-full={name.length > 9 || (line ?? "").length > 90}>
-      <p className={styles.friend} data-long={name.length > 9}>
-        {name}
-      </p>
-      {line && <p>{line}</p>}
-      <p className={styles.zoe}>Zoe</p>
-    </div>
-    <div className={styles.sit}>
-      <h1>Every bowl has a page</h1>
-      <Link to="/today">Sit down</Link>
-    </div>
-  </>
+const NameTag = ({ name, line, isBehind = false }: Tag) => (
+  <div
+    className={styles.tag}
+    data-full={name.length > 9 || (line ?? "").length > 90}
+    data-behind={isBehind}
+  >
+    <p className={styles.friend} data-long={name.length > 9}>
+      {name}
+    </p>
+    {line && <p>{line}</p>}
+    {!isBehind && <p className={styles.zoe}>Zoe</p>}
+  </div>
 );
 
 /** An account came with this invite before. It can be theirs, so it doesn't say the name. */

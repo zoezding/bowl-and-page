@@ -222,8 +222,8 @@
   top: calc(var(--middle) - 29px);
 }
 
-/* A full one reaches up to the foods, and then its words go in front */
-.words:has(.tag[data-full="true"]) {
+/* A full one reaches up to the foods, and a long answer reaches down to them. Then the words go in front */
+.words:has(.tag[data-full="true"], .ask[data-more="true"]) {
   z-index: 16;
 }
 
@@ -286,22 +286,257 @@
   font-weight: 400;
 }
 
-.sit a {
-  display: inline-block;
+.button {
   height: 50px;
-  margin-top: 18px;
   padding: 0 26px;
+  border: 0;
   background: var(--ink-wash);
   color: var(--paper);
   font-size: 18px;
   font-weight: 600;
-  line-height: 50px;
-  text-decoration: none;
   pointer-events: auto;
 }
 
-.sit a:hover {
+.button:hover {
   background: var(--text);
+}
+
+.button:disabled {
+  background: var(--fold-3);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.sit .button {
+  margin-top: 18px;
+}
+
+/* Once they sit, it stands behind the plate */
+
+.tag[data-behind="true"] {
+  position: absolute;
+  z-index: 13;
+  left: 50%;
+  top: calc(var(--middle-seated) - 206px);
+  width: max-content;
+  min-width: 208px;
+  max-width: 376px;
+  min-height: 76px;
+  padding: 8px 28px 10px;
+  text-align: center;
+  translate: -50% -50%;
+  rotate: -1deg;
+  animation: step-back 0.7s cubic-bezier(0.3, 1.15, 0.4, 1);
+}
+
+.tag[data-behind="true"] .friend {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+}
+
+.tag[data-behind="true"] .friend[data-long="true"] {
+  font-size: 26px;
+  line-height: 32px;
+}
+
+@keyframes step-back {
+  from {
+    top: calc(var(--middle) - 100px);
+    scale: 1.8;
+  }
+}
+
+/* What the plate asks, and where they answer */
+
+.seated.invited .words {
+  top: calc(var(--middle-seated) + 24px);
+  transition: none;
+}
+
+.ask {
+  animation: come 0.5s 0.25s ease-out backwards;
+}
+
+/* With a reason under the big words, there is less room below the name tag */
+.ask[data-more="true"] {
+  margin-top: 12px;
+}
+
+.ask .title {
+  outline: none;
+}
+
+.reply {
+  margin-top: 10px;
+  font-size: 27px;
+  line-height: 34px;
+  letter-spacing: -0.012em;
+  color: #565249;
+}
+
+.reply[data-long="true"] {
+  font-size: 20px;
+  line-height: 27px;
+}
+
+.reply a {
+  color: var(--text);
+  font-weight: 600;
+  pointer-events: auto;
+}
+
+.ask form {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: 380px;
+  margin: 22px auto 0;
+  pointer-events: auto;
+}
+
+/* The box grows with its words, up to three lines. How it does that is in Today.module.css */
+.grows {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  max-height: 101px;
+  text-wrap: wrap;
+}
+
+.grows::after {
+  content: attr(data-words) " ";
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.grows::after,
+.box {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 0 5px;
+  border: 0;
+  border-bottom: 2px solid var(--text);
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.01em;
+  text-align: center;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.box {
+  border-radius: 0;
+  background: none;
+  overflow-y: auto;
+  resize: none;
+}
+
+.box::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+
+.box:focus-visible,
+.box[aria-invalid="true"] {
+  outline: none;
+  border-bottom-color: var(--wine);
+}
+
+.box:focus-visible {
+  box-shadow: 0 2px 0 var(--wine);
+}
+
+.problem {
+  margin-top: 10px;
+  color: var(--wine);
+  font-weight: 500;
+}
+
+/* Everything small that can be pressed on the plate */
+.anyway button,
+.help button {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  pointer-events: auto;
+}
+
+.anyway button + button {
+  margin-left: 20px;
+}
+
+/* Someone may be in danger. The foods fade, and only this is left on the plate */
+
+.hushed .foods,
+.hushed .shadows {
+  opacity: 0.14;
+}
+
+.help a {
+  pointer-events: auto;
+}
+
+.help h2 {
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.012em;
+}
+
+.help h2[data-emergency="true"] {
+  color: var(--wine);
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 56px;
+  letter-spacing: -0.02em;
+}
+
+.help p {
+  margin-top: 12px;
+  font-size: 19px;
+  line-height: 27px;
+}
+
+/* The slip with the two ticks, or for someone inside a chat app, comes up over the table */
+
+.home .slip {
+  position: absolute;
+  z-index: 60;
+  left: 50%;
+  bottom: 0;
+  width: 560px;
+  max-height: 100%;
+  margin-left: -280px;
+  padding: 28px 34px 30px;
+  overflow-y: auto;
+  background: var(--paper);
+  box-shadow:
+    0 -1px 0 #ccc8bd,
+    0 -18px 50px rgb(38 36 33 / 0.28);
+  animation: rise 0.38s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.home .slip form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.home .slip h2 {
+  font-size: 27px;
+  letter-spacing: -0.015em;
+}
+
+@keyframes rise {
+  from {
+    translate: 0 100%;
+  }
 }
 
 /* Someone else's, or theirs on another phone */
@@ -548,10 +783,101 @@
     line-height: 26px;
   }
 
-  .sit a {
+  .button {
     height: 46px;
+  }
+
+  .sit .button {
     margin-top: 12px;
-    line-height: 46px;
+  }
+
+  .tag[data-behind="true"] {
+    top: calc(var(--middle-seated) - 138px);
+    min-width: 148px;
+    max-width: 200px;
+    min-height: 52px;
+    padding: 4px 16px 6px;
+  }
+
+  .tag[data-behind="true"] .friend {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .tag[data-behind="true"] .friend[data-long="true"] {
+    font-size: 19px;
+    line-height: 23px;
+  }
+
+  .seated.invited .words {
+    top: calc(var(--middle-seated) + 8px);
+  }
+
+  .ask[data-more="true"] {
+    margin-top: 28px;
+  }
+
+  .reply {
+    margin-top: 5px;
+    font-size: 19px;
+    line-height: 25px;
+  }
+
+  .reply[data-long="true"] {
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  .ask form {
+    gap: 10px;
+    width: 250px;
+    margin-top: 12px;
+  }
+
+  .grows {
+    max-height: 83px;
+  }
+
+  .grows::after,
+  .box {
+    font-size: 19px;
+    line-height: 24px;
+  }
+
+  .problem {
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  .anyway button,
+  .help button {
+    margin-top: 2px;
+  }
+
+  .help h2 {
+    font-size: 21px;
+    line-height: 27px;
+  }
+
+  .help h2[data-emergency="true"] {
+    font-size: 33px;
+    line-height: 36px;
+  }
+
+  .help p {
+    font-size: 17px;
+    line-height: 23px;
+  }
+
+  .home .slip {
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 22px 20px 24px;
+  }
+
+  .home .slip h2 {
+    font-size: 23px;
   }
 
   .tag[data-taken="true"] {
@@ -599,8 +925,11 @@
 
   .answer,
   .tag,
+  .tag[data-behind="true"],
   .sit,
-  .taken {
+  .taken,
+  .ask,
+  .home .slip {
     animation: none;
   }
 }

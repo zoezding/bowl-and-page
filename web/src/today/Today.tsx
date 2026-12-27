@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router";
 import { keep, today as dayHere } from "../almanac/stickers";
-import { answerQuestion, get, patch, post, Refused, remove, type Schemas } from "../api/server";
+import { answerQuestion, get, patch, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
@@ -11,7 +11,6 @@ import { useFromGoogle } from "../signIn/fromGoogle";
 import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
 import { type Day, dayAndMonth, inNumbers, inWords, weekdayAndDate } from "./days";
-import { useDraft } from "./draft";
 import { EntryForm } from "./EntryForm";
 import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
@@ -21,10 +20,10 @@ import { messageFor } from "./safety";
 import { Sentence } from "./Sentence";
 import styles from "./Today.module.css";
 import { TwoTicks } from "./TwoTicks";
+import { LONGEST, tooLong, useWriting, whatWentWrong } from "./writing";
 
 type Entry = Schemas["Entry"];
 
-const LONGEST = 500;
 /** From here on, the page says how many characters are left. */
 const NEAR = 420;
 /** From this many letters on, a day is written smaller. */
@@ -32,6 +31,9 @@ const LONG_DAY = 160;
 /** How often the page asks whether Claude is done, and for how long. After that, they see it next time. */
 const ASK_EVERY = 3_000;
 const ASK_FOR = 60_000;
+
+/** Where Home leaves the id of the first entry. */
+export const writtenAtTheTable = ["written at the table"];
 
 /** The diary of whoever has an invite or an account. Everyone else goes home. */
 export function Today() {
@@ -67,30 +69,45 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const sentenceEnd = useRef<HTMLSpanElement>(null);
   const badgeSpot = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLDivElement>(null);
-  const box = useRef<HTMLTextAreaElement>(null);
   const fromGoogle = useFromGoogle();
 
-  const [draft, setDraft] = useDraft();
-  const [isAsking, setAsking] = useState(false);
-  const [help, setHelp] = useState("");
-  const [notSaved, setNotSaved] = useState<Schemas["NotSaved"]>();
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
+  /** The first entry is written at the table, and then this page opens with it. */
+  const [fromTable] = useState(() => queries.getQueryData<string>(writtenAtTheTable));
   /** The entry they wrote or edited last, since they came. */
-  const [last, setLast] = useState<{ id: string; isNew: boolean }>();
+  const [last, setLast] = useState(fromTable ? { id: fromTable, isNew: true } : undefined);
   /** The sentence that is a form right now. An entry can stand on two pages. */
   const [editing, setEditing] = useState<{ id: string; page: string }>();
   const [editedId, setEditedId] = useState<string>();
   /** The entry they just wrote, or whose badge they tapped. */
-  const [openId, setOpenId] = useState<string>();
+  const [openId, setOpenId] = useState(fromTable);
   /** The entry that is being written on the page right now, word by word. */
-  const [arrivingId, setArrivingId] = useState<string>();
+  const [arrivingId, setArrivingId] = useState(fromTable);
   /** The entry whose badge the pencil is colouring in right now. */
   const [colouringId, setColouringId] = useState<string>();
   /** How far the question of each entry has come. A reload starts it again. */
   const [asked, setAsked] = useState<Record<string, Asked | undefined>>({});
 
   const askUntil = useRef(Date.now() + ASK_FOR);
+  const {
+    box, field, words, change, over, write,
+    isAsking, setAsking, help, setHelp, notSaved, note, setNote, busy, setBusy,
+  } = useWriting({
+    isNew,
+    onWritten(id) {
+      setLast({ id, isNew: true });
+      turnTo(id);
+      setArrivingId(id);
+      askUntil.current = Date.now() + ASK_FOR;
+    },
+  });
+
+  // Only once: after a reload it's an entry like any other.
+  useEffect(() => {
+    if (!fromTable) return;
+    queries.removeQueries({ queryKey: writtenAtTheTable });
+    heading.current?.focus({ preventScroll: true });
+  }, []);
+
   const { data, isLoading, isError } = useQuery({
     queryKey: ["days"],
     queryFn: () => get<Day[]>("/api/days"),
@@ -144,8 +161,6 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     if (isTapping && openId) under.current?.scrollIntoView({ block: "nearest", behavior: glide() });
   }, [isTapping, openId, askedOpen?.hint]);
 
-  const over = draft.words.trim().length - LONGEST;
-
   // The badge pops out of the sentence and flies to its page.
   useLayoutEffect(() => {
     if (!arriving) return;
@@ -180,62 +195,6 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     flight.onfinish = arrived;
     return () => flight.cancel();
   }, [arriving?.id]);
-
-  async function write({ start, saveAs }: Pick<Schemas["NewEntry"], "start" | "saveAs"> = {}) {
-    const words = draft.words.trim();
-    if (busy) return;
-    if (!words || over > 0) {
-      box.current?.focus();
-      return;
-    }
-    // Before anything else, and without waiting for the server.
-    const message = messageFor(words);
-    setHelp(message ?? "");
-    if (message) putKeyboardAway();
-    if (isNew && !start) {
-      if (!message) setAsking(true);
-      return;
-    }
-
-    const id = draft.id ?? crypto.randomUUID();
-    setDraft({ ...draft, id });
-    setNote("");
-    setBusy(true);
-    try {
-      const entry: Schemas["NewEntry"] = { id, words, start, saveAs };
-      const written = await post<Schemas["WrittenEntry"]>("/api/entries", entry, AbortSignal.timeout(15_000));
-      setNotSaved(written.notSaved);
-      // Without an entry, their words stay in the box.
-      if (!written.notSaved) {
-        setDraft({ words: "" });
-        setLast({ id, isNew: true });
-        turnTo(id);
-        setArrivingId(id);
-        putKeyboardAway();
-      }
-      setAsking(false);
-      askUntil.current = Date.now() + ASK_FOR;
-      const { left, keptUntil } = written;
-      queries.setQueryData<Schemas["Session"]>(["session"], (before) => ({
-        who: keptUntil ? "trial" : "member",
-        left,
-        keptUntil,
-        canSignIn: before?.canSignIn,
-      }));
-      await queries.invalidateQueries({ queryKey: ["days"] });
-    } catch (error) {
-      setNote(whatWentWrong(error));
-      // The server knows more than this page, such as that another phone wrote the third entry.
-      if (error instanceof Refused) await queries.invalidateQueries({ queryKey: ["session"] });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  /** It covers the question on a phone. */
-  function putKeyboardAway() {
-    if (matchMedia("(pointer: coarse)").matches) box.current?.blur();
-  }
 
   /** If a pencil was still at work on another badge, that one is done. */
   function turnTo(id: string) {
@@ -334,14 +293,6 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     // The button they pressed goes away, and the keyboard needs a place to go on from.
     heading.current?.focus({ preventScroll: true });
     await Promise.all(["session", "days"].map((key) => queries.invalidateQueries({ queryKey: [key] })));
-  }
-
-  function onKeyDown(event: KeyboardEvent) {
-    // While someone types Chinese or Japanese, Enter picks a word.
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      write();
-    }
   }
 
   const sentencesOf = (day: Day) =>
@@ -481,21 +432,13 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
                     write();
                   }}
                 >
-                  <div className={styles.grows} data-words={draft.words || placeholder}>
+                  <div className={styles.grows} data-words={words || placeholder}>
                     <textarea
-                      ref={box}
+                      {...field}
                       className={styles.box}
-                      rows={1}
-                      value={draft.words}
-                      readOnly={busy}
                       aria-label="What did you eat?"
                       aria-describedby="left"
                       placeholder={placeholder}
-                      onChange={(event) => {
-                        setDraft({ words: event.target.value });
-                        setNotSaved(undefined);
-                      }}
-                      onKeyDown={onKeyDown}
                     />
                   </div>
                   <button className={styles.write} type="submit" disabled={over > 0}>
@@ -507,8 +450,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
                     {...notSaved}
                     onSave={(saveAs) => write({ saveAs })}
                     onNo={() => {
-                      setDraft({ words: "" });
-                      setNotSaved(undefined);
+                      change("");
                       box.current?.focus();
                     }}
                   />
@@ -604,16 +546,9 @@ function newsFrom({ ending, entries }: ReturnType<typeof useFromGoogle>) {
 }
 
 function howMuchIsLeft(over: number, isNew: boolean, left?: number) {
-  if (over > 0) return `That’s ${over} ${over === 1 ? "character" : "characters"} over. Try one meal at a time.`;
+  if (over > 0) return tooLong(over);
   if (LONGEST + over > NEAR) return `${-over} ${over === -1 ? "character" : "characters"} left.`;
   if (left === undefined) return "";
   if (isNew && left === 3) return "Three to try, no account needed.";
   return `${left} ${left === 1 ? "entry" : "entries"} left to try.`;
-}
-
-function whatWentWrong(error: unknown) {
-  if (!(error instanceof Refused)) return "Not saved. Check your connection and try again.";
-  // These two show what to do by themselves.
-  if (error.why === "trial_full" || error.why === "ticks_missing") return "Not saved.";
-  return "Not saved. Try again in a moment.";
 }

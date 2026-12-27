@@ -28,8 +28,10 @@ export interface Places {
     /** How long sitting down takes, in milliseconds. */
     time: number;
   };
-  /** Where a food stands once it is on the plate. */
-  served: { width: number; fromAbove: number; fromChair: number };
+  /** Where foods stand on the plate. Without an invite there is one, in the middle, with its fact below. */
+  served: OnPlate;
+  /** A friend writes in the middle, so the foods of the sentence stand along the edge. */
+  edge: OnPlate;
   /** The small card under a food. `keepOut` is the room the words need: to each side, up, and down. */
   card: { width: number; largest: number; keepOut: [number, number, number] };
   /** The places closest to the plate. Zoe picks up to four foods for a friend, and they go here. */
@@ -45,11 +47,27 @@ export interface Places {
   }[];
 }
 
+interface OnPlate {
+  width: number;
+  /** When all are taken, a food stays where it is. */
+  spots: { above: [number, number]; chair: [number, number] }[];
+}
+
 export const web: Places = {
   screen: { width: 1280, height: 800, leastHeight: 780 },
   plate: { radius: 302, fromAbove: 53, fromChair: 60 },
   chair: { tip: 55, zoom: 1.3, leastZoom: 0.88, distance: 1500, time: 1250 },
-  served: { width: 150, fromAbove: -170, fromChair: -60 },
+  served: { width: 150, spots: [{ above: [0, -170], chair: [0, -60] }] },
+  edge: {
+    width: 84,
+    spots: [
+      { above: [-168, -178], chair: [-182, -190] },
+      { above: [168, -178], chair: [182, -190] },
+      { above: [-150, 190], chair: [-246, -92] },
+      { above: [150, 190], chair: [246, -92] },
+      { above: [0, 236], chair: [246, 10] },
+    ],
+  },
   card: { width: 182, largest: 1.25, keepOut: [262, 170, 190] },
   close: ["noodles", "meat", "rice", "greens"],
   // prettier-ignore
@@ -78,7 +96,17 @@ export const phone: Places = {
   screen: { width: 390, height: 844, leastHeight: 700 },
   plate: { radius: 180, fromAbove: 45.5, fromChair: 49 },
   chair: { tip: 50, zoom: 1.12, leastZoom: 0.96, distance: 1100, time: 1100 },
-  served: { width: 92, fromAbove: -108, fromChair: -32 },
+  served: { width: 92, spots: [{ above: [0, -108], chair: [0, -32] }] },
+  edge: {
+    width: 50,
+    spots: [
+      { above: [-104, -112], chair: [-104, -126] },
+      { above: [104, -112], chair: [104, -126] },
+      { above: [-78, 132], chair: [-160, -104] },
+      { above: [78, 132], chair: [160, -104] },
+      { above: [0, 158], chair: [140, 74] },
+    ],
+  },
   card: { width: 142, largest: 0.95, keepOut: [152, 112, 150] },
   close: ["noodles", "rice", "tomatoes", "greens"],
   // prettier-ignore
@@ -96,8 +124,8 @@ export const phone: Places = {
   ],
 };
 
-/** Swaps the foods a friend likes with those closest to the plate. */
-export function withFavourites(places: Places, favourites: FoodId[]): Places {
+/** The table of a friend. The foods they like swap places with those closest to the plate. */
+export function forFriend(places: Places, favourites: FoodId[]): Places {
   const foods = places.foods.map((place) => ({ ...place }));
   favourites.forEach((food, i) => {
     const close = foods[places.foods.findIndex((place) => place.food === places.close[i])];
@@ -107,5 +135,5 @@ export function withFavourites(places: Places, favourites: FoodId[]): Places {
     if (now) now.food = close.food;
     close.food = food;
   });
-  return { ...places, foods };
+  return { ...places, foods, served: places.edge };
 }
