@@ -56,6 +56,9 @@ struct EmptyDiary: Diary {
     ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
+    func settings(in browser: SessionToken, at now: Date) async throws -> DiarySettings? { nil }
+    func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
+    func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
 }
 
 /// Says that everything is saved, without a database.
@@ -72,6 +75,9 @@ struct AlwaysWritten: Diary {
     ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
+    func settings(in browser: SessionToken, at now: Date) async throws -> DiarySettings? { nil }
+    func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
+    func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {
         .written(Trial(left: 2, keptUntil: "2027-01-03"), newBrowser: nil, isSorted: false)
     }

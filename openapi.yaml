@@ -92,6 +92,39 @@ paths:
                 items: { $ref: "#/components/schemas/Day" }
         "404":
           description: This browser has no diary.
+  /api/settings:
+    get:
+      operationId: getSettings
+      summary: What Settings shows to whoever is signed in.
+      responses:
+        "200":
+          description: The settings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+        "404":
+          description: Nobody is signed in here.
+  /api/export:
+    get:
+      operationId: exportEverything
+      summary: Every record about whoever is signed in, as a file to keep.
+      responses:
+        "200":
+          description: JSON, with the names of our tables and columns. It isn't described here, because a new one is in it by itself.
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "404":
+          description: Nobody is signed in here.
+  /api/account:
+    delete:
+      operationId: deleteAccount
+      summary: Delete the account, every entry with everything about it, the invite, and the sign-ins of all browsers.
+      responses:
+        "204":
+          description: It's gone, and both cookies too.
+        "404":
+          description: Nobody is signed in here.
   /api/chapters:
     get:
       operationId: getChapters
@@ -193,6 +226,16 @@ components:
         canSignIn:
           description: Signing in is open. Without it, the site says "Sign-ups open later."
           type: boolean
+    Settings:
+      type: object
+      required: [entries]
+      properties:
+        email:
+          description: The address of their Google account, if Google told us.
+          type: string
+        entries:
+          description: All they ever wrote, not only the last few days.
+          type: integer
     Seat:
       description: What the name tag on the table says. Only a guest gets it, never whoever finds the seat taken.
       type: object
