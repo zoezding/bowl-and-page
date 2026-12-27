@@ -4,6 +4,7 @@ import { get, type Schemas } from "../api/server";
 export type Chapter = Schemas["Chapter"];
 export type Section = Schemas["Section"];
 export type Mat = Schemas["Mat"];
+export type Food = Schemas["Food"];
 
 // The book is the same for everyone, so each page of it is only asked for once.
 const pages = new Map<string, Promise<unknown>>();
@@ -28,6 +29,7 @@ export const readAhead = (chapter: Chapter) =>
   chapter.sections.forEach(({ id }) => read(`/api/sections/${id}`).catch(() => {}));
 
 export const useChapters = () => usePage<Chapter[]>("/api/chapters");
+export const useFoods = () => usePage<Food[]>("/api/foods");
 export const useSection = (id: string) => usePage<Section>(`/api/sections/${id}`);
 
 function usePage<Page>(address: string) {
