@@ -41,7 +41,7 @@ docker compose up -d --wait db
 swift run --package-path server App
 ```
 
-The first build takes about five minutes. Then `curl -i http://127.0.0.1:8080/health` in another terminal should answer `200`. A `503` means the server runs but can't reach the database.
+The first build takes five to eight minutes, because it also builds the tool that makes Swift from `openapi.yaml`. Then `curl -i http://127.0.0.1:8080/health` in another terminal should answer `200`. A `503` means the server runs but can't reach the database.
 
 To see the page, start it in a second terminal and open http://localhost:5173:
 
