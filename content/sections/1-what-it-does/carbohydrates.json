@@ -31,6 +31,47 @@
       "{starches} and {sweets} leave out the foods they have written."
     ]
   },
+  "mats": [
+    {
+      "name": "Starch",
+      "holds": [
+        {
+          "word": "rice",
+          "picture": "rice",
+          "says": "rice, bread"
+        },
+        {
+          "word": "bread",
+          "picture": "bread",
+          "says": "rice, bread"
+        },
+        {
+          "word": "potatoes"
+        },
+        {
+          "word": "beans",
+          "picture": "beans-and-lentils"
+        }
+      ]
+    },
+    {
+      "name": "Sugars",
+      "holds": [
+        {
+          "word": "fruit",
+          "picture": "berries"
+        },
+        {
+          "word": "milk",
+          "picture": "milk"
+        },
+        {
+          "word": "honey",
+          "says": "milk, honey"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Honey and rice both bring carbohydrates. In rice, most of it is ____.",
@@ -63,7 +104,10 @@
     },
     {
       "word": "glucose",
-      "opens": "The lesson Carbs become glucose."
+      "opens": "The lesson Carbs become glucose.",
+      "leadsTo": [
+        "carbs-become-glucose"
+      ]
     }
   ],
   "margin": {

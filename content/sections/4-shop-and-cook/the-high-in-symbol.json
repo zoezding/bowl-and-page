@@ -27,6 +27,38 @@
   "keep": [
     "So no symbol doesn’t always mean low, and a symbol doesn’t mean you can’t buy it."
   ],
+  "mats": [
+    {
+      "name": "What it covers",
+      "holds": [
+        {
+          "word": "saturated fat"
+        },
+        {
+          "word": "sugars"
+        },
+        {
+          "word": "sodium"
+        }
+      ]
+    },
+    {
+      "name": "Don’t have to show it",
+      "holds": [
+        {
+          "word": "most cheeses",
+          "picture": "yogurt-and-cheese"
+        },
+        {
+          "word": "honey"
+        },
+        {
+          "word": "raw steak",
+          "picture": "meat"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "The symbol can tell you a food is high in saturated fat, sugars or ____.",
@@ -41,7 +73,12 @@
   "words": [
     {
       "word": "those three",
-      "opens": "The lessons Kinds of fat, Sugar’s other names, and Sodium and potassium."
+      "opens": "The lessons Kinds of fat, Sugar’s other names, and Sodium and potassium.",
+      "leadsTo": [
+        "kinds-of-fat",
+        "sugars-other-names",
+        "sodium-and-potassium"
+      ]
     }
   ],
   "animation": {

@@ -196,7 +196,7 @@ It needs no account, no database and no AI, so it can go first. Every page says 
 
 - [ ] **2.1 The first chapter.** Its opening and its seven sections: read, answer, colour in. It is the test of what a section feels like. Home gets a link to the book, and stickers stay in the browser until there is a database.
   - Done when: Zoe has read all seven and coloured in all seven badges, on her computer and on her phone, and says whether it is fun.
-- [ ] **2.2 The other 40 sections.** The other five openings and closing lines, the words to tap, and the green that rubs off in *Colours*. The mats, and what stands on them, move from the design code [into `sections/`](content-files.md#english-that-still-sits-in-the-design-code).
+- [ ] **2.2 The other 40 sections.** The other five openings and closing lines, the folds that lead to each chapter, the words to tap, and the green that rubs off in *Colours*.
   - Done when: a test opens all 47, finds a drawing or a card for everything that stands up, and answers every question. Zoe has read each chapter once.
 - [ ] **2.3 Put it back.** The second step, with the two sections that are about an order, “Try it” in *Big or small risk*, and the numbers to practise with in *% Daily Value*.
   - Done when: all 47 can be done by dragging, by tapping and from the keyboard, and “Skip to the question” always works.

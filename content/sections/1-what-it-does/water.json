@@ -25,6 +25,48 @@
       "They have written a drink, or a food with a lot of water. Alcohol doesn’t count."
     ]
   },
+  "mats": [
+    {
+      "name": "You drink it",
+      "holds": [
+        {
+          "word": "tea",
+          "picture": "tea",
+          "says": "tea, coffee"
+        },
+        {
+          "word": "coffee",
+          "picture": "coffee",
+          "says": "tea, coffee"
+        },
+        {
+          "word": "milk",
+          "picture": "milk",
+          "says": "coffee and milk"
+        }
+      ]
+    },
+    {
+      "name": "You eat it",
+      "holds": [
+        {
+          "word": "soup",
+          "says": "Soup, cucumbers"
+        },
+        {
+          "word": "cucumbers"
+        },
+        {
+          "word": "oranges",
+          "picture": "citrus"
+        },
+        {
+          "word": "cooked rice",
+          "picture": "rice"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Olive oil, cucumber, walnuts. The one that brings the most water is ____.",

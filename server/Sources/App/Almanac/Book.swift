@@ -2,11 +2,8 @@ import Foundation
 
 /// The Food Almanac, read from `content/` once, when the server starts.
 struct Book: Sendable {
-    /// The chapters that readers can open. The other sections are read too, because
-    /// the first badge asks some of their questions.
-    static let openChapters: Set<Int> = [0]
-
-    private var chapters: [BookChapter] = []
+    /// In order.
+    private(set) var chapters: [BookChapter] = []
     private var sections: [String: BookSection] = [:]
 
     /// Fails if a file is missing or wrong, so a bad build stops when the server
@@ -45,17 +42,7 @@ struct Book: Sendable {
         }
     }
 
-    /// Nil when there is no such chapter, or it isn't open yet.
-    func openChapter(_ number: Int) -> BookChapter? {
-        chapters.first { $0.number == number && Self.openChapters.contains(number) }
-    }
-
-    /// Nil when there is no such section, or its chapter isn't open yet.
-    func openSection(_ id: String) -> BookSection? {
-        section(id).flatMap { Self.openChapters.contains($0.chapter) ? $0 : nil }
-    }
-
-    /// Any section, open or not.
+    /// Nil when there is no such section.
     func section(_ id: String) -> BookSection? {
         sections[id]
     }
@@ -111,7 +98,13 @@ struct Lesson: Decodable, Sendable {
     var summary: String
     var example: [String]
     var mats: [Mat]?
+    /// *Big or small risk* has a crowd of ten thousand in place of mats.
+    var crowd: [Crowd]?
+    /// The sentence in *Colours* that lies under green pencil until someone rubs it off.
+    var rubOff: Int?
     var question: Asked
+    var words: [Word]?
+    var card: Card?
     var sources: [Source]
 
     struct Mat: Codable, Sendable {
@@ -130,6 +123,44 @@ struct Lesson: Decodable, Sendable {
         var picture: String?
         /// The words in the text that make it stand up, when they aren't `word`.
         var says: String?
+    }
+
+    /// How many people stand out from ten thousand.
+    struct Crowd: Codable, Sendable {
+        var count: Int
+        var word: String
+        /// The words in the text that show it, when they aren't `word`.
+        var says: String?
+    }
+
+    /// A word in the text that can be tapped. It has one of the last four. Without any, it opens
+    /// what the reader wrote, and that is for later.
+    struct Word: Codable, Sendable {
+        var word: String
+        /// An explanation.
+        var says: String?
+        var table: [Row]?
+        /// Other sections.
+        var leadsTo: [String]?
+        /// A page of another site.
+        var page: String?
+
+        var opensSomething: Bool {
+            says != nil || table != nil || leadsTo != nil || page != nil
+        }
+
+        struct Row: Codable, Sendable {
+            var words: String
+            var means: String
+            var section: String
+        }
+    }
+
+    /// A small extra text. Only *Kinds of studies* has one.
+    struct Card: Codable, Sendable {
+        var title: String
+        var text: [String]
+        var sources: [Source]
     }
 
     struct Asked: Decodable, Sendable {

@@ -1,15 +1,15 @@
 import { useEffect } from "react";
-import { Link, Navigate, useLocation, useNavigationType, useParams } from "react-router";
+import { Link, Navigate, useLocation, useMatch, useNavigationType } from "react-router";
 import styles from "./Almanac.module.css";
-import { readAhead, useChapter } from "./book";
+import { readAhead, useChapters, type Chapter } from "./book";
 import { ChapterPage } from "./ChapterPage";
+import { Folds } from "./Folds";
 import { Failed, Paper } from "./Paper";
 import { SectionPage } from "./SectionPage";
 
-/** The Food Almanac. It has one chapter for now. */
+/** The Food Almanac: six chapters, and the folds under each page that lead to the others. */
 export function Almanac() {
-  const { section } = useParams();
-  const { page: chapter, hasFailed, tryAgain } = useChapter(0);
+  const { page: chapters, hasFailed, tryAgain } = useChapters();
   const { pathname } = useLocation();
   const howWeCame = useNavigationType();
 
@@ -17,10 +17,6 @@ export function Almanac() {
   useEffect(() => {
     if (howWeCame !== "POP") scrollTo(0, 0);
   }, [pathname, howWeCame]);
-
-  useEffect(() => {
-    if (chapter) readAhead(chapter);
-  }, [chapter]);
 
   return (
     <div className={styles.desk}>
@@ -35,17 +31,13 @@ export function Almanac() {
         </nav>
       </header>
 
-      {!chapter ? (
+      {chapters ? (
+        <Book chapters={chapters} />
+      ) : (
         <main className={styles.book}>
           <Paper />
           {hasFailed && <Failed tryAgain={tryAgain} />}
         </main>
-      ) : !section ? (
-        <ChapterPage chapter={chapter} />
-      ) : chapter.sections.some(({ id }) => id === section) ? (
-        <SectionPage key={section} chapter={chapter} id={section} />
-      ) : (
-        <Navigate to="/almanac" replace />
       )}
 
       <footer className={styles.note}>
@@ -53,5 +45,35 @@ export function Almanac() {
       </footer>
       <div className={styles.light} aria-hidden="true" />
     </div>
+  );
+}
+
+/** The page at this address, and the folds under it. */
+function Book({ chapters }: { chapters: Chapter[] }) {
+  const isStart = useMatch("/almanac");
+  const chapterMatch = useMatch("/almanac/chapters/:number");
+  const id = useMatch("/almanac/:section")?.params.section;
+  const chapter = id
+    ? chapters.find(({ sections }) => sections.some((section) => section.id === id))
+    : chapters[isStart ? 0 : Number(chapterMatch?.params.number) - 1];
+
+  useEffect(() => {
+    if (chapter) readAhead(chapter);
+  }, [chapter]);
+
+  if (!chapter) return <Navigate to="/almanac" replace />;
+  return (
+    <>
+      {id ? (
+        <SectionPage key={id} chapters={chapters} chapter={chapter} id={id} />
+      ) : (
+        <ChapterPage
+          key={chapter.number}
+          chapter={chapter}
+          following={chapters[chapter.number + 1]}
+        />
+      )}
+      <Folds chapters={chapters} open={chapter.number} />
+    </>
   );
 }

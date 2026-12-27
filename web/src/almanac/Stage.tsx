@@ -8,13 +8,15 @@ interface MatsProps {
   section: Section;
   /** What the text has reached. */
   stop: Stop;
+  /** A sentence nobody can read yet, so what it names doesn't stand up. */
+  hidden?: number;
   /** The sentence under the pointer. */
   pointed: number | null;
   onPoint: (sentence: number | null) => void;
 }
 
 /** What the text names, standing on its mats. Each thing stands up when the text reaches it. */
-export function Mats({ section, stop, pointed, onPoint }: MatsProps) {
+export function Mats({ section, stop, hidden, pointed, onPoint }: MatsProps) {
   // Those that stand up together do it one after another.
   let turn = 0;
   return (
@@ -29,7 +31,7 @@ export function Mats({ section, stop, pointed, onPoint }: MatsProps) {
           <ul className={styles.holds}>
             {mat.holds.map((thing) => {
               const sentence = sentenceOf(section.text, thing);
-              const isStanding = sentence <= stop.last;
+              const isStanding = sentence <= stop.last && sentence !== hidden;
               const delay = isStanding && sentence >= stop.first ? 60 + 70 * turn++ : 0;
               return (
                 <li

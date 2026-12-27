@@ -11,6 +11,7 @@ export const pictureOf = (name: string) => files[`./${name}.webp`];
 
 /** How wide each drawing is when it is 1 tall, so a page doesn't jump once it arrives. */
 const widths: Record<string, number> = {
+  bananas: 0.925,
   "beans-and-lentils": 1.004,
   berries: 1.07,
   bread: 1.326,
@@ -30,8 +31,11 @@ const widths: Record<string, number> = {
   noodles: 0.864,
   nuts: 0.959,
   oats: 1.075,
+  "olive-oil": 0.921,
   peppers: 0.848,
+  poultry: 1.471,
   rice: 1.142,
+  roots: 0.825,
   "soy-sauce": 0.987,
   tea: 1.232,
   tofu: 1.425,

@@ -32,6 +32,37 @@
     "diabetes",
     "blood_sugar_medicine"
   ],
+  "mats": [
+    {
+      "name": "Lower GI",
+      "holds": [
+        {
+          "word": "steel-cut oats",
+          "picture": "oats"
+        },
+        {
+          "word": "pasta with some bite",
+          "picture": "noodles"
+        }
+      ]
+    },
+    {
+      "name": "Higher GI",
+      "holds": [
+        {
+          "word": "instant oats",
+          "picture": "oats"
+        },
+        {
+          "word": "smaller, softer pieces"
+        },
+        {
+          "word": "soft pasta",
+          "picture": "noodles"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Steel-cut oats or instant oats: the one with the lower GI is ____.",

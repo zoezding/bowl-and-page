@@ -27,6 +27,42 @@
     "diabetes",
     "blood_sugar_medicine"
   ],
+  "mats": [
+    {
+      "name": "1",
+      "holds": [
+        {
+          "word": "blood glucose rises"
+        }
+      ]
+    },
+    {
+      "name": "2",
+      "holds": [
+        {
+          "word": "insulin is released",
+          "says": "releases insulin"
+        }
+      ]
+    },
+    {
+      "name": "3",
+      "holds": [
+        {
+          "word": "cells take glucose in",
+          "says": "to take glucose in"
+        }
+      ]
+    },
+    {
+      "name": "4",
+      "holds": [
+        {
+          "word": "insulin falls"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "After a meal with bread, the hormone that tells cells to take glucose in is ____.",

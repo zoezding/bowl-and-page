@@ -27,6 +27,49 @@
       "Without a food with fibre, the last sentence comes from the example."
     ]
   },
+  "mats": [
+    {
+      "name": "Mouth",
+      "holds": [
+        {
+          "word": "the work starts",
+          "says": "starts the work"
+        }
+      ]
+    },
+    {
+      "name": "Stomach",
+      "holds": [
+        {
+          "word": "a thick liquid"
+        },
+        {
+          "word": "a few hours"
+        }
+      ]
+    },
+    {
+      "name": "Small intestine",
+      "holds": [
+        {
+          "word": "most nutrients cross over",
+          "says": "Most nutrients"
+        }
+      ]
+    },
+    {
+      "name": "Large intestine",
+      "holds": [
+        {
+          "word": "water and fibre",
+          "says": "What’s left"
+        },
+        {
+          "word": "most of a day"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Most nutrients enter your body from the ____.",

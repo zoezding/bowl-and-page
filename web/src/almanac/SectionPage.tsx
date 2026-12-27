@@ -5,16 +5,25 @@ import { Badge, DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { prefersStillness } from "../stillness";
 import styles from "./Almanac.module.css";
-import { useSection, type Chapter, type Section } from "./book";
+import { addressOfChapter, addressOfSection, useSection, type Chapter } from "./book";
+import { Crowd } from "./Crowd";
+import { Green } from "./Green";
 import { Failed, Paper, useHeading } from "./Paper";
-import { stopsOf } from "./reading";
+import { crowdAt, stopsOf } from "./reading";
 import { Choices, Mats } from "./Stage";
 import { dateOf, keep, useStickers } from "./stickers";
+import { Links, PaperSlip, Sentence, type Slip } from "./Words";
 
 type Step = "read" | "question" | "right";
 
+interface Props {
+  chapters: Chapter[];
+  chapter: Chapter;
+  id: string;
+}
+
 /** One section: read it, answer its question, and see its badge coloured in. */
-export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
+export function SectionPage({ chapters, chapter, id }: Props) {
   const name = chapter.sections.find((section) => section.id === id)!.name;
   const { page: section, hasFailed, tryAgain } = useSection(id);
   const stickers = useStickers();
@@ -31,6 +40,11 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
   const [answer, setAnswer] = useState("");
   const [isColoured, setColoured] = useState(false);
   const [isBusy, setBusy] = useState(false);
+  /** What a tapped word opened. */
+  const [slip, setSlip] = useState<Slip | null>(null);
+  /** The green pencil in *Colours*. It goes when someone rubs it off, or presses the button. */
+  const [green, setGreen] = useState<"there" | "going" | "gone">("there");
+  const underGreen = useRef<HTMLSpanElement>(null);
 
   // The buttons of the last step are gone, so the keyboard needs a new place.
   const lastStep = useRef(step);
@@ -40,6 +54,9 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
     scrollTo(0, 0);
     words.current?.focus({ preventScroll: true });
   }, [step]);
+
+  // Turning a page or taking another step puts the slip away.
+  useEffect(() => setSlip(null), [step, at]);
 
   // On a phone the words are longer than the window, so bring the ones that matter into view:
   // the last sentence of this stop, or the hint after a wrong answer.
@@ -82,11 +99,12 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
   }
 
   const isFinished = day !== undefined && step === "read";
-  const stops = section ? stopsOf(section.text, section.mats) : [];
+  const hasGreen = section?.rubOff !== undefined && !isFinished && green !== "gone";
+  const stops = section ? stopsOf(section.text, section.mats, section.crowd) : [];
   const stop = isFinished ? { first: 0, last: Infinity } : stops[at];
 
   const onward = (
-    <Link className={styles.main} to={next ? `/almanac/${next.id}` : "/almanac"}>
+    <Link className={styles.main} to={next ? addressOfSection(next.id) : addressOfChapter(chapter.number)}>
       {next ? "Next page" : "Back to the chapter"}
     </Link>
   );
@@ -95,7 +113,7 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
     <main className={styles.book} data-step={step}>
       <Paper isCalm={isFinished} isButter={step === "right"} />
       <div className={styles.head} data-opening="false">
-        <Link className={styles.chapter} to="/almanac">
+        <Link className={styles.chapter} to={addressOfChapter(chapter.number)}>
           {chapter.name}
         </Link>
         <h1 ref={heading} tabIndex={-1}>
@@ -118,8 +136,17 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
       {section && stop && (
         <>
           <div className={styles.stage}>
-            {step === "read" && (
-              <Mats section={section} stop={stop} pointed={pointed} onPoint={setPointed} />
+            {step === "read" && !section.crowd && (
+              <Mats
+                section={section}
+                stop={stop}
+                hidden={hasGreen ? section.rubOff : undefined}
+                pointed={pointed}
+                onPoint={setPointed}
+              />
+            )}
+            {step === "read" && section.crowd && (
+              <Crowd {...crowdAt(section.text, section.crowd, stop)} />
             )}
             {step === "question" && (
               <Choices section={section} crossedOut={crossedOut} onChoose={choose} />
@@ -144,6 +171,7 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
                   {section.text.map((sentence, index) => (
                     <Fragment key={index}>
                       <span
+                        ref={index === section.rubOff ? underGreen : undefined}
                         data-now={isFinished || (index >= stop.first && index <= stop.last)}
                         data-pointed={index === pointed && index <= stop.last}
                         onPointerEnter={(event) =>
@@ -151,12 +179,33 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
                         }
                         onPointerLeave={() => setPointed(null)}
                       >
-                        {sentence}
+                        <Sentence sentence={sentence} words={section.words} onOpen={setSlip} />
                       </span>{" "}
                     </Fragment>
                   ))}
+                  {hasGreen && (
+                    <Green
+                      sentence={underGreen}
+                      isGoing={green === "going"}
+                      onGone={() => setGreen("gone")}
+                    />
+                  )}
                 </p>
-                <Sources section={section} />
+                <div className={styles.more}>
+                  {section.card && (
+                    <button
+                      type="button"
+                      className={styles.quiet}
+                      onClick={() => setSlip(section.card!)}
+                    >
+                      {section.card.title}
+                    </button>
+                  )}
+                  <details className={styles.sources}>
+                    <summary>Sources</summary>
+                    <Links sources={section.sources} />
+                  </details>
+                </div>
               </>
             )}
             {step !== "read" && <Question text={section.question} answer={answer} />}
@@ -208,6 +257,15 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
                 <div className={styles.bar}>
                   {step === "read" ? (
                     <>
+                      {hasGreen && (
+                        <button
+                          type="button"
+                          className={styles.outlined}
+                          onClick={() => setGreen("going")}
+                        >
+                          Rub off the green
+                        </button>
+                      )}
                       <button
                         type="button"
                         className={styles.main}
@@ -242,6 +300,14 @@ export function SectionPage({ chapter, id }: { chapter: Chapter; id: string }) {
           </div>
         </>
       )}
+      {slip && (
+        <PaperSlip
+          slip={slip}
+          names={new Map(chapters.flatMap(({ sections }) => sections.map(({ id, name }) => [id, name])))}
+          open={id}
+          onClose={() => setSlip(null)}
+        />
+      )}
     </main>
   );
 }
@@ -275,13 +341,13 @@ function Contents({ chapter, open }: { chapter: Chapter; open: string }) {
   const stickers = useStickers();
   return (
     <nav className={styles.contents} aria-label="Contents">
-      <Link className={styles.quiet} to="/almanac">
+      <Link className={styles.quiet} to={addressOfChapter(chapter.number)}>
         Contents
       </Link>
       {chapter.sections.map(({ id, name }) => (
         <Link
           key={id}
-          to={`/almanac/${id}`}
+          to={addressOfSection(id)}
           title={name}
           aria-label={name}
           aria-current={id === open ? "page" : undefined}
@@ -292,17 +358,3 @@ function Contents({ chapter, open }: { chapter: Chapter; open: string }) {
     </nav>
   );
 }
-
-const Sources = ({ section }: { section: Section }) => (
-  <details className={styles.sources}>
-    <summary>Sources</summary>
-    {section.sources.map((source, index) => (
-      <Fragment key={source.url}>
-        {index > 0 && " · "}
-        <a href={source.url} target="_blank" rel="noreferrer">
-          {source.name}
-        </a>
-      </Fragment>
-    ))}
-  </details>
-);

@@ -26,6 +26,43 @@
       "If they wrote that they were soon hungry again, use Hunger has many causes instead."
     ]
   },
+  "mats": [
+    {
+      "name": "Fullness starts with",
+      "holds": [
+        {
+          "word": "stretch"
+        },
+        {
+          "word": "signals from your gut",
+          "says": "gut adds its own signals"
+        }
+      ]
+    },
+    {
+      "name": "It can last longer with",
+      "holds": [
+        {
+          "word": "protein"
+        },
+        {
+          "word": "fat",
+          "says": "fat and fibre"
+        },
+        {
+          "word": "fibre"
+        },
+        {
+          "word": "solid food"
+        },
+        {
+          "word": "eggs on toast",
+          "picture": "eggs",
+          "says": "eggs on whole grain toast"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Eggs, tea, jam. The one that tends to stay in your stomach longest is ____.",

@@ -17,25 +17,25 @@ struct BookTests {
     // MARK: Chapters
 
     @Test
-    func theFirstChapterHasItsSevenSections() async throws {
+    func theBookHasSixChaptersAnd47Sections() async throws {
         try await withBook { client in
-            try await client.execute(uri: "/api/chapters/0", method: .get) { response in
+            try await client.execute(uri: "/api/chapters", method: .get) { response in
                 #expect(response.status == .ok)
-                let chapter = try JSONDecoder().decode(Contents.self, from: Data(buffer: response.body))
-                #expect(chapter.name == "What’s on the plate")
-                #expect(chapter.sections.map(\.id) == firstChapter)
-                #expect(chapter.sections[1].name == "Grain foods")
+                let chapters = try JSONDecoder().decode([Contents].self, from: Data(buffer: response.body))
+                #expect(chapters.map(\.number) == [0, 1, 2, 3, 4, 5])
+                #expect(chapters.map(\.sections.count) == [7, 8, 8, 8, 8, 8])
+                #expect(chapters[0].name == "What’s on the plate")
+                #expect(chapters[0].sections[1].name == "Grain foods")
+                #expect(chapters.flatMap(\.sections).map(\.id) == everySection)
             }
         }
     }
 
-    /// The other 40 lessons are written, but their pages aren't ready.
     @Test(arguments: [
-        "/api/chapters/1", "/api/chapters/9", "/api/chapters/one",
-        "/api/sections/iron", "/api/sections/nothing",
-        "/almanac/iron", "/almanac/nothing",
+        "/api/sections/nothing", "/almanac/nothing",
+        "/almanac/chapters/0", "/almanac/chapters/7", "/almanac/chapters/one",
     ])
-    func whatIsNotOpenAnswersNotFound(_ address: String) async throws {
+    func whatIsNotThereAnswersNotFound(_ address: String) async throws {
         try await withBook { client in
             try await client.execute(uri: address, method: .get) { response in
                 #expect(response.status == .notFound)
@@ -46,9 +46,9 @@ struct BookTests {
     // MARK: Questions
 
     /// The browser gets the choices, and nothing about which of them is right.
-    @Test(arguments: firstChapter)
+    @Test(arguments: everySection)
     func theAnswerStaysOnTheServer(_ id: String) async throws {
-        let section = try #require(book.openSection(id))
+        let section = try #require(book.section(id))
         let hint = try #require(section.lesson.question.example.hint)
 
         try await withBook { client in
@@ -56,10 +56,11 @@ struct BookTests {
                 #expect(response.status == .ok)
                 let json = try JSONSerialization.jsonObject(with: Data(buffer: response.body))
                 let fields = try #require(json as? [String: Any])
-                let expected: Set = [
-                    "id", "chapter", "name", "summary", "text", "mats", "question", "choices", "sources",
+                let allowed: Set = [
+                    "id", "chapter", "name", "summary", "text", "mats", "crowd", "rubOff", "words",
+                    "question", "choices", "card", "sources",
                 ]
-                #expect(Set(fields.keys) == expected)
+                #expect(Set(fields.keys).isSubset(of: allowed))
                 #expect(!String(buffer: response.body).contains(hint))
 
                 let choices = try #require(fields["choices"] as? [[String: String]])
@@ -70,10 +71,10 @@ struct BookTests {
         }
     }
 
-    @Test(arguments: firstChapter)
+    @Test(arguments: everySection)
     func everyQuestionHasOneRightAnswer(_ id: String) throws {
-        let choices = try #require(book.openSection(id)).choices
-        #expect(choices.count == 3)
+        let choices = try #require(book.section(id)).choices
+        #expect(choices.count >= 2)
 
         var right = 0
         for choice in choices {
@@ -87,25 +88,37 @@ struct BookTests {
     }
 
     @Test
-    func answersOnlyWhatIsOpen() async throws {
+    func refusesWhatItCannotAnswer() async throws {
         try await withBook { client in
             let right = try await answer("tortilla", to: "grain-foods", with: client)
-            let unknown = try await answer("rice", to: "grain-foods", with: client)
-            let closed = try await answer("beef", to: "iron", with: client)
+            let noSuchChoice = try await answer("rice", to: "grain-foods", with: client)
+            let noSuchBadge = try await answer("rice", to: "nothing", with: client)
             #expect(right == .ok)
-            #expect(unknown == .unprocessableContent)
-            #expect(closed == .notFound)
+            #expect(noSuchChoice == .unprocessableContent)
+            #expect(noSuchBadge == .notFound)
         }
-        // The first badge asks about chapters that aren't open yet.
-        try await withBook(alsoAnswers: ["iron"]) { client in
-            let status = try await answer("beef", to: "iron", with: client)
-            #expect(status == .ok)
+    }
+
+    // MARK: Words
+
+    /// A word that can be tapped is in the text, and leads to a section that exists.
+    @Test(arguments: everySection)
+    func everyWordOpensSomething(_ id: String) throws {
+        let lesson = try #require(book.section(id)).lesson
+        for word in (lesson.words ?? []).filter(\.opensSomething) {
+            #expect(lesson.example.contains { $0.contains(word.word) }, "\(word.word)")
+            for section in (word.leadsTo ?? []) + (word.table ?? []).map(\.section) {
+                #expect(book.section(section) != nil, "\(section)")
+            }
+        }
+        if let rubOff = lesson.rubOff {
+            #expect(lesson.example.indices.contains(rubOff))
         }
     }
 
     // MARK: Pages
 
-    @Test(arguments: ["/almanac", "/almanac/grain-foods"])
+    @Test(arguments: ["/almanac", "/almanac/chapters/6", "/almanac/iron"])
     func everyPageOfTheBookIsTheSameFile(_ address: String) async throws {
         try await withBook { client in
             try await client.execute(uri: address, method: .get) { response in
@@ -121,6 +134,7 @@ struct BookTests {
     // MARK: Helpers
 
     private struct Contents: Decodable {
+        var number: Int
         var name: String
         var sections: [Entry]
 
@@ -131,17 +145,14 @@ struct BookTests {
     }
 
     /// The routes of the book, with the smallest page there can be.
-    private func withBook(
-        alsoAnswers: Set<String> = [],
-        _ test: @Sendable (any TestClientProtocol) async throws -> Void
-    ) async throws {
+    private func withBook(_ test: @Sendable (any TestClientProtocol) async throws -> Void) async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "book-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         try Data("<h1>Bowl & Page</h1>".utf8).write(to: folder.appending(path: "index.html"))
 
         let router = buildRouter(pageFolder: folder.path()) { true }
-        addBookRoutes(to: router, book: book, alsoAnswers: alsoAnswers)
+        addBookRoutes(to: router, book: book)
         addBookPages(to: router, book: book, pageFolder: folder.path())
         try await Application(router: router).test(.router) { client in
             try await test(client)
@@ -159,11 +170,19 @@ private func answer(
     return try await client.execute(uri: "/api/answers", method: .post, body: body) { $0.status }
 }
 
-/// In the order of the book.
-private let firstChapter = [
-    "vegetables-and-fruits", "grain-foods", "protein-foods", "oils-sauces-and-spreads",
-    "drinks-count", "taking-a-dish-apart", "the-plate-picture",
-]
+/// The 47 knowledge badges, in the order of the book.
+private let everySection: [String] = {
+    struct Badge: Decodable {
+        var id: String
+        var kind: String
+    }
+    let badges = try? readContent(
+        "badges/badges.json",
+        in: repository.appending(path: "content"),
+        as: [Badge].self
+    )
+    return (badges ?? []).filter { $0.kind == "knowledge" }.map(\.id)
+}()
 
 /// The top folder of the repo, found from where this file is.
 private let repository = URL(filePath: #filePath)

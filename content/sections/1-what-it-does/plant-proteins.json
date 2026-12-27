@@ -26,6 +26,36 @@
       "On one day they wrote a bean and a grain. Tofu counts as a bean."
     ]
   },
+  "mats": [
+    {
+      "name": "Lower in lysine",
+      "holds": [
+        {
+          "word": "wheat",
+          "picture": "bread"
+        },
+        {
+          "word": "rice",
+          "picture": "rice",
+          "says": "wheat and rice"
+        }
+      ]
+    },
+    {
+      "name": "Lower in methionine",
+      "holds": [
+        {
+          "word": "beans",
+          "picture": "beans-and-lentils"
+        },
+        {
+          "word": "lentils",
+          "picture": "beans-and-lentils",
+          "says": "Beans and lentils have"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Beans and ____ cover for each other.",

@@ -31,23 +31,18 @@ paths:
               schema: { $ref: "#/components/schemas/EntryReply" }
         "422":
           description: More than 500 characters.
-  /api/chapters/{chapter}:
+  /api/chapters:
     get:
-      operationId: getChapter
-      summary: The opening of a chapter, and its sections in order. The same for everyone.
-      parameters:
-        - name: chapter
-          in: path
-          required: true
-          schema: { type: integer }
+      operationId: getChapters
+      summary: The six chapters of the Food Almanac, with their sections in order. The same for everyone.
       responses:
         "200":
-          description: The chapter.
+          description: The chapters, in order.
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Chapter" }
-        "404":
-          description: There is no such chapter, or it isn't open yet.
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Chapter" }
   /api/sections/{section}:
     get:
       operationId: getSection
@@ -65,7 +60,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Section" }
         "404":
-          description: There is no such section, or its chapter isn't open yet.
+          description: There is no such section.
   /api/answers:
     post:
       operationId: answerQuestion
@@ -82,7 +77,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AnswerReply" }
         "404":
-          description: There is no such badge, or its chapter isn't open yet.
+          description: There is no such badge.
         "422":
           description: The question has no such choice.
 components:
@@ -134,7 +129,9 @@ components:
       type: object
       required: [number, name, opening, closing, sections]
       properties:
-        number: { type: integer }
+        number:
+          description: Counted from 0. Readers see one more.
+          type: integer
         name: { type: string }
         opening:
           description: One sentence each.
@@ -154,7 +151,7 @@ components:
               name: { type: string }
     Section:
       type: object
-      required: [id, chapter, name, summary, text, mats, question, choices, sources]
+      required: [id, chapter, name, summary, text, mats, words, question, choices, sources]
       properties:
         id:
           description: The same as its badge.
@@ -169,6 +166,17 @@ components:
         mats:
           type: array
           items: { $ref: "#/components/schemas/Mat" }
+        crowd:
+          description: Ten thousand people in place of mats, and how many of them stand out.
+          type: array
+          items: { $ref: "#/components/schemas/Crowd" }
+        rubOff:
+          description: The sentence, counted from 0, that lies under green pencil until someone rubs it off.
+          type: integer
+        words:
+          description: The words that can be tapped. Each has one of `says`, `table`, `leadsTo` and `page`.
+          type: array
+          items: { $ref: "#/components/schemas/Word" }
         question:
           description: The gap is written as four underscores.
           type: string
@@ -176,6 +184,7 @@ components:
           description: In alphabetical order, so the place of a choice gives nothing away.
           type: array
           items: { $ref: "#/components/schemas/Choice" }
+        card: { $ref: "#/components/schemas/Card" }
         sources:
           type: array
           items: { $ref: "#/components/schemas/Source" }
@@ -204,6 +213,49 @@ components:
         says:
           description: The words in the text that make it stand up, when they aren't `word`.
           type: string
+    Crowd:
+      type: object
+      required: [count, word]
+      properties:
+        count: { type: integer }
+        word: { type: string }
+        says:
+          description: The words in the text that show it, when they aren't `word`.
+          type: string
+    Word:
+      type: object
+      required: [word]
+      properties:
+        word: { type: string }
+        says: { type: string }
+        table:
+          type: array
+          items:
+            type: object
+            required: [words, means, section]
+            properties:
+              words: { type: string }
+              means: { type: string }
+              section: { type: string }
+        leadsTo:
+          description: The ids of other sections.
+          type: array
+          items: { type: string }
+        page:
+          description: The address of a page on another site.
+          type: string
+    Card:
+      description: A small extra text.
+      type: object
+      required: [title, text, sources]
+      properties:
+        title: { type: string }
+        text:
+          type: array
+          items: { type: string }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/Source" }
     Choice:
       type: object
       required: [word]

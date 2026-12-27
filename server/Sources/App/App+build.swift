@@ -32,13 +32,11 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     // Run from the top folder of the repo, "content" is where it should be.
     let content = URL(filePath: config.string(forKey: "content.path", default: "content"))
     let book = try Book(folder: content)
+    addBookRoutes(to: router, book: book)
+    addBookPages(to: router, book: book, pageFolder: pageFolder)
 
     // Off on the live site, because it can't recognise signs of a hard time yet.
-    let hasFirstBadge = config.bool(forKey: "first.badge", default: false)
-    // The first badge asks questions of chapters that aren't open yet.
-    addBookRoutes(to: router, book: book, alsoAnswers: hasFirstBadge ? TrialBadge.all : [])
-    addBookPages(to: router, book: book, pageFolder: pageFolder)
-    if hasFirstBadge {
+    if config.bool(forKey: "first.badge", default: false) {
         addFirstBadgeRoutes(to: router, content: try FirstBadgeContent(folder: content, book: book))
     }
 
