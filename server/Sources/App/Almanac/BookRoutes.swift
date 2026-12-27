@@ -101,6 +101,7 @@ struct SectionReply: ResponseEncodable {
     var text: [String]
     var mats: [Lesson.Mat]
     var crowd: [Lesson.Crowd]?
+    var tryIt: Lesson.TryIt?
     var rubOff: Int?
     var words: [Lesson.Word]
     var question: String
@@ -123,6 +124,7 @@ struct SectionReply: ResponseEncodable {
         text = lesson.example
         mats = lesson.mats ?? []
         crowd = lesson.crowd
+        tryIt = lesson.tryIt
         rubOff = lesson.rubOff
         words = (lesson.words ?? []).filter(\.opensSomething)
         self.question = question.text

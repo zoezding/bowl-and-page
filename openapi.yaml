@@ -170,6 +170,16 @@ components:
           description: Ten thousand people in place of mats, and how many of them stand out.
           type: array
           items: { $ref: "#/components/schemas/Crowd" }
+        tryIt:
+          description: What to do with that crowd, in place of putting things back on their mats.
+          type: object
+          required: [text, how, right]
+          properties:
+            text: { type: string }
+            how: { type: string }
+            right:
+              description: Once it is done.
+              type: string
         rubOff:
           description: The sentence, counted from 0, that lies under green pencil until someone rubs it off.
           type: integer
@@ -213,6 +223,9 @@ components:
         says:
           description: The words in the text that make it stand up, when they aren't `word`.
           type: string
+        practice:
+          description: Only there to be put on a mat. It doesn't stand up while someone reads.
+          type: boolean
     Crowd:
       type: object
       required: [count, word]

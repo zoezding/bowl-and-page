@@ -36,6 +36,16 @@
       "holds": [
         {
           "word": "5%"
+        },
+        {
+          "word": "2%",
+          "says": "5% or less",
+          "practice": true
+        },
+        {
+          "word": "4%",
+          "says": "5% or less",
+          "practice": true
         }
       ]
     },
@@ -44,6 +54,16 @@
       "holds": [
         {
           "word": "15%"
+        },
+        {
+          "word": "30%",
+          "says": "15% or more",
+          "practice": true
+        },
+        {
+          "word": "18%",
+          "says": "15% or more",
+          "practice": true
         }
       ]
     }

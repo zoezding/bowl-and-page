@@ -102,7 +102,7 @@ The paper turns fold by fold, and the chapters in between pass by with their col
 | Step | What they do | Also |
 | --- | --- | --- |
 | Read | A few sentences at a time, with "Next". When the text reaches something, it stands up on its mat | Point at a sentence, and what it talks about stays up while the rest fades. Point at a thing, and its sentence lights up |
-| Put it back | The mats are empty, and the things wait in a row below. Drag one to its mat, or tap it and then the mat | At most eight things at a time. On the wrong mat it goes back to the row, and the sentence that talks about it is quoted below. "Skip to the question" leaves this step |
+| Put it back | The mats are empty, and on a phone they are lower until something stands on them. The things wait in a row below. Drag one to its mat, or tap it and then the mat | At most eight things at a time. On the wrong mat it goes back to the row, and the sentence that talks about it is quoted below. "Skip to the question" leaves this step |
 | One question | The blank of the section. The answers stand there as foods or cards. Tap one, or drag it into the blank | Foods only when all three answers have a drawing. Otherwise all three are cards |
 
 - **A section opens at the first part of its text,** signed in or not. The three steps are always listed beside it, so one tap goes straight to the question.
@@ -110,7 +110,7 @@ The paper turns fold by fold, and the chapters in between pass by with their col
 - **Every section has its own mats,** with their names on them. A word without a drawing is a small card with the word on it.
 - ***Carbs become glucose* and *Insulin* are about an order.** Their mats say 1, 2 and 3, and putting things back means putting them in order.
 - ***Big or small risk* has no foods.** It shows ten thousand people. Its second step is "Try it": light up one more person next to the two, and see how much fifty percent more is.
-- **These steps have words of their own:** the names of the mats, the short words on cards, buttons and hints, and the 2%, 4%, 18% and 30% to practise with in *% Daily Value*. They aren't in `content/` yet, only in [the board code](canvas/README.md#names-in-the-code). They belong with the lesson, because a dietitian has to read them too.
+- **These steps have words of their own.** The names of the mats, the short words on cards, and the 2%, 4%, 18% and 30% to practise with in *% Daily Value* are in [each lesson](../content/sections/README.md#what-a-lesson-holds), because a dietitian has to read them too. Buttons and hints that every section shares are in the code of the page.
 - **Putting back is practice.** Nothing is recorded, and it doesn't change the badge. Someone who leaves halfway through reading starts again at the first part.
 - **After a right answer,** the page turns butter, the badge is coloured in, and then it acts by itself.
 - **A finished section** keeps its whole text, its foods, the question in the margin, their own notes and the sources. "Put it back again" is only for fun, with no question after it.

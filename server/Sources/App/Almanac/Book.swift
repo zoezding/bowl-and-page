@@ -100,6 +100,8 @@ struct Lesson: Decodable, Sendable {
     var mats: [Mat]?
     /// *Big or small risk* has a crowd of ten thousand in place of mats.
     var crowd: [Crowd]?
+    /// What they do with that crowd, in place of putting things back on their mats.
+    var tryIt: TryIt?
     /// The sentence in *Colours* that lies under green pencil until someone rubs it off.
     var rubOff: Int?
     var question: Asked
@@ -123,6 +125,8 @@ struct Lesson: Decodable, Sendable {
         var picture: String?
         /// The words in the text that make it stand up, when they aren't `word`.
         var says: String?
+        /// Only there to be put on a mat. It doesn't stand up while someone reads.
+        var practice: Bool?
     }
 
     /// How many people stand out from ten thousand.
@@ -131,6 +135,12 @@ struct Lesson: Decodable, Sendable {
         var word: String
         /// The words in the text that show it, when they aren't `word`.
         var says: String?
+    }
+
+    struct TryIt: Codable, Sendable {
+        var text: String
+        var how: String
+        var right: String
     }
 
     /// A word in the text that can be tapped. It has one of the last four. Without any, it opens

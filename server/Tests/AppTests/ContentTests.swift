@@ -80,7 +80,8 @@ struct ContentTests {
         let lesson = file.lesson
         let things = (lesson.mats ?? []).flatMap(\.holds)
         let crowd = lesson.crowd ?? []
-        #expect(!things.isEmpty || !crowd.isEmpty)
+        // The second step is to put them back, or to try something with the crowd.
+        #expect(!things.isEmpty || (!crowd.isEmpty && lesson.tryIt != nil))
 
         let sentences = lesson.example.map { $0.lowercased() }
         for words in things.map({ $0.says ?? $0.word }) + crowd.map({ $0.says ?? $0.word }) {
@@ -198,6 +199,7 @@ struct Lesson: Decodable, Sendable {
     let keep: [String]?
     let mats: [Mat]?
     let crowd: [Crowd]?
+    let tryIt: TryIt?
     let question: LessonQuestions
     let words: [TappableWord]?
     let margin: Margin?
@@ -221,6 +223,7 @@ struct Lesson: Decodable, Sendable {
         texts += animation.lines.map(\.text) + (animation.drawn ?? [])
         texts += (mats ?? []).flatMap { [$0.name] + $0.holds.map(\.word) }
         texts += (crowd ?? []).map(\.word)
+        texts += [tryIt?.text, tryIt?.how, tryIt?.right].compactMap { $0 }
         return texts
     }
 
@@ -256,6 +259,12 @@ struct Lesson: Decodable, Sendable {
         let count: Int
         let word: String
         let says: String?
+    }
+
+    struct TryIt: Decodable, Sendable {
+        let text: String
+        let how: String
+        let right: String
     }
 
     struct TappableWord: Decodable, Sendable {

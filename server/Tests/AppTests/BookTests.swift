@@ -57,7 +57,8 @@ struct BookTests {
                 let json = try JSONSerialization.jsonObject(with: Data(buffer: response.body))
                 let fields = try #require(json as? [String: Any])
                 let allowed: Set = [
-                    "id", "chapter", "name", "summary", "text", "mats", "crowd", "rubOff", "words",
+                    "id", "chapter", "name", "summary", "text", "mats", "crowd", "tryIt", "rubOff",
+                    "words",
                     "question", "choices", "card", "sources",
                 ]
                 #expect(Set(fields.keys).isSubset(of: allowed))
