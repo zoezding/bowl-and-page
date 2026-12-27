@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { today as dayHere } from "../almanac/stickers";
-import { TurningPage } from "../almanac/TurningPage";
+import { TurningPage } from "../frame/TurningPage";
 import { answerQuestion, get, patch, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { drawingOf } from "../badges/drawings";
@@ -500,7 +500,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
       }}
     >
       <Top />
-      <main>
+      <main aria-busy={isLoading}>
         <TurningPage
           className={styles.turning}
           part={openDay && -place}

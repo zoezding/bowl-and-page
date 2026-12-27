@@ -16,6 +16,11 @@
   text-decoration: none;
 }
 
+/* Shows the whole sheet. A phone has no room for it */
+.stepBack {
+  display: none;
+}
+
 /* The mark itself ends where the page does, not the space around it */
 .links {
   display: flex;
@@ -75,5 +80,20 @@
 
   .name {
     font-size: 24px;
+  }
+}
+
+@media (min-width: 1001px) and (min-height: 540px) {
+  .stepBack {
+    display: block;
+    min-height: 44px;
+    margin: 0 auto 0 26px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 17px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 6px;
   }
 }

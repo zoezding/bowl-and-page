@@ -15,7 +15,7 @@ import { Failed, Paper } from "./Paper";
 import { SectionPage } from "./SectionPage";
 import { useBadges, useStickers } from "./stickers";
 import { passingChapter } from "./passing";
-import { TurningPage } from "./TurningPage";
+import { TurningPage } from "../frame/TurningPage";
 
 /** Someone without a single sticker starts at the first chapter, and everyone else at the cover. */
 function useIsCover() {
@@ -52,7 +52,7 @@ export function Almanac() {
       {chapters.page && foods.page && isFetched ? (
         <Book chapters={chapters.page} foods={foods.page} />
       ) : (
-        <main className={styles.book}>
+        <main className={styles.book} aria-busy={!chapters.hasFailed && !foods.hasFailed}>
           <Paper />
           {(chapters.hasFailed || foods.hasFailed) && <Failed tryAgain={tryAgain} />}
         </main>

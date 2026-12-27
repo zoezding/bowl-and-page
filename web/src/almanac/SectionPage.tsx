@@ -85,7 +85,7 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   };
 
   return (
-    <main className={`${styles.book} ${styles.section}`} data-practising={isPractising}>
+    <main className={`${styles.book} ${styles.section}`} data-practising={isPractising} aria-busy={!section && !hasFailed}>
       <Paper isCalm={isFinished} />
       <div className={styles.head} data-opening="false">
         <h1 ref={heading} tabIndex={-1}>

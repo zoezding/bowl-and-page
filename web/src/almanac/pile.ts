@@ -88,8 +88,14 @@ export class Pile {
     this.settle();
     this.sizes = new ResizeObserver(() => this.settle());
     this.sizes.observe(room);
-    if (!prefersStillness()) this.hello = window.setTimeout(() => this.hop(330), 500);
+    if (!prefersStillness()) this.hello = window.setTimeout(this.sayHello, 500);
   }
+
+  /** A small hop, once the paper lies. */
+  private readonly sayHello = () => {
+    if (this.room.closest('[data-turning="true"]')) this.hello = window.setTimeout(this.sayHello, 150);
+    else this.hop(330);
+  };
 
   stop() {
     this.end.abort();
