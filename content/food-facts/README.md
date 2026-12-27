@@ -19,12 +19,12 @@ The home page has 16 foods on a computer and 10 on a phone. If a fact changes, i
 - Cake and chips are written the same way as vegetables.
 - Written beforehand. AI doesn’t change them.
 
-## Before they go live
+## How sure we are
 
-- The 16 on the home page are checked. The other 20 aren’t: only the quote in the search results was read. Open each one, compare it, and fill in `checked`.
-- Juice and Olive oil have no source yet. Don’t use them until they do.
-- Chocolate is the weakest match of the 16. Its source calls roasting the most important step, and says that fermenting makes what the flavour comes from.
+Each of the 36 was compared with its source.
+
+- Chocolate is the weakest match. Its source calls roasting the most important step, and says that fermenting makes what the flavour comes from.
 - Bread’s source says that gas bubbles fill the dough. That they are the holes is our own step.
-- The sources for Tofu, and for Yogurt and cheese, are Wikipedia. Find better ones.
-- The badge is called Chilli, and the lessons write chili. Choose one.
+- Tofu is about the firm kind. Silken tofu isn’t pressed.
+- Garlic’s source also counts bruising and chewing.
 - A dietitian reads them for v1, together with the lessons.

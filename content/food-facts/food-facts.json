@@ -41,7 +41,7 @@
       "name": "Harvard Nutrition Source",
       "url": "https://nutritionsource.hsph.harvard.edu/what-is-a-healthy-diet/whole-grains/oats/"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "tortillas",
@@ -52,7 +52,7 @@
       "name": "CIMMYT",
       "url": "https://www.cimmyt.org/?p=161686"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "quinoa",
@@ -63,7 +63,7 @@
       "name": "MedlinePlus",
       "url": "https://medlineplus.gov/ency/patientinstructions/000731.htm"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "leafy-greens",
@@ -85,7 +85,7 @@
       "name": "UC Davis",
       "url": "https://www.ucdavis.edu/news/carrot-genome-paints-picture-domestication-could-help-improve-crops"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "mushrooms",
@@ -115,10 +115,10 @@
     "fact": "A green pepper is usually one that hasn’t ripened yet.",
     "question": "Why is a green pepper green?",
     "source": {
-      "name": "University of Connecticut",
-      "url": "https://homegarden.cahnr.uconn.edu/wp-content/uploads/sites/3479/2022/08/Peppers.pdf"
+      "name": "Royal Horticultural Society",
+      "url": "https://www.rhs.org.uk/vegetables/peppers/grow-your-own"
     },
-    "checked": "2026-12-26"
+    "checked": "2026-12-27"
   },
   {
     "id": "citrus",
@@ -148,10 +148,10 @@
     "fact": "A banana plant isn’t a tree. It’s a giant herb.",
     "question": null,
     "source": {
-      "name": "Africa Check",
-      "url": "https://africacheck.org/fact-checks/fbchecks/yes-banana-plants-are-big-herbs-bananas-actually-berries"
+      "name": "Marie Selby Botanical Gardens",
+      "url": "https://selby.org/?p=4492"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "melon",
@@ -159,10 +159,10 @@
     "fact": "Melons, cucumbers and pumpkins are all one family.",
     "question": null,
     "source": {
-      "name": "US Botanic Garden",
-      "url": "https://www.usbg.gov/sites/default/files/images/cucurbits_science_page.pdf"
+      "name": "University of Missouri Extension",
+      "url": "https://extension.missouri.edu/news/combating-common-pests-of-cucumbers-melons-and-squash"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "eggs",
@@ -189,13 +189,13 @@
   {
     "id": "poultry",
     "name": "Poultry",
-    "fact": "Turkeys walk more than they fly, so their legs are the dark meat.",
+    "fact": "Turkeys use their legs more than their wings, so the legs are the dark meat.",
     "question": null,
     "source": {
       "name": "USDA",
       "url": "https://www.govinfo.gov/content/pkg/GOVPUB-A110-PURL-gpo14986/pdf/GOVPUB-A110-PURL-gpo14986.pdf"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "fish",
@@ -225,10 +225,10 @@
     "fact": "Tofu is made a bit like cheese: soy milk is curdled, then pressed.",
     "question": null,
     "source": {
-      "name": "Wikipedia",
-      "url": "https://en.wikipedia.org/wiki/Tofu"
+      "name": "America’s Test Kitchen",
+      "url": "https://www.americastestkitchen.com/lessons/articles/1982-the-process-of-making-tofu"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "yogurt-and-cheese",
@@ -236,10 +236,10 @@
     "fact": "Two kinds of bacteria turn milk into yogurt.",
     "question": null,
     "source": {
-      "name": "Wikipedia",
-      "url": "https://en.wikipedia.org/wiki/Yogurt"
+      "name": "The US rules for yogurt",
+      "url": "https://www.law.cornell.edu/cfr/text/21/131.200"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "nuts",
@@ -261,7 +261,7 @@
       "name": "USC, History of the Soda Fountain",
       "url": "https://scalar.usc.edu/works/history-of-the-soda-fountain/inventor"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "tea",
@@ -269,10 +269,10 @@
     "fact": "Green tea and black tea come from the same plant.",
     "question": null,
     "source": {
-      "name": "University of Oxford",
-      "url": "https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/CD/Camellia"
+      "name": "Science Learning Hub, New Zealand",
+      "url": "https://www.sciencelearn.org.nz/resources/1661-the-science-of-tea"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "coffee",
@@ -294,15 +294,18 @@
       "name": "McGill",
       "url": "https://www.mcgill.ca/oss/article/general-science-you-asked/why-milk-white-and-not-green-grass"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "juice",
     "name": "Juice",
     "fact": "“From concentrate” means water was taken out, then put back.",
     "question": null,
-    "source": null,
-    "checked": null
+    "source": {
+      "name": "The EU rules for fruit juice",
+      "url": "https://www.legislation.gov.uk/eudr/2001/112/annex/I"
+    },
+    "checked": "2026-12-27"
   },
   {
     "id": "soy-sauce",
@@ -313,37 +316,40 @@
       "name": "McGill",
       "url": "https://mcgill.ca/oss/node/9508"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "olive-oil",
     "name": "Olive oil",
     "fact": "Olives are a fruit, so olive oil is pressed from fruit.",
     "question": null,
-    "source": null,
-    "checked": null
+    "source": {
+      "name": "National Geographic",
+      "url": "https://www.nationalgeographic.com/culture/food/the-plate/2016/07/olives--the-bitter-truth/"
+    },
+    "checked": "2026-12-27"
   },
   {
     "id": "chilli",
-    "name": "Chilli",
+    "name": "Chili",
     "fact": "Chili heat isn’t a taste. It sets off nerves that sense heat and pain.",
     "question": null,
     "source": {
-      "name": "Review paper, 2023",
-      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10296967"
+      "name": "Hong Kong University of Science and Technology",
+      "url": "https://sciencefocus.hkust.edu.hk/node/125"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "garlic",
     "name": "Garlic",
-    "fact": "Garlic only gets its bite when you cut or crush it.",
+    "fact": "Garlic gets its bite when you cut or crush it.",
     "question": null,
     "source": {
       "name": "Scripps Research",
       "url": "https://www.scripps.edu/newsandviews/e_20050620/garlic.html"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "chocolate",
@@ -359,13 +365,13 @@
   {
     "id": "cake",
     "name": "Cake",
-    "fact": "Bread rises with yeast. Most cakes rise with baking powder.",
+    "fact": "Bread rises with yeast. Cakes often rise with baking powder.",
     "question": null,
     "source": {
       "name": "Physics World",
       "url": "https://physicsworld.com/?p=81820"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "chips",
@@ -373,10 +379,10 @@
     "fact": "Chips start as potatoes, and potatoes are related to tomatoes.",
     "question": null,
     "source": {
-      "name": "University of Connecticut",
-      "url": "https://homegarden.cahnr.uconn.edu/wp-content/uploads/sites/3479/2022/08/Peppers.pdf"
+      "name": "Natural History Museum, London",
+      "url": "https://www.nhm.ac.uk/discover/news/2025/july/we-finally-solved-the-mystery-of-how-potatoes-evolved.html"
     },
-    "checked": null
+    "checked": "2026-12-27"
   },
   {
     "id": "ice-cream",
@@ -387,6 +393,6 @@
       "name": "University of Guelph",
       "url": "https://books.lib.uoguelph.ca/icecreamtechnologyebook/chapter/freezing-whipping-of-ice-cream"
     },
-    "checked": null
+    "checked": "2026-12-27"
   }
 ]

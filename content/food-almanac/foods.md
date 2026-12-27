@@ -212,7 +212,7 @@ In Level 0, vegetables and fruits are one group. They have two tables here only 
 | Soy sauce | tamari | Not used | **Sodium** | Soy sauce | On the label: sodium, sugars |
 | Fish or oyster sauce | fish sauce, oyster sauce, hoisin, miso | Not used | **Sodium** | | On the label: sodium, sugars |
 | Ketchup | mustard, BBQ sauce | Not used | Sodium | | On the label: sodium, sugars |
-| Hot sauce | sriracha, sambal | Not used | Not used | Chilli | On the label: sodium, sugars |
+| Hot sauce | sriracha, sambal | Not used | Not used | Chili | On the label: sodium, sugars |
 
 ## No group, 10
 
@@ -221,7 +221,7 @@ They are recorded as usual and can earn a food badge. We just don’t say which 
 | Food | Also called | Nutrients | Vitamins and minerals | Food badge | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Broth | soup, soup base, bone broth | **water**, protein | **Sodium** | | If they wrote canned, on the label: sodium |
-| Chilli | chili flakes, jalapeno | Not used | Not used | Chilli | |
+| Chilli | chili flakes, jalapeno | Not used | Not used | Chili | |
 | Garlic | | Not used | Not used | Garlic | |
 | Ginger | herbs, spices, black pepper, vinegar | Not used | Not used | | |
 | Chips | potato chips, tortilla chips | **starch**, **fat**, fibre, protein | **Vitamin E**, **Potassium**, Vitamin C, Sodium, Vitamin K, B vitamins | Chips | |

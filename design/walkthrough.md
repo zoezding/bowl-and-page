@@ -154,7 +154,7 @@ They make up the six chapters of the book in the next part.
 <img src="../content/badges/colour/juice.svg" width="56" alt="Juice" title="Juice">
 <img src="../content/badges/colour/soy-sauce.svg" width="56" alt="Soy sauce" title="Soy sauce">
 <img src="../content/badges/colour/olive-oil.svg" width="56" alt="Olive oil" title="Olive oil">
-<img src="../content/badges/colour/chilli.svg" width="56" alt="Chilli" title="Chilli">
+<img src="../content/badges/colour/chilli.svg" width="56" alt="Chili" title="Chili">
 <img src="../content/badges/colour/garlic.svg" width="56" alt="Garlic" title="Garlic">
 <img src="../content/badges/colour/chocolate.svg" width="56" alt="Chocolate" title="Chocolate">
 <img src="../content/badges/colour/cake.svg" width="56" alt="Cake" title="Cake">

@@ -771,11 +771,11 @@
   },
   {
     "id": "chilli",
-    "name": "Chilli",
+    "name": "Chili",
     "kind": "food",
     "page": null,
     "pageName": null,
-    "alt": "A red and a green chilli",
+    "alt": "A red and a green chili",
     "colour": "colour/chilli.svg",
     "empty": "empty-food.svg"
   },
