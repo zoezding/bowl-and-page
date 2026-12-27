@@ -119,6 +119,7 @@ func buildRouter(
     router.addMiddleware {
         RequestLog()
         PageHeaders()
+        OneAddress(siteAddress: siteAddress)
         // Answers with a file when no route does.
         FileMiddleware(pageFolder, searchForIndexHtml: true)
     }
