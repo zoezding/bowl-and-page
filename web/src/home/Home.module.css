@@ -297,6 +297,9 @@
   left: 0;
   right: 0;
   bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
   padding: 34px 40px 10px;
   background: linear-gradient(transparent, var(--paper) 52%);
   color: #565249;
@@ -304,6 +307,10 @@
   font-size: calc(14px / var(--fit));
   line-height: calc(20px / var(--fit));
   pointer-events: none;
+}
+
+.note a {
+  pointer-events: auto;
 }
 
 @media (max-width: 719px) {
