@@ -1,0 +1,221 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { Link, Navigate, useParams } from "react-router";
+import example from "../../../content/example-week.json";
+import { FAILED, get, Refused, type Schemas } from "../api/server";
+import { useSession } from "../api/session";
+import { useHeading } from "../frame/heading";
+import { usePageLight } from "../frame/PageLight";
+import { Top } from "../frame/Top";
+import { isDate } from "../today/days";
+import { Badges, Days } from "./Days";
+import { daysWith, isTime, nameOfWeek, NO_TIME, SUN, timeAt, type Week as Shown } from "./looking";
+import { Sun } from "./Sun";
+import styles from "./Week.module.css";
+
+/** The last week that is over, or the one in the address. Whoever isn't signed in sees an example. */
+export function Week() {
+  const { data: session, isFetched } = useSession();
+  const { date } = useParams();
+  const isMember = session?.who === "member";
+  const isWeek = !date || (isMember && isDate(date));
+  usePageLight(NO_TIME);
+  const { data, error, isPlaceholderData } = useQuery({
+    queryKey: ["week", date ?? "latest"],
+    queryFn: () => get<Shown>(`/api/weeks/${date ?? "latest"}`),
+    enabled: isMember && isWeek,
+    // The old one stays while they turn to another. But nothing is kept once they leave: after a hard day, no
+    // cheerful week shows first.
+    placeholderData: keepPreviousData,
+    gcTime: 0,
+    retry: (count, error) => !(error instanceof Refused) && count < 3,
+  });
+
+  if (!isFetched) return null;
+  // They wrote nothing in that week, or not any more.
+  const isNoWeek = date && error instanceof Refused && error.status === 404;
+  if (!isWeek || isNoWeek) return <Navigate to="/week" replace />;
+  const week = isMember ? data : example;
+  return (
+    <div
+      className={styles.desk}
+      onPointerMove={({ pointerType, clientX, currentTarget }) => {
+        // From -1 on the left to 1 on the right. The foods shift with it.
+        if (pointerType === "mouse") currentTarget.style.setProperty("--pointer", String((clientX / innerWidth - 0.5) * 2));
+      }}
+    >
+      <Top />
+      <main className={styles.page} aria-busy={!week && !error}>
+        {week && !(error && isPlaceholderData) ? (
+          <Paper key={week.days[0]!.date} week={week} session={session} />
+        ) : (
+          error && <p className={styles.failed}>{FAILED}</p>
+        )}
+      </main>
+    </div>
+  );
+}
+
+/** What they look at, and where the sun is. */
+interface Looking {
+  about?: string;
+  hour: number;
+}
+
+const WHOLE: Looking = { hour: NO_TIME };
+
+function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] }) {
+  const { days, weeks, counts, tooFew, notice, stopped } = week;
+  const isExample = session?.who !== "member";
+  const name = isExample ? "An example week" : nameOfWeek(days[0]!.date);
+  const heading = useHeading(name);
+  const [{ about, hour }, look] = useState(WHOLE);
+  usePageLight(hour);
+
+  const lookAt = (about: string) => look({ about, hour: isTime(about) ? SUN[about] : NO_TIME });
+  /** The second time, the whole week is there again. */
+  const pick = (wanted: string) => (wanted === about ? look(WHOLE) : lookAt(wanted));
+  // The later it is, the further the shadows lean to the left. At night there is only a lamp.
+  const lit = about && isTime(about) ? hour : NO_TIME;
+  const isNight = lit > 19;
+  const shadows = {
+    "--lean": `${isNight ? 8 : Math.min(38, Math.max(-48, (13 - lit) * 7))}deg`,
+    "--long": -(isNight ? 0.2 : 0.2 + Math.abs(lit - 13) * 0.025),
+  } as CSSProperties;
+  const badges = days.flatMap((day) => day.badges);
+
+  return (
+    <>
+      <div className={styles.title}>
+        <h1 ref={heading} tabIndex={-1}>
+          {name}
+        </h1>
+        {isExample ? (
+          <p>
+            This one is made up, so you can see what a week looks like.{" "}
+            {session?.canSignIn ? (
+              <>
+                Yours starts once you{" "}
+                <Link to="/sign-in" state={{ from: "/week" }}>
+                  sign in
+                </Link>
+                .
+              </>
+            ) : (
+              "Sign-ups open later."
+            )}
+          </p>
+        ) : (
+          <EarlierWeeks weeks={weeks.filter((monday) => monday !== days[0]!.date)} />
+        )}
+      </div>
+
+      {counts && (
+        <>
+          <p className={styles.says}>
+            {counts.map(({ words, about: one }, i) =>
+              one ? (
+                <button key={i} type="button" aria-pressed={one === about} onClick={() => pick(one)}>
+                  {words}
+                </button>
+              ) : (
+                words
+              ),
+            )}
+          </p>
+          <Sun hour={hour} about={about} onPick={pick} onMove={(hour) => look({ hour, about: timeAt(hour) })} />
+          <div className={styles.hint}>
+            <p role="status">
+              {about ? (
+                daysWith(week, about)
+              ) : (
+                <>
+                  Tap a word, and the other days fade. <span>Or move the sun.</span>
+                </>
+              )}
+            </p>
+            {about && (
+              <button type="button" className={styles.link} onClick={() => look(WHOLE)}>
+                <span>See the</span> whole week
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      {tooFew && <p className={styles.tooFew}>{tooFew}</p>}
+
+      <div className={styles.paperOfTheWeek} style={shadows}>
+        <Days week={week} about={about} onPick={counts && pick} />
+      </div>
+
+      {notice && (
+        <section className={styles.notice} aria-label="To notice next week">
+          <h2>To notice next week</h2>
+          <p className={styles.question}>{notice.question}</p>
+          <p className={styles.from}>{notice.from}</p>
+          <button type="button" className={styles.link} onClick={() => lookAt(notice.about)}>
+            {isTime(notice.about) ? "See those mornings" : "See those meals"}
+          </button>
+        </section>
+      )}
+      {badges.length > 0 && (
+        <section className={styles.coloured} aria-label="Coloured in this week">
+          <h2>Coloured in this week</h2>
+          <Badges badges={badges} />
+        </section>
+      )}
+      {stopped && (
+        <p className={styles.paused}>
+          Badges, questions and reminders are paused. You can turn them back on in <Link to="/settings">Settings</Link>.
+        </p>
+      )}
+    </>
+  );
+}
+
+/** A list of the others. On a phone the button has less room, and only says “Earlier”. */
+function EarlierWeeks({ weeks }: { weeks: string[] }) {
+  const [isOpen, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const press = ({ target }: PointerEvent) => !box.current!.contains(target as Node) && setOpen(false);
+    const leave = ({ key }: KeyboardEvent) => {
+      if (key !== "Escape") return;
+      setOpen(false);
+      button.current!.focus();
+    };
+    addEventListener("pointerdown", press);
+    addEventListener("keydown", leave);
+    return () => {
+      removeEventListener("pointerdown", press);
+      removeEventListener("keydown", leave);
+    };
+  }, [isOpen]);
+
+  if (weeks.length === 0) return null;
+  return (
+    <div ref={box} className={styles.earlier}>
+      <button
+        ref={button}
+        type="button"
+        className={styles.link}
+        aria-expanded={isOpen}
+        onClick={() => setOpen(!isOpen)}
+      >
+        Earlier <span>weeks</span>
+      </button>
+      {isOpen && (
+        <ul>
+          {weeks.map((monday) => (
+            <li key={monday}>
+              <Link to={`/week/${monday}`}>{nameOfWeek(monday)}</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

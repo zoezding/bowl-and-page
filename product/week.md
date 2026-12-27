@@ -2,7 +2,7 @@
 
 One every Monday morning, looking back at what you ate, how you felt and what you learned last week. You read it on the website, and it also arrives in Telegram if you connected it. v1 adds an email reminder.
 
-1. **The week as a grid.** Seven days are seven folds of paper, with that day's foods standing on them. Move the sun to see mornings, middays and evenings. Saved as a PDF it is a table, with the seven days across and breakfast, lunch, dinner and snacks down.
+1. **The week as a grid.** Seven days are seven folds of paper, with that day's foods standing on them. Move the sun to see mornings, middays and evenings, or [tap a food](#looking-at-one-thing). Saved as a PDF it is a table, with the seven days across and breakfast, lunch, dinner and snacks down.
 2. **Food groups that came up.** Only which ones were common and which were rare. Never too much or too little.
 3. **Feelings you wrote.** In your own words, with the meal they followed.
 4. **Badges coloured in this week.**
@@ -22,8 +22,17 @@ Code works it out from the entries each time someone opens the week. So an entry
 - **All meals behind the question are listed:** “From Tuesday’s burrito, Thursday’s curry and Saturday’s chili.” It leaves out what [the book never quotes](food-almanac.md#the-margin).
 - **No question is about** being hungry or tired, or an upset stomach. Next to a food, it would sound like a diagnosis.
 - **One or two days:** “Two days on this page. That’s not enough to look for a pattern, so here is what you wrote.”
+- **Until their first Monday,** the page shows the week that goes on, and nothing is counted. Before the first entry it says “Nothing on this page yet. Meals land here as you write them.” After it, “One day on this page so far. That’s not enough to look for a pattern, so here is what you wrote.” From the third day on, it says nothing.
 - **Nothing is counted or asked** about a week with an emergency, not wanting to live or barely eating in it, or with an entry that isn't sorted yet. It only shows what they wrote.
 - **While badges are stopped,** the days have nothing but words: no foods, no feelings and no badges.
+
+## Looking at one thing
+
+- **Tap a food, or one of the words with dots under them,** and only that food stands, on every day that had it. The words of the other entries fade. A line says which days those are: “Eggs on Monday, Wednesday, Thursday and Saturday.” Tap it again, or “See the whole week”, and everything is back.
+- **Move the sun, or tap a time,** and only what they ate then stands. Mornings are from 4 to 11, middays until 16, and evenings after that. “Three evenings: Tuesday, Wednesday and Thursday.”
+- **“See those meals”** under the question does the same with the food it asks about, and “See those mornings” with the mornings.
+- **Someone can only look at one thing in a week that is counted.** With one or two days, in the first week, or with something serious in it, the foods just stand there.
+- **Four foods stand on a day,** one of each meal first. The others are only in the words.
 
 ## Rules
 

@@ -10,8 +10,9 @@ export interface Tab {
 
 const TODAY: Tab = { name: "Today", address: "/today", place: 0 };
 const ALMANAC: Tab = { name: "Almanac", address: "/almanac", place: 1 };
-const SETTINGS: Tab = { name: "Settings", address: "/settings", place: 2 };
-const SIGN_IN: Tab = { name: "Sign in", address: "/sign-in", place: 2 };
+const WEEK: Tab = { name: "Week", address: "/week", place: 2 };
+const SETTINGS: Tab = { name: "Settings", address: "/settings", place: 3 };
+const SIGN_IN: Tab = { name: "Sign in", address: "/sign-in", place: 3 };
 
 function tabsOf(session?: Schemas["Session"]) {
   const isMember = session?.who === "member";
@@ -19,6 +20,7 @@ function tabsOf(session?: Schemas["Session"]) {
   return [
     ...(canWrite ? [TODAY] : []),
     ALMANAC,
+    WEEK,
     ...(isMember ? [SETTINGS] : session?.canSignIn ? [SIGN_IN] : []),
   ];
 }
@@ -28,4 +30,4 @@ export const useTabs = () => tabsOf(useSession().data);
 
 /** The tab a page belongs to, such as "/almanac/iron". Home and the two privacy pages have none. */
 export const tabAt = (path: string) =>
-  [TODAY, ALMANAC, SETTINGS, SIGN_IN].find(({ address }) => path === address || path.startsWith(`${address}/`));
+  [TODAY, ALMANAC, WEEK, SETTINGS, SIGN_IN].find(({ address }) => path === address || path.startsWith(`${address}/`));

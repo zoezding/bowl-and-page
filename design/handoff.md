@@ -220,10 +220,15 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 
 ## Week
 
-- One day is one fold, and what they ate stands along it.
+- One day is one fold, and what they ate stands along it. A day without an entry is narrow, and one with two feelings, or with three entries, is wider. In a week with only one or two days, those get more room and bigger foods.
 - **Five versions:** an ordinary week, the example for someone signed out, a week with only two days written, their first week, and one with a newspaper clipping, from step 6 on.
 - **The first week only shows what they wrote.** With nothing written, it's seven blank folds.
-- The light follows the sun on this page, not the time of the last meal.
+- The light follows the sun on this page, not the time of the last meal. The shadows of the foods turn with it.
+- **What is tapped stands, and the rest lies down.** The words of the other entries turn grey. Until someone taps a time, the sun is grey as well.
+- **"Earlier weeks" opens a list,** the newest first. There is no picture of it. A press outside or Escape closes it.
+- **Feelings are slips of paper on the wall,** two a day at most. In a narrow fold the second one is lower. On a phone they are all there, each under its entry.
+- **At most three badges on a day,** the last ones. They turn to colour when you point at the day. A phone shows all of them under "Coloured in this week", in colour. In a window narrower than 1200 pixels they are at the foot of the fold, because they would cover the day.
+- **Four tabs don't fit beside our name on a phone,** so they are below it, across the whole width.
 
 ## Settings
 

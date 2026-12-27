@@ -36,7 +36,11 @@ extension Handlers {
                             time: meal.time,
                             foods: meal.foods.compactMap { questions.table[$0.id] }
                                 .filter { $0.badge != nil || $0.group.section != nil }
-                                .map { .init(badge: $0.badge, group: $0.group.section) })
+                                .map { food in
+                                    .init(
+                                        badge: food.badge, name: food.badge.flatMap { sentences.names[$0] },
+                                        group: food.group.section)
+                                })
                     },
                     feelings: entry.feelings.map {
                         .init(words: $0.words, time: $0.time, after: $0.meal.flatMap(sentences.name))

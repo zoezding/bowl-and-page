@@ -11,7 +11,7 @@ COPY design/canvas/pictures/stamp-*.svg /src/design/canvas/pictures/
 COPY content/food-facts /src/content/food-facts
 COPY content/badges /src/content/badges
 COPY content/pages /src/content/pages
-COPY content/crisis.json content/emergency.json content/table.json /src/content/
+COPY content/crisis.json content/emergency.json content/example-week.json content/table.json /src/content/
 RUN npm run build
 
 # Compile the badge rules

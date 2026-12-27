@@ -31,6 +31,8 @@ struct WeekFacts: Equatable, Sendable {
         var meals: [Meal]
     }
 
+    /// Before that, nothing is counted.
+    var isOver: Bool
     var daysWritten: Int
     /// The one or two foods on the most days, when that is three or more.
     var foods: [Count] = []
@@ -38,14 +40,13 @@ struct WeekFacts: Equatable, Sendable {
     var groups: [Count] = []
     var pattern: Pattern?
 
-    /// Nil while the week goes on, and when something in it isn't for counting.
+    /// Nil when something in it isn't for counting.
     init?(_ week: Week, questions: QuestionPicker) {
         let table = questions.table
-        guard week.isOver, !week.areBadgesStopped,
-            week.days.flatMap(\.entries).allSatisfy(\.canBeCounted)
-        else { return nil }
+        guard !week.areBadgesStopped, week.days.flatMap(\.entries).allSatisfy(\.canBeCounted) else { return nil }
+        isOver = week.isOver
         daysWritten = week.days.count { !$0.entries.isEmpty }
-        guard daysWritten >= Self.enough else { return }
+        guard isOver, daysWritten >= Self.enough else { return }
         foods = Array(count(table.badgeOfAGroup, in: week).filter { $0.days >= Self.enough }.prefix(2))
         groups = count(table.group(of:), in: week)
         pattern = stayedFull(in: week, table)

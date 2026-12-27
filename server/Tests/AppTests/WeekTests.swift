@@ -1,3 +1,4 @@
+import API
 import Configuration
 import Foundation
 import Hummingbird
@@ -64,31 +65,9 @@ struct WeekFactsTests {
         )
     }
 
-    /// `signed-out-web.webp`
-    private var example: Week {
-        week(
-            [
-                meal("8:00", "yogurt with berries", "yogurt", "berries"),
-                meal("12:30", "tomato soup", "tomato", "bread"),
-            ],
-            [
-                meal("12:30", "burrito", "flour-tortilla", "beans", full: true),
-                meal("18:40", "", "salmon", "rice", "green-peas"),
-            ],
-            [
-                meal("8:00", "toast", "bread", "peanut-butter"), meal("15:00", "", "orange"),
-                meal("18:50", "pasta", "pasta", "mushrooms"),
-            ],
-            [meal("12:40", "curry", "lentils", "rice", full: true), meal("15:30", "", "chocolate")],
-            [meal("8:10", "oatmeal", "oatmeal", "banana"), meal("19:00", "pizza", "pizza", "greens")],
-            [meal("12:30", "dumplings", "dumplings"), meal("18:30", "chili", "beans", full: true)],
-            [meal("9:30", "", "egg", "bread"), meal("18:00", "roast chicken", "chicken", "carrots")]
-        )
-    }
-
     /// Greens and bread are there on as many days, and the greens came first.
     @Test
-    func theWeeksInThePictures() {
+    func theWeekInThePictures() {
         #expect(
             counts(mine) == """
                 Eggs turned up on four days and leafy greens on three. Protein foods were there on six, grain foods on \
@@ -100,16 +79,39 @@ struct WeekFactsTests {
                 avocado toast, Thursday’s toast with butter and jam, Friday’s oatmeal and Saturday’s eggs on toast. \
                 (mornings)
                 """)
-        #expect(
-            counts(example) == """
-                Bread turned up on three days, and so did beans and lentils. Grain foods were there on seven, protein \
-                foods on six, vegetables and fruits on five.
-                """)
-        #expect(
-            notice(example) == """
-                You stayed full after three meals with beans or lentils. Does it happen again? From Tuesday’s burrito, \
-                Thursday’s curry and Saturday’s chili. (beans-and-lentils)
-                """)
+    }
+
+    /// Whoever isn't signed in sees `content/example-week.json`. It looks like an answer of ours, so it has to say
+    /// what code would say about that week.
+    @Test
+    func theExampleSaysWhatCodeWould() throws {
+        let file = try Data(contentsOf: contentFolder.appending(path: "example-week.json"))
+        let example = try JSONDecoder().decode(Components.Schemas.Week.self, from: file)
+        #expect(example.days.map(\.date) == daysOfWeek(with: "2027-01-04") && example.weeks.isEmpty)
+        #expect(example.tooFew == nil && example.stopped == nil)
+
+        let allFoods = try readContent("foods.json", in: contentFolder, as: [FoodFacts].self)
+        let book = try Book(folder: contentFolder)
+        for badge in example.days.flatMap(\.badges) { #expect(book.section(badge.id)?.name == badge.name) }
+        let days = try example.days.map { day in
+            try day.entries.map { entry in
+                let kept = entry.feelings.first { $0.words.hasPrefix("still full") }?.after
+                #expect(kept.map { entry.words.lowercased().contains($0) } ?? true, "\(entry.words)")
+                let foods = try entry.meals.flatMap(\.foods).map { food in
+                    #expect(food.name == food.badge.flatMap { sentences.names[$0] })
+                    let known = allFoods.first { $0.badge == food.badge && $0.group.section == food.group }
+                    return try #require(known, "\(entry.words)").id
+                }
+                let meal = Week.Meal(
+                    dish: kept ?? "", time: entry.time, foods: foods.map { .init(id: $0, words: "") },
+                    keptThemFull: kept != nil)
+                return Week.Entry(words: entry.words, time: entry.time, meals: [meal])
+            }
+        }
+        let week = Week(days: zip(example.days, days).map { .init(date: $0.date, entries: $1) }, isOver: true)
+        let facts = try #require(WeekFacts(week, questions: questions))
+        #expect(sentences.counts(facts) == example.counts)
+        #expect(sentences.notice(facts) == example.notice)
     }
 
     /// Each of these can be tapped.
@@ -142,6 +144,24 @@ struct WeekFactsTests {
         #expect(sentences.tooFew(mixed) == nil)
         #expect(sentences.counts(mixed)?.map(\.words).joined().hasSuffix("were there on two days, grain foods on two.") == true)
         #expect(counts(week([slept], [slept], [slept])) == nil)
+    }
+
+    /// Before the first Monday, it's the week that goes on.
+    @Test
+    func theFirstWeekOnlyShowsWhatTheyWrote() throws {
+        let toast = [meal("8:00", "toast", "bread")]
+        func says(_ days: [Week.Entry]...) throws -> String? {
+            var first = week()
+            for (place, entries) in days.enumerated() { first.days[place].entries = entries }
+            first.isOver = false
+            let facts = try #require(WeekFacts(first, questions: questions))
+            #expect(sentences.counts(facts) == nil && sentences.notice(facts) == nil)
+            return sentences.tooFew(facts)
+        }
+        #expect(try says() == "Nothing on this page yet. Meals land here as you write them.")
+        #expect(try says(toast)?.hasPrefix("One day on this page so far. That’s not enough") == true)
+        #expect(try says(toast, toast)?.hasPrefix("Two days on this page so far. That’s not enough") == true)
+        #expect(try says(toast, toast, toast) == nil)
     }
 
     @Test
@@ -196,9 +216,6 @@ struct WeekFactsTests {
     func nothingSeriousIsCounted() {
         var week = week([meal("8:00", "toast", "bread")], [meal("8:00", "toast", "bread")], [meal("8:00", "toast", "bread")])
         #expect(WeekFacts(week, questions: questions) != nil)
-        week.isOver = false
-        #expect(WeekFacts(week, questions: questions) == nil, "It goes on")
-        week.isOver = true
         week.areBadgesStopped = true
         #expect(WeekFacts(week, questions: questions) == nil)
         week.areBadgesStopped = false
@@ -554,6 +571,7 @@ struct WeekTests {
                 var days: [Day]
                 var weeks: [String]
                 var counts: [Words]?
+                var tooFew: String?
                 var notice: Notice?
                 var stopped: Bool?
             }
@@ -563,6 +581,8 @@ struct WeekTests {
             }
             let running = try await ask("latest")
             #expect(running.days.count == 7 && running.weeks == [] && running.counts == nil && running.stopped == nil)
+            // At 11:59 they were full yesterday, which can be in this week too.
+            #expect(running.tooFew?.contains(" on this page so far. ") == true)
 
             // Three days of the week before, at noon, and full until the evening.
             let toronto = try #require(TimeZone(identifier: "America/Toronto"))
@@ -595,9 +615,10 @@ struct WeekTests {
             #expect(
                 reply.text.contains(
                     """
-                    {"badges":[{"id":"grain-foods","name":"Grain foods"}],"date":"\(week[0])","entries":[{"feelings":[{"after":"bean soup","time":"17:00",\
-                    "words":"still full at 11:59"}],"meals":[{"foods":[{"badge":"beans-and-lentils",\
-                    "group":"protein-foods"},{"badge":"bread","group":"grain-foods"}],"time":"12:00"}],"time":"12:00",\
+                    {"badges":[{"id":"grain-foods","name":"Grain foods"}],"date":"\(week[0])","entries":\
+                    [{"feelings":[{"after":"bean soup","time":"17:00","words":"still full at 11:59"}],"meals":\
+                    [{"foods":[{"badge":"beans-and-lentils","group":"protein-foods","name":"Beans and lentils"},\
+                    {"badge":"bread","group":"grain-foods","name":"Bread"}],"time":"12:00"}],"time":"12:00",\
                     "words":"bean soup with beans, bread and butter, still full at 11:59"}]}
                     """), "Butter has no picture and no food group")
             #expect(try await ming.ask(.get, "/api/weeks/2020-01-01", in: client).status == .notFound)
