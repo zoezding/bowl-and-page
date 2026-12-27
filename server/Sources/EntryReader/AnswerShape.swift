@@ -18,6 +18,8 @@ func answerShape(foods: [KnownFood], sections: [String]) -> String {
     let answer = object([
         "safety": choice(of: EntryReading.Safety.self),
         "situation": choice(of: EntryReading.Situation.self),
+        "question": choice(of: EntryReading.Question.self),
+        "in_english": yesOrNo,
         "health_notes": list(of: choice(of: EntryReading.HealthNote.self)),
         "about_section": choice(of: ["none"] + sections),
         "meals": list(
@@ -34,7 +36,8 @@ func answerShape(foods: [KnownFood], sections: [String]) -> String {
                 "meal": wholeNumber,
                 "time": time,
             ])),
-        "claims": list(of: object(["words": text, "food": food, "says_avoid": yesOrNo])),
+        "claims": list(
+            of: object(["words": text, "food": food, "says_avoid": yesOrNo, "about_dieting": yesOrNo])),
     ])
 
     let foodIDs = choice(of: foods.map(\.id) + ["unknown"])

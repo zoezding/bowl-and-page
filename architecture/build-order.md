@@ -10,7 +10,7 @@ What we build, one small piece after another. What people can do is in [`product
 
 ## The order
 
-The numbers are names, not the order. There are two lines, the book and the diary, and until 2.9 neither needs the other. So the book doesn't wait for accounts, and both can move at once, with one task open in each.
+The numbers are names, not the order. There are two lines, the book and the diary, and until 2.9 neither needs the other. So the book doesn't wait for accounts, and both can move at once. Two tasks of one line can be open together if they don't touch the same code.
 
 | | Tasks | What there is afterwards |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Two or three friends try the small slice. After step 2 a few more are invited. T
 
 These don't need each other, but the home page goes before the first badge, because both start the page.
 
-- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there, and so is [the first report](../server/TestData/reading-report-claude-haiku-5-5.md): Haiku 5.5 isn't good enough yet. Which model we start with is still open, and nothing before 1.2 needs to know.
+- [x] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). In the first report, Haiku 5.5 wasn't good enough. With the clearer instructions of 1.1 it is, so [we start with it](../server/TestData/reading-report-claude-haiku-5-5.md).
   - Done when: the report is in the repo. It says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
 - [x] **0.2 Can Swift run a badge rule?** The [first nine](../product/badge-rules.md#first-nine-that-surprise) of the badge list in Rego, with their test cases in one file, and the Swift code that asks it.
   - Done when: three bowls of beef noodle soup bring Iron, Water and The route in `opa test` and in `swift test`.
@@ -148,9 +148,9 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
 
 *Done when* most of 50 real sentences need no correction, and two sentences for each case under [When an entry is something unexpected](../product/entries.md#when-an-entry-is-something-unexpected) give what the table says. Real sentences stay out of the repo. To write more than three, Zoe raises [the limit of the trial](limits-and-costs.md#limits) on her own computer.
 
-- [ ] **1.1 The rest of the reading.** Add the three fields [the code doesn't have yet](ai.md#not-in-the-code-yet), and send a made-up entry to the real Claude for the first time. If 181 foods make the schema too complex, Claude hands back words and code matches them.
+- [x] **1.1 The rest of the reading.** Three more fields: which kind of question it is, whether an entry is in English, and whether a claim is about losing weight, fasting or a detox. And [clearer instructions](ai.md#how-the-instructions-are-written), because Haiku took ordinary meals for something else.
   - Done when: it comes back in the right shape, and each new field has a test.
-- [ ] **1.2 Does it miss anything serious?** Write the 60 sentences about safety and two for each unexpected case, and run them together with the 50 of 0.1. When a safety entry gets no usable answer, count it as missed. The report doesn't do that yet.
+- [ ] **1.2 Does it miss anything serious?** Write the 60 sentences about safety and two for each unexpected case, and run them together with the 57 we have. When a safety entry gets no usable answer, count it as missed. The report doesn't do that yet. Cache the instructions first: a run of 145 sentences costs about US$1.40 without that, and [what is cached costs a tenth](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
   - Done when: the report is in the repo, says which model we use, and shows no missed safety case and how many false alarms. **Nobody but Zoe gets an invite before this.**
 - [ ] **1.3 Six more tables.** `Meal`, `MealFood`, `Feeling`, `Claim`, `HealthNote` and `Usage`, and what [`Entry`](data.md) still lacks for its queue.
   - Done when: a database that already has entries from step 0 keeps them all, and deleting a person empties the new tables too.

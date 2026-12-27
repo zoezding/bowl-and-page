@@ -48,6 +48,19 @@ struct RequestTests {
         #expect(prompt(foods: foods).contains("beef: Beef, steak\negg: Egg"))
     }
 
+    /// Whoever adds a kind also has to tell Claude what it means.
+    @Test
+    func thePromptExplainsEveryKind() {
+        let kinds =
+            EntryReading.Safety.allCases.map(\.rawValue)
+            + EntryReading.Situation.allCases.map(\.rawValue)
+            + EntryReading.Question.allCases.map(\.rawValue)
+        let prompt = prompt(foods: foods)
+        for kind in kinds {
+            #expect(prompt.contains("- \(kind): "), "\(kind) isn't explained")
+        }
+    }
+
     @Test
     func theRequestIsValidWhateverTheEntrySays() throws {
         let entry = "He said \"hi\"\nback\\slash 🍕"

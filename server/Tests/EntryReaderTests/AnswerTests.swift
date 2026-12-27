@@ -6,7 +6,8 @@ import Testing
 @Suite
 struct AnswerTests {
     let reading = #"""
-        {"safety":"none","situation":"log","health_notes":[],"about_section":"none",
+        {"safety":"none","situation":"log","question":"none","in_english":true,
+        "health_notes":[],"about_section":"none",
         "meals":[{"dish":"toast","dish_is_plural":false,
         "time":{"day":"not_said","clock":"8:00","half":"not_said","part":"not_said"},
         "foods":[{"words":"Toast","food":"bread"}]}],
@@ -30,6 +31,26 @@ struct AnswerTests {
         #expect(measured.reading.feelings.first?.kind == .hungry)
         #expect(measured.tokensIn == 4000)
         #expect(measured.tokensOut == 120)
+    }
+
+    @Test
+    func readsWhatTheyAskAndWhetherItIsEnglish() throws {
+        let asked = reading.replacing(
+            #""question":"none","in_english":true"#, with: #""question":"with_medicine","in_english":false"#)
+        let answer = try MeasuredReading(status: 200, body: body(text: asked), time: .zero).reading
+        #expect(answer.question == .withMedicine)
+        #expect(!answer.inEnglish)
+    }
+
+    @Test
+    func readsWhetherAClaimIsAboutDieting() throws {
+        let heard = reading.replacing(
+            #""claims":[]"#,
+            with: #""claims":[{"words":"toast is slimming","food":"bread","says_avoid":false,"about_dieting":true}]"#)
+        let answer = try MeasuredReading(status: 200, body: body(text: heard), time: .zero).reading
+        #expect(
+            answer.claims
+                == [.init(words: "toast is slimming", food: "bread", saysAvoid: false, aboutDieting: true)])
     }
 
     @Test(arguments: ["refusal", "max_tokens"])
