@@ -137,7 +137,7 @@ They follow the pictures, on the web and on a phone. The pictures show the finis
 
 ### Before anyone else's words
 
-- [ ] **0.15a Clean up.** The [hourly job](jobs.md) that deletes what ran out.
+- [x] **0.15a Clean up.** The [hourly job](jobs.md) that deletes what ran out.
   - Done when: a trial set to end yesterday is gone after the clean-up, and its link works again.
 - [ ] **0.16 Messages to Zoe.** Errors, and "Ming sat down.", through the test bot. A free outside service watches `/health`.
   - Done when: a made-up error reaches her phone once, without a word of any entry. Stopping the server reaches her too. With Telegram out of reach, entries are still saved.
