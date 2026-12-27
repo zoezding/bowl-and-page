@@ -134,6 +134,8 @@ A food has no colour until they write it for the first time. The line for one th
 
 A food they wrote lists every section it turns up in, coloured ones first. The first three have their names. The others are only their badges, and pointing at one says its name.
 
+On a computer, all 36 stand in three rows and never cover the title. In a low window they shrink to fit. Below 600 pixels high the title makes room for them, and the fold at the bottom still says which part of the book is open.
+
 ### Later: their own meals in the text
 
 [Not in the first version](../product/food-almanac.md#later-told-with-your-own-meals). The boards for it are in [the list of pictures](screens/README.md#later).
