@@ -1,5 +1,6 @@
 import BadgeRules
 import Configuration
+import EntryReader
 import Foundation
 import Hummingbird
 import Logging
@@ -8,7 +9,10 @@ import PostgresNIO
 typealias AppRequestContext = BasicRequestContext
 
 /// Puts the server together: database, badge rules, routes, and how they start and stop.
-func buildApplication(config: ConfigReader) async throws -> some ApplicationProtocol {
+/// Without a reader, entries are saved and wait for one.
+func buildApplication(
+    config: ConfigReader, reader: (any EntryReader)?
+) async throws -> some ApplicationProtocol {
     let logger = {
         var logger = Logger(label: "bowl-and-page")
         logger.logLevel = config.string(forKey: "log.level", as: Logger.Level.self, default: .info)
@@ -30,6 +34,7 @@ func buildApplication(config: ConfigReader) async throws -> some ApplicationProt
     let book = try Book(folder: content)
     // Off on the live site, because it can't recognise signs of a hard time yet.
     let hasFirstBadge = config.bool(forKey: "first.badge", default: false)
+    let sorter = reader.map { EntrySorter(postgres: postgres, reader: $0, logger: quietLogger) }
     let handlers = Handlers(
         book: book,
         firstBadge: try hasFirstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
@@ -41,7 +46,8 @@ func buildApplication(config: ConfigReader) async throws -> some ApplicationProt
             logger: quietLogger,
             entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
         ),
-        safety: try SafetyMessages(folder: content)
+        safety: try SafetyMessages(folder: content),
+        sortEntry: { await sorter?.processEntry($0) ?? false }
     )
     let router = try buildRouter(
         handlers: handlers,
@@ -58,6 +64,11 @@ func buildApplication(config: ConfigReader) async throws -> some ApplicationProt
         postgres,
         Job(every: .seconds(60 * 60)) { await deleteWhatRanOut(in: postgres, logger: quietLogger) }
     )
+    if let sorter {
+        app.addServices(Job(every: .seconds(5)) { await sorter.sortWhatIsDue() })
+    } else {
+        logger.warning("Without ANTHROPIC_API_KEY, entries are saved but not sorted")
+    }
     app.beforeServerStarts {
         // Without this check it would wait a whole minute before it says that something is wrong.
         guard await canReach(postgres, logger: quietLogger) else {
@@ -67,6 +78,16 @@ func buildApplication(config: ConfigReader) async throws -> some ApplicationProt
         await deleteWhatRanOut(in: postgres, logger: quietLogger)
     }
     return app
+}
+
+/// Claude, or nil without a key.
+func entryReader(from config: ConfigReader) throws -> (any EntryReader)? {
+    // Copying a key easily takes a space or a new line along.
+    let key = config.string(forKey: "anthropic.api.key", isSecret: true, default: "")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !key.isEmpty else { return nil }
+    let content = config.string(forKey: "content.path", default: "content")
+    return try ClaudeEntryReader(apiKey: key, content: URL(filePath: content))
 }
 
 /// The addresses of `openapi.yaml`, the invite links, and the page.

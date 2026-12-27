@@ -32,7 +32,7 @@ struct JobsTests {
             }
 
             // The server cleans up when it starts.
-            try await buildApplication(config: config).test(.router) { [ming, lin] client in
+            try await buildApplication(config: config, reader: StandIn()).test(.router) { [ming, lin] client in
                 for table in ["users", "sessions", "entries"] {
                     let left = try await count(table, config: config)
                     #expect(left == 1, "\(table)")

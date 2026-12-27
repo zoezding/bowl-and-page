@@ -100,6 +100,12 @@
   display: none;
 }
 
+/* Screen readers only announce this if it was there before its words came. Out of the grid, the
+   empty line takes no room. */
+.sorting:empty {
+  position: absolute;
+}
+
 .closed {
   font-size: 21px;
 }

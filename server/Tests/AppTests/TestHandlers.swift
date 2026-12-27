@@ -8,7 +8,8 @@ extension Handlers {
     static func forTests(
         firstBadge: Bool = false,
         isDatabaseUp: Bool = true,
-        findInvite: @escaping FindInvite = { _ in nil }
+        findInvite: @escaping FindInvite = { _ in nil },
+        diary: any Diary = EmptyDiary()
     ) throws -> Handlers {
         let book = try Book(folder: contentFolder)
         return Handlers(
@@ -17,14 +18,15 @@ extension Handlers {
             trialBadge: askTheRules,
             isDatabaseUp: { isDatabaseUp },
             findInvite: findInvite,
-            diary: EmptyDiary(),
-            safety: try SafetyMessages(folder: contentFolder)
+            diary: diary,
+            safety: try SafetyMessages(folder: contentFolder),
+            sortEntry: { _ in true }
         )
     }
 }
 
 /// Nobody has written anything, and nobody can.
-private struct EmptyDiary: Diary {
+struct EmptyDiary: Diary {
     func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }

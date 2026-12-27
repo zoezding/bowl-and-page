@@ -33,8 +33,9 @@ struct Writing: Sendable {
 }
 
 enum Saved: Equatable, Sendable {
-    /// `newBrowser` is there when this browser couldn't open the diary before.
-    case written(Trial, newBrowser: SessionToken?)
+    /// `newBrowser` is there when this browser couldn't open the diary before. A new entry isn't
+    /// sorted yet, but one that is sent again may be.
+    case written(Trial, newBrowser: SessionToken?, isSorted: Bool)
     case refused(Components.Schemas.RefusalReason)
     /// An entry of someone else has this id.
     case idIsTaken
@@ -55,4 +56,5 @@ struct Entry: Equatable, Sendable {
     var words: String
     /// On the clock where they were, such as "9:05".
     var time: String
+    var state: Components.Schemas.Entry.StatePayload
 }

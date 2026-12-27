@@ -71,11 +71,13 @@ struct DatabaseDiary: Diary {
         // They pressed twice, or our answer got lost on the way. Without that answer the browser
         // can't open the diary yet, so it gets another key. The id alone isn't enough for that.
         if let author = try await findAuthor(of: writing, under: invite, at: now, on: connection) {
+            let isSorted = try await isSorted(writing.id, of: author, on: connection)
             if let known {
-                return known.id == author.id ? .written(author.trial(left: seat.left), newBrowser: nil) : .idIsTaken
+                guard known.id == author.id else { return .idIsTaken }
+                return .written(author.trial(left: seat.left), newBrowser: nil, isSorted: isSorted)
             }
             let browser = try await openDiary(of: author, at: now, on: connection)
-            return .written(author.trial(left: seat.left), newBrowser: browser)
+            return .written(author.trial(left: seat.left), newBrowser: browser, isSorted: isSorted)
         }
 
         guard !seat.isTaken else { return .refused(.seatTaken) }
@@ -93,13 +95,13 @@ struct DatabaseDiary: Diary {
 
         try await connection.query(
             """
-            INSERT INTO entries (id, user_id, words, written_at, time_zone, day)
+            INSERT INTO entries (id, user_id, words, written_at, time_zone, day, next_try_at)
             VALUES (\(writing.id), \(person.id), \(writing.words), \(now), \(person.timeZone.identifier),
-              \(day(of: now, in: person.timeZone))::date)
+              \(day(of: now, in: person.timeZone))::date, \(now))
             """,
             logger: logger
         )
-        return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser)
+        return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser, isSorted: false)
     }
 
     func days(in browser: SessionToken, at now: Date) async throws -> [Day]? {
@@ -110,7 +112,7 @@ struct DatabaseDiary: Diary {
             let today = day(of: now, in: person.timeZone)
             let rows = try await connection.query(
                 """
-                SELECT id, words, written_at, time_zone, day::text FROM entries
+                SELECT id, words, written_at, time_zone, day::text, state FROM entries
                 WHERE user_id = \(person.id) AND (
                   day = \(today)::date
                   OR day IN (
@@ -124,15 +126,19 @@ struct DatabaseDiary: Diary {
                 logger: logger
             )
             var days = [Day(date: today, entries: [])]
-            for try await (id, words, writtenAt, zone, date) in rows.decode(
-                (UUID, String, Date, String, String).self
+            for try await (id, words, writtenAt, zone, date, state) in rows.decode(
+                (UUID, String, Date, String, String, String).self
             ) {
                 if days[days.count - 1].date != date {
                     days.append(Day(date: date, entries: []))
                 }
                 let timeZone = TimeZone(identifier: zone) ?? .gmt
                 days[days.count - 1].entries.append(
-                    Entry(id: id, words: words, time: time(of: writtenAt, in: timeZone))
+                    Entry(
+                        id: id, words: words, time: time(of: writtenAt, in: timeZone),
+                        // The database only takes these three.
+                        state: .init(rawValue: state) ?? .waiting
+                    )
                 )
             }
             return days
@@ -181,6 +187,15 @@ struct DatabaseDiary: Diary {
             """,
             on: connection
         )
+    }
+
+    private func isSorted(
+        _ entry: UUID, of person: Person, on connection: PostgresConnection
+    ) async throws -> Bool {
+        let rows = try await connection.query(
+            "SELECT state = 'sorted' FROM entries WHERE id = \(entry) AND user_id = \(person.id)", logger: logger
+        ).collect()
+        return try rows.first?.decode(Bool.self) ?? false
     }
 
     private func addPerson(
