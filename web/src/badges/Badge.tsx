@@ -5,8 +5,8 @@ import { PencilBadge } from "./PencilBadge";
 interface Props {
   id: string;
   name: string;
-  /** "now" lets the pencil do it. "already" shows the end at once. */
-  coloured: "no" | "now" | "already";
+  /** "now" lets the pencil do it. "already" shows the end at once, and "stamped" without its rays. */
+  coloured: "no" | "now" | "already" | "stamped";
   /** The day on its stamp. */
   date: Date;
   onColoured: () => void;
@@ -15,13 +15,13 @@ interface Props {
 /** One badge standing on its own. It is as large as the box around it. */
 export function Badge({ id, name, coloured, date, onColoured }: Props) {
   const drawings = useDrawings(id);
-  const done = coloured === "already";
+  const done = coloured === "already" || coloured === "stamped";
   return (
     <div className={styles.badge}>
       <div className={styles.shadow} />
-      {done && <Rays />}
+      {coloured === "already" && <Rays />}
       {drawings && (
-        <PencilBadge {...drawings} label={name} coloured={coloured} onColoured={onColoured} />
+        <PencilBadge {...drawings} label={name} coloured={done ? "already" : coloured} onColoured={onColoured} />
       )}
       {done && <DateStamp date={date} />}
     </div>

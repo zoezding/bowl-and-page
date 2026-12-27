@@ -3,11 +3,13 @@ import { Link, Navigate, useLocation, useMatch, useNavigationType } from "react-
 import styles from "./Almanac.module.css";
 import { readAhead, useChapters, type Chapter } from "./book";
 import { ChapterPage } from "./ChapterPage";
+import { Cover } from "./Cover";
 import { Folds } from "./Folds";
 import { Failed, Paper } from "./Paper";
 import { SectionPage } from "./SectionPage";
+import { useStickers } from "./stickers";
 
-/** The Food Almanac: six chapters, and the folds under each page that lead to the others. */
+/** The Food Almanac: a cover, six chapters, and the folds under each page that lead to the others. */
 export function Almanac() {
   const { page: chapters, hasFailed, tryAgain } = useChapters();
   const { pathname } = useLocation();
@@ -50,7 +52,10 @@ export function Almanac() {
 
 /** The page at this address, and the folds under it. */
 function Book({ chapters }: { chapters: Chapter[] }) {
-  const isStart = useMatch("/almanac");
+  // Someone without a single sticker starts at the first chapter, and everyone else at the cover.
+  const isStart = useMatch("/almanac") !== null;
+  const hasStickers = Object.keys(useStickers()).length > 0;
+  const isCover = useMatch("/almanac/cover") !== null || (isStart && hasStickers);
   const chapterMatch = useMatch("/almanac/chapters/:number");
   const id = useMatch("/almanac/:section")?.params.section;
   const chapter = id
@@ -61,6 +66,14 @@ function Book({ chapters }: { chapters: Chapter[] }) {
     if (chapter) readAhead(chapter);
   }, [chapter]);
 
+  if (isCover) {
+    return (
+      <>
+        <Cover chapters={chapters} />
+        <Folds chapters={chapters} open="cover" />
+      </>
+    );
+  }
   if (!chapter) return <Navigate to="/almanac" replace />;
   return (
     <>

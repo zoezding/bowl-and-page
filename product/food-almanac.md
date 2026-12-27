@@ -30,7 +30,7 @@ Badges and lessons are in one book, and the navigation has a single tab for it, 
 | Six chapters | What there is to learn | A chapter opens with all of its badges, which are its contents. They are pencil outlines until they are coloured in. Beside them are the opening text, a picture to play with and the challenge. Tap a badge to turn to its section |
 | Foods, A to Z, at the back | What I ate | 36 foods in alphabetical order. Tap one for its small fact, the days you ate it, and the sections it turns up in |
 
-- Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter.
+- Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter. The fold of the cover opens it for them too, and there it says “Stickers land here as you learn.”
 - A badge that is still a pencil outline isn’t on the cover. When a meal brought a question that is still open, one line beside the cover names the latest one, and tapping it opens that page.
 - The opening of a chapter suggests one page to read. It’s the latest one a meal brought and that is still in pencil, such as “From today’s rice, Insulin.” Without one, it’s the next page in the chapter that is still in pencil.
 - A hidden badge has no outline anywhere. It appears on the cover once you have it, and opening it says what it was for.
@@ -81,7 +81,7 @@ Everyone can read all 47 sections, put the foods back and answer. Signing in is 
 - **When to mention signing in:** in two places in the book only, as one line of text. After a right answer earns a sticker, and beside the cover. No pop-ups, and never in the middle of a question.
 - **Tell the truth:** say how many days the stickers stay. No countdowns, and no “only a few places left”.
 - **Nothing is stored until someone answers a question.** Only then is there an anonymous record, and it is deleted after seven days. It is the same with and without an invite.
-- **Until there are accounts,** the stickers stay in the browser, with the day each one was coloured in and no end date. We get no record of them. After a right answer the page says “It stays in this browser. Sign-ups open later.” Anyone can open the book from the link on Home.
+- **Until there are accounts,** the stickers stay in the browser, with the day each one was coloured in and no end date. We get no record of them. After a right answer the page says “It stays in this browser. Sign-ups open later.”, and beside the cover it says “Your stickers stay in this browser. Sign-ups open later.” Anyone can open the book from the link on Home.
 
 ## Later: told with your own meals
 

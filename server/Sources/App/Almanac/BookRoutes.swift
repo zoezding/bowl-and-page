@@ -51,6 +51,9 @@ func addBookPages(to router: Router<AppRequestContext>, book: Book, pageFolder: 
     router.get("/almanac") { _, _ -> Response in
         try send()
     }
+    router.get("/almanac/cover") { _, _ -> Response in
+        try send()
+    }
     // Readers count chapters from 1.
     router.get("/almanac/chapters/{number}") { _, context -> Response in
         guard
