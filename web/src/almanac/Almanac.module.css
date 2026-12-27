@@ -1950,6 +1950,14 @@
   }
 }
 
+/* A tablet on its side: smaller words, so that the last line isn't cut off */
+
+@media (min-width: 861px) and (min-height: 540px) and (max-width: 1100px) {
+  .text {
+    font-size: max(17px, calc(19.5 * var(--u)));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .desk *,
   .desk *::before {
