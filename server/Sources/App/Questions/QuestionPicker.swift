@@ -141,12 +141,12 @@ struct QuestionPicker: Sendable {
     /// Fills in the word they tapped: "Walnuts are mostly fat", but "Olive oil is mostly fat".
     private func hint(_ hint: String?, after food: CheckedReading.Food) -> String? {
         guard let hint, let facts = food.food.flatMap({ table[$0] }) else { return hint }
-        let choice = food.words.prefix(1).uppercased() + food.words.dropFirst()
-        let sentences = hint.components(separatedBy: ". ").map { sentence -> String in
-            guard sentence.contains("{choice}") else { return sentence }
-            return sentence.split(separator: " ")
-                .map { agreeing(String($0), withMany: isMany(food.words)) }
-                .joined(separator: " ")
+        let choice: String = food.words.prefix(1).uppercased() + food.words.dropFirst()
+        let isMany = isMany(food.words)
+        var sentences = hint.components(separatedBy: ". ")
+        for (place, sentence) in sentences.enumerated() where sentence.contains("{choice}") {
+            let words = sentence.split(separator: " ").map { agreeing(String($0), withMany: isMany) }
+            sentences[place] = words.joined(separator: " ")
                 .replacing("{choice}", with: choice)
                 .replacing("{brings}", with: facts.leavesSooner ?? "")
         }
@@ -214,12 +214,11 @@ private struct Spare: Decodable, Sendable {
     var hint: String
 
     var question: Question {
-        Question(
+        let words = ([answer] + others).sorted { $0.lowercased() < $1.lowercased() }
+        return Question(
             id: id,
             text: text,
-            choices: ([answer] + others).sorted { $0.lowercased() < $1.lowercased() }.map {
-                .init(words: $0, isRight: $0 == answer, says: $0 == answer ? nil : hint)
-            }
+            choices: words.map { .init(words: $0, isRight: $0 == answer, says: $0 == answer ? nil : hint) }
         )
     }
 }

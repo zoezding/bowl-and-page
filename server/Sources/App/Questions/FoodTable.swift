@@ -11,11 +11,15 @@ struct FoodTable: Sendable {
     init(folder: URL) throws {
         let all = try readContent("foods.json", in: folder, as: [FoodFacts].self)
         foods = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
-        plainWords = Set(
-            all.flatMap { [$0.plainName] + ($0.also ?? []) }
-                .flatMap { $0.split(separator: " ").map(String.init) }
-                .filter { $0 == $0.lowercased() }
-        )
+        var plainWords: Set<String> = []
+        for food in all {
+            for name in [food.plainName] + (food.also ?? []) {
+                for word in name.split(separator: " ") where word.lowercased() == word {
+                    plainWords.insert(String(word))
+                }
+            }
+        }
+        self.plainWords = plainWords
     }
 
     subscript(id: String) -> FoodFacts? {
