@@ -1,7 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { get, patchOnTheWayOut, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
+import { glide } from "../stillness";
+import { Letter } from "../today/Letters";
+import { messageFor } from "../today/safety";
 import styles from "./Almanac.module.css";
 
 type Margin = Schemas["Margin"];
@@ -50,8 +53,23 @@ export function Note({ section, question, note }: Props) {
   const [failures, setFailures] = useState(0);
   const words = draft ?? note ?? "";
 
+  /** Where they last paused. */
+  const [rested, setRested] = useState<string>();
+  // A note never goes to Claude. The page looks for these words itself, and needs no network for it.
+  const help = messageFor(rested ?? note ?? "");
+  const box = useRef<HTMLTextAreaElement>(null);
+  const letter = useRef<HTMLDivElement>(null);
+  const hasPaused = rested !== undefined;
+  useEffect(() => {
+    if (!help || !hasPaused) return;
+    // On a phone, the keyboard would cover it.
+    if (matchMedia("(pointer: coarse)").matches) box.current?.blur();
+    letter.current?.scrollIntoView({ block: "nearest", behavior: glide() });
+  }, [help, hasPaused]);
+
   async function send() {
     if (draft === undefined || sending !== undefined) return;
+    setRested(draft);
     setSending(draft);
     try {
       await save(draft);
@@ -88,16 +106,23 @@ export function Note({ section, question, note }: Props) {
 
   return (
     <>
-      {question && (
-        <label className={styles.nudge} htmlFor="note">
-          {question}
-        </label>
+      {help ? (
+        <div ref={letter} className={styles.letter} role="alert">
+          <Letter words={help} />
+        </div>
+      ) : (
+        question && (
+          <label className={styles.nudge} htmlFor="note">
+            {question}
+          </label>
+        )
       )}
       <div className={styles.grows} data-words={words} data-waiting={note === undefined}>
         <textarea
+          ref={box}
           id="note"
           className={styles.own}
-          aria-label={question ? undefined : "Write in the margin"}
+          aria-label={question && !help ? undefined : "Write in the margin"}
           placeholder="Write in the margin"
           rows={2}
           maxLength={LONGEST}

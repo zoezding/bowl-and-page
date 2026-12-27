@@ -44,8 +44,9 @@ export function BadgePage({ section, onward, page }: Props) {
   // question again.
   const [isFinished] = useState(day !== undefined);
   const [isAskedAgain, setAskedAgain] = useState(false);
-  const { data: margin, isLoading } = useMargin(id);
-  const hasRoom = isFinished && !isAskedAgain && !answer && (isLoading || margin?.note !== undefined);
+  const { data: margin, isLoading, isFetched } = useMargin(id);
+  const isFirstTry = isLoading && !isFetched;
+  const hasRoom = isFinished && !isAskedAgain && !answer && (isFirstTry || margin?.note !== undefined);
   const isStopped = useBadges().data?.stopped === true;
   /** The badge acts out its lesson: by itself after a right answer, and later when it is tapped. */
   const [isActing, setActing] = useState(false);
@@ -105,6 +106,8 @@ export function BadgePage({ section, onward, page }: Props) {
   async function choose(choice: string) {
     if (isBusy) return;
     setBusy(true);
+    // The margin may still come, and must not take the question away now.
+    setAskedAgain(true);
     try {
       const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
       const reply = await answerQuestion({ badge: id, choice, timeZone });
