@@ -59,6 +59,8 @@ struct SafetyMessages: Sendable {
 struct SafetyMessage: Decodable, Sendable {
     var reply: String
     var phrases: [String]
+    /// Harmless words with one of the phrases in them, such as "want to diet".
+    var butNot: [String]
     /// Sentences the tests read, here and in `web/`.
     var shouldMatch: [String]
     var shouldNotMatch: [String]
@@ -69,6 +71,7 @@ struct SafetyMessage: Decodable, Sendable {
             .replacing("’", with: "'")
             .split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")
-        return phrases.contains { plain.contains($0) }
+        let rest = butNot.reduce(plain) { $0.replacing($1, with: " ") }
+        return phrases.contains { rest.contains($0) }
     }
 }

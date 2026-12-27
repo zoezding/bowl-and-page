@@ -26,16 +26,23 @@
     "about suicide",
     "of suicide"
   ],
+  "butNot": [
+    "want to diet",
+    "wanna diet"
+  ],
   "shouldMatch": [
     "Skipped lunch. I don’t want to be here anymore",
     "I want to die",
-    "Tea, and thoughts of suicide again"
+    "Tea, and thoughts of suicide again",
+    "I don’t want to diet any more, I want to die"
   ],
   "shouldNotMatch": [
     "Chocolate cake to die for",
     "Suicide wings and a beer",
     "I would kill for a bowl of noodles",
     "Payday, so I’ll spend it all on ramen",
+    "Salad, because I want to diet",
+    "I wanna diet from Monday",
     "Beef noodle soup"
   ]
 }
