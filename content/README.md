@@ -11,7 +11,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | `table.json` | The foods on the home page: `id`, name and picture | Here now: all 16 |
 | `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Here now, and on the site |
 | `crisis.json` | The same for someone who doesn't want to live | Here now, and on the site |
-| `foods.json` | Every food we recognise, its group, nutrients and other names | Step 1 |
+| `foods.json` | Every food we recognise, its group, nutrients and other names | Here now, and on the site. What the food badges need follows in step 2 |
 | `replies.json` | What the site answers when it doesn't save an entry. The other safety messages follow in step 1 | Here now, and on the site |
 | [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now, and on the site |
 | `chapters.json` | How each of the six chapters opens and closes | Here now, and on the site |
@@ -64,4 +64,4 @@ The first question about a lesson is in its own file. `questions.json` holds the
 - Every question has its other choices, and none of them is the answer. When code picks them from a meal, `others` is left out.
 - Every lesson question has a hint for a wrong answer. Two don't need one: in *Link or cause* all choices are right, and *Hunger has many causes* shows what the reader wrote that day.
 
-Once `foods.json` is here, it will also check that the right and wrong answers agree with it.
+Another test checks that `foods.json` says the same as the food table. Nothing compares the answers of the lessons with them yet.

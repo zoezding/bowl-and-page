@@ -9,7 +9,7 @@ The lessons, questions and foods were written as pages first, in [`content/food-
 | `sections/` | 47 sections. Each has its one line, the text, the question, the meals that fit, its sources, and the date they were checked. Also its mats and what stands on them, the words of its animation, and the health notes that keep the question on the example. The second version of the text, told with the reader's own meals, waits there [for later](../product/food-almanac.md#later-told-with-your-own-meals) |
 | `chapters.json` | How each of the six chapters opens and closes, and the words of its picture to play with |
 | `questions.json` | 94 spare questions and 45 challenge questions |
-| `foods.json` | 182 foods, one line each. The notes in the [food table](../content/food-almanac/foods.md) become fixed fields, such as dark green, counts as a bean, fat you can see, or whole grain. Badges and questions depend on them |
+| `foods.json` | 182 foods, one line each, with what each brings. The notes in the [food table](../content/food-almanac/foods.md) become fixed fields, such as dark green, counts as a bean, fat you can see, or whole grain. Badges and questions depend on them |
 | `badges/badges.json` | 100 badges: chapter and drawings |
 | `food-facts/food-facts.json` | One small fact for each of the 36 food badges, and the 16 questions on the home page |
 | `headlines.json` | Made-up headlines, one for each week. It needs 12 and has 6 so far |
