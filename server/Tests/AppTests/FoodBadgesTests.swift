@@ -121,7 +121,7 @@ struct FoodBadgesTests {
     @Test(arguments: [
         ("Beef noodle soup with an egg and bok choy", ["noodles", "meat", "eggs", "leafy-greens"]),
         ("Egg fried rice, then tea", ["rice", "eggs", "tea"]),
-        ("Egg-fried rice", ["rice", "eggs"]),
+        ("Egg-Fried Rice", ["rice", "eggs"]),
         ("Rice with egg", ["rice", "eggs"]),
         ("🍜 Beef rice, beef noodle", ["rice", "meat", "noodles"]),
         ("Broth, zebra", []),

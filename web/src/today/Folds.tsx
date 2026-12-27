@@ -1,5 +1,5 @@
 import { drawingOf } from "../badges/drawings";
-import { type Day, inWords, weekdayAndDate } from "./days";
+import { badgesIn, type Day, inWords, weekdayAndDate } from "./days";
 import styles from "./Folds.module.css";
 
 interface Props {
@@ -27,12 +27,9 @@ export const Folds = ({ today, past, openAt, autoFocus, onTurn }: Props) => (
         onClick={() => day.date === openAt || onTurn(day)}
       >
         <span className={styles.stickers}>
-          {day.entries
-            .flatMap(({ badge }) => badge ?? [])
-            .slice(-3)
-            .map(({ id, coloured }) => (
-              <img key={id} src={drawingOf(id, coloured ? "colour" : "outline")} alt="" />
-            ))}
+          {badgesIn([day]).slice(-3).map(({ id, coloured }) => (
+            <img key={id} src={drawingOf(id, coloured ? "colour" : "outline")} alt="" />
+          ))}
         </span>
         <span className={styles.face}>
           <b>{inWords(day.date, { day: "numeric" })}</b>

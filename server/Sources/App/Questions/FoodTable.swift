@@ -52,7 +52,7 @@ struct FoodTable: Sendable {
             if let end, let start = food.startsAt, end < start {
                 between = String(decoding: words[end..<start], as: UTF16.self)
             }
-            if between.wholeMatch(of: /[ -]+(?:fried )?/) == nil {
+            if between.wholeMatch(of: /[ -]+(?:fried )?/.ignoresCase()) == nil {
                 badges += dish.reversed()
                 dish = []
             }

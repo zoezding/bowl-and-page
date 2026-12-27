@@ -7,8 +7,8 @@ interface Props {
   name: string;
   /** "now" lets the pencil do it. "already" shows the end at once, and "stamped" without its rays. */
   coloured: "no" | "now" | "already" | "stamped";
-  /** The day on its stamp. */
-  date: Date;
+  /** The day on its stamp. The badge of a food has none, and no rays either. */
+  date?: Date;
   onColoured: () => void;
 }
 
@@ -19,11 +19,11 @@ export function Badge({ id, name, coloured, date, onColoured }: Props) {
   return (
     <div className={styles.badge}>
       <div className={styles.shadow} />
-      {coloured === "already" && <Rays />}
+      {coloured === "already" && date && <Rays />}
       {drawings && (
         <PencilBadge {...drawings} label={name} coloured={done ? "already" : coloured} onColoured={onColoured} />
       )}
-      {done && <DateStamp date={date} />}
+      {done && date && <DateStamp date={date} />}
     </div>
   );
 }

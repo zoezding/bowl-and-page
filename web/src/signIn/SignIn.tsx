@@ -8,7 +8,9 @@ import { PlainPage } from "../frame/PlainPage";
 import { Top } from "../frame/Top";
 import { pictureOf } from "../pictures";
 import { BadgeRow } from "../today/BadgePicture";
-import { badgesIn, count, type Day, dayAndMonth, inNumbers, inWords, isHard } from "../today/days";
+import {
+  badgesIn, count, type Day, dayAndMonth, inNumbers, inWords, isHard, withoutBadges,
+} from "../today/days";
 import { Foods } from "../today/Foods";
 import { Sentence, sizeFor } from "../today/Sentence";
 import book from "../today/Today.module.css";
@@ -134,7 +136,7 @@ const LatestDay = ({ date, entries, isFlat }: Day & { isFlat: boolean }) => (
     </div>
     <div className={book.entries} style={sizeFor(entries)}>
       {entries.map((entry) => (
-        <Sentence key={entry.id} entry={isFlat ? { ...entry, badge: undefined } : entry} />
+        <Sentence key={entry.id} entry={isFlat ? withoutBadges(entry) : entry} />
       ))}
     </div>
   </section>

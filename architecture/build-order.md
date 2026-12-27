@@ -127,7 +127,7 @@ They follow the pictures, on the web and on a phone. The pictures show the finis
 
 - [x] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`.
   - Done when: every Home and Invites picture has a matching page, and each food works from the keyboard.
-  - Three things in those pictures come later: the card that stays under a food with 2.12, because Today can't answer it before. A table where anyone can write, and the one for people outside Canada and the United States, with v1.
+  - Two things in those pictures come with v1: a table where anyone can write, and the one for people outside Canada and the United States. The card that stays under a food came with 2.12a, because Today couldn't answer it before.
 - [x] **0.14b The diary page.** Today, as someone on trial sees it, the three closed days, and the foods that stand up.
   - Done when: an entry written on Monday is found and opened on Wednesday, in the same browser, and the foods of both days stand on their pages.
   - The paper turns to a closed day with 2.14. Until then, the page changes at once.
@@ -258,8 +258,10 @@ After signing in works.
   - Done when: the new report misses no safety case and is no worse at the rest.
 - [x] **2.11 The whole badge list.** All 51 rows in Rego, and [a few more things](badge-engine.md#what-goes-in-and-out) that Swift hands over. A badge that is still in pencil comes back when everything else that fits has come up. It didn't wait for 2.10, because no row needs it any more.
   - Done when: the table of [21 bowls](../product/badge-rules.md#what-if-someone-always-eats-beef-noodle-soup) passes in `opa test` and in `swift test`.
-- [ ] **2.12 Food badges, and nothing new.** The 36 food badges with their small facts, at most three new ones a day, “I don't eat this”, and [the next page of the book](../product/badges.md#when-there-is-no-new-badge) when there is nothing else. The question on the card from Home gets its answer first. Foods, A to Z gets its colours and the days they wrote each food.
-  - Done when: `food-badge` and `next-page` have a matching page, a fourth new food in a day brings no badge, and undoing the entry takes its food badge back.
+- [x] **2.12a Food badges, and nothing new.** The 36 food badges with their small facts, at most three new ones a day, and [the next page of the book](../product/badges.md#when-there-is-no-new-badge) when there is nothing else. At the table, the first food keeps its card, and Today answers its question.
+  - Done when: `food-badge` and `next-page` have a matching page, a fourth new food in a day brings no badge, undoing the entry takes its food badge back, and the food on the card is the one Today tells about.
+- [ ] **2.12b Foods in the book.** Food badges on the cover and in the contents, “I don't eat this”, and Foods, A to Z with its colours and the days they wrote each food.
+  - Done when: `foods` has a matching page for someone with a diary, every food badge they have is on the cover, and nothing from a day with something serious is quoted.
 - [ ] **2.13 The margin.** The line about their own meal, the question to think about, and room to write. `UserSection`. [What is never quoted](../product/food-almanac.md#the-margin) isn't quoted.
   - Done when: a test for each of those cases finds no quote, and a note is still there on another device.
 - [ ] **2.14 Past days.** Paper that turns to a closed day, older days one at a time, editing a whole day, and foods that shift a little with the pointer.

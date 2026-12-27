@@ -16,7 +16,7 @@ There is one list of badges, and it is the same for everyone, on trial or signed
 - **A badge has come up** once an entry brought it, whether they answered its question or not. Reading its page in the book doesn't count. One that is coloured in never comes again.
 - **No badge waits for another one.** The list puts the easier ones first, so Carbs become glucose comes before Insulin.
 - **Food we don't recognise still counts as a meal,** so it can bring The route. An alcoholic drink is written down like anything else, but never brings a badge.
-- **The dish says how much it has left.** “20 more to learn from this bowl” counts the badges that fit this entry and are still in pencil, without the one that just came up.
+- **The dish says how much it has left.** “20 more to learn from this bowl” counts the badges that fit this entry and are still in pencil, without the one that just came up. The page says it beside the first entry, until there is a second one. A meal that doesn't come in a bowl says “from this one”.
 
 ## The list
 
@@ -111,7 +111,7 @@ The first three are what a trial of three such bowls brings. After 21, the bowl 
 
 ## Food badges
 
-You get one the first time you write that food. If an entry has several new foods, give the badge of the first one in the sentence. The others wait until they are written again.
+You get one the first time you write that food. If an entry has several new foods, give the badge of the first one in the sentence. The others wait until they are written again. A dish counts as its last word, so beef noodle soup brings Noodles first, and Beef the next time. The card at the table [goes by the same rule](home-and-sign-in.md#home-a-table-of-food).
 
 Sweets and snacks have badges too, the same size as those of vegetables. All 36 are at the back of the Food Almanac, in Foods, A to Z, in alphabetical order. The list is [The 36 food badges](badges.md#the-36-food-badges).
 

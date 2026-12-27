@@ -2,7 +2,7 @@
 
 Rego rules that pick the next knowledge badge for an entry.
 
-There is one rule, `badge`, and it is the same for everyone. It goes down [the list](../product/badge-rules.md#the-list), row by row. [Badge engine](../architecture/badge-engine.md) says how it runs.
+There are two rules, and both are the same for everyone. `badge` goes down [the list](../product/badge-rules.md#the-list), row by row, and picks the one an entry brings. `fitting` hands back every one that fits, for “20 more to learn from this bowl”. [Badge engine](../architecture/badge-engine.md) says how they run.
 
 ## What goes here
 
@@ -26,6 +26,8 @@ There is one rule, `badge`, and it is the same for everyone. It goes down [the l
 
 `badge` gets these facts, and hands back one badge and the food that brought it, such as `{"badge": "iron", "food": "beef"}`. The food is `null` when a feeling, a claim, a word or the whole meal did. When everything that fits is coloured in, it hands back nothing.
 
+`fitting` gets the same facts, and hands back a list of the same shape, from top to bottom. What is coloured in is in there too, and two rows can bring the same badge.
+
 | Fact | What it is |
 | --- | --- |
 | `meals` | For each meal in the entry, the `id` of each food. A food we don't recognise is `null`, and a meal without foods, such as “lunch”, is empty |
@@ -39,7 +41,7 @@ There is one rule, `badge`, and it is the same for everyone. It goes down [the l
 
 What a food brings isn't handed over. The rules read [`content/foods.json`](../content/README.md) themselves, as `data.foods`.
 
-In Swift, `BadgeRules` in `server/` asks the rule. [swift-opa](https://github.com/open-policy-agent/swift-opa) can't read Rego directly, so `build.sh` compiles it first. The server loads the result when it starts, and doesn't start without it.
+In Swift, `BadgeRules` in `server/` asks the rules. [swift-opa](https://github.com/open-policy-agent/swift-opa) can't read Rego directly, so `build.sh` compiles it first. The server loads the result when it starts, and doesn't start without it.
 
 ## Changing a rule
 

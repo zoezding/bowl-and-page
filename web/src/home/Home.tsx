@@ -22,7 +22,7 @@ import styles from "./Home.module.css";
 import { calm, Light } from "./light";
 import { forFriend, phone, type Places, web } from "./places";
 import { Question } from "./Question";
-import { foodsIn, toggle } from "./sentence";
+import { asksAbout, foodsIn, toggle } from "./sentence";
 import { Table } from "./table";
 
 const smallScreen = matchMedia("(max-width: 719px)");
@@ -103,6 +103,7 @@ function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoIn
   const isOnTable = (food: FoodId) => places.foods.some((place) => place.food === food);
   const served = seat ? foodsIn(words).filter(isOnTable) : picked ? [picked] : [];
   const isEmpty = served.length === 0;
+  const asks = seat && !help ? asksAbout(words) : undefined;
 
   useEffect(() => {
     const home = host.current!;
@@ -146,7 +147,7 @@ function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoIn
     };
   }, [places]);
 
-  useEffect(() => table.current?.aim(isSeated, served), [places, isSeated, served.join()]);
+  useEffect(() => table.current?.aim(isSeated, served, asks), [places, isSeated, served.join(), asks]);
 
   // Daybreak: the light runs from early morning to now. After dark it starts at dusk.
   useEffect(() => table.current?.riseFrom(hourNow() > 19 ? 17.6 : 6.4), [places]);

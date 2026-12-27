@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { foodsIn, toggle } from "../src/home/sentence.ts";
+import { asksAbout, foodsIn, toggle } from "../src/home/sentence.ts";
 
-const table = JSON.parse(readFileSync(new URL("../../content/table.json", import.meta.url), "utf8"));
+const read = (file) => JSON.parse(readFileSync(new URL(`../../content/${file}`, import.meta.url), "utf8"));
+const table = read("table.json");
 
 test("every food of the table is found by its own words, and by no other", () => {
   for (const { id, name, words } of table) {
@@ -14,6 +15,35 @@ test("every food of the table is found by its own words, and by no other", () =>
 test("the foods of a sentence come in its order", () => {
   assert.deepEqual(foodsIn("Beef noodle soup with an egg and bok choy"), ["meat", "noodles", "eggs", "greens"]);
   assert.deepEqual(foodsIn("Two sandwiches, then BLUEBERRIES"), ["bread", "berries"]);
+});
+
+test("only the food that Today tells about asks its question", () => {
+  for (const [sentence, food] of [
+    ["Beef noodle soup with an egg and bok choy", "noodles"],
+    ["Beef and noodles", "meat"],
+    ["Egg Fried Rice", "rice"],
+    ["Rice, eggs and coffee", "rice"],
+    ["Chicken noodle soup", "noodles"],
+    ["Tofu, rice and eggs", undefined],
+    ["Orange juice with toast", undefined],
+    ["Hot chocolate", undefined],
+    ["Green beans and rice", undefined],
+    ["Soup at grandma’s", undefined],
+    ["", undefined],
+  ]) {
+    assert.equal(asksAbout(sentence), food, sentence);
+  }
+});
+
+test("no food asks in the place of another one", () => {
+  for (const { name, also = [], badge } of read("foods.json")) {
+    const own = table.find(({ picture }) => picture === badge)?.id;
+    // Nobody writes “Fish or oyster sauce”.
+    for (const words of [name, ...also].filter((words) => !words.includes(" or "))) {
+      assert.ok([own, undefined].includes(asksAbout(words)), words);
+      if (badge) assert.ok([own, undefined].includes(asksAbout(`${words}, then chocolate`)), words);
+    }
+  }
 });
 
 test("a part of another word is no food", () => {

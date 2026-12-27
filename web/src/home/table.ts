@@ -79,6 +79,8 @@ interface Piece {
   putAt: [Point | null, Point | null];
   seen: Seen | null;
   spot: Spot | null;
+  /** Its card stays while it is on the plate. */
+  isAsking: boolean;
   isHeld: boolean;
   isFalling: boolean;
 }
@@ -107,6 +109,8 @@ export class Table {
   private readonly pieces: Piece[];
   /** The foods on the plate. When there are more than fit, the last ones stay where they are. */
   private served: FoodId[] = [];
+  /** The one that Today will tell about. */
+  private asks?: FoodId;
   /** 0 is above the table, 1 is in the chair. */
   private lean = { at: 0, from: 0, to: 0 as 0 | 1, since: 0 };
   /** From the chair, the view follows the pointer a little. */
@@ -150,6 +154,7 @@ export class Table {
         putAt: [null, null],
         seen: null,
         spot: null,
+        isAsking: false,
         isHeld: false,
         isFalling: false,
       };
@@ -172,11 +177,11 @@ export class Table {
     this.height = height;
     this.view = this.viewFrom(this.lean.at, 0);
     this.light?.resize(width, height);
-    if (this.hasBegun) this.aim(this.lean.to === 1, this.served, true);
+    if (this.hasBegun) this.aim(this.lean.to === 1, this.served, this.asks, true);
   }
 
   /** Sends everything to its place. */
-  aim(isSeated: boolean, served: FoodId[], atOnce = false) {
+  aim(isSeated: boolean, served: FoodId[], asks?: FoodId, atOnce = false) {
     const { places, lean } = this;
     const now = performance.now();
     const to = isSeated ? 1 : 0;
@@ -184,6 +189,7 @@ export class Table {
     const isStill = calm() || atOnce;
     let isSittingDown = false;
     this.served = served;
+    this.asks = asks;
     if (isFirst) {
       this.hasBegun = true;
       lean.at = lean.from = lean.to = to;
@@ -230,6 +236,17 @@ export class Table {
         piece.opacity = 0;
         piece.dropsAt = now + 260 + i * 60;
       }
+    });
+
+    // It goes by where everything else stands, so it comes last.
+    this.pieces.forEach((piece, i) => {
+      piece.isAsking = isSeated && piece.goal.isServed && piece.food === asks;
+      if (!piece.isAsking) return;
+      if (isSittingDown || atOnce || !piece.spot) {
+        piece.spot = this.spotFor(i);
+        piece.card = still(0);
+      }
+      if (isStill && piece.spot) piece.card.at = 1;
     });
 
     if (isStill) {
@@ -304,7 +321,7 @@ export class Table {
     element.style.cursor = "grabbing";
     piece.isHeld = true;
     piece.dropsAt = 0;
-    piece.spot = null;
+    if (!piece.isAsking) piece.spot = null;
     this.wake();
 
     const move = (now: PointerEvent) => {
@@ -339,7 +356,7 @@ export class Table {
         this.wake();
       } else {
         if (!isOnPlate) piece.putAt[this.lean.to] = { x: x.at, y: y.at };
-        this.aim(this.lean.to === 1, this.served);
+        this.aim(this.lean.to === 1, this.served, this.asks);
       }
     };
     element.addEventListener("pointermove", move);
@@ -418,7 +435,7 @@ export class Table {
    * and where as little as possible hides it.
    */
   private spotFor(i: number): Spot | null {
-    const { width, height, places } = this;
+    const { width, places } = this;
     const lean = this.lean.to;
     const view = this.viewFrom(lean, 0);
     const see = (point: Point) => this.see(point.x, point.y, 0, view, 0);
@@ -427,8 +444,9 @@ export class Table {
     const wanted = this.wantedSpot(i, home, cardHeight, lean, see);
     const wide = places.card.width * wanted.size;
     const tall = cardHeight * wanted.size;
-    const [side, up, down] = places.card.keepOut;
-    const words: Box = [width / 2 - side, view.y - up, width / 2 + side, view.y + down];
+    const words = this.wordsFrom(view);
+    // On a phone, what stands at the bottom has three lines.
+    const bottom = this.host.querySelector("footer")!.offsetTop - 2;
 
     const inFront = this.pieces.flatMap((piece, j): Box[] => {
       const { goal } = piece;
@@ -443,9 +461,9 @@ export class Table {
     for (const across of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4]) {
       for (const along of [0, -26, 26, -52, 52, -84, 84, 120]) {
         const x = clamp(wanted.x + across * wide, 12 + wide / 2, width - 12 - wide / 2);
-        const y = clamp(wanted.y + along, 64 + tall, height - 66);
+        const y = clamp(wanted.y + along, 64 + tall, bottom);
         const box: Box = [x - wide / 2 - 7, y - tall - 12, x + wide / 2 + 7, y + 7];
-        if (lean && isOver(box, words)) continue;
+        if (lean && words.some((other) => isOver(box, other))) continue;
         const hidden = inFront
           .filter((other) => isOver(box, other))
           .reduce(
@@ -461,6 +479,19 @@ export class Table {
       }
     }
     return best;
+  }
+
+  /** What the plate asks, and the name tag behind it. */
+  private wordsFrom({ y }: View): Box[] {
+    const { keepOut: [side, up, down], tagAt } = this.places.card;
+    const middle = this.width / 2;
+    const boxes: Box[] = [[middle - side, y - up, middle + side, y + down]];
+    const tag = this.host.querySelector<HTMLElement>('[data-behind="true"]');
+    if (tag) {
+      const [half, tall] = [tag.offsetWidth / 2, tag.offsetHeight / 2];
+      boxes.push([middle - half, y - tagAt - tall - 8, middle + half, y - tagAt + tall]);
+    }
+    return boxes;
   }
 
   /** Where the food stood, or further back when something in front would hide the words. */
@@ -571,7 +602,10 @@ export class Table {
     piece.dropsAt = 0;
     const isWaiting = now < piece.leavesAt;
     const goal = isWaiting ? piece.before : piece.goal;
-    const cardGoal = piece.spot && piece.isHeld && this.lean.at === this.lean.to ? 1 : 0;
+    // Only one card at a time, so the next one waits until the last has gone.
+    const isAlone = this.pieces.every((other) => other === piece || other.card.at < 0.05);
+    const isShown = (piece.isHeld || piece.isAsking) && isAlone && this.lean.at === this.lean.to;
+    const cardGoal = piece.spot && isShown ? 1 : 0;
     const { x, y, size, upright, wobble, lift, card } = piece;
 
     // Springs need small steps.

@@ -364,6 +364,13 @@
   background: var(--text);
 }
 
+/* As a link */
+a.write {
+  display: inline-grid;
+  align-items: center;
+  text-decoration: none;
+}
+
 .write:disabled {
   background: var(--fold-3);
   color: var(--text-muted);
@@ -396,7 +403,7 @@
 .notSaved button,
 .slip button:not(.write),
 .ways button,
-.ways a {
+.ways a:not(.write) {
   padding: 0;
   border: 0;
   background: none;
@@ -427,10 +434,7 @@
 }
 
 .closed a {
-  display: inline-block;
   margin-top: 14px;
-  line-height: 52px;
-  text-decoration: none;
 }
 
 /* How signing in ended. The foods stand a little in front of the fold, so it keeps some distance */
@@ -659,6 +663,37 @@
   font-weight: 400;
 }
 
+.next {
+  margin: 4px 0 14px;
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+/* Small, at the foot of the page: a food they wrote for the first time */
+.newFood {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.newFood img {
+  flex: none;
+  width: 66px;
+  transform: rotate(5deg);
+}
+
+.newFood p {
+  font-size: 15.5px;
+  line-height: 1.36;
+}
+
+.newFood strong {
+  display: block;
+  font-size: 17px;
+}
+
 .lesson {
   margin-top: 6px;
   font-size: clamp(16px, 2.1dvh, 18.5px);
@@ -820,7 +855,9 @@
   }
 
   .words {
+    display: flex;
     flex: 1;
+    flex-direction: column;
     min-height: 0;
     overflow-y: auto;
   }
@@ -993,6 +1030,10 @@
 
   .lesson {
     font-size: 17px;
+  }
+
+  .newFood img {
+    width: 60px;
   }
 
   .flat {

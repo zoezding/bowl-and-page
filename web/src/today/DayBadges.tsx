@@ -1,5 +1,5 @@
 import { drawingOf } from "../badges/drawings";
-import type { Day } from "./days";
+import { badgesOf, type Day } from "./days";
 import folds from "./Folds.module.css";
 import styles from "./Today.module.css";
 
@@ -11,7 +11,7 @@ interface Props {
 
 /** The right page of an earlier day: the badges it brought. A tap brings back the question of one. */
 export function DayBadges({ day, onOpen, onBack }: Props) {
-  const badges = day.entries.flatMap(({ id, badge }) => (badge ? { entry: id, ...badge } : []));
+  const badges = day.entries.flatMap((entry) => badgesOf(entry).map((badge) => ({ entry: entry.id, ...badge })));
   return (
     <section className={badges.length > 0 ? styles.right : `${styles.right} ${styles.flat}`} aria-label="Badges">
       {badges.length > 0 && (
@@ -19,7 +19,7 @@ export function DayBadges({ day, onOpen, onBack }: Props) {
           <div className={styles.wall} />
           <div className={folds.row} data-many={badges.length > 4}>
             {badges.map(({ entry, id, name, coloured }) => (
-              <button key={entry} type="button" className={folds.badge} onClick={() => onOpen(entry)}>
+              <button key={`${entry} ${id}`} type="button" className={folds.badge} onClick={() => onOpen(entry)}>
                 <img src={drawingOf(id, coloured ? "colour" : "outline")} alt="" />
                 <span>{name}</span>
               </button>
