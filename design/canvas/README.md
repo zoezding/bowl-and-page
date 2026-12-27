@@ -27,7 +27,7 @@ What the pages do is in the [handoff](../handoff.md). This is where to find it.
 
 | Part | File | Names |
 | --- | --- | --- |
-| The three steps of a section | `Notes-*` | `LES`. `MAP` has the mats, what stands on them, and which sentence talks about it. States: `read`, `readend`, `put`, `putheld`, `putmiss`, `putdone`, `ask`, `askfood`, `rest`, `route`, `risk`, `riskput`, `salt` |
+| A section, left page and right page | `Notes-*` | `LES`. `MAP` has the mats, what stands on them, and which sentence talks about it. In the template the left page is `lf` and the right page `rt`. States: `read` as it opens, `ask` after a wrong answer, `right`, `rest` once it is finished, `put`, `putheld`, `putmiss`, `putdone`, and other sections in `askfood`, `route`, `risk`, `riskput`, `salt` |
 | A badge in pencil or in colour | `Notes-*` | `badge`. `lit` is coloured in, `due` means a meal brought its question and it is still open |
 | The line about their own meal | `Notes-*` | `lately` picks the entry, `had` is the line |
 | Later: a meal dragged into the text | `Notes-*` | `MEAL`. `FIT` has the blanks and what fits, `MINE` the texts told with their own meals. Only on when `later` is |
@@ -124,11 +124,11 @@ The boards with a picture are listed in [`screens/`](../screens/README.md). `W` 
 | `food-almanac/chapter-new` | `Book-Web-Notechap` | `Book-Phone-Notechap` |
 | `food-almanac/chapter-bowl` | `Notes-Web-Figure` | `Notes-Phone-Figure` |
 | `food-almanac/section-new` | `Book-Web-Notenew` | `Book-Phone-Notenew` |
-| `food-almanac/section-read` | `Notes-Web-Read` | `Notes-Phone-Read` |
+| `food-almanac/section-open` | `Notes-Web-Read` | `Notes-Phone-Read` |
 | `food-almanac/section-point` | `Notes-Web-Point` | `Notes-Phone-Point` |
 | `food-almanac/section-put-back` | `Notes-Web-Put` | `Notes-Phone-Put` |
 | `food-almanac/section-put-back-wrong` | `Notes-Web-Miss` | `Notes-Phone-Miss` |
-| `food-almanac/section-question` | `Notes-Web-Ask` | `Notes-Phone-Ask` |
+| `food-almanac/section-wrong` | `Notes-Web-Ask` | `Notes-Phone-Ask` |
 | `food-almanac/section-right` | `Notes-Web-Right` | `Notes-Phone-Right` |
 | `food-almanac/section-badge-question` | `One-Web-Act` | `One-Phone-Act` |
 | `food-almanac/section-badge-moves` | `One-Web-Act-All` | `One-Phone-Act-All` |

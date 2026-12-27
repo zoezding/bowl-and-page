@@ -21,14 +21,14 @@ Once, in this order. Zoe does what needs her password, her card or her yes. Corr
 
 1. **DigitalOcean.** Make an account and add a way to pay. The server costs [US$5 a month](https://docs.digitalocean.com/products/app-platform/details/pricing/).
 2. **The app.** Create an app from the GitHub repo `zoezding/bowl-and-page`, branch `main`. Give DigitalOcean access to this one repo only.
-3. **The database.** Create a PostgreSQL database in Toronto with the name `bowl-and-page`. Take version 17, because our tests use it. Take [Standard Edition](https://docs.digitalocean.com/products/databases/postgresql/how-to/create/), Basic, with 1 GB of memory, for [US$15.15 a month](limits-and-costs.md). The edition can't be changed later, and Advanced starts at US$130 a month.
-4. **Its settings.** Under Settings, App Spec, upload `.do/app.yaml`. Do the same whenever that file changes, because App Platform keeps its own copy.
-5. **Only the app.** In the database, under Network Access, the app has to be the only trusted source.
+3. **The database.** Create a PostgreSQL database in Toronto with the name `bowl-and-page`. Take version 17, because our tests use it. Take [Standard Edition](https://docs.digitalocean.com/products/databases/postgresql/how-to/create/), Basic, with 1 GB of memory, for [US$15.15 a month](limits-and-costs.md). The edition can't be changed later, and Advanced starts at US$130 a month. Turn off "Enable Storage Autoscaling", which is on at first, or the price can rise without anyone deciding it.
+4. **Only the app.** In the database, under Network Access, add the app as the only trusted source. Until then, it takes connections from anywhere.
+5. **The app's settings.** In the app, under Settings, App Spec, upload `.do/app.yaml`. Do the same whenever that file changes, because App Platform keeps its own copy.
 6. **Look at it** at the address that ends in `ondigitalocean.app`. `/health` answers `200`.
 7. **The domain, at Cloudflare.** Two `CNAME` records, `@` and `www`, both to that address. Set them to "DNS only". DNSSEC has to be off, because [App Platform doesn't support it](https://docs.digitalocean.com/products/app-platform/how-to/manage-domains/). App Platform gets the certificate by itself.
 
 - **When a build fails,** the version before stays online, and Zoe gets an email.
-- **To go back,** choose an earlier version under Activity in App Platform, or revert the pull request.
+- **To go back,** choose an earlier version under Activity in App Platform, or revert the pull request. App Platform doesn't offer versions with other database settings, so none from before the database.
 - **If building Swift takes App Platform too long or too much memory,** build the image on GitHub, which already does so for every pull request, and let App Platform fetch it.
 
 ## Settings and keys
