@@ -10,7 +10,7 @@ COPY design/palette.css /src/design/palette.css
 COPY design/canvas/pictures/window-light-web.webp /src/design/canvas/pictures/window-light-web.webp
 COPY content/food-facts /src/content/food-facts
 COPY content/badges /src/content/badges
-COPY content/table.json /src/content/table.json
+COPY content/crisis.json content/emergency.json content/table.json /src/content/
 RUN npm run build
 
 # Compile the badge rules

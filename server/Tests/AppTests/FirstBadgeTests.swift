@@ -74,7 +74,7 @@ struct FirstBadgeTests {
     func theAnswerStaysOnTheServer() async throws {
         try await app().test(.router) { client in
             let body = ByteBuffer(string: #"{"words": "Beef noodle soup", "found": []}"#)
-            try await client.execute(uri: "/api/entries", method: .post, body: body) { response in
+            try await client.execute(uri: "/api/first-badge", method: .post, headers: fromOurPage, body: body) { response in
                 #expect(response.status == .ok)
                 let text = String(buffer: response.body)
                 #expect(text.contains("How oxygen gets a ride."))
@@ -101,7 +101,7 @@ struct FirstBadgeTests {
         try await app().test(.router) { client in
             let long = String(repeating: "a", count: 501)
             let body = ByteBuffer(string: #"{"words": "\#(long)", "found": []}"#)
-            try await client.execute(uri: "/api/entries", method: .post, body: body) { response in
+            try await client.execute(uri: "/api/first-badge", method: .post, headers: fromOurPage, body: body) { response in
                 #expect(response.status == .unprocessableContent)
                 #expect(!String(buffer: response.body).contains("aaa"))
             }
@@ -124,8 +124,8 @@ struct FirstBadgeTests {
         }
     }
 
-    private func reply(to words: String, found: [String] = []) async throws -> EntryReply {
-        try await content.reply(to: NewEntry(words: words, found: found), trialBadge: askTheRules)
+    private func reply(to words: String, found: [String] = []) async throws -> FirstBadgeReply {
+        try await content.reply(to: FirstBadgeEntry(words: words, found: found), trialBadge: askTheRules)
     }
 
     private func app() throws -> some ApplicationProtocol {

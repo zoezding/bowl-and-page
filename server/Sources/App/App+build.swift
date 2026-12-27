@@ -15,9 +15,10 @@ func buildApplication(config: ConfigReader) async throws -> some ApplicationProt
         return logger
     }()
 
+    let quietLogger = databaseLogger(logger)
     let postgres = PostgresClient(
         configuration: try databaseConfiguration(from: config.scoped(to: "database")),
-        backgroundLogger: logger
+        backgroundLogger: quietLogger
     )
 
     // Run from the top folder of the repo, "build/policy", "content" and "web/dist" are where
@@ -33,8 +34,14 @@ func buildApplication(config: ConfigReader) async throws -> some ApplicationProt
         book: book,
         firstBadge: try hasFirstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
         trialBadge: { try await rules.trialBadge(for: $0) },
-        isDatabaseUp: { await canReach(postgres, logger: logger) },
-        findInvite: { try await postgres.invite(under: $0, logger: logger) }
+        isDatabaseUp: { await canReach(postgres, logger: quietLogger) },
+        findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
+        diary: DatabaseDiary(
+            postgres: postgres,
+            logger: quietLogger,
+            entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
+        ),
+        safety: try SafetyMessages(folder: content)
     )
     let router = try buildRouter(
         handlers: handlers,
@@ -50,10 +57,10 @@ func buildApplication(config: ConfigReader) async throws -> some ApplicationProt
     app.addServices(postgres)
     app.beforeServerStarts {
         // Without this check it would wait a whole minute before it says that something is wrong.
-        guard await canReach(postgres, logger: logger) else {
+        guard await canReach(postgres, logger: quietLogger) else {
             throw DatabaseNotThere()
         }
-        try await setUpTables(in: postgres, logger: logger)
+        try await setUpTables(in: postgres, logger: quietLogger)
     }
     return app
 }
@@ -73,8 +80,9 @@ func buildRouter(
         FileMiddleware(pageFolder, searchForIndexHtml: true)
     }
     let api = router.group()
+        .add(middleware: OwnPagesOnly(siteAddress: siteAddress))
         .add(middleware: BodyLimit())
-        .add(middleware: ReadInviteCookie(siteAddress: siteAddress))
+        .add(middleware: ReadCookies(siteAddress: siteAddress))
     try handlers.addRoutes(to: api)
     addInvites(to: router, find: handlers.findInvite, siteAddress: siteAddress, pageFolder: pageFolder)
     addPages(to: router, pageFolder: pageFolder)

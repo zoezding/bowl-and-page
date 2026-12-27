@@ -1,0 +1,58 @@
+import API
+import Foundation
+
+/// Where people and what they wrote are kept. Tests that need no database have an empty one.
+protocol Diary: Sendable {
+    /// How the trial of this browser stands, or nil when it has none. Coming back counts as a visit.
+    func trial(in browser: SessionToken, at now: Date) async throws -> Trial?
+
+    /// How many entries can still be written with an invite.
+    func left(with invite: InviteCode, at now: Date) async throws -> Int
+
+    func save(_ writing: Writing, at now: Date) async throws -> Saved
+
+    /// Today, and the last three days with entries before it, the latest first. Nil without a diary.
+    func days(in browser: SessionToken, at now: Date) async throws -> [Day]?
+}
+
+struct Trial: Equatable, Sendable {
+    var left: Int
+    /// The day it runs out, such as "2027-01-03".
+    var keptUntil: String
+}
+
+/// What arrives when someone presses Write it down.
+struct Writing: Sendable {
+    /// The browser makes it, so sending it again saves nothing new.
+    var id = UUID()
+    var words: String
+    var browser: SessionToken?
+    var invite: InviteCode?
+    /// Where they are, once both boxes are ticked. Only the first entry needs it.
+    var tickedIn: TimeZone?
+}
+
+enum Saved: Equatable, Sendable {
+    /// `newBrowser` is there when this browser couldn't open the diary before.
+    case written(Trial, newBrowser: SessionToken?)
+    case refused(Components.Schemas.RefusalReason)
+    /// An entry of someone else has this id.
+    case idIsTaken
+}
+
+struct Day: Equatable, Sendable {
+    /// Such as "2026-12-24".
+    var date: String
+    /// The earliest first.
+    var entries: [Entry]
+}
+
+struct Entry: Equatable, Sendable {
+    /// In UTF-16 code units, as a browser counts.
+    static let longest = 500
+
+    var id: UUID
+    var words: String
+    /// On the clock where they were, such as "9:05".
+    var time: String
+}

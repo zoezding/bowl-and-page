@@ -62,6 +62,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
+      - run: npm test
+        working-directory: web
       - run: npm run build
         working-directory: web
 
@@ -91,7 +93,8 @@ jobs:
           grep --quiet /health-data page.js
           if grep --quiet /first-badge page.js; then exit 1; fi
           entry=$(curl --silent --output /dev/null --write-out '%{http_code}' \
-            --json '{"words": "Beef noodle soup", "found": []}' http://127.0.0.1:8081/api/entries)
+            --header 'Origin: https://bowlandpage.com' \
+            --json '{"words": "Beef noodle soup", "found": []}' http://127.0.0.1:8081/api/first-badge)
           test "$entry" = 404
       - name: Make an invite, and open its link the way a chat app does
         run: |
@@ -105,18 +108,30 @@ jobs:
           curl --fail --head http://127.0.0.1:8081/invite.jpg
           curl --fail --cookie "invite=$code" http://127.0.0.1:8081/api/session | tee session.json
           jq --exit-status '.who == "guest" and .seat.foods == ["noodles", "eggs"]' session.json
-          # The log knows that somebody opened an invite, but not which.
+          # Write an entry with it, the way the page does.
+          curl --fail --cookie "invite=$code" --cookie-jar jar.txt --header 'Origin: https://bowlandpage.com' \
+            --json "{\"id\": \"$(uuidgen)\", \"words\": \"Beef noodle soup\",
+              \"start\": {\"adult\": true, \"ai\": true, \"timeZone\": \"America/Toronto\"}}" \
+            http://127.0.0.1:8081/api/entries | tee written.json
+          jq --exit-status '.left == 2' written.json
+          session=$(awk '$6 == "session" { print $7 }' jar.txt)
+          curl --fail --cookie "session=$session" http://127.0.0.1:8081/api/days | tee days.json
+          jq --exit-status '.[0].entries[0].words == "Beef noodle soup"' days.json
+          # The log knows that somebody opened an invite and wrote something, but not who or what.
           docker logs site > site.log 2>&1
           grep --max-count 1 --fixed-strings "/invite/{code}" site.log
-          if grep --quiet "$code" site.log; then exit 1; fi
+          grep --max-count 1 --fixed-strings "/api/entries" site.log
+          if grep --quiet --ignore-case --regexp "$code" --regexp "$session" --regexp noodle site.log
+          then exit 1; fi
           if docker exec site ./App invite Ming --foods pizza; then exit 1; fi
       - name: Turn the first badge on, and write a meal
         run: |
           docker run -d --name first-badge --network host --env-file database.env -e HTTP_PORT=8082 \
             -e FIRST_BADGE=true bowl-and-page
           curl --fail --retry 15 --retry-delay 1 --retry-all-errors \
+            --header 'Origin: https://bowlandpage.com' \
             --json '{"words": "Beef noodle soup", "found": []}' \
-            http://127.0.0.1:8082/api/entries | tee reply.json
+            http://127.0.0.1:8082/api/first-badge | tee reply.json
           jq --exit-status '.badge.id == "iron"' reply.json
           # The live server has 512 MB.
           docker stats --no-stream --format '{{.Name}} uses {{.MemUsage}}' site first-badge

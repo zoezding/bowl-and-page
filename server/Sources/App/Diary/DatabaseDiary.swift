@@ -1,0 +1,259 @@
+import Foundation
+import Logging
+import PostgresNIO
+
+/// The diary in PostgreSQL.
+///
+/// Someone on trial is a user who expires after seven days. Everyone who opens the same link shares
+/// its three entries, and only sees the ones from their own browser.
+struct DatabaseDiary: Diary {
+    var postgres: PostgresClient
+    var logger: Logger
+    /// Three on the live site.
+    var entriesPerInvite: Int
+
+    private static let trialSeconds: Double = 7 * 24 * 60 * 60
+
+    func trial(in browser: SessionToken, at now: Date) async throws -> Trial? {
+        try await postgres.withTransaction(logger: logger) { connection -> Trial? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection) else {
+                return nil
+            }
+            let later = now.addingTimeInterval(SessionToken.secondsWithoutAVisit)
+            try await connection.query(
+                "UPDATE sessions SET expires_at = \(later) WHERE token_hash = \(browser.hash)",
+                logger: logger
+            )
+            guard let invite = person.invite else {
+                return person.trial(left: 0)
+            }
+            let seat = try await seat(invite, at: now, on: connection)
+            return person.trial(left: seat.isTaken ? 0 : seat.left)
+        }
+    }
+
+    func left(with invite: InviteCode, at now: Date) async throws -> Int {
+        try await postgres.withTransaction(logger: logger) { connection -> Int in
+            let found = try await connection.query(
+                "SELECT id FROM invites WHERE code_hash = \(invite.hash)", logger: logger
+            ).collect().first?.decode(UUID.self)
+            guard let found else { return 0 }
+            return try await seat(found, at: now, on: connection).left
+        }
+    }
+
+    func save(_ writing: Writing, at now: Date) async throws -> Saved {
+        do {
+            return try await postgres.withTransaction(logger: logger) { connection -> Saved in
+                try await save(writing, at: now, on: connection)
+            }
+        } catch let error as PostgresTransactionError
+            where (error.closureError as? PSQLError)?.serverInfo?[.constraintName] == "entries_pkey"
+        {
+            return .idIsTaken
+        }
+    }
+
+    private func save(
+        _ writing: Writing, at now: Date, on connection: PostgresConnection
+    ) async throws -> Saved {
+        var known: Person?
+        if let browser = writing.browser {
+            known = try await findPerson(in: browser, at: now, on: connection)
+        }
+        // Whoever comes second waits here until the first is saved. So two at once can't make four,
+        // and what is asked below is still true when the entry goes in.
+        guard let invite = try await lockInvite(of: known, or: writing.invite, on: connection) else {
+            return .refused(.noInvite)
+        }
+        let seat = try await seat(invite, at: now, on: connection)
+
+        // They pressed twice, or our answer got lost on the way. Without that answer the browser
+        // can't open the diary yet, so it gets another key.
+        if let author = try await findAuthor(of: writing.id, under: invite, at: now, on: connection) {
+            if let known {
+                return known.id == author.id ? .written(author.trial(left: seat.left), newBrowser: nil) : .idIsTaken
+            }
+            let browser = try await openDiary(of: author, at: now, on: connection)
+            return .written(author.trial(left: seat.left), newBrowser: browser)
+        }
+
+        guard !seat.isTaken else { return .refused(.seatTaken) }
+        guard seat.left > 0 else { return .refused(.trialFull) }
+
+        var newBrowser: SessionToken?
+        let person: Person
+        if let known {
+            person = known
+        } else {
+            guard let timeZone = writing.tickedIn else { return .refused(.ticksMissing) }
+            person = try await addPerson(under: invite, in: timeZone, at: now, on: connection)
+            newBrowser = try await openDiary(of: person, at: now, on: connection)
+        }
+
+        try await connection.query(
+            """
+            INSERT INTO entries (id, user_id, words, written_at, time_zone, day)
+            VALUES (\(writing.id), \(person.id), \(writing.words), \(now), \(person.timeZone.identifier),
+              \(day(of: now, in: person.timeZone))::date)
+            """,
+            logger: logger
+        )
+        return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser)
+    }
+
+    func days(in browser: SessionToken, at now: Date) async throws -> [Day]? {
+        try await postgres.withTransaction(logger: logger) { connection -> [Day]? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection) else {
+                return nil
+            }
+            let today = day(of: now, in: person.timeZone)
+            let rows = try await connection.query(
+                """
+                SELECT id, words, written_at, time_zone, day::text FROM entries
+                WHERE user_id = \(person.id) AND (
+                  day = \(today)::date
+                  OR day IN (
+                    SELECT DISTINCT day FROM entries
+                    WHERE user_id = \(person.id) AND day < \(today)::date
+                    ORDER BY day DESC LIMIT 3
+                  )
+                )
+                ORDER BY day DESC, written_at
+                """,
+                logger: logger
+            )
+            var days = [Day(date: today, entries: [])]
+            for try await (id, words, writtenAt, zone, date) in rows.decode(
+                (UUID, String, Date, String, String).self
+            ) {
+                if days[days.count - 1].date != date {
+                    days.append(Day(date: date, entries: []))
+                }
+                let timeZone = TimeZone(identifier: zone) ?? .gmt
+                days[days.count - 1].entries.append(
+                    Entry(id: id, words: words, time: time(of: writtenAt, in: timeZone))
+                )
+            }
+            return days
+        }
+    }
+
+    // MARK: Steps
+
+    private struct Person {
+        var id: UUID
+        /// Nil once the invite is deleted.
+        var invite: UUID?
+        var timeZone: TimeZone
+        var expiresAt: Date
+
+        func trial(left: Int) -> Trial {
+            Trial(left: left, keptUntil: day(of: expiresAt, in: timeZone))
+        }
+    }
+
+    /// Whoever can open their diary in this browser, unless their seven days are over.
+    private func findPerson(
+        in browser: SessionToken, at now: Date, on connection: PostgresConnection
+    ) async throws -> Person? {
+        try await onePerson(
+            """
+            SELECT users.id, invite_id, time_zone, users.expires_at
+            FROM sessions JOIN users ON users.id = user_id
+            WHERE token_hash = \(browser.hash)
+              AND sessions.expires_at > \(now) AND users.expires_at > \(now)
+            """,
+            on: connection
+        )
+    }
+
+    /// Whoever wrote this entry, if it was with the same invite.
+    private func findAuthor(
+        of entry: UUID, under invite: UUID, at now: Date, on connection: PostgresConnection
+    ) async throws -> Person? {
+        try await onePerson(
+            """
+            SELECT users.id, invite_id, users.time_zone, expires_at
+            FROM entries JOIN users ON users.id = user_id
+            WHERE entries.id = \(entry) AND invite_id = \(invite) AND expires_at > \(now)
+            """,
+            on: connection
+        )
+    }
+
+    private func addPerson(
+        under invite: UUID, in timeZone: TimeZone, at now: Date, on connection: PostgresConnection
+    ) async throws -> Person {
+        let person = Person(
+            id: UUID(),
+            invite: invite,
+            timeZone: timeZone,
+            expiresAt: now.addingTimeInterval(Self.trialSeconds)
+        )
+        try await connection.query(
+            """
+            INSERT INTO users (id, invite_id, time_zone, adult_at, ai_consent_at, created_at, expires_at)
+            VALUES (\(person.id), \(invite), \(timeZone.identifier), \(now), \(now), \(now), \(person.expiresAt))
+            """,
+            logger: logger
+        )
+        return person
+    }
+
+    /// Lets one more browser open the diary of this person.
+    private func openDiary(
+        of person: Person, at now: Date, on connection: PostgresConnection
+    ) async throws -> SessionToken {
+        let browser = SessionToken()
+        let later = now.addingTimeInterval(SessionToken.secondsWithoutAVisit)
+        try await connection.query(
+            "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (\(browser.hash), \(person.id), \(later))",
+            logger: logger
+        )
+        return browser
+    }
+
+    private func lockInvite(
+        of person: Person?, or code: InviteCode?, on connection: PostgresConnection
+    ) async throws -> UUID? {
+        let query: PostgresQuery
+        if let person {
+            guard let invite = person.invite else { return nil }
+            query = "SELECT id FROM invites WHERE id = \(invite) FOR UPDATE"
+        } else if let code {
+            query = "SELECT id FROM invites WHERE code_hash = \(code.hash) FOR UPDATE"
+        } else {
+            return nil
+        }
+        return try await connection.query(query, logger: logger).collect().first?.decode(UUID.self)
+    }
+
+    /// How many entries an invite has left, and whether it belongs to a Google account by now. A trial
+    /// that ran out no longer counts, so its link starts over.
+    private func seat(
+        _ invite: UUID, at now: Date, on connection: PostgresConnection
+    ) async throws -> (left: Int, isTaken: Bool) {
+        let rows = try await connection.query(
+            """
+            SELECT
+              (SELECT count(*) FROM entries JOIN users ON users.id = user_id
+                WHERE invite_id = \(invite) AND expires_at > \(now)),
+              EXISTS (SELECT FROM users WHERE invite_id = \(invite) AND google_id IS NOT NULL)
+            """,
+            logger: logger
+        ).collect()
+        let (written, isTaken) = try rows[0].decode((Int, Bool).self)
+        return (max(0, entriesPerInvite - written), isTaken)
+    }
+
+    private func onePerson(
+        _ query: PostgresQuery, on connection: PostgresConnection
+    ) async throws -> Person? {
+        guard let row = try await connection.query(query, logger: logger).collect().first else {
+            return nil
+        }
+        let (id, invite, zone, expiresAt) = try row.decode((UUID, UUID?, String, Date).self)
+        return Person(id: id, invite: invite, timeZone: TimeZone(identifier: zone) ?? .gmt, expiresAt: expiresAt)
+    }
+}

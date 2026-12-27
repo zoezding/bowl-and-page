@@ -18,6 +18,14 @@ func databaseConfiguration(from config: ConfigReader) throws -> PostgresClient.C
     return configuration
 }
 
+/// At its most detailed, PostgresNIO writes down every row and every error in full, with what people
+/// wrote. So it never gets more detailed than `debug`.
+func databaseLogger(_ logger: Logger) -> Logger {
+    var logger = logger
+    logger.logLevel = max(logger.logLevel, .debug)
+    return logger
+}
+
 /// With the certificate, everything is encrypted, and the server checks that it reached our database.
 /// Without it, only a database on this computer will do, so the password never travels unprotected.
 private func encryption(
