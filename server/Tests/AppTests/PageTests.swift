@@ -18,14 +18,19 @@ struct PageTests {
         try Data("<h1>Bowl & Page</h1>".utf8).write(to: folder.appending(path: "index.html"))
         try Data("1".utf8).write(to: folder.appending(path: "assets/index-abc.js"))
 
-        let app = Application(router: buildRouter(pageFolder: folder.path()) { true })
+        let app = Application(
+            router: try buildRouter(handlers: .forTests(), pageFolder: folder.path())
+        )
         try await app.test(.router) { client in
             try await test(client)
         }
     }
 
     /// So reloading works on each of them. An address that doesn't exist shows Home.
-    @Test(arguments: ["/", "/settings", "/almanac", "/almanac/grain-foods", "/apiary", "/nowhere"])
+    @Test(arguments: [
+        "/", "/settings", "/almanac", "/almanac/cover", "/almanac/chapters/6", "/almanac/iron",
+        "/almanac/foods/ice-cream", "/apiary", "/nowhere",
+    ])
     func everyPageIsTheSameFile(_ address: String) async throws {
         try await withPage { client in
             try await client.execute(uri: address, method: .get) { response in

@@ -34,6 +34,46 @@
     "Over the years",
     "can lower the risk"
   ],
+  "mats": [
+    {
+      "name": "Mostly unsaturated",
+      "holds": [
+        {
+          "word": "olive oil",
+          "picture": "olive-oil"
+        },
+        {
+          "word": "nuts",
+          "picture": "nuts",
+          "says": "Olive oil, nuts"
+        },
+        {
+          "word": "salmon",
+          "picture": "fish"
+        },
+        {
+          "word": "avocado",
+          "says": "nuts, avocado"
+        }
+      ]
+    },
+    {
+      "name": "Mostly saturated",
+      "holds": [
+        {
+          "word": "butter",
+          "says": "Butter, cheese"
+        },
+        {
+          "word": "cheese",
+          "picture": "yogurt-and-cheese"
+        },
+        {
+          "word": "coconut oil"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Butter is solid on the counter and olive oil pours. The one that’s mostly saturated is ____.",

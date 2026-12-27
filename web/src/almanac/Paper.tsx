@@ -1,7 +1,5 @@
 import styles from "./Almanac.module.css";
 
-export { useHeading } from "../frame/heading";
-
 interface Props {
   /** A finished section lies on calmer paper. */
   isCalm?: boolean;

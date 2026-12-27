@@ -17,7 +17,7 @@ export const App = () => (
   <BrowserRouter>
     <Suspense>
       <Routes>
-        <Route path="/almanac/:section?" element={<Almanac />} />
+        <Route path="/almanac/*" element={<Almanac />} />
         <Route path="/sign-in" element={<EmptyPage title="Sign in" />} />
         <Route path="/today" element={<EmptyPage title="Today" />} />
         <Route path="/settings" element={<EmptyPage title="Settings" />} />

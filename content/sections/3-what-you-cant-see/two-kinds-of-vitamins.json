@@ -38,6 +38,40 @@
   "exampleOnlyFor": [
     "pregnancy"
   ],
+  "mats": [
+    {
+      "name": "Dissolve in water",
+      "holds": [
+        {
+          "word": "vitamin C"
+        },
+        {
+          "word": "B vitamins"
+        }
+      ]
+    },
+    {
+      "name": "Dissolve in fat",
+      "holds": [
+        {
+          "word": "vitamin A",
+          "says": "Vitamins A, D"
+        },
+        {
+          "word": "vitamin D",
+          "says": "Vitamins A, D"
+        },
+        {
+          "word": "vitamin E",
+          "says": "Vitamins A, D"
+        },
+        {
+          "word": "vitamin K",
+          "says": "Vitamins A, D"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Vitamin C dissolves in ____.",
@@ -61,7 +95,10 @@
   "words": [
     {
       "word": "some fat",
-      "opens": "The lesson Fats."
+      "opens": "The lesson Fats.",
+      "leadsTo": [
+        "fats"
+      ]
     }
   ],
   "animation": {

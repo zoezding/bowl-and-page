@@ -31,6 +31,41 @@
   "exampleOnlyFor": [
     "pregnancy"
   ],
+  "mats": [
+    {
+      "name": "Bring the iron",
+      "holds": [
+        {
+          "word": "lentils",
+          "picture": "beans-and-lentils"
+        },
+        {
+          "word": "tofu",
+          "picture": "tofu"
+        },
+        {
+          "word": "beans",
+          "picture": "beans-and-lentils"
+        }
+      ]
+    },
+    {
+      "name": "Bring vitamin C",
+      "holds": [
+        {
+          "word": "tomato",
+          "picture": "tomatoes"
+        },
+        {
+          "word": "peppers",
+          "picture": "peppers"
+        },
+        {
+          "word": "a squeeze of lime"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Tomato, butter, rice. The one that helps you absorb the iron in lentils is ____.",

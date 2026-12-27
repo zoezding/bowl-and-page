@@ -31,6 +31,40 @@
     "diabetes",
     "blood_sugar_medicine"
   ],
+  "mats": [
+    {
+      "name": "Can raise it quickly",
+      "holds": [
+        {
+          "word": "rice on its own",
+          "picture": "rice"
+        }
+      ]
+    },
+    {
+      "name": "Slow the stomach down",
+      "holds": [
+        {
+          "word": "chicken",
+          "picture": "poultry"
+        },
+        {
+          "word": "a little oil",
+          "picture": "olive-oil"
+        }
+      ]
+    },
+    {
+      "name": "Add fibre",
+      "holds": [
+        {
+          "word": "vegetables",
+          "picture": "leafy-greens",
+          "says": "chicken, vegetables"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Rice alone, or rice with chicken and vegetables. Blood glucose tends to rise less after ____.",

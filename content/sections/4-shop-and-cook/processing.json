@@ -26,6 +26,37 @@
       "Only this half takes their food. Never name their sausages or cookies as food that was changed a lot."
     ]
   },
+  "mats": [
+    {
+      "name": "Mostly helps it keep",
+      "holds": [
+        {
+          "word": "frozen vegetables",
+          "picture": "leafy-greens"
+        }
+      ]
+    },
+    {
+      "name": "Changes it a lot",
+      "holds": [
+        {
+          "word": "added salt",
+          "says": "adding salt"
+        },
+        {
+          "word": "added sugars",
+          "says": "adding salt"
+        },
+        {
+          "word": "sausages",
+          "picture": "meat"
+        },
+        {
+          "word": "cookies"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Peas and sausage are both processed. To see how they differ, look at what was ____.",

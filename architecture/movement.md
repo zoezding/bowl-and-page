@@ -19,7 +19,7 @@ Rows without a step belong to step 2.
 | A chapter challenge, passed | Hold the big stamp and let go. Too light and it's patchy, long enough and it fills | `Stamp`, drawn on a plain canvas. Four saved numbers draw the same stamp again |
 | Home | As it opens, the light moves to the present and the foods land on the table. Sit down, and the table lies flat while the foods stand up. Pick one up to see a small card | Our own: `Stage` in `Seat-Web`. One function turns a place on the table into a place on the screen. Each food only changes its `transform`. Standing up and landing use a spring. The light's shader takes eight more numbers, to lie flat with the table. When nothing moves, stop drawing |
 | The name tag of an invite. **Step 0** | It lands on the plate, moves behind it when they sit down, and is taped to the first page of the diary after signing in | CSS animation, in `Seat-Web` and `Day-Web` |
-| Changing chapters | Paper turns fold by fold. The chapters in between pass by with their own colours and badges, in pencil or in colour | `TURN` in `Notes-Web` |
+| Changing chapters | Paper turns fold by fold. The chapters in between pass by with their own colours and badges, in pencil or in colour | `TURN` in `Notes-Web`. On the site it is `turning.ts`, which only knows two pages and what lies between them, so past days and tabs can use it too |
 | Changing tabs | The whole site is one long sheet, turned fold by fold. Swiping works on a phone. On a computer, "Step back" shows all four pages as one sheet | `Move-Web`. Each fold has its own angle and place, with CSS `perspective` and `rotateY`, and no nested `preserve-3d`. What turns is a copy of the two pages, and the real page only shows once it stops, so scrolling and selecting text still work. **It's switched off in the design:** `paper()` skips a page that has `tb`, and now all four do. Leave that condition out |
 | Every page | The light follows the time of the meal | One WebGL layer over the page that lets clicks through. Leaves are drawn at most 30 times a second. On a phone, and in the evening, it stops once the light has changed. Without WebGL there is no light, and everything else still works. The design has a copy on every page. Write it once |
 | Week. **Step 5** | Drag the sun, and light and shadows follow. Tap a food, and the days that had it stand up while the others lie down | `Week-Web` |
@@ -30,14 +30,15 @@ Rows without a step belong to step 2.
 
 After a right answer, the badge acts out what it teaches. The code for all 47 sections is in `design/canvas/Act.dc.html`, drawn on a plain canvas without a library.
 
-- It starts with shared pencils and gestures. After that comes one short piece for each section, and none depends on another.
-- Split it into one file for each section, and load it only when that section is opened.
+- On the site it is `web/src/acts/`. `stage.ts` has the pencils, the springs and the hands, and `badge.ts` cuts a badge into pieces.
+- `scenes/` has one short file for each section, and none depends on another. It is only fetched when its badge acts. These files were turned from the design's code into files of their own by a script, so they are plain JavaScript and still have the design's short names.
+- A scene asks for its words by their number: `spoken[2]` is the third of the `lines` under `animation` in its lesson, and `written[0]` the first of `drawn`. A test checks that they are there. Whoever adds or removes a line changes the numbers in the scene too.
 - The pictures are cut out of the coloured badge SVGs. If a badge is drawn again, check how its section cuts it.
 
 ## Rules for all of them
 
 - If someone turned motion off in their system, show the end state at once.
 - No 3D engine, and no ready-made library for turning pages.
-- **Turning paper is one component.** In the design, changing tabs, changing chapters and turning to a past day are three pieces of code. When a phone is too slow, the turn becomes an ordinary slide. Only the one for tabs can do that now, and the shared one has to do it everywhere.
+- **Turning paper is one component.** In the design, changing tabs, changing chapters and turning to a past day are three pieces of code. When a phone is too slow, the turn becomes an ordinary slide: once one turn has drawn fewer than 25 pictures a second, the next ones slide. Only the one for tabs can do that now, and the shared one has to do it everywhere.
 - Dragging a meal into the text of a section isn't in v0. It waits [for later](../product/food-almanac.md#later-told-with-your-own-meals), and its code is `MEAL` in `Notes-Web`.
 - None of this has been tried on a real phone. Do that first, with the colouring in step 2.

@@ -37,6 +37,49 @@
   "exampleOnlyFor": [
     "pregnancy"
   ],
+  "mats": [
+    {
+      "name": "The fuel",
+      "holds": [
+        {
+          "word": "carbohydrate"
+        },
+        {
+          "word": "fat",
+          "says": "fat and protein"
+        },
+        {
+          "word": "protein"
+        }
+      ]
+    },
+    {
+      "name": "The key",
+      "holds": [
+        {
+          "word": "B vitamins",
+          "says": "B vitamins help"
+        }
+      ]
+    },
+    {
+      "name": "Foods that bring it",
+      "holds": [
+        {
+          "word": "meat",
+          "picture": "meat"
+        },
+        {
+          "word": "eggs",
+          "picture": "eggs"
+        },
+        {
+          "word": "greens",
+          "picture": "leafy-greens"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "B vitamins help your cells release energy from ____.",
@@ -63,7 +106,8 @@
   "words": [
     {
       "word": "foods with B12 added",
-      "opens": "Examples: nutritional yeast, fortified soy milk and some breakfast cereals."
+      "opens": "Examples: nutritional yeast, fortified soy milk and some breakfast cereals.",
+      "says": "Nutritional yeast, fortified soy milk and some breakfast cereals, for example."
     }
   ],
   "animation": {

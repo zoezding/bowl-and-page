@@ -43,11 +43,13 @@ Sections 1 to 5 can be read in any order. Sections 6 and 7 build on the first th
 
 ### Opening picture: take a bowl apart
 
-- Draw a bowl with the foods of this meal, at most seven. Without a meal of their own, use rice, egg and spinach.
-- Tap a food, then tap the group it belongs to, and it drops into that group. No dragging is needed on a phone.
+- The bowl holds noodles, beef, an egg and bok choy. Later it can hold the foods of a meal of their own, at most seven.
+- Below it are three mats: Grain foods, Protein foods, Vegetables and fruits.
+- Tap a food, then tap the mat it belongs on, and it lands there. Dragging works too, but nobody has to.
 - When it's wrong, the food goes back into the bowl with one sentence that says why, such as “Noodles are made from wheat. Try grain foods.”
-- No score and no timer. You can start again or use another meal.
-- When everything is sorted and the bowl is empty, it says “That’s your bowl, taken apart.”
+- No score and no timer. You can start again, and later use another meal.
+- When everything is sorted and the bowl is empty, it says “That’s the bowl, taken apart.” When the meal is theirs, it says “your bowl”.
+- The foods, their mats and the sentence after a wrong mat are in [`chapters.json`](../chapters.json), under `bowl`.
 
 ## 1. Vegetables and fruits
 

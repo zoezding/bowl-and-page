@@ -26,6 +26,52 @@
       "Name up to three, from different groups if possible."
     ]
   },
+  "mats": [
+    {
+      "name": "Bring fibre",
+      "holds": [
+        {
+          "word": "beans",
+          "picture": "beans-and-lentils"
+        },
+        {
+          "word": "vegetables",
+          "picture": "leafy-greens"
+        },
+        {
+          "word": "fruit",
+          "picture": "berries"
+        },
+        {
+          "word": "nuts",
+          "picture": "nuts"
+        }
+      ]
+    },
+    {
+      "name": "Don’t bring any",
+      "holds": [
+        {
+          "word": "meat",
+          "picture": "meat"
+        },
+        {
+          "word": "fish",
+          "picture": "fish",
+          "says": "fish, eggs"
+        },
+        {
+          "word": "eggs",
+          "picture": "eggs",
+          "says": "fish, eggs"
+        },
+        {
+          "word": "milk",
+          "picture": "milk"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Beans, beef, butter. The one with fibre is ____.",

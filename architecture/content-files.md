@@ -7,7 +7,7 @@ The lessons, questions and foods were written as pages first, in [`content/food-
 | File | What it holds |
 | --- | --- |
 | `sections/` | 47 sections. Each has its one line, the text, the question, the meals that fit, its sources, and the date they were checked. Also its mats and what stands on them, the words of its animation, and the health notes that keep the question on the example. The second version of the text, told with the reader's own meals, waits there [for later](../product/food-almanac.md#later-told-with-your-own-meals) |
-| `chapters.json` | How each of the six chapters opens and closes |
+| `chapters.json` | How each of the six chapters opens and closes, and the words of its picture to play with |
 | `questions.json` | 94 spare questions and 45 challenge questions |
 | `foods.json` | 181 foods, one line each. The notes in the [food table](../content/food-almanac/foods.md) become fixed fields, such as dark green, counts as a bean, fat you can see, or whole grain. Badges and questions depend on them |
 | `badges/badges.json` | 100 badges: chapter and drawings |
@@ -27,8 +27,8 @@ These words are written into the code of `design/canvas/Notes-Web.dc.html` and `
 | Name in the code | What it holds | In `sections/` yet? |
 | --- | --- | --- |
 | `FIT` | The blanks of each text, for later | Yes, as `own` |
-| `Act` | The words in the animations | Yes, as `animation` |
-| `MAP` | The mats, and which sentence makes a food stand up | For the first chapter, as `mats` |
+| `Act` | The words in the animations | Yes, as `animation`, and the site reads them from there |
+| `MAP` | The mats, and which sentence makes a food stand up | Yes, as `mats`, and as `crowd` for *Big or small risk* |
 
 ## Checks
 

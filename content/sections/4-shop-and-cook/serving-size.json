@@ -29,6 +29,32 @@
   "keep": [
     "It isn’t advice about how much to eat, and yours can be bigger or smaller."
   ],
+  "mats": [
+    {
+      "name": "The serving size is",
+      "holds": [
+        {
+          "word": "what every number is for",
+          "says": "every number below"
+        },
+        {
+          "word": "what people typically eat"
+        },
+        {
+          "word": "a way to compare",
+          "says": "when you compare"
+        }
+      ]
+    },
+    {
+      "name": "It isn’t",
+      "holds": [
+        {
+          "word": "advice"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "A label says “Per 1 cup.” The numbers below are for ____.",

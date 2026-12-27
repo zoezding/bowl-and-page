@@ -35,6 +35,48 @@
     "kidney_disease",
     "blood_pressure_medicine"
   ],
+  "mats": [
+    {
+      "name": "Sodium",
+      "holds": [
+        {
+          "word": "soup"
+        },
+        {
+          "word": "bread",
+          "picture": "bread"
+        },
+        {
+          "word": "cheese",
+          "picture": "yogurt-and-cheese"
+        },
+        {
+          "word": "sauces",
+          "picture": "soy-sauce"
+        }
+      ]
+    },
+    {
+      "name": "Potassium",
+      "holds": [
+        {
+          "word": "potatoes"
+        },
+        {
+          "word": "beans",
+          "picture": "beans-and-lentils"
+        },
+        {
+          "word": "bananas",
+          "picture": "bananas"
+        },
+        {
+          "word": "greens",
+          "picture": "leafy-greens"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Soy sauce, a banana, plain rice. The one that brings the most sodium is ____.",
@@ -43,7 +85,12 @@
         "a banana",
         "plain rice"
       ],
-      "hint": "Bananas bring potassium. Sodium comes mostly with salt."
+      "hint": "Bananas bring potassium. Sodium comes mostly with salt.",
+      "pictures": {
+        "soy sauce": "soy-sauce",
+        "a banana": "bananas",
+        "plain rice": "rice"
+      }
     },
     "own": {
       "text": "In {meal}, most of the sodium came from the ____.",

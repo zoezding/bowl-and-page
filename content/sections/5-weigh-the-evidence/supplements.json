@@ -35,6 +35,43 @@
     "diabetes",
     "kidney_disease"
   ],
+  "mats": [
+    {
+      "name": "Folic acid",
+      "holds": [
+        {
+          "word": "if you could become pregnant",
+          "says": "become pregnant"
+        }
+      ]
+    },
+    {
+      "name": "Vitamin D",
+      "holds": [
+        {
+          "word": "from age 51"
+        }
+      ]
+    },
+    {
+      "name": "NPN",
+      "holds": [
+        {
+          "word": "licensed by Health Canada",
+          "says": "has licensed"
+        }
+      ]
+    },
+    {
+      "name": "Pharmacist or doctor",
+      "holds": [
+        {
+          "word": "before you start or stop",
+          "says": "Before you start"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "You take a daily medicine and want to try a herbal supplement. First, you’d ask a ____.",
@@ -61,7 +98,8 @@
   "words": [
     {
       "word": "exceptions",
-      "opens": "The page about supplements in Canada’s Food Guide."
+      "opens": "The page about supplements in Canada’s Food Guide.",
+      "page": "https://food-guide.canada.ca/en/applying-guidelines/advice-vitamin-mineral-supplementation"
     }
   ],
   "animation": {

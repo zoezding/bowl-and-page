@@ -29,6 +29,51 @@
     "diabetes",
     "blood_sugar_medicine"
   ],
+  "mats": [
+    {
+      "name": "1",
+      "holds": [
+        {
+          "word": "starch",
+          "picture": "rice"
+        }
+      ]
+    },
+    {
+      "name": "2",
+      "holds": [
+        {
+          "word": "glucose",
+          "says": "into glucose"
+        }
+      ]
+    },
+    {
+      "name": "3",
+      "holds": [
+        {
+          "word": "into your blood"
+        }
+      ]
+    },
+    {
+      "name": "4",
+      "holds": [
+        {
+          "word": "a peak, about an hour later",
+          "says": "an hour later"
+        }
+      ]
+    },
+    {
+      "name": "5",
+      "holds": [
+        {
+          "word": "back down"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Rice, salmon, olive oil. The one that turns mostly into glucose is ____.",
@@ -37,7 +82,12 @@
         "salmon",
         "olive oil"
       ],
-      "hint": "Look for the starch."
+      "hint": "Look for the starch.",
+      "pictures": {
+        "rice": "rice",
+        "salmon": "fish",
+        "olive oil": "olive-oil"
+      }
     },
     "own": {
       "text": "In {meal}, most of the glucose came from the ____.",
@@ -53,7 +103,10 @@
   "words": [
     {
       "word": "starch",
-      "opens": "The lesson Carbohydrates."
+      "opens": "The lesson Carbohydrates.",
+      "leadsTo": [
+        "carbohydrates"
+      ]
     }
   ],
   "animation": {

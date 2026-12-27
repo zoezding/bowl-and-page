@@ -38,6 +38,28 @@
     "diabetes",
     "kidney_disease"
   ],
+  "mats": [
+    {
+      "name": "May need more iron",
+      "holds": [
+        {
+          "word": "in pregnancy"
+        },
+        {
+          "word": "long-distance runners"
+        }
+      ]
+    },
+    {
+      "name": "May absorb less B12",
+      "holds": [
+        {
+          "word": "some people after 50",
+          "says": "After 50"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "Two friends get the same advice about iron. One of them is pregnant. The advice may need to be ____.",
@@ -52,11 +74,17 @@
   "words": [
     {
       "word": "iron",
-      "opens": "The lesson Iron."
+      "opens": "The lesson Iron.",
+      "leadsTo": [
+        "iron"
+      ]
     },
     {
       "word": "vitamin B12",
-      "opens": "The lesson Energy helpers."
+      "opens": "The lesson Energy helpers.",
+      "leadsTo": [
+        "energy-helpers"
+      ]
     }
   ],
   "animation": {

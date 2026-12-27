@@ -90,9 +90,7 @@ jobs:
           if grep --quiet /first-badge page.js; then exit 1; fi
           entry=$(curl --silent --output /dev/null --write-out '%{http_code}' \
             --json '{"words": "Beef noodle soup", "found": []}' http://127.0.0.1:8081/api/entries)
-          answer=$(curl --silent --output /dev/null --write-out '%{http_code}' \
-            --json '{"badge": "iron", "choice": "meat"}' http://127.0.0.1:8081/api/answers)
-          test "$entry $answer" = "404 404"
+          test "$entry" = 404
       - name: Turn the first badge on, and write a meal
         run: |
           docker run -d --name first-badge --publish 8082:8080 -e FIRST_BADGE=true bowl-and-page

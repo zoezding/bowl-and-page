@@ -26,6 +26,43 @@
       "Say where to look. Never say what is in it."
     ]
   },
+  "mats": [
+    {
+      "name": "Added sugars",
+      "holds": [
+        {
+          "word": "molasses"
+        },
+        {
+          "word": "honey"
+        },
+        {
+          "word": "glucose-fructose"
+        },
+        {
+          "word": "maple syrup"
+        }
+      ]
+    },
+    {
+      "name": "There naturally",
+      "holds": [
+        {
+          "word": "milk",
+          "picture": "milk"
+        },
+        {
+          "word": "fruit",
+          "picture": "berries",
+          "says": "milk and fruit"
+        },
+        {
+          "word": "plain yogurt",
+          "picture": "yogurt-and-cheese"
+        }
+      ]
+    }
+  ],
   "question": {
     "example": {
       "text": "“Sugars (cane sugar, honey).” This food has ____ added sugars.",

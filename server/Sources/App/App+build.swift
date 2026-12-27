@@ -21,24 +21,25 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
         logger.notice("No DATABASE_HOST, so running without a database")
     }
 
-    // Run from the top folder of the repo, "web/dist" and "content" are where they should be.
-    let router = buildRouter(pageFolder: config.string(forKey: "page.folder", default: "web/dist")) {
-        guard let postgres else {
-            return true
-        }
-        return await canReach(postgres, logger: logger)
-    }
-
+    // Run from the top folder of the repo, "content" and "web/dist" are where they should be.
     let content = URL(filePath: config.string(forKey: "content.path", default: "content"))
     let book = try Book(folder: content)
-
     // Off on the live site, because it can't recognise signs of a hard time yet.
     let hasFirstBadge = config.bool(forKey: "first.badge", default: false)
-    // The first badge asks questions of chapters that aren't open yet.
-    addBookRoutes(to: router, book: book, alsoAnswers: hasFirstBadge ? TrialBadge.all : [])
-    if hasFirstBadge {
-        addFirstBadgeRoutes(to: router, content: try FirstBadgeContent(folder: content, book: book))
-    }
+    let handlers = Handlers(
+        book: book,
+        firstBadge: try hasFirstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
+        isDatabaseUp: {
+            guard let postgres else {
+                return true
+            }
+            return await canReach(postgres, logger: logger)
+        }
+    )
+    let router = try buildRouter(
+        handlers: handlers,
+        pageFolder: config.string(forKey: "page.folder", default: "web/dist")
+    )
 
     var app = Application(
         router: router,
@@ -51,12 +52,9 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     return app
 }
 
-/// Takes the database check as a closure, so tests can run without a database.
+/// The addresses of `openapi.yaml`, and the page.
 /// `pageFolder` holds the built page. Until `npm run build` there is none, and only Vite sends it.
-func buildRouter(
-    pageFolder: String = "web/dist",
-    isDatabaseUp: @escaping @Sendable () async -> Bool
-) -> Router<AppRequestContext> {
+func buildRouter(handlers: Handlers, pageFolder: String = "web/dist") throws -> Router<AppRequestContext> {
     let router = Router(context: AppRequestContext.self)
     router.addMiddleware {
         LogRequestsMiddleware(.info)
@@ -64,9 +62,7 @@ func buildRouter(
         // Answers with a file when no route does.
         FileMiddleware(pageFolder, searchForIndexHtml: true)
     }
-    router.get("/health") { _, _ -> HTTPResponse.Status in
-        await isDatabaseUp() ? .ok : .serviceUnavailable
-    }
+    try handlers.addRoutes(to: router.group().add(middleware: BodyLimit()))
     addPages(to: router, pageFolder: pageFolder)
     return router
 }
