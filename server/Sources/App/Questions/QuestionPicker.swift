@@ -55,12 +55,13 @@ struct QuestionPicker: Sendable {
 
     /// Whether something they heard brings it.
     func isAboutClaim(_ badge: String) -> Bool {
-        badge == "link-or-cause"
+        ["link-or-cause", "big-or-small-risk", "kinds-of-studies", "who-was-studied"].contains(badge)
     }
 
-    /// Whether a meal brings it. How hungry someone gets comes from their whole day.
+    /// Whether a meal brings it. How hungry someone gets comes from their whole day, and Needs change from
+    /// training.
     func isAboutMeal(_ badge: String) -> Bool {
-        !isAboutClaim(badge) && badge != "hunger-has-many-causes"
+        !isAboutClaim(badge) && !["hunger-has-many-causes", "needs-change"].contains(badge)
     }
 
     /// Whether someone who ever mentioned one of these is only asked about the example.

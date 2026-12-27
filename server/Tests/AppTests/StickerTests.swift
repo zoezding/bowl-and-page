@@ -191,20 +191,26 @@ struct StickerTests {
     func whatWaitsKnowsItsMeal() async throws {
         try await withSite(reader: Self.meals) { client, config in
             var ming = Browser(invite: try await newCode(["Ming"], config: config))
-            let ids = (1...4).map { _ in UUID() }
+            let ids = (1...6).map { _ in UUID() }
             ming.session = try await ming.write("🍜Beef noodle soup", id: ids[0], start: Start(), in: client).session
             // Whoever is signed in can write more than three.
             try await run("UPDATE users SET google_id = '1001', expires_at = NULL", config: config)
             let day = try #require(try await ming.days(in: client)?.first?.date)
-            // How they slept and what they heard have nothing to do with the soup.
-            let others = ["; Walnuts", ", slept badly", ". Is it good for colds?"].map { "Beef noodle soup" + $0 }
+            // How they slept, what they heard and a long run have nothing to do with the soup.
+            let others = ["; Walnuts", ", slept badly", ". Is it good for colds?", ". It’s 50% better", ", ran 5 km"]
+                .map { "Beef noodle soup" + $0 }
             for (id, words) in zip(ids.dropFirst(), others) { _ = try await ming.write(words, id: id, in: client) }
-            let brought = [("iron", nil), ("fats", "nuts"), ("hunger-has-many-causes", nil), ("link-or-cause", nil)]
+            let brought = [
+                ("iron", nil), ("fats", "nuts"), ("hunger-has-many-causes", nil), ("link-or-cause", nil),
+                ("big-or-small-risk", nil), ("needs-change", nil),
+            ]
             for (id, (badge, food)) in zip(ids, brought) {
                 try await bring(badge, by: food, to: id, config: config)
             }
             #expect(
                 try await ming.stickers(in: client).waiting == [
+                    .init(id: "needs-change"),
+                    .init(id: "big-or-small-risk", heard: true),
                     .init(id: "link-or-cause", heard: true),
                     .init(id: "hunger-has-many-causes"),
                     .init(id: "fats", meal: .init(date: day, name: "walnuts")),
@@ -214,7 +220,10 @@ struct StickerTests {
             // In colour it no longer waits, and its slip has what they wrote, letter for letter.
             _ = try await ming.answerInTheBook("iron", "beef", in: client)
             let after = try await ming.stickers(in: client)
-            #expect(after.waiting.map(\.id) == ["link-or-cause", "hunger-has-many-causes", "fats"])
+            #expect(
+                after.waiting.map(\.id) == [
+                    "needs-change", "big-or-small-risk", "link-or-cause", "hunger-has-many-causes", "fats",
+                ])
             #expect(after.coloured.map(\.broughtBy) == [.init(date: day, words: "🍜Beef noodle soup")])
             let edit = #"{"words": "Beef noodle soup with an egg"}"#
             _ = try await ming.ask(.patch, "/api/entries/\(ids[0])", body: edit, in: client)

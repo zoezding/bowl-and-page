@@ -42,7 +42,7 @@ func buildApplication(
     let sorter = reader.map {
         EntrySorter(
             postgres: postgres, reader: $0, safety: safety,
-            pickBadge: { try await rules.trialBadge(for: $0) }, questions: questions, logger: quietLogger
+            pickBadge: { try await rules.badge(for: $0) }, questions: questions, logger: quietLogger
         )
     }
     let newReaders = NewReaders(perAddress: config.int(forKey: "readers.per.address", default: 20))

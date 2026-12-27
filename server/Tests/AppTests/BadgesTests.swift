@@ -22,7 +22,7 @@ struct BadgesTests {
         // Slow enough for others to come in between, if nothing stopped them.
         try await Task.sleep(for: .milliseconds(20))
         return ["iron", "water", "fats", "bones", "colours", "the-route"]
-            .first { !facts.found.contains($0) }
+            .first { !facts.cameUp.contains($0) }
             .map { BroughtBadge(badge: $0, food: "beef") }
     }
 
@@ -60,10 +60,11 @@ struct BadgesTests {
                 #expect(await sorter.processEntry(writing.id) == .saved)
             }
             let facts = asked.withLock { $0 }
-            #expect(facts.map(\.foods) == [["broth", nil, "beef"], ["broth", nil, "beef"]])
-            #expect(facts.map(\.feelings) == [["full"], ["full"]])
-            #expect(facts.map(\.hasClaim) == [true, true])
-            #expect(facts.map(\.found) == [[], ["iron"]])
+            #expect(facts.map(\.meals) == Array(repeating: [["broth", nil], ["beef"]], count: 2))
+            #expect(facts.map { $0.feelings.map(\.kind) } == [["full"], ["full"]])
+            #expect(facts.map(\.claims.count) == [1, 1])
+            #expect(facts.map(\.cameUp) == [[], ["iron"]])
+            #expect(facts.map(\.coloured) == [[], []])
 
             // The badge flies out of the word that brought it.
             let entries = try await diary.days(in: try #require(browser), at: .now)?.days.first?.entries
@@ -71,6 +72,198 @@ struct BadgesTests {
             #expect(entries?.map(\.badge?.id) == ["iron", "water"])
             #expect(entries?.map(\.badge?.broughtBy) == [place, place])
         }
+    }
+
+    /// What else they ate that day, how long ago they ate, and whether it was only a walk.
+    @Test
+    func theRulesHearAboutTheRestOfTheDay() async throws {
+        let time = EntryReading.Time(day: .notSaid, clock: "", half: .notSaid, part: .notSaid)
+        let reader = StandIn { words in
+            var reading = EntryReading.nothing
+            reading.inEnglish = words != "散步"
+            for (word, food) in [("Lentils", "lentils"), ("Toast", "bread")] where words.contains(word) {
+                reading.meals = [
+                    .init(dish: "", dishIsPlural: false, time: time, foods: [.init(words: word, food: food)])
+                ]
+            }
+            if reading.meals.isEmpty || words.contains("ran") {
+                // "Toast, then ran": it belongs to that meal. "Ran, then Toast": it doesn't.
+                let meal = words.hasPrefix("Toast") ? 1 : 0
+                reading.feelings = [.init(words: words, kind: .moved, meal: meal, time: time)]
+            }
+            return reading
+        }
+        let asked = Mutex<[EntryFacts]>([])
+        let noon = try Date("2026-12-20T12:00:00Z", strategy: .iso8601)
+        try await withDiary { diary, invite in
+            let sorter = try EntrySorter.forTests(diary.postgres, reader: reader) { facts in
+                asked.withLock { $0.append(facts) }
+                return nil
+            }
+            var ming: SessionToken?
+            func write(_ words: String, after minutes: Double, movedTo change: EntryChange? = nil) async throws {
+                let writing = Writing(words: words, browser: ming, invite: invite, tickedIn: .gmt)
+                let written = noon.addingTimeInterval(minutes * 60)
+                let saved = try await diary.save(writing, at: written)
+                ming = try ming ?? newBrowser(saved)
+                if let change, let ming {
+                    _ = try await diary.edit(writing.id, making: change, in: ming, at: written)
+                }
+                #expect(await sorter.processEntry(writing.id) == .saved)
+            }
+            func heard() throws -> String {
+                let facts = try #require(asked.withLock { $0.last })
+                let feelings = facts.feelings.map { feeling in
+                    let minutes = feeling.minutesAfterAMeal.map { " \($0)" } ?? ""
+                    return feeling.kind + (feeling.isLight ? " light" : "") + minutes
+                }
+                return (facts.sameDay.sorted() + feelings).joined(separator: ", ")
+            }
+            // What someone else ate is nobody's business.
+            try await write("Toast", after: 20)
+            ming = nil
+
+            try await write("Went for a walk", after: -30)
+            #expect(try heard() == "moved light")
+            try await write("Lentils", after: 0)
+            #expect(try heard() == "")
+            try await write("Went for a walk", after: 50)
+            #expect(try heard() == "moved light 50")
+            try await write("ran 5 km", after: 200)
+            #expect(try heard() == "moved 200")
+            // Their words know better than the diary.
+            try await write("A walk after a late dinner", after: 210)
+            #expect(try heard() == "moved light 0")
+            // In a language we can't look into, it may have been one.
+            try await write("散步", after: 215)
+            #expect(try heard() == "moved light 215")
+            try await write("Toast, then ran", after: 230)
+            #expect(try heard() == "lentils, moved 0")
+            try await write("First ran, then Toast", after: 240)
+            #expect(try heard() == "bread, lentils, moved 10")
+            // Their own time counts, and not when they wrote it.
+            let earlier = EntryChange(time: .init(day: "2026-12-20", minutes: 12 * 60 + 25))
+            try await write("Went for a walk", after: 300, movedTo: earlier)
+            #expect(try heard() == "moved light 25")
+            try await write("Toast", after: 24 * 60)
+            #expect(try heard() == "")
+        }
+    }
+
+    /// "2% milk" is only the name of a food.
+    @Test
+    func theRulesHearAboutAPercentage() async throws {
+        let reader = StandIn { words in
+            var reading = EntryReading.nothing
+            reading.claims = [.init(words: words, food: "unknown", saysAvoid: false, aboutDieting: false)]
+            return reading
+        }
+        let asked = Mutex<[Bool]>([])
+        try await withDiary { diary, invite in
+            let sorter = try EntrySorter.forTests(diary.postgres, reader: reader) { facts in
+                asked.withLock { $0 += facts.claims.map(\.hasPercentage) }
+                return nil
+            }
+            for (words, hasOne) in [
+                ("Bacon raises the risk by 18%", true), ("18% more risk", true), ("Fifty percent less", true),
+                ("2% milk makes it 5% worse", true), ("2% milk is better", false), ("100 per cent juice is fine", false),
+                ("Half of everyone", false), ("Wine is good for percentiles", false),
+            ] {
+                let writing = Writing(words: words, invite: invite, tickedIn: .gmt)
+                _ = try await diary.save(writing, at: .now)
+                #expect(await sorter.processEntry(writing.id) == .saved)
+                #expect(asked.withLock { $0.last } == hasOne, "\(words)")
+            }
+        }
+    }
+
+    @Test(arguments: [
+        ("Leftover curry from Sunday", ["leftovers"]), ("the left-overs", ["leftovers"]),
+        ("Made a big pot of chili", ["leftovers"]), ("Cooked a batch of rice", ["leftovers"]),
+        ("Made a pot of tea", []), ("A large pot of coffee", []), ("Hot pot", []), ("Turned left, over there", []),
+        ("Whole wheat toast", ["whole wheat"]), ("Whole-wheat pasta with multigrain bread", ["whole wheat", "multigrain"]),
+        ("Whole grain bread", []), ("Jam, no sugar added", ["no added sugar"]), ("No added sugars!", ["no added sugar"]),
+        ("Added sugar", []), ("Acai, a superfood", ["superfood"]), ("super good food", []),
+        ("Ingredients: oats, honey, salt", ["ingredients"]), ("Bought the ingredients, then cooked", []),
+        ("昨天的剩菜", []),
+    ])
+    func findsTheFewWords(words: String, found: [String]) {
+        #expect(Set(EntryFacts.wrote(in: words).map(\.rawValue)) == Set(found))
+    }
+
+    @Test(arguments: [
+        ("🍜 Frozen peas and rice", "peas", "green-peas", "frozen"), ("frozen green peas", "green peas", "green-peas", "frozen"),
+        ("Canned tuna", "Canned tuna", "tuna", "canned"), ("A tin of tuna", "tuna", "tuna", "canned"),
+        ("Dried black beans", "beans", "beans", "dried"), ("Rice and a can of black beans", "beans", "beans", "canned"),
+        ("Frozen pizza and peas", "peas", "green-peas", nil), ("Peas, then something frozen", "Peas", "green-peas", nil),
+    ])
+    func knowsWhatWasFrozenOrCanned(words: String, food: String, id: String, kept: String?) throws {
+        let time = EntryReading.Time(day: .notSaid, clock: "", half: .notSaid, part: .notSaid)
+        var reading = EntryReading.nothing
+        reading.meals = [.init(dish: "", dishIsPlural: false, time: time, foods: [.init(words: food, food: id)])]
+        let found = reading.checked(against: words, writtenAt: .now, in: .gmt)
+        #expect(EntryFacts.kept(in: found, words).mapValues(\.rawValue) == kept.map { [id: $0] } ?? [:])
+    }
+
+    /// When everything that fits has come up, one in pencil comes again, with a question they haven't had.
+    @Test(arguments: [true, false])
+    func aBadgeCanComeBack(isAnsweredInToday: Bool) async throws {
+        try await withSite(reader: Self.soup) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let ids = [UUID(), UUID()]
+            ming.session = try await ming.write("Soup with beef", id: ids[0], start: Start(), in: client).session
+            _ = try await ming.write("More soup", id: ids[1], in: client)
+            for id in ids { try await bring("fibre", by: "broth", to: id, config: config) }
+            let browser = ming
+            func questions() async throws -> [String?] {
+                try await browser.days(in: client)?.first?.entries.map(\.badge?.question.id) ?? []
+            }
+            func skip(_ question: String, for entry: UUID) async throws {
+                let skip = #"{"badge": "fibre", "question": "\#(question)", "entry": "\#(entry)"}"#
+                #expect(try await browser.ask(.post, "/api/answers", body: skip, in: client).status == .ok)
+            }
+            #expect(try await questions() == ["fibre-book", "fibre-book"])
+            try await skip("fibre-book", for: ids[0])
+            #expect(try await questions() == ["fibre-1", "fibre-1"])
+            try await skip("fibre-1", for: ids[1])
+            #expect(try await questions() == ["fibre-2", "fibre-2"])
+
+            // The book names the latest, and only once.
+            let day = try #require(try await ming.days(in: client)?.first?.date)
+            #expect(
+                try await ming.stickers(in: client).waiting == [
+                    .init(id: "fibre", meal: .init(date: day, name: "soup"))
+                ])
+            if isAnsweredInToday {
+                _ = try await answer("fibre", "beans", to: "fibre-book", for: ids[0], by: ming, in: client)
+            } else {
+                _ = try await ming.answerInTheBook("fibre", "beans", in: client)
+            }
+            let after = try await ming.stickers(in: client)
+            #expect(after.waiting == [])
+            let words = isAnsweredInToday ? "Soup with beef" : "More soup"
+            #expect(after.coloured.map(\.broughtBy) == [.init(date: day, words: words)])
+            // In colour it is the same badge everywhere.
+            let entries = try await ming.days(in: client)?.first?.entries
+            #expect(entries?.allSatisfy { $0.badge?.coloured != nil } == true)
+        }
+    }
+
+    @Test
+    func theQuestionAboutTheseWordsIsNewEveryTime() throws {
+        let handlers = try Handlers.forTests()
+        let own = Question(id: "iron-own", text: "Which one?", choices: [])
+        func next(_ answers: [EntryBadge.Given], own: Question? = own) -> String? {
+            handlers.asked(EntryBadge(id: "iron", ownQuestion: own, answers: answers), healthNotes: [])?.question.id
+        }
+        let before = ["iron-own", "iron-1"].map {
+            EntryBadge.Given(question: $0, choice: nil, isRight: false, isElsewhere: true)
+        }
+        #expect(next(before) == "iron-own")
+        #expect(next(before, own: nil) == "iron-2")
+        let here = EntryBadge.Given(question: "iron-own", choice: "egg", isRight: false)
+        #expect(next(before + [here]) == "iron-2")
+        #expect(next([here]) == "iron-1")
     }
 
     @Test

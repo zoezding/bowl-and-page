@@ -16,6 +16,8 @@ struct FoodTableTests {
         let names = Dictionary(uniqueKeysWithValues: badges.filter { $0.kind == "food" }.map { ($0.id, $0.name) })
 
         let facts = Dictionary(uniqueKeysWithValues: foods.map { ($0.name, $0) })
+        let notes = try readContent("foods.json", in: contentFolder, as: [ForTheRules].self)
+        let forTheRules = Dictionary(uniqueKeysWithValues: notes.map { ($0.name, $0) })
         for row in rows {
             let food = try #require(facts[row.name], "\(row.name)")
             #expect(food.group.rawValue == row.group.lowercased(), "\(row.name)")
@@ -39,7 +41,41 @@ struct FoodTableTests {
             #expect((food.fat == .youCanSee) == notes.contains("Fat you can see"), "\(row.name)")
             #expect((food.colour == .darkGreen) == notes.contains("Dark green"), "\(row.name)")
             #expect((food.colour == .orange) == notes.contains("Orange"), "\(row.name)")
+
+            let rule = try #require(forTheRules[row.name], "\(row.name)")
+            let grain = notes.contains("Whole grain") ? "whole" : notes.contains("Refined grain") ? "refined" : nil
+            #expect(rule.grain == grain, "\(row.name)")
+            let mostly = notes.first { $0.hasPrefix("Mostly ") }?.dropFirst("Mostly ".count)
+            #expect(rule.mostly == mostly.map(String.init), "\(row.name)")
+            let isProteinFood = notes.contains { $0.hasSuffix("lso a protein food") }
+            let countsAs = notes.contains("Counts as a bean") ? "bean" : isProteinFood ? "protein food" : nil
+            #expect(rule.countsAs == countsAs, "\(row.name)")
+            #expect((rule.superfood == true) == notes.contains("Often called a superfood"), "\(row.name)")
+            let label = notes.first { $0.hasPrefix("On the label: ") }?.dropFirst("On the label: ".count)
+            #expect(rule.label == label.map(Self.lines), "\(row.name)")
+            let condition = notes.compactMap { $0.wholeMatch(of: /If they wrote (.+), on the label: (.+)/) }.first
+            let labelWhen = condition.map { found in
+                found.output.1.split(separator: " or ").reduce(into: [String: [String]]()) {
+                    $0[String($1)] = Self.lines(found.output.2)
+                }
+            }
+            #expect(rule.labelWhen == labelWhen, "\(row.name)")
         }
+    }
+
+    /// The notes that only the badge rules read. Swift doesn't need them.
+    private struct ForTheRules: Decodable {
+        var name: String
+        var grain, mostly, countsAs: String?
+        var superfood: Bool?
+        var label: [String]?
+        /// Only when they wrote it with this word, such as frozen.
+        var labelWhen: [String: [String]]?
+    }
+
+    /// "sugars, and the names in the brackets" are two.
+    private static func lines(_ label: Substring) -> [String] {
+        label.split(separator: #/, and |, | and /#).map(String.init)
     }
 
     @Test

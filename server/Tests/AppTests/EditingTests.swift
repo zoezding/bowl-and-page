@@ -93,7 +93,7 @@ struct EditingTests {
         let picked = Mutex(0)
         try await withDiary { diary, invite in
             let sorter = try EntrySorter.forTests(diary.postgres, reader: reader) { facts in
-                guard facts.foods == ["beef"] else { return nil }
+                guard facts.meals == [["beef"]] else { return nil }
                 return BroughtBadge(badge: picked.withLock { $0 += 1; return $0 } == 1 ? "iron" : "fats", food: "beef")
             }
             let writing = Writing(words: "Leftovers", invite: invite, tickedIn: .gmt)

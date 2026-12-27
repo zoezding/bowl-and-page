@@ -33,16 +33,20 @@ extension Handlers {
     ) -> Components.Schemas.EntryBadge? {
         guard let section = book.section(badge.id) else { return nil }
         let own = questions.staysOnExample(badge.id, with: healthNotes) ? nil : badge.ownQuestion
-        let left = badge.answers.filter { !$0.isRight }.map(\.question)
         // Once it's in colour, "Answer again" starts over.
-        let isNew = left.isEmpty || badge.colouredOn != nil
+        let left = badge.colouredOn == nil ? badge.answers.filter { !$0.isRight } : []
+        // The one about these words is new, even when another entry already brought the badge.
+        let isNew = left.allSatisfy(\.isElsewhere)
         guard
-            let question = isNew
-                ? own ?? questions.fromBook(for: badge.id) : questions.next(for: badge.id, after: left)
+            let question = isNew && own != nil
+                ? own
+                : left.isEmpty
+                    ? questions.fromBook(for: badge.id)
+                    : questions.next(for: badge.id, after: left.map(\.question))
         else { return nil }
 
         // What they chose, unless a health note came later.
-        let right = badge.answers.first(where: \.isRight).flatMap { given in
+        let right = badge.answers.first { $0.isRight && !$0.isElsewhere }.flatMap { given in
             given.choice.flatMap { questions.question(given.question, for: badge.id, own: own)?.choice($0) }
         }
         let lesson = section.lesson

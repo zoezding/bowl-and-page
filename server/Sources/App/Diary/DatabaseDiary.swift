@@ -295,7 +295,8 @@ struct DatabaseDiary: Diary {
             ).collect()
             guard !saved.isEmpty else { return false }
             if answer.isRight {
-                _ = try await colour(answer.badge, for: person, from: person.timeZone, at: now, on: connection)
+                _ = try await colour(
+                    answer.badge, broughtBy: answer.entry, for: person, from: person.timeZone, at: now, on: connection)
             }
             return true
         }
@@ -324,8 +325,10 @@ struct DatabaseDiary: Diary {
         }
     }
 
+    /// - Parameter entry: the one with the question. Nil for the page in the book, and then it is the latest
+    ///   that brought the badge.
     private func colour(
-        _ badge: String, for person: Person, from timeZone: TimeZone, at now: Date,
+        _ badge: String, broughtBy entry: UUID? = nil, for person: Person, from timeZone: TimeZone, at now: Date,
         on connection: PostgresConnection
     ) async throws -> Kept {
         // Answered right again, it keeps the day of the first time. Then nothing changes here, but only so
@@ -334,7 +337,8 @@ struct DatabaseDiary: Diary {
             """
             INSERT INTO user_badges (user_id, badge, day, entry_id, coloured_at)
             VALUES (\(person.id), \(badge), \(day(of: now, in: timeZone))::date, (
-              SELECT id FROM entries WHERE user_id = \(person.id) AND badge = \(badge) LIMIT 1
+              SELECT id FROM entries WHERE user_id = \(person.id) AND badge = \(badge)
+              ORDER BY id = \(entry) DESC, written_at DESC LIMIT 1
             ), \(now))
             ON CONFLICT (user_id, badge) DO UPDATE SET day = user_badges.day
             RETURNING day::text
@@ -365,9 +369,9 @@ struct DatabaseDiary: Diary {
                 let (id, date, entry) = try row.decode((String, String, UUID?).self)
                 return Badges.Coloured(id: id, date: date, broughtBy: brought.first { $0.entry == entry }?.quote)
             }
-            badges.waiting = brought.map(\.badge).filter { waiting in
-                !badges.coloured.contains { $0.id == waiting.id }
-            }
+            // More than one entry can have brought it. The latest is enough.
+            var named = Set(badges.coloured.map(\.id))
+            badges.waiting = brought.map(\.badge).filter { named.insert($0.id).inserted }
             return badges
         }
     }
@@ -504,9 +508,11 @@ struct DatabaseDiary: Diary {
                         isVague: isVague,
                         foods: foods,
                         badge: badge.map { badge in
-                            var brought = EntryBadge(
-                                id: badge, colouredOn: colouredOn, ownQuestion: own, answers: answers[id] ?? []
-                            )
+                            var brought = EntryBadge(id: badge, colouredOn: colouredOn, ownQuestion: own)
+                            for var answer in answers where answer.badge == badge {
+                                answer.given.isElsewhere = answer.entry != id
+                                brought.answers.append(answer.given)
+                            }
                             if let start, let food { brought.broughtBy = .init(start: start, length: food.utf16.count) }
                             return brought
                         },
@@ -706,24 +712,30 @@ struct DatabaseDiary: Diary {
         }
     }
 
-    /// What they answered about each entry whose badge is still there.
+    private struct GivenAnswer {
+        var entry: UUID?
+        var badge: String
+        var given: EntryBadge.Given
+    }
+
+    /// Everything they answered in Today, the earliest first.
     private func answers(
         of person: Person, on connection: PostgresConnection
-    ) async throws -> [UUID: [EntryBadge.Given]] {
+    ) async throws -> [GivenAnswer] {
         // An answer from before task S.3 was always to the question of the book.
-        let rows = try await connection.query(
+        try await connection.query(
             """
-            SELECT entries.id, coalesce(question, entries.badge || '-book'), choice, is_right
-            FROM answers JOIN entries ON entries.id = entry_id AND entries.badge = answers.badge
-            WHERE answers.user_id = \(person.id) ORDER BY answered_at
+            SELECT entry_id, badge, coalesce(question, badge || '-book'), choice, is_right
+            FROM answers WHERE user_id = \(person.id) ORDER BY answered_at
             """,
             logger: logger
-        )
-        var answers: [UUID: [EntryBadge.Given]] = [:]
-        for try await (entry, question, choice, isRight) in rows.decode((UUID, String, String?, Bool).self) {
-            answers[entry, default: []].append(.init(question: question, choice: choice, isRight: isRight))
+        ).collect().map { row in
+            let (entry, badge, question, choice, isRight) = try row.decode(
+                (UUID?, String, String, String?, Bool).self
+            )
+            return GivenAnswer(
+                entry: entry, badge: badge, given: .init(question: question, choice: choice, isRight: isRight))
         }
-        return answers
     }
 
     private func healthNotes(

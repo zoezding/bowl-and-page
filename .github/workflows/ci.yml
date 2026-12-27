@@ -43,7 +43,7 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends tzdata-icu
       - run: opa fmt --fail --diff policy
       - run: opa check --strict policy
-      - run: opa test policy -v
+      - run: opa test policy foods:content/foods.json -v
       - run: policy/build.sh
       - run: swift build --build-tests
         working-directory: server
