@@ -81,7 +81,7 @@ There are eight pages, designed for a phone first and then widened for a compute
 | Chapter challenge | Five questions about one chapter |
 | Week | The weekly summary. You can look at earlier ones, and export a day or a week |
 | Connecting Telegram, inside Settings | Three steps, a QR code and the state of the connection |
-| Settings | Google account, time zone, Telegram, mealtimes, bot questions, exporting everything, signing out and deleting the account. For someone whose badges were stopped, the first row turns them back on |
+| Settings | Google account, time zone, Telegram, mealtimes, bot questions, [what we remember](privacy-and-safety.md#safety), exporting everything, signing out and deleting the account. For someone whose badges were stopped, the first row turns them back on |
 
 Every settled state has a picture in [`design/screens/`](../design/screens/README.md).
 

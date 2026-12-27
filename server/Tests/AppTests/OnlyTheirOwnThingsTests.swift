@@ -36,6 +36,7 @@ struct OnlyTheirOwnThingsTests {
             "DELETE /api/entries/{id}": .namesSomethingOfA("/api/entries/\(entryOfA)"),
             "GET /api/days": .aboutThemselves("/api/days"),
             "GET /api/settings": .aboutThemselves("/api/settings"),
+            "PATCH /api/settings": .aboutThemselves("/api/settings"),
             "GET /api/export": .aboutThemselves("/api/export"),
             "DELETE /api/account": .aboutThemselves("/api/account"),
             "GET /api/chapters": .sameForEveryone("/api/chapters"),

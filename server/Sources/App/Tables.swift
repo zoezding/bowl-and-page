@@ -197,6 +197,13 @@ let tableChanges = [
             "ALTER TABLE answers ADD COLUMN question text, ALTER COLUMN choice DROP NOT NULL",
         ]
     ),
+    TableChange(
+        name: "when they usually eat",
+        statements: [
+            // Empty until they say so in Settings.
+            "ALTER TABLE users ADD COLUMN breakfast time, ADD COLUMN lunch time, ADD COLUMN dinner time"
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

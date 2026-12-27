@@ -37,9 +37,12 @@ protocol Diary: Sendable {
     /// Only for this browser. False when nobody was signed in here, so a trial keeps its key.
     func signOut(_ browser: SessionToken) async throws -> Bool
 
-    // These three are only for someone who is signed in. For everyone else they are nil, or false.
+    // These are only for someone who is signed in. For everyone else they are nil, or false.
 
-    func settings(in browser: SessionToken, at now: Date) async throws -> DiarySettings?
+    /// Changes what isn't nil, and answers with all settings as they are then.
+    func settings(
+        in browser: SessionToken, changing change: SettingsChange, at now: Date
+    ) async throws -> DiarySettings?
 
     /// Every record we have about them, as JSON.
     func everything(in browser: SessionToken, at now: Date) async throws -> String?
@@ -52,6 +55,25 @@ struct DiarySettings: Equatable, Sendable {
     var email: String?
     /// All they ever wrote.
     var entries: Int
+    /// Nil until their first entry, which brings it.
+    var timeZone: TimeZone?
+    var mealtimes = Mealtimes()
+    /// Everything they mentioned in any entry they still have.
+    var healthNotes: Set<EntryReading.HealthNote> = []
+    var badgesStoppedAt: Date?
+}
+
+struct SettingsChange: Equatable, Sendable {
+    var timeZone: TimeZone?
+    var mealtimes: Mealtimes?
+    var forget: EntryReading.HealthNote?
+    var badges: Badges?
+
+    enum Badges: Equatable, Sendable {
+        case turnOn
+        /// They took it back.
+        case stopAgain(since: Date)
+    }
 }
 
 enum DiaryOwner: Equatable, Sendable {
@@ -101,6 +123,8 @@ enum Saved: Equatable, Sendable {
 /// Today, and the last three days with entries before it, the latest first.
 struct LatestDays: Equatable, Sendable {
     var days: [Day]
+    /// They are signed in, so they have Settings.
+    var isMember = false
     /// Since they wrote about barely eating, nothing brings a badge or a question.
     var areBadgesStopped = false
     /// Everything they mentioned in any entry they still have.

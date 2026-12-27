@@ -256,7 +256,8 @@ struct DatabaseDiary: Diary {
             let answers = try await answers(of: person, on: connection)
             let rows = try await connection.query(
                 """
-                SELECT id, entries.words, written_at, time_zone, entries.day::text, state, safety, sorted_at,
+                SELECT id, entries.words, written_at, time_zone, least(entries.day, \(today)::date)::text, state,
+                  safety, sorted_at,
                   entries.badge, brought.starts_at, brought.words, user_badges.day::text, own_question
                 FROM entries
                 LEFT JOIN user_badges
@@ -267,14 +268,15 @@ struct DatabaseDiary: Diary {
                   ORDER BY meals.position, meal_foods.position LIMIT 1
                 ) brought ON true
                 WHERE entries.user_id = \(person.id) AND (
-                  entries.day = \(today)::date
+                  -- After a flight to the west, an entry can be from tomorrow. It waits for its day here.
+                  entries.day >= \(today)::date
                   OR entries.day IN (
                     SELECT DISTINCT day FROM entries
                     WHERE user_id = \(person.id) AND day < \(today)::date
                     ORDER BY day DESC LIMIT 3
                   )
                 )
-                ORDER BY entries.day DESC, written_at
+                ORDER BY least(entries.day, \(today)::date) DESC, written_at
                 """,
                 logger: logger
             )
@@ -309,25 +311,74 @@ struct DatabaseDiary: Diary {
                 )
             }
             return LatestDays(
-                days: days, areBadgesStopped: person.areBadgesStopped,
+                days: days, isMember: person.isMember, areBadgesStopped: person.areBadgesStopped,
                 healthNotes: try await healthNotes(of: person, on: connection)
             )
         }
     }
 
-    func settings(in browser: SessionToken, at now: Date) async throws -> DiarySettings? {
+    func settings(
+        in browser: SessionToken, changing change: SettingsChange, at now: Date
+    ) async throws -> DiarySettings? {
         try await postgres.withTransaction(logger: logger) { connection -> DiarySettings? in
             guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
             else { return nil }
+            try await make(change, for: person, at: now, on: connection)
             let row = try await connection.query(
                 """
-                SELECT email, (SELECT count(*) FROM entries WHERE user_id = users.id)
+                SELECT email, (SELECT count(*) FROM entries WHERE user_id = users.id),
+                  CASE WHEN adult_at IS NOT NULL THEN time_zone END,
+                  \(unescaped: Mealtimes.columns), badges_stopped_at
                 FROM users WHERE id = \(person.id)
                 """,
                 logger: logger
             ).collect()[0]
-            let (email, entries) = try row.decode((String?, Int).self)
-            return DiarySettings(email: email, entries: entries)
+            let (email, entries, timeZone, breakfast, lunch, dinner, badgesStoppedAt) = try row.decode(
+                (String?, Int, String?, Int?, Int?, Int?, Date?).self
+            )
+            return DiarySettings(
+                email: email, entries: entries,
+                timeZone: timeZone.map { TimeZone(identifier: $0) ?? .gmt },
+                mealtimes: Mealtimes(breakfast: breakfast, lunch: lunch, dinner: dinner),
+                healthNotes: try await healthNotes(of: person, on: connection),
+                badgesStoppedAt: badgesStoppedAt
+            )
+        }
+    }
+
+    private func make(
+        _ change: SettingsChange, for person: Person, at now: Date, on connection: PostgresConnection
+    ) async throws {
+        func update(_ query: PostgresQuery) async throws {
+            try await connection.query(query, logger: logger)
+        }
+        if let timeZone = change.timeZone {
+            // What they wrote before keeps its day.
+            try await update("UPDATE users SET time_zone = \(timeZone.identifier) WHERE id = \(person.id)")
+        }
+        if let mealtimes = change.mealtimes {
+            try await update(
+                """
+                UPDATE users SET breakfast = time '0:00' + \(mealtimes.breakfast) * interval '1 minute',
+                  lunch = time '0:00' + \(mealtimes.lunch) * interval '1 minute',
+                  dinner = time '0:00' + \(mealtimes.dinner) * interval '1 minute'
+                WHERE id = \(person.id)
+                """)
+        }
+        if let note = change.forget {
+            try await update(
+                """
+                DELETE FROM health_notes USING entries
+                WHERE entries.id = entry_id AND user_id = \(person.id) AND kind = \(note.rawValue)
+                """)
+        }
+        switch change.badges {
+        case .turnOn:
+            try await update("UPDATE users SET badges_stopped_at = NULL WHERE id = \(person.id)")
+        case .stopAgain(let since):
+            try await update("UPDATE users SET badges_stopped_at = \(min(since, now)) WHERE id = \(person.id)")
+        case nil:
+            break
         }
     }
 

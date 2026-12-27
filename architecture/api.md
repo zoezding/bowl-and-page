@@ -10,7 +10,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `GET /auth/google`, `GET /auth/google/callback` | Signs in | 0 |
 | `POST /auth/logout` | Signs out | 0 |
 | `GET /api/session` | Who this browser is: no invite, an invite, a seat that's taken, on trial, or signed in. The site asks this first and then decides which page to show | 0 |
-| `GET`, `PATCH /api/settings` | Reads and changes settings, turns stopped badges back on, and shows the `HealthNote` rows | 0 |
+| `GET`, `PATCH /api/settings` | Reads and changes settings, turns stopped badges back on, and shows and deletes the `HealthNote` rows | 0 |
 | `GET /api/export` | Downloads every record as JSON | 0 |
 | `DELETE /api/account` | Deletes the account and every record | 0 |
 | `POST /api/entries` | Writes an entry. `200` when it's sorted, or when it isn't saved and why. `202` while it's still being sorted | 0, sorted from 1 |

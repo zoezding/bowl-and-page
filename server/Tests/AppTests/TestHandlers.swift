@@ -56,7 +56,9 @@ struct EmptyDiary: Diary {
     ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
-    func settings(in browser: SessionToken, at now: Date) async throws -> DiarySettings? { nil }
+    func settings(
+        in browser: SessionToken, changing change: SettingsChange, at now: Date
+    ) async throws -> DiarySettings? { nil }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
 }
@@ -75,7 +77,9 @@ struct AlwaysWritten: Diary {
     ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
-    func settings(in browser: SessionToken, at now: Date) async throws -> DiarySettings? { nil }
+    func settings(
+        in browser: SessionToken, changing change: SettingsChange, at now: Date
+    ) async throws -> DiarySettings? { nil }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {

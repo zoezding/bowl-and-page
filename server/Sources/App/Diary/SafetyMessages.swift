@@ -26,13 +26,14 @@ struct SafetyMessages: Sendable {
         return EntryReading.Safety.allCases.first { $0 != .allClear && found.contains($0) } ?? .allClear
     }
 
-    /// Nil when nothing is serious.
-    func message(for safety: EntryReading.Safety) -> String? {
+    /// Nil when nothing is serious. Only someone who is signed in has Settings.
+    func message(for safety: EntryReading.Safety, isMember: Bool = false) -> String? {
         switch safety {
         case .allClear: nil
         case .emergency: emergency.reply
         case .notWantingToLive: crisis.reply
-        case .restricting: others.restricting
+        case .restricting:
+            others.restricting + "\n\n" + (isMember ? others.pausedForMembers : others.pausedOnTrial)
         case .dizzyOrShaky: others.dizzyOrShaky
         case .stoppingMedicine: others.stoppingMedicine
         case .sickAfterEating: others.sickAfterEating
@@ -42,8 +43,10 @@ struct SafetyMessages: Sendable {
 
     private struct File: Decodable {
         struct Safety: Decodable {
-            /// Without a word about Settings, because someone on trial has none.
             var restricting: String
+            /// Its last paragraph, for someone who has Settings and someone who hasn't.
+            var pausedForMembers: String
+            var pausedOnTrial: String
             var dizzyOrShaky: String
             var stoppingMedicine: String
             var sickAfterEating: String
