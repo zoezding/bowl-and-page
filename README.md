@@ -19,7 +19,7 @@ See what it will look like in [a walkthrough with pictures](design/walkthrough.m
 | `content/` | Lessons, questions, foods and badges, as files |
 | `design/` | Settled design work to build from. Not part of the site |
 | `compose.yaml` | PostgreSQL for local work |
-| `Dockerfile` | One image that holds the server and the built page |
+| `Dockerfile` | One image that holds the server, the compiled badge rules and the built page |
 | `.do/app.yaml` | The settings of the live site. [How it goes online](architecture/deployment.md#putting-it-online) |
 
 ## Run it on your computer
@@ -31,12 +31,14 @@ You need a Mac with macOS 15 or later, or Linux. Do this part once:
 | Apple's command line tools | `xcode-select --install`. If you have Xcode, you have them |
 | Docker | `brew install --cask docker-desktop`, then open it and wait until it says it is running |
 | Node 22.22 or later | `brew install node` |
+| [OPA](https://www.openpolicyagent.org/docs/#1-download-opa), which compiles the badge rules | `brew install opa`. GitHub uses version 1.23.0 |
 | Swift 6.4.4 | Get [swiftly](https://www.swift.org/install/), run `swiftly init --skip-install`, open a new terminal, and run `swiftly install` in this folder. It reads the version from `.swift-version` |
 
-Then start the database and the server. Run everything from the top folder.
+Then compile the badge rules, and start the database and the server. Run everything from the top folder.
 
 ```sh
 cp .env.example .env
+policy/build.sh
 docker compose up -d --wait db
 swift run --package-path server App
 ```
@@ -58,8 +60,6 @@ To find a first badge, open http://localhost:5173/first-badge and write “Beef 
 
 ## Check your work
 
-The badge rules need [OPA](https://www.openpolicyagent.org/docs/#1-download-opa), which `brew install opa` installs. GitHub uses version 1.23.0.
-
 ```sh
 docker compose up -d --wait db
 opa test policy
@@ -68,7 +68,7 @@ swift test --package-path server
 npm --prefix web run build
 ```
 
-Some Swift tests talk to the database, and fail without it. `policy/build.sh` compiles the badge rules for the Swift tests, so run it again whenever a rule changes.
+Some Swift tests talk to the database, and fail without it. The server and the Swift tests read the badge rules that `policy/build.sh` compiled, so run it again whenever a rule changes.
 
 GitHub runs all of these on every pull request, then builds the image and checks `/health` against a real database.
 

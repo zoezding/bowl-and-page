@@ -98,6 +98,8 @@ jobs:
             --json '{"words": "Beef noodle soup", "found": []}' \
             http://127.0.0.1:8082/api/entries | tee reply.json
           jq --exit-status '.badge.id == "iron"' reply.json
+          # The live server has 512 MB.
+          docker stats --no-stream --format '{{.Name}} uses {{.MemUsage}}' site first-badge
       - name: Start it next to a database and check /health
         run: |
           docker compose up -d --wait db

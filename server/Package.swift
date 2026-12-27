@@ -40,6 +40,7 @@ let package = Package(
             name: "App",
             dependencies: [
                 "API",
+                "BadgeRules",
                 .product(name: "Configuration", package: "swift-configuration"),
                 .product(name: "Hummingbird", package: "hummingbird"),
                 .product(name: "NIOSSL", package: "swift-nio-ssl"),
@@ -54,13 +55,14 @@ let package = Package(
         ),
         .testTarget(
             name: "BadgeRulesTests",
-            dependencies: ["BadgeRules"]
+            dependencies: ["BadgeRules", "EntryReader"]
         ),
         .testTarget(
             name: "AppTests",
             dependencies: [
                 "API",
                 "App",
+                "BadgeRules",
                 .product(name: "Configuration", package: "swift-configuration"),
                 .product(name: "HummingbirdTesting", package: "hummingbird"),
                 .product(name: "PostgresNIO", package: "postgres-nio"),
