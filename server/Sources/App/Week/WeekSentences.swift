@@ -5,14 +5,15 @@ import Foundation
 struct WeekSentences {
     typealias Words = Components.Schemas.WeekWords
 
-    /// Every food badge and every section about a food group, such as "Eggs".
-    private var names: [String: String]
+    /// What every food badge and every section about a food group is called, such as "Eggs".
+    let names: [String: String]
     private var questions: QuestionPicker
 
     init(book: Book, questions: QuestionPicker) {
         self.questions = questions
-        names = Dictionary(uniqueKeysWithValues: book.foods.map { ($0.id, $0.name) })
+        var names = Dictionary(uniqueKeysWithValues: book.foods.map { ($0.id, $0.name) })
         for section in FoodFacts.Group.allCases.compactMap(\.section) { names[section] = book.section(section)?.name }
+        self.names = names
     }
 
     /// "Eggs turned up on four days and bread on three. Protein foods were there on six, grain foods on five."
@@ -49,8 +50,10 @@ struct WeekSentences {
     /// Nil when they wrote on enough days.
     func tooFew(_ facts: WeekFacts) -> String? {
         guard facts.daysWritten < WeekFacts.enough else { return nil }
+        guard facts.daysWritten > 0 else { return "Nothing on this page yet. Meals land here as you write them." }
         let days = facts.daysWritten == 1 ? "One day" : "Two days"
-        return "\(days) on this page. That’s not enough to look for a pattern, so here is what you wrote."
+        let soFar = facts.isOver ? "" : " so far"
+        return "\(days) on this page\(soFar). That’s not enough to look for a pattern, so here is what you wrote."
     }
 
     func notice(_ facts: WeekFacts) -> Components.Schemas.WeekNotice? {

@@ -1,5 +1,6 @@
 .top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   width: 100%;
@@ -14,6 +15,7 @@
   font-weight: 500;
   letter-spacing: -0.015em;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 /* Shows the whole sheet. A phone has no room for it */
@@ -26,6 +28,7 @@
   display: flex;
   align-items: center;
   margin-right: -12px;
+  white-space: nowrap;
 }
 
 .tab {
@@ -48,8 +51,6 @@
 /* Three tabs next to our name. On the smallest phones they go below it. */
 @media (max-width: 480px) {
   .top:has(.tab:nth-child(3)) {
-    flex-wrap: wrap;
-
     .name {
       font-size: 18px;
     }
@@ -66,6 +67,35 @@
     nav + a {
       margin-left: -6px;
     }
+  }
+
+  /* With four, they always do, and take all of it. */
+  .top:has(.tab:nth-child(4)) {
+    .links,
+    nav {
+      display: flex;
+      flex: 1 0 auto;
+      justify-content: space-between;
+    }
+
+    .links {
+      flex-basis: 100%;
+      margin-left: -4px;
+    }
+
+    .tab {
+      font-size: 17px;
+    }
+
+    nav + a {
+      margin-left: 8px;
+    }
+  }
+}
+
+@media (max-width: 374px) {
+  .top:has(.tab:nth-child(4)) .tab {
+    font-size: 15px;
   }
 }
 

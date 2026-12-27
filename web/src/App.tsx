@@ -12,6 +12,7 @@ import { Settings } from "./settings/Settings";
 import { SignIn } from "./signIn/SignIn";
 import { isInsideAnApp } from "./today/chatApp";
 import { Today } from "./today/Today";
+import { Week } from "./week/Week";
 
 const fetchAlmanac = () => import("./almanac/Almanac").then(({ Almanac }) => ({ default: Almanac }));
 const Almanac = lazy(fetchAlmanac);
@@ -61,6 +62,7 @@ export const App = () => (
             <Route path="/almanac/*" element={<Almanac />} />
             <Route path="/sign-in" element={<SignIn />} />
             <Route path="/today/:date?" element={<Today />} />
+            <Route path="/week/:date?" element={<Week />} />
             <Route path="/invite/:code" element={<Invited />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />

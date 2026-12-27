@@ -1218,7 +1218,9 @@ components:
           type: array
           items: { $ref: "#/components/schemas/WeekWords" }
         tooFew:
-          description: What it says instead of `counts` when they wrote on one or two days.
+          description: |
+            What it says instead of `counts` when they wrote on one or two days. In their first week, which goes on,
+            it is there without any day, too.
           type: string
         notice: { $ref: "#/components/schemas/WeekNotice" }
         stopped:
@@ -1278,6 +1280,9 @@ components:
       properties:
         badge:
           description: The food badge it counts for. It can stand up on the page.
+          type: string
+        name:
+          description: What that badge is called, such as Eggs.
           type: string
         group:
           description: The section about its food group, when it belongs to one.

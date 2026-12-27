@@ -1,0 +1,254 @@
+{
+  "days": [
+    {
+      "date": "2027-01-04",
+      "badges": [],
+      "entries": [
+        {
+          "words": "Yogurt with berries.",
+          "time": "8:00",
+          "meals": [
+            {
+              "time": "8:00",
+              "foods": [
+                { "badge": "yogurt-and-cheese", "name": "Yogurt and cheese", "group": "protein-foods" },
+                { "badge": "berries", "name": "Berries", "group": "vegetables-and-fruits" }
+              ]
+            }
+          ],
+          "feelings": []
+        },
+        {
+          "words": "Tomato soup and bread.",
+          "time": "12:30",
+          "meals": [
+            {
+              "time": "12:30",
+              "foods": [
+                { "badge": "tomatoes", "name": "Tomatoes", "group": "vegetables-and-fruits" },
+                { "badge": "bread", "name": "Bread", "group": "grain-foods" }
+              ]
+            }
+          ],
+          "feelings": []
+        }
+      ]
+    },
+    {
+      "date": "2027-01-05",
+      "badges": [{ "id": "what-keeps-you-full", "name": "What keeps you full" }],
+      "entries": [
+        {
+          "words": "Bean burrito.",
+          "time": "12:30",
+          "meals": [
+            {
+              "time": "12:30",
+              "foods": [
+                { "badge": "beans-and-lentils", "name": "Beans and lentils", "group": "protein-foods" },
+                { "badge": "tortillas", "name": "Tortillas", "group": "grain-foods" }
+              ]
+            }
+          ],
+          "feelings": [{ "words": "still full at 5", "time": "17:00", "after": "burrito" }]
+        },
+        {
+          "words": "Salmon, rice and peas.",
+          "time": "18:40",
+          "meals": [
+            {
+              "time": "18:40",
+              "foods": [
+                { "badge": "fish", "name": "Fish", "group": "protein-foods" },
+                { "badge": "rice", "name": "Rice", "group": "grain-foods" },
+                { "group": "vegetables-and-fruits" }
+              ]
+            }
+          ],
+          "feelings": []
+        }
+      ]
+    },
+    {
+      "date": "2027-01-06",
+      "badges": [{ "id": "fibre", "name": "Fibre" }],
+      "entries": [
+        {
+          "words": "Toast with peanut butter.",
+          "time": "8:00",
+          "meals": [
+            {
+              "time": "8:00",
+              "foods": [
+                { "badge": "bread", "name": "Bread", "group": "grain-foods" },
+                { "badge": "nuts", "name": "Nuts", "group": "protein-foods" }
+              ]
+            }
+          ],
+          "feelings": []
+        },
+        {
+          "words": "An orange.",
+          "time": "15:00",
+          "meals": [
+            {
+              "time": "15:00",
+              "foods": [{ "badge": "citrus", "name": "Citrus", "group": "vegetables-and-fruits" }]
+            }
+          ],
+          "feelings": []
+        },
+        {
+          "words": "Pasta with mushrooms.",
+          "time": "18:50",
+          "meals": [
+            {
+              "time": "18:50",
+              "foods": [
+                { "badge": "noodles", "name": "Noodles", "group": "grain-foods" },
+                { "badge": "mushrooms", "name": "Mushrooms", "group": "vegetables-and-fruits" }
+              ]
+            }
+          ],
+          "feelings": []
+        }
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "badges": [{ "id": "plant-proteins", "name": "Plant proteins" }],
+      "entries": [
+        {
+          "words": "Lentil curry with rice.",
+          "time": "12:40",
+          "meals": [
+            {
+              "time": "12:40",
+              "foods": [
+                { "badge": "beans-and-lentils", "name": "Beans and lentils", "group": "protein-foods" },
+                { "badge": "rice", "name": "Rice", "group": "grain-foods" }
+              ]
+            }
+          ],
+          "feelings": [{ "words": "still full at 6", "time": "18:00", "after": "curry" }]
+        },
+        {
+          "words": "Chocolate.",
+          "time": "15:30",
+          "meals": [{ "time": "15:30", "foods": [{ "badge": "chocolate", "name": "Chocolate" }] }],
+          "feelings": []
+        }
+      ]
+    },
+    {
+      "date": "2027-01-08",
+      "badges": [],
+      "entries": [
+        {
+          "words": "Oatmeal with banana.",
+          "time": "8:10",
+          "meals": [
+            {
+              "time": "8:10",
+              "foods": [
+                { "badge": "oats", "name": "Oats", "group": "grain-foods" },
+                { "badge": "bananas", "name": "Bananas", "group": "vegetables-and-fruits" }
+              ]
+            }
+          ],
+          "feelings": []
+        },
+        {
+          "words": "Pizza and salad.",
+          "time": "19:00",
+          "meals": [
+            {
+              "time": "19:00",
+              "foods": [
+                { "group": "grain-foods" },
+                { "badge": "leafy-greens", "name": "Leafy greens", "group": "vegetables-and-fruits" }
+              ]
+            }
+          ],
+          "feelings": []
+        }
+      ]
+    },
+    {
+      "date": "2027-01-09",
+      "badges": [{ "id": "bones", "name": "Bones" }],
+      "entries": [
+        {
+          "words": "Dumplings.",
+          "time": "12:30",
+          "meals": [{ "time": "12:30", "foods": [{ "group": "grain-foods" }] }],
+          "feelings": []
+        },
+        {
+          "words": "Black bean chili.",
+          "time": "18:30",
+          "meals": [
+            {
+              "time": "18:30",
+              "foods": [{ "badge": "beans-and-lentils", "name": "Beans and lentils", "group": "protein-foods" }]
+            }
+          ],
+          "feelings": [{ "words": "still full at bedtime", "time": "22:30", "after": "chili" }]
+        }
+      ]
+    },
+    {
+      "date": "2027-01-10",
+      "badges": [{ "id": "grain-foods", "name": "Grain foods" }],
+      "entries": [
+        {
+          "words": "Eggs and toast.",
+          "time": "9:30",
+          "meals": [
+            {
+              "time": "9:30",
+              "foods": [
+                { "badge": "eggs", "name": "Eggs", "group": "protein-foods" },
+                { "badge": "bread", "name": "Bread", "group": "grain-foods" }
+              ]
+            }
+          ],
+          "feelings": []
+        },
+        {
+          "words": "Roast chicken and carrots.",
+          "time": "18:00",
+          "meals": [
+            {
+              "time": "18:00",
+              "foods": [
+                { "badge": "poultry", "name": "Poultry", "group": "protein-foods" },
+                { "badge": "roots", "name": "Roots", "group": "vegetables-and-fruits" }
+              ]
+            }
+          ],
+          "feelings": []
+        }
+      ]
+    }
+  ],
+  "weeks": [],
+  "counts": [
+    { "words": "Bread", "about": "bread" },
+    { "words": " turned up on three days" },
+    { "words": ", and so did " },
+    { "words": "beans and lentils", "about": "beans-and-lentils" },
+    { "words": ". " },
+    { "words": "Grain foods", "about": "grain-foods" },
+    { "words": " were there on seven, " },
+    { "words": "protein foods", "about": "protein-foods" },
+    { "words": " on six, " },
+    { "words": "vegetables and fruits", "about": "vegetables-and-fruits" },
+    { "words": " on five." }
+  ],
+  "notice": {
+    "question": "You stayed full after three meals with beans or lentils. Does it happen again?",
+    "from": "From Tuesday’s burrito, Thursday’s curry and Saturday’s chili.",
+    "about": "beans-and-lentils"
+  }
+}

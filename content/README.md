@@ -16,6 +16,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now, and on the site |
 | `chapters.json` | How each of the six chapters opens and closes | Here now, and on the site |
 | [`food-almanac/`](food-almanac/README.md) | The text of the book as it was written: six chapters, 94 spare questions, the food table and the writing rules | Here now |
+| `example-week.json` | The made-up week that whoever isn't signed in sees in Week, in the shape of an answer from the API. It is built into the page. A test checks that it says about these meals what [code would say](../product/week.md#what-code-says-about-a-week) | Here now, and on the site |
 | `questions.json` | Spare questions and chapter challenge questions | Here now. The site asks them in step 2 |
 | `headlines.json` | Made-up headlines for practice | Step 6 |
 | [`food-facts/`](food-facts/README.md) | One small fact for each of the 36 food badges, and the 16 questions on the home page | Here now |
