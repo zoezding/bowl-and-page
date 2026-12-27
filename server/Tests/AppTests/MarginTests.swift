@@ -44,9 +44,12 @@ struct MarginTests {
         func line(in section: String) async throws -> String? {
             let margin = try await browser.margin(of: section, in: client)
             #expect((margin.latest == nil) == (margin.isMeal == nil) && (margin.latest == nil) == (margin.day == nil))
+            #expect((margin.latest == nil) == (margin.time == nil))
             guard let latest = margin.latest, let day = margin.day else { return nil }
-            // It leads to a day that has the entry.
-            #expect(try await browser.ask(.get, "/api/days/\(day)", in: client).text.contains(latest.words))
+            // It leads to a day that has the entry, at the same time.
+            let reply = try await browser.ask(.get, "/api/days/\(day)", in: client)
+            let entries = try JSONDecoder().decode(DiaryDay.self, from: Data(reply.text.utf8)).entries
+            #expect(entries.contains { $0.words == latest.words && $0.time == margin.time })
             return "\(margin.isMeal == true ? "had" : "wrote") \(latest.date): \(latest.words)"
         }
     }

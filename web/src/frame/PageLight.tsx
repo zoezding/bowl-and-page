@@ -9,14 +9,17 @@ import styles from "./PageLight.module.css";
 // One layer of light for the whole site, so it goes on when someone opens another page. Home has its own,
 // because there it lies on the table.
 
-/** The page that lies in the light right now, and the hour it asks for. */
-let lit: { hour?: number } | undefined;
-const listeners = new Set<() => void>();
-
-function shine(on?: typeof lit) {
-  lit = on;
-  listeners.forEach((listener) => listener());
+interface Lit {
+  hour?: number;
 }
+
+/** What lies in the light right now. A section of the book lies in it together with the book around it. */
+const lit: Lit[] = [];
+const listeners = new Set<() => void>();
+const changed = () => listeners.forEach((listener) => listener());
+
+/** The one that asks for an hour counts. */
+const brightest = () => lit.findLast(({ hour }) => hour !== undefined) ?? lit.at(-1);
 
 function listen(listener: () => void) {
   listeners.add(listener);
@@ -27,9 +30,11 @@ function listen(listener: () => void) {
 export function usePageLight(hour?: number) {
   useEffect(() => {
     const mine = { hour };
-    shine(mine);
+    lit.push(mine);
+    changed();
     return () => {
-      if (lit === mine) shine();
+      lit.splice(lit.indexOf(mine), 1);
+      changed();
     };
   }, [hour]);
 }
@@ -38,7 +43,7 @@ export function usePageLight(hour?: number) {
 const wide = "(min-width: 861px)";
 
 export function PageLight() {
-  const page = useSyncExternalStore(listen, () => lit);
+  const page = useSyncExternalStore(listen, brightest);
   const isOn = page !== undefined;
   const { data: session } = useSession();
   const hasDiary = session?.who === "trial" || (session?.who === "member" && !session.needsTicks);

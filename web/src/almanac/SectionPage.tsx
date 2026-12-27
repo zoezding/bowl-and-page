@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import { DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
+import { hourOf } from "../frame/hours";
+import { usePageLight } from "../frame/PageLight";
 import { glide } from "../stillness";
 import styles from "./Almanac.module.css";
 import { BadgePage } from "./BadgePage";
@@ -30,6 +32,7 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   const { page: section, hasFailed, tryAgain } = useSection(id);
   const stickers = useStickers();
   const { data: margin } = useMargin(id);
+  usePageLight(margin?.time ? hourOf(margin.time) : undefined);
   const heading = useHeading(name);
   const words = useRef<HTMLDivElement>(null);
   const badgePage = useRef<HTMLElement>(null);

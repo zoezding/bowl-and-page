@@ -1158,6 +1158,9 @@ components:
             The day in Today that has `latest` on it. What they wrote about last night is on yesterday, so it can be
             another one than its date.
           type: string
+        time:
+          description: When that was, such as "9:05", on the clock where they were. The page lies in the light of that hour.
+          type: string
         note:
           description: What they wrote there, or nothing yet. Missing while they can't, because the badge is still in pencil.
           type: string

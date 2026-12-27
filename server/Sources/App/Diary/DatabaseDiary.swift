@@ -543,10 +543,16 @@ struct DatabaseDiary: Diary {
                     (SELECT day FROM feelings WHERE entry_id = theirs.id ORDER BY position LIMIT 1),
                     (SELECT day FROM meals WHERE entry_id = theirs.id ORDER BY position LIMIT 1),
                     chosen_day, theirs.day
-                  ), \(day(of: now, in: person.timeZone))::date)::text
+                  ), \(day(of: now, in: person.timeZone))::date)::text,
+                  coalesce(
+                    meal.eaten_at,
+                    (SELECT felt_at FROM feelings WHERE entry_id = theirs.id ORDER BY position LIMIT 1),
+                    (SELECT meals.eaten_at FROM meals WHERE entry_id = theirs.id ORDER BY position LIMIT 1),
+                    chosen_at, written_at
+                  ), time_zone
                 FROM theirs LEFT JOIN LATERAL (
                   -- The one with the food that fits, or else the first.
-                  SELECT meals.day
+                  SELECT meals.day, meals.eaten_at
                   FROM meals LEFT JOIN meal_foods ON meal_id = meals.id AND food = fits ->> \(section)
                   WHERE entry_id = theirs.id AND \(aboutMeals)
                   ORDER BY food IS NULL, meals.position LIMIT 1
@@ -555,11 +561,12 @@ struct DatabaseDiary: Diary {
                 ORDER BY date DESC, written_at DESC LIMIT 1
                 """,
                 logger: logger
-            ).collect().first?.decode((String, String, Bool, String).self)
-            if let (date, words, isMeal, day) = latest {
+            ).collect().first?.decode((String, String, Bool, String, Date, String).self)
+            if let (date, words, isMeal, day, moment, zone) = latest {
                 margin.latest = Badges.Quote(date: date, words: words)
                 margin.isMeal = isMeal
                 margin.day = day
+                margin.time = time(of: moment, in: TimeZone(identifier: zone) ?? .gmt)
             }
             return margin
         }
