@@ -4,6 +4,8 @@ import Foundation
 import Logging
 import PostgresNIO
 
+typealias PickBadge = @Sendable (EntryFacts) async throws -> BroughtBadge?
+
 /// Lets Claude sort an entry, and saves what code makes of its answer.
 ///
 /// The table `entries` is the queue, so nothing gets lost when Claude or this server is down. Whoever
@@ -22,6 +24,7 @@ struct EntrySorter: Sendable {
     var postgres: PostgresClient
     var reader: any EntryReader
     var safety: SafetyMessages
+    /// The badge an entry brings, decided by the rules in `policy/`.
     var pickBadge: PickBadge
     var logger: Logger
     /// Tests have a clock of their own.

@@ -56,8 +56,6 @@ http://localhost:8080 shows the page as the live site would. Build it first, and
 
 The Food Almanac is at http://localhost:5173/almanac. It needs the server too, because the server checks the answers.
 
-To find a first badge, open http://localhost:5173/first-badge and write “Beef noodle soup”. It needs the server, and the live site doesn’t have it. If your `.env` is older than this page, add `FIRST_BADGE=true` to it.
-
 To make an invite, run this while the database is running. It answers with a link to your own computer, so build the page first:
 
 ```sh
@@ -65,6 +63,8 @@ swift run --package-path server App invite "Ming" --line "You always get the noo
 ```
 
 To change the page while you look at it, open the same link at `http://localhost:5173`.
+
+To see an entry bring its badge, put your own `ANTHROPIC_API_KEY` into `.env`, and write “Beef noodle soup”. Without a key, entries are saved and wait.
 
 ## Check your work
 

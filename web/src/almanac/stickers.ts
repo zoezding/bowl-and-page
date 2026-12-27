@@ -25,7 +25,7 @@ function read(): Stickers {
 }
 
 /** The person's own day, such as `2026-12-26`. */
-function today() {
+export function today() {
   const now = new Date();
   const two = (number: number) => String(number).padStart(2, "0");
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;

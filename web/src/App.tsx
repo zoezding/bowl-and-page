@@ -2,22 +2,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { useSession } from "./api/session";
-import { isInsideAnApp } from "./diary/chatApp";
-import { Diary } from "./diary/Diary";
-import { OpenInBrowser } from "./diary/OpenInBrowser";
 import { EmptyPage } from "./frame/EmptyPage";
 import { Home } from "./home/Home";
 import { HealthData, PrivacyPolicy } from "./privacy/Privacy";
+import { isInsideAnApp } from "./today/chatApp";
+import { OpenInBrowser } from "./today/OpenInBrowser";
+import { Today } from "./today/Today";
 
 const Almanac = lazy(() =>
   import("./almanac/Almanac").then(({ Almanac }) => ({ default: Almanac })),
 );
-
-// The first badge has an address of its own, and only while we develop. It can't recognise
-// signs of a hard time yet, so the built page, which goes online, doesn't have it at all.
-const FirstBadge = import.meta.env.DEV
-  ? lazy(() => import("./today/Today").then(({ Today }) => ({ default: Today })))
-  : null;
 
 /**
  * Someone with a diary goes on to Today. Everyone else sees Home, also when the server doesn't
@@ -46,12 +40,11 @@ export const App = () => (
         <Routes>
           <Route path="/almanac/*" element={<Almanac />} />
           <Route path="/sign-in" element={<EmptyPage title="Sign in" />} />
-          <Route path="/today" element={<Diary />} />
+          <Route path="/today" element={<Today />} />
           <Route path="/invite/:code" element={<Invited />} />
           <Route path="/settings" element={<EmptyPage title="Settings" />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/health-data" element={<HealthData />} />
-          {FirstBadge && <Route path="/first-badge" element={<FirstBadge />} />}
           <Route path="*" element={<Start />} />
         </Routes>
       </Suspense>

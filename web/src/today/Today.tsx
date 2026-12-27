@@ -1,71 +1,111 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { answerQuestion, type AnswerReply } from "../api/server";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type FormEvent, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
+import { Link, Navigate } from "react-router";
+import { keep, today as dayHere } from "../almanac/stickers";
+import { answerQuestion, get, post, Refused, remove, type Schemas } from "../api/server";
+import { useSession } from "../api/session";
 import { drawingOf } from "../badges/drawings";
+import { useHeading } from "../frame/heading";
+import { Top } from "../frame/Top";
 import { prefersStillness } from "../stillness";
-import { writeEntry, type EntryReply, type FoundBadge } from "./api";
-import { BadgePage } from "./BadgePage";
+import { type Asked, BadgePage } from "./BadgePage";
+import { useDraft } from "./draft";
+import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
+import { NotSaved } from "./NotSaved";
+import { messageFor } from "./safety";
 import { Sentence } from "./Sentence";
 import styles from "./Today.module.css";
+import { TwoTicks } from "./TwoTicks";
 
-/** One thing someone wrote, and how far its badge has come. */
-export interface Entry {
-  id: number;
-  words: string;
-  writtenAt: Date;
-  badge?: FoundBadge;
-  /** Wrong answers so far. */
-  crossedOut: string[];
-  hint?: string;
-  /** The right answer, once it is given. */
-  answer?: string;
-  lesson?: string[];
-  sources?: AnswerReply["sources"];
-  coloured: "no" | "now" | "already";
-}
+type Day = Schemas["Day"];
+type Entry = Schemas["Entry"];
 
 const LONGEST = 500;
+/** From here on, the page says how many characters are left. */
+const NEAR = 420;
 /** From this many letters on, a day is written smaller. */
 const LONG_DAY = 160;
-const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long" });
-const fullDate = new Intl.DateTimeFormat("en-US", { dateStyle: "long" });
+/** How often the page asks whether Claude is done, and for how long. After that, they see it next time. */
+const ASK_EVERY = 3_000;
+const ASK_FOR = 60_000;
 
+/** The diary of whoever has an invite. Everyone else goes home. */
 export function Today() {
-  const [entries, setEntries] = useState<Entry[]>([]);
-  /** The entry on the right page. */
-  const [openId, setOpenId] = useState<number | null>(null);
-  /** The entry that is being written on the page right now, word by word. */
-  const [arrivingId, setArrivingId] = useState<number | null>(null);
-  const [draft, setDraft] = useState("");
-  const [note, setNote] = useState("");
-  const [emergency, setEmergency] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { data: session, isPending } = useSession();
+  if (isPending) return null;
+  if (session?.who !== "guest" && session?.who !== "trial") return <Navigate to="/" replace />;
+  return <Book isNew={session.who === "guest"} left={session.left ?? 0} keptUntil={session.keptUntil} />;
+}
 
+interface Props {
+  /** They haven't written anything yet, so the two ticks come first. */
+  isNew: boolean;
+  left: number;
+  keptUntil?: string;
+}
+
+/** On the left what they wrote today, on the right the badge it brought. Earlier days are below. */
+function Book({ isNew, left, keptUntil }: Props) {
+  const heading = useHeading("Today");
+  const queries = useQueryClient();
   const desk = useRef<HTMLDivElement>(null);
   const bird = useRef<HTMLImageElement>(null);
-  const day = useRef<HTMLParagraphElement>(null);
+  const text = useRef<HTMLParagraphElement>(null);
   const sentenceEnd = useRef<HTMLSpanElement>(null);
   const badgeSpot = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
-  const open = entries.find((entry) => entry.id === openId);
-  const arriving = entries.find((entry) => entry.id === arrivingId);
+  const [draft, setDraft] = useDraft();
+  const [isAsking, setAsking] = useState(false);
+  const [help, setHelp] = useState("");
+  const [notSaved, setNotSaved] = useState<Schemas["NotSaved"]>();
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  /** The entry they just wrote, or whose badge they tapped. */
+  const [openId, setOpenId] = useState<string>();
+  /** The entry that is being written on the page right now, word by word. */
+  const [arrivingId, setArrivingId] = useState<string>();
+  /** The entry whose badge the pencil is colouring in right now. */
+  const [colouringId, setColouringId] = useState<string>();
+  /** How far the question of each entry has come. A reload starts it again. */
+  const [asked, setAsked] = useState<Record<string, Asked | undefined>>({});
 
-  /** Turns to an entry. If a pencil was still at work on another one, that one is done. */
-  const turnTo = (id: number, all: Entry[]) => {
-    setEntries(all.map((entry) => (entry.coloured === "now" ? { ...entry, coloured: "already" } : entry)));
-    setOpenId(id);
-  };
+  const askUntil = useRef(Date.now() + ASK_FOR);
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["days"],
+    queryFn: () => get<Day[]>("/api/days"),
+    enabled: !isNew,
+    refetchInterval: ({ state }) => isSorting(state.data) && Date.now() < askUntil.current && ASK_EVERY,
+  });
 
-  const change = (id: number, changes: Partial<Entry>) =>
-    setEntries((all) => all.map((entry) => (entry.id === id ? { ...entry, ...changes } : entry)));
+  // Whatever sounded serious today, the latest first. Two entries can have the same message.
+  const messages = data?.flatMap((day) => day.entries.flatMap(({ help }) => help ?? []).reverse());
+  const letters = [...new Set([help, ...(messages ?? [])])].filter(Boolean);
+  const stopped = data?.[0]?.stopped;
+  const isHard = letters.length > 0 || stopped !== undefined;
+  // Then nothing stands on the paper, and nobody asks a question.
+  const days = isHard ? data?.map(withoutBadges) : data;
+
+  const [today, ...past] = days ?? [];
+  const date = today?.date ?? dayHere();
+  const newest = (days ?? []).flatMap((day) => [...day.entries].reverse());
+  // Once all three are written, an earlier day can be the latest one.
+  const latest = left === 0 ? newest : newest.slice(0, today?.entries.length ?? 0);
+  const open =
+    newest.find(({ id }) => id === openId) ??
+    latest.find(({ badge, state }) => badge || state === "waiting") ??
+    latest[0];
+  const arriving = newest.find(({ id }) => id === arrivingId);
+
+  const over = draft.words.trim().length - LONGEST;
 
   // The badge pops out of the sentence and flies to its page.
   useLayoutEffect(() => {
     if (!arriving) return;
     // On a long day the newest words are at the bottom.
-    day.current?.scrollTo({ top: day.current.scrollHeight });
-    const arrived = () => setArrivingId(null);
+    text.current?.scrollTo({ top: text.current.scrollHeight });
+    const arrived = () => setArrivingId(undefined);
     if (prefersStillness()) {
       arrived();
       return;
@@ -95,68 +135,110 @@ export function Today() {
     return () => flight.cancel();
   }, [arriving?.id]);
 
-  async function write(event?: FormEvent) {
-    event?.preventDefault();
-    const words = draft.trim();
-    if (!words || busy) {
+  async function write({ start, saveAs }: Pick<Schemas["NewEntry"], "start" | "saveAs"> = {}) {
+    const words = draft.words.trim();
+    if (busy) return;
+    if (!words || over > 0) {
       box.current?.focus();
       return;
     }
-    setBusy(true);
+    // Before anything else, and without waiting for the server.
+    const message = messageFor(words);
+    setHelp(message ?? "");
+    if (message) putKeyboardAway();
+    if (isNew && !start) {
+      if (!message) setAsking(true);
+      return;
+    }
+
+    const id = draft.id ?? crypto.randomUUID();
+    setDraft({ ...draft, id });
     setNote("");
-    setEmergency("");
+    setBusy(true);
     try {
-      const found = entries.flatMap((entry) => (entry.badge ? [entry.badge.id] : []));
-      take(words, await writeEntry({ words, found }));
-    } catch {
-      setNote("The server isn’t answering. Your words are still here.");
+      const entry: Schemas["NewEntry"] = { id, words, start, saveAs };
+      const written = await post<Schemas["WrittenEntry"]>("/api/entries", entry, AbortSignal.timeout(15_000));
+      setNotSaved(written.notSaved);
+      // Without an entry, their words stay in the box.
+      if (!written.notSaved) {
+        setDraft({ words: "" });
+        turnTo(id);
+        setArrivingId(id);
+        putKeyboardAway();
+      }
+      setAsking(false);
+      askUntil.current = Date.now() + ASK_FOR;
+      const session: Schemas["Session"] = { who: "trial", left: written.left, keptUntil: written.keptUntil };
+      queries.setQueryData(["session"], session);
+      await queries.invalidateQueries({ queryKey: ["days"] });
+    } catch (error) {
+      setNote(whatWentWrong(error));
+      // The server knows more than this page, such as that another phone wrote the third entry.
+      if (error instanceof Refused) await queries.invalidateQueries({ queryKey: ["session"] });
     } finally {
       setBusy(false);
     }
   }
 
-  function take(words: string, reply: EntryReply) {
-    if (reply.emergency) {
-      setEmergency(reply.emergency);
-      return;
-    }
-    if (reply.foods.length === 0) {
-      setNote("No food I know in there yet. Try “beef noodle soup”.");
-      return;
-    }
-    const id = entries.length + 1;
-    const entry: Entry = {
-      id,
-      words,
-      writtenAt: new Date(),
-      badge: reply.badge,
-      crossedOut: [],
-      coloured: "no",
-    };
-    turnTo(id, [...entries, entry]);
-    setArrivingId(id);
-    setDraft("");
-    // Put a phone's keyboard away, because it covers the question.
+  /** It covers the question on a phone. */
+  function putKeyboardAway() {
     if (matchMedia("(pointer: coarse)").matches) box.current?.blur();
   }
 
-  async function answer(entry: Entry, choice: string) {
-    if (!entry.badge || busy) return;
+  /** If a pencil was still at work on another badge, that one is done. */
+  function turnTo(id: string) {
+    setOpenId(id);
+    setArrivingId(undefined);
+    setColouringId(undefined);
+  }
+
+  async function answer({ id, badge }: Entry, choice: string) {
+    if (!badge || busy) return;
+    const before = asked[id];
+    const ask = (now?: Asked) => setAsked((all) => ({ ...all, [id]: now }));
+    setOpenId(id);
     setBusy(true);
-    setNote("");
     try {
-      const reply = await answerQuestion({ badge: entry.badge.id, choice });
-      if (reply.right) {
-        const { lesson, sources } = reply;
-        change(entry.id, { answer: choice, hint: undefined, lesson, sources, coloured: "now" });
-      } else {
-        change(entry.id, { crossedOut: [...entry.crossedOut, choice], hint: reply.hint });
+      const { right, hint, lesson = [], sources = [] } = await answerQuestion({ badge: badge.id, choice, entry: id });
+      if (!right) {
+        ask({ ...before, crossedOut: [...(before?.crossedOut ?? []), choice], hint });
+        return;
       }
+      ask();
+      if (badge.coloured) return;
+      const coloured = { ...badge, coloured: { date, lesson, sources } };
+      queries.setQueryData<Day[]>(["days"], (days) =>
+        days?.map((day) => ({
+          ...day,
+          entries: day.entries.map((entry) => (entry.id === id ? { ...entry, badge: coloured } : entry)),
+        })),
+      );
+      setColouringId(id);
+      // So the book in this browser has it in colour too.
+      keep(badge.id);
     } catch {
-      setNote("The server isn’t answering. Try that answer again in a moment.");
+      ask({ crossedOut: [], ...before, hint: "The server isn’t answering. Try that answer again in a moment." });
     } finally {
       setBusy(false);
     }
+  }
+
+  async function undo(id: string) {
+    setNote("");
+    try {
+      await remove(`/api/entries/${id}`, AbortSignal.timeout(15_000));
+    } catch (error) {
+      // Another tab may have been faster. Then it's gone, as they wanted.
+      if (!(error instanceof Refused && error.status === 404)) {
+        setNote(`Not undone. ${error instanceof Refused ? "Try again in a moment." : "Check your connection and try again."}`);
+        return;
+      }
+    }
+    setHelp("");
+    setOpenId(undefined);
+    // The button they pressed goes away, and the keyboard needs a place to go on from.
+    heading.current?.focus({ preventScroll: true });
+    await Promise.all(["session", "days"].map((key) => queries.invalidateQueries({ queryKey: [key] })));
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -167,74 +249,143 @@ export function Today() {
     }
   }
 
-  const letters = entries.reduce((sum, entry) => sum + entry.words.length, 0);
-  const placeholder = entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
-  const now = entries[0]?.writtenAt ?? new Date();
+  const sentencesOf = (day: Day) =>
+    day.entries.map((entry) => (
+      <Sentence
+        key={entry.id}
+        entry={entry}
+        isArriving={entry.id === arriving?.id}
+        isColouring={entry.id === colouringId}
+        isOpen={entry.id === open?.id}
+        onOpen={() => turnTo(entry.id)}
+        onUndo={() => undo(entry.id)}
+        end={entry.id === arriving?.id ? sentenceEnd : undefined}
+      />
+    ));
+  const earlier = past.map((day) => (
+    <section key={day.date}>
+      <h2>{inWords(day.date, { weekday: "long", month: "long", day: "numeric" })}</h2>
+      <p>{sentencesOf(day)}</p>
+    </section>
+  ));
+
+  const letterCount = today?.entries.reduce((sum, { words }) => sum + words.length, 0) ?? 0;
+  const placeholder = today?.entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
+  /** They did something, so on a phone the right page comes into view. */
+  const follows = openId !== undefined || help !== "";
 
   return (
-    <div className={styles.desk} ref={desk}>
-      <header className={styles.site}>Bowl &amp; Page</header>
+    <div className={styles.desk} ref={desk} data-more={past.length > 0} data-flat={isHard}>
+      <Top />
+      <main>
+        <div className={styles.book}>
+          <section className={styles.left} aria-label="Today">
+            <h1 ref={heading} tabIndex={-1} className={styles.day}>
+              {inWords(date, { weekday: "long" })}
+            </h1>
+            <p className={styles.date}>{inWords(date, { dateStyle: "long" })}</p>
 
-      <main className={styles.book}>
-        <section className={styles.left} aria-label="Today">
-          <h1 className={styles.day}>{weekday.format(now)}</h1>
-          <p className={styles.date}>{fullDate.format(now)}</p>
+            {today && today.entries.length > 0 && (
+              <p ref={text} className={styles.entries} data-long={letterCount > LONG_DAY}>
+                {sentencesOf(today)}
+              </p>
+            )}
 
-          {entries.length > 0 && (
-            <p ref={day} className={styles.entries} data-long={letters > LONG_DAY}>
-              {entries.map((entry) => (
-                <Sentence
-                  key={entry.id}
-                  entry={entry}
-                  arriving={entry.id === arrivingId}
-                  open={entry.id === openId && !emergency}
-                  onOpen={() => {
-                    setEmergency("");
-                    setArrivingId(null);
-                    turnTo(entry.id, entries);
+            {left === 0 ? (
+              // In a hard time nobody is asked to come back and sign in.
+              !isLoading && !isHard && (
+                <p className={styles.closed}>
+                  <strong>Sign-ups open later.</strong>{" "}
+                  {keptUntil && `What you wrote is kept until ${dayAndMonth(keptUntil)}.`}
+                </p>
+              )
+            ) : isAsking ? (
+              <TwoTicks busy={busy} onWrite={(start) => write({ start })} onBack={() => setAsking(false)} />
+            ) : (
+              <>
+                <form
+                  className={styles.form}
+                  onSubmit={(event: FormEvent) => {
+                    event.preventDefault();
+                    write();
                   }}
-                  end={entry.id === arrivingId ? sentenceEnd : undefined}
-                />
-              ))}
+                >
+                  <div className={styles.grows} data-words={draft.words || placeholder}>
+                    <textarea
+                      ref={box}
+                      className={styles.box}
+                      rows={1}
+                      value={draft.words}
+                      readOnly={busy}
+                      aria-label="What did you eat?"
+                      aria-describedby="left"
+                      placeholder={placeholder}
+                      onChange={(event) => {
+                        setDraft({ words: event.target.value });
+                        setNotSaved(undefined);
+                      }}
+                      onKeyDown={onKeyDown}
+                    />
+                  </div>
+                  <button className={styles.write} type="submit" disabled={over > 0}>
+                    Write<span className={styles.wide}> it down</span>
+                  </button>
+                </form>
+                {notSaved && !busy && (
+                  <NotSaved
+                    {...notSaved}
+                    onSave={(saveAs) => write({ saveAs })}
+                    onNo={() => {
+                      setDraft({ words: "" });
+                      setNotSaved(undefined);
+                      box.current?.focus();
+                    }}
+                  />
+                )}
+                <p id="left" className={styles.count} data-over={over > 0}>
+                  {howMuchIsLeft(over, isNew, left)}
+                  {over <= 0 && keptUntil && ` Kept until ${dayAndMonth(keptUntil)}.`}
+                </p>
+              </>
+            )}
+            <p className={styles.note} role="alert">
+              {note || (isError && "Your diary isn’t opening right now. Nothing is lost. Reload the page in a moment.")}
             </p>
+          </section>
+
+          {isHard ? (
+            <Letters letters={letters} stopped={stopped} follows={follows} />
+          ) : (
+            <BadgePage
+              entry={open}
+              asked={open && asked[open.id]}
+              canWrite={left > 0}
+              isArriving={arriving !== undefined || isLoading}
+              isColouring={open !== undefined && open.id === colouringId}
+              follows={follows}
+              spot={badgeSpot}
+              onAnswer={(choice) => open && answer(open, choice)}
+              onAsk={(now) => open && setAsked({ ...asked, [open.id]: now })}
+              onColoured={() => setColouringId(undefined)}
+            />
           )}
 
-          <form className={styles.form} onSubmit={write}>
-            <div className={styles.grows} data-words={draft || placeholder}>
-              <textarea
-                ref={box}
-                className={styles.box}
-                rows={1}
-                maxLength={LONGEST}
-                value={draft}
-                aria-label="What did you eat?"
-                placeholder={placeholder}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={onKeyDown}
-              />
-            </div>
-            <button className={styles.write} type="submit">
-              Write<span className={styles.wide}> it down</span>
-            </button>
-          </form>
-          <p className={styles.note} role="alert">
-            {note}
+          <p className={styles.small}>
+            General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.{" "}
+            <Link to="/privacy">Privacy policy</Link> <Link to="/health-data">Your health data</Link>
           </p>
-        </section>
+        </div>
 
-        <BadgePage
-          entry={open}
-          emergency={emergency}
-          arriving={open !== undefined && open.id === arrivingId}
-          spot={badgeSpot}
-          onAnswer={(choice) => open && answer(open, choice)}
-          onColoured={() => open && change(open.id, { coloured: "already" })}
-        />
-
-        <p className={styles.small}>
-          General knowledge, not medical advice. A dietitian hasn’t reviewed it yet. Nothing here is
-          saved: reloading the page starts over.
-        </p>
+        {past.length > 0 &&
+          (isHard ? (
+            // What they wrote then isn't left in front of them.
+            <details className={styles.past}>
+              <summary>Open the last few days</summary>
+              {earlier}
+            </details>
+          ) : (
+            <div className={styles.past}>{earlier}</div>
+          ))}
       </main>
 
       {arriving?.badge && (
@@ -250,3 +401,33 @@ export function Today() {
     </div>
   );
 }
+
+/** Claude is slow, or didn't answer. The server goes on asking by itself. */
+const isSorting = (days?: Day[]) =>
+  days?.some((day) => day.entries.some((entry) => entry.state === "waiting")) ?? false;
+
+const withoutBadges = (day: Day): Day => ({
+  ...day,
+  entries: day.entries.map((entry) => ({ ...entry, badge: undefined })),
+});
+
+function howMuchIsLeft(over: number, isNew: boolean, left: number) {
+  if (over > 0) return `That’s ${over} ${over === 1 ? "character" : "characters"} over. Try one meal at a time.`;
+  if (LONGEST + over > NEAR) return `${-over} ${over === -1 ? "character" : "characters"} left.`;
+  if (isNew && left === 3) return "Three to try, no account needed.";
+  return `${left} ${left === 1 ? "entry" : "entries"} left to try.`;
+}
+
+function whatWentWrong(error: unknown) {
+  if (!(error instanceof Refused)) return "Not saved. Check your connection and try again.";
+  // These two show what to do by themselves.
+  if (error.why === "trial_full" || error.why === "ticks_missing") return "Not saved.";
+  return "Not saved. Try again in a moment.";
+}
+
+/** For a day of the server, such as "2027-01-03". */
+const inWords = (date: string, format: Intl.DateTimeFormatOptions) =>
+  new Date(date).toLocaleDateString("en-US", { ...format, timeZone: "UTC" });
+
+/** "January 3" stays on one line. */
+const dayAndMonth = (date: string) => inWords(date, { month: "long", day: "numeric" }).replace(" ", "\u00a0");

@@ -1,7 +1,7 @@
 import EntryReader
 import Foundation
 
-/// The fixed messages for when an entry sounds serious. `web/src/diary/safety.ts` looks for the first
+/// The fixed messages for when an entry sounds serious. `web/src/today/safety.ts` looks for the first
 /// two by itself, before anything is sent, so the two have to do the same.
 struct SafetyMessages: Sendable {
     var emergency: SafetyMessage

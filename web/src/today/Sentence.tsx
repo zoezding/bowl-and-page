@@ -1,27 +1,28 @@
 import type { Ref } from "react";
+import type { Schemas } from "../api/server";
 import { drawingOf } from "../badges/drawings";
 import { timingOf } from "./motion";
-import type { Entry } from "./Today";
 import styles from "./Today.module.css";
 
 interface Props {
-  entry: Entry;
+  entry: Schemas["Entry"];
   /** Its words are appearing one by one. */
-  arriving: boolean;
+  isArriving: boolean;
+  isColouring: boolean;
   /** Its badge is on the right page. */
-  open: boolean;
+  isOpen: boolean;
   onOpen: () => void;
+  onUndo: () => void;
   end?: Ref<HTMLSpanElement>;
 }
 
 /** An entry as it was written, with its badge behind it. */
-export function Sentence({ entry, arriving, open, onOpen, end }: Props) {
-  const { words, badge, answer, writtenAt } = entry;
-  const time = `${writtenAt.getHours()}:${String(writtenAt.getMinutes()).padStart(2, "0")}`;
+export function Sentence({ entry, isArriving, isColouring, isOpen, onOpen, onUndo, end }: Props) {
+  const { words, badge, time } = entry;
   const { firstWord, step } = timingOf(words);
 
   // The food that brought the badge turns butter once its question is answered.
-  const learned = answer === undefined ? undefined : badge?.broughtBy;
+  const learned = badge?.coloured && badge.broughtBy;
   const from = learned?.start ?? words.length;
   const to = from + (learned?.length ?? 0);
 
@@ -31,8 +32,8 @@ export function Sentence({ entry, arriving, open, onOpen, end }: Props) {
       /\S/.test(part) ? (
         <span
           key={index}
-          className={arriving ? styles.appears : undefined}
-          style={arriving ? { animationDelay: `${firstWord + count++ * step}ms` } : undefined}
+          className={isArriving ? styles.appears : undefined}
+          style={isArriving ? { animationDelay: `${firstWord + count++ * step}ms` } : undefined}
         >
           {part}
         </span>
@@ -49,14 +50,19 @@ export function Sentence({ entry, arriving, open, onOpen, end }: Props) {
       {appearing(words.slice(to))}
       <span ref={end} />
       {/* While its badge is on the right page, wait until the pencil is done. */}
-      {badge && !arriving && (!open || entry.coloured === "already") && (
+      {badge && !isArriving && (!isOpen || (badge.coloured && !isColouring)) && (
         <button
           type="button"
           className={styles.sticker}
           onClick={onOpen}
-          aria-label={answer === undefined ? `${badge.name}, not coloured in yet` : badge.name}
+          aria-label={badge.coloured ? badge.name : `${badge.name}, not coloured in yet`}
         >
-          <img src={drawingOf(badge.id, answer === undefined ? "outline" : "colour")} alt="" />
+          <img src={drawingOf(badge.id, badge.coloured ? "colour" : "outline")} alt="" />
+        </button>
+      )}{" "}
+      {!isArriving && (
+        <button type="button" className={styles.undo} aria-label={`Undo “${words}”`} onClick={onUndo}>
+          Undo
         </button>
       )}{" "}
     </span>

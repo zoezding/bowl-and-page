@@ -9,13 +9,6 @@
   overflow: hidden;
 }
 
-.site {
-  padding: 22px 2px;
-  font-size: 25px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-
 /* Two pages that fold in the middle */
 .book {
   /* How high the badge's wall is. Everything on the wall follows it. */
@@ -72,6 +65,7 @@
   font-weight: 500;
   letter-spacing: -0.016em;
   line-height: 1.15;
+  outline: none;
 }
 
 .date {
@@ -134,6 +128,27 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* It stands after every sentence. Under the box, it could only mean the last one. */
+.undo {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Both are small, so a finger may miss them a little */
+.sticker::after,
+.undo::after {
+  content: "";
+  position: absolute;
+  inset: -9px -5px;
 }
 
 @keyframes pop {
@@ -214,11 +229,104 @@
   background: var(--text);
 }
 
-.note {
-  min-height: 27px;
+.write:disabled {
+  background: var(--fold-3);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.count {
   margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.notSaved {
+  margin-top: 10px;
+}
+
+.note,
+.notSaved,
+.count[data-over="true"] {
   color: var(--wine);
   font-weight: 500;
+}
+
+.note:not(:empty) {
+  margin-top: 6px;
+}
+
+/* Everything small that can be pressed, but isn't a main button */
+.notSaved button,
+.slip button:not(.write),
+.ways button,
+.ways a {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 36px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.notSaved a,
+.notSaved button {
+  margin-right: 14px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.closed {
+  margin-top: clamp(14px, 3.4dvh, 36px);
+  font-size: 18px;
+}
+
+.closed strong {
+  display: block;
+  font-size: clamp(22px, 3.2dvh, 27px);
+  font-weight: 500;
+}
+
+.slip {
+  display: grid;
+  gap: 10px;
+  margin-top: clamp(12px, 2.6dvh, 28px);
+  padding: 16px 18px;
+  border: 1px solid var(--rule);
+}
+
+.slip h2 {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.slip label {
+  display: flex;
+  gap: 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.slip input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 3px 0 0;
+  accent-color: var(--ink-wash);
+}
+
+.slip p {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.slip div {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 /* At the foot of the left page. On a phone it comes last. */
@@ -230,6 +338,11 @@
   padding: 0 40px 24px 38px;
   color: var(--text-muted);
   font-size: 15px;
+}
+
+.small a {
+  margin-right: 8px;
+  white-space: nowrap;
 }
 
 /* Right: the badge */
@@ -345,6 +458,18 @@
   font-weight: 600;
 }
 
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin-top: 6px;
+}
+
+.ways .skip {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
 .lesson {
   margin-top: 6px;
   font-size: clamp(16px, 2.1dvh, 18.5px);
@@ -361,21 +486,88 @@
   animation: appear 0.4s ease-out 1.9s backwards;
 }
 
-/* An emergency lays the page flat */
+/* When something sounds serious, the paper lies flat */
 .flat {
-  padding: 48px 38px;
+  padding: 40px 38px;
 }
 
-.emergency {
+.letter + .letter {
+  margin-top: 30px;
+}
+
+.letter h2 {
+  font-size: clamp(24px, 3.4dvh, 30px);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+.letter h2[data-emergency="true"] {
   color: var(--wine);
   font-size: 50px;
-  font-weight: 500;
   letter-spacing: -0.016em;
   line-height: 1.2;
 }
 
-.emergency a {
-  text-decoration-thickness: 3px;
+.letter p {
+  margin-top: 14px;
+}
+
+.letter a {
+  font-weight: 600;
+}
+
+.letter a[href^="tel:"] {
+  white-space: nowrap;
+}
+
+/* Nothing moves here, so it also holds with motion turned off. Both can come up under a finger, and
+   pressing Write twice must not tick a box or call a number. */
+.desk .slip,
+.desk .letter {
+  animation: pause 0.6s !important;
+}
+
+@keyframes pause {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+
+/* Below the book: the last few days */
+.past {
+  padding: 16px 38px 0;
+}
+
+.past h2 {
+  color: var(--text-muted);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.past section + section,
+.past summary + section {
+  margin-top: 16px;
+}
+
+.past p {
+  font-size: 21px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.desk summary {
+  width: fit-content;
+  min-height: 36px;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.desk summary::-webkit-details-marker {
+  display: none;
 }
 
 /* A still picture of window light, over everything */
@@ -392,26 +584,30 @@
 /*
   On a computer the book is as high as the window, so nobody has to scroll to
   see a badge arrive. When a day or a lesson is too long for its page, only that
-  part scrolls.
+  part scrolls. A message about help is never cut off: the book grows with it.
 */
 @media (min-width: 861px) and (min-height: 540px) {
   .desk {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
+    /* It also makes the line at the top shrink with the window */
+    --u: clamp(0.7px, 100dvh / 860, 1.12px);
+    --below: 20px;
+    --high: min(100dvh - 70 * var(--u) - var(--below), 860px);
     padding-bottom: 20px;
   }
 
-  .site {
-    flex: none;
-    padding: clamp(9px, 2dvh, 22px) 2px;
+  /* The first line of the days before looks out from under the book */
+  .desk[data-more="true"] {
+    --below: 62px;
   }
 
   .book {
-    flex: 1;
     grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
-    max-height: 860px;
+    height: var(--high);
+  }
+
+  .desk[data-flat="true"] .book {
+    height: auto;
+    min-height: var(--high);
   }
 
   .left,
@@ -420,16 +616,20 @@
   }
 
   .entries {
-    min-height: 0;
     /* Room for the outline of a focused badge, which the edge would cut off */
     margin-inline: -6px;
-    padding: 0 6px 6px;
-    overflow-y: auto;
+    padding: 0 6px 10px;
   }
 
-  .form,
-  .note {
+  .left > * {
     flex: none;
+  }
+
+  .left > .entries,
+  .left > .slip {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .right {
@@ -446,6 +646,10 @@
     min-height: 0;
     overflow-y: auto;
   }
+
+  .flat {
+    display: block;
+  }
 }
 
 /* A narrower window makes a lesson longer, so its badge gives up some height */
@@ -454,16 +658,15 @@
     --wall: clamp(150px, 27dvh, 330px);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+
+  .left {
+    padding-bottom: 104px;
+  }
 }
 
 @media (max-width: 860px) {
   .desk {
     padding: 0 16px 24px;
-  }
-
-  .site {
-    padding: 8px 2px;
-    font-size: 19px;
   }
 
   .book {
@@ -472,7 +675,7 @@
   }
 
   .left {
-    padding: 14px 20px 8px;
+    padding: 14px 20px;
     clip-path: polygon(0 0, 100% 6px, 100% calc(100% - 6px), 0 100%);
   }
 
@@ -530,9 +733,16 @@
     display: none;
   }
 
-  .note {
-    min-height: 14px;
-    margin-top: 6px;
+  .left {
+    padding-bottom: 18px;
+  }
+
+  .past {
+    padding: 14px 20px 0;
+  }
+
+  .past p {
+    font-size: 19px;
   }
 
   .small {
@@ -567,7 +777,7 @@
     padding: 34px 20px;
   }
 
-  .emergency {
+  .letter h2[data-emergency="true"] {
     font-size: 38px;
   }
 }

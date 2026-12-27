@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isInsideAnApp } from "../src/diary/chatApp.ts";
-import { isEmergency, messageFor, piecesOf } from "../src/diary/safety.ts";
+import { isInsideAnApp } from "../src/today/chatApp.ts";
+import { isEmergency, messageFor, piecesOf } from "../src/today/safety.ts";
 
 /** The Swift tests read the same sentences. */
 const read = (name) => JSON.parse(readFileSync(new URL(`../../content/${name}.json`, import.meta.url), "utf8"));

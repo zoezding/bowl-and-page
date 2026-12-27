@@ -31,10 +31,10 @@ Changed on 27 December 2026: going live soon matters more than having everything
 
 | Task | What it gives them |
 | --- | --- |
-| 1.4 | Claude sorts what they write |
-| 0.13 and 0.15a | Nobody sees anyone else's things, and seven days are seven days |
-| 1.6 and 1.7 | An answer to the unexpected, and to something serious |
-| S.2 and S.4 | The badge that their meal brings, its question, and colouring it in |
+| 1.4. Done | Claude sorts what they write |
+| 0.13 and 0.15a. Done | Nobody sees anyone else's things, and seven days are seven days |
+| 1.6 and 1.7. Done | An answer to the unexpected, and to something serious |
+| S.2 and S.4. Done | The badge that their meal brings, its question, and colouring it in |
 | 1.8, only “Undo”. Done | They can delete an entry, as the privacy page says |
 | 0.14a, only the way in. Done | The invite shows their name and Zoe's line, and “Sit down” leads to the diary |
 | 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
@@ -208,10 +208,10 @@ Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges
 - [x] **S.2 Badges and answers are saved.** `UserBadge`, `Answer` and `POST /api/answers`. Picking a badge and saving it is [one transaction](entry-flow.md#rules).
   - Done when: two entries sent at the same moment never bring the same badge, and no question comes with its answer.
 - [ ] **S.3 A question about their own words.** Code fills the blanks. The answer is a word they tapped, or one of three buttons. Someone who left without the right one gets a spare question next time. A `HealthNote` keeps the question on the example.
-  - The first half is done: the server works out the question, by [these rules](../content/food-almanac/foods.md#asking-about-their-own-words). The second half waits for S.2 and S.4: tapping words on Today, and saving which question came.
-  - Done when: each of the nine has a test for their own words, for three buttons, and for an entry that isn't in English.
-- [ ] **S.4 The moment, on Today.** What `/first-badge` does now, with everything saved, for someone on trial. The badge leads to its page in the book. Then `/first-badge` and its setting go. Don't change [the moment itself](../design/handoff.md#everywhere).
-  - Done when: the pictures `trial-first`, `question`, `wrong`, `right`, `skipped`, `three-choices`, `feeling`, `claim` and `trial-full` have a matching page, and Playwright goes from an invite link to a right answer. Until signing in works, `trial-full` says “Sign-ups open later.” and until which day the entries are kept.
+  - The first half is done: the server works out the question, by [these rules](../content/food-almanac/foods.md#asking-about-their-own-words). The second half is open: tapping words on Today, and saving which question came.
+  - Done when: each of the nine has a test for their own words, for three buttons, and for an entry that isn't in English. The pictures `question`, `three-choices`, `feeling` and `claim` have a matching page.
+- [x] **S.4 The moment, on Today.** What only Zoe could see at `/first-badge` before, with everything saved, for someone on trial. The badge leads to its page in the book. Don't change [the moment itself](../design/handoff.md#everywhere).
+  - Done when: the pictures `trial-first`, `wrong`, `right`, `skipped` and `trial-full` have a matching page, and an invite link leads to a right answer in a real browser, on a phone and on a computer. The foods that stand up come with 0.14b. Until signing in works, `trial-full` says “Sign-ups open later.” and until which day the entries are kept.
 - [ ] **0.18 Walk through it.** Every row of [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong), on a real phone and a computer, and a link in each chat app Zoe's friends use. The rows about Google wait for 0.14c.
   - Done when: a note in the pull request says how each one was checked.
 

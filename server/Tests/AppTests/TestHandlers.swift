@@ -1,4 +1,3 @@
-import BadgeRules
 import EntryReader
 import Foundation
 import Logging
@@ -9,7 +8,6 @@ import PostgresNIO
 extension Handlers {
     /// What the tests ask: the real `content/` and badge rules, and no database.
     static func forTests(
-        firstBadge: Bool = false,
         isDatabaseUp: Bool = true,
         findInvite: @escaping FindInvite = { _ in nil },
         diary: any Diary = EmptyDiary()
@@ -17,8 +15,6 @@ extension Handlers {
         let book = try Book(folder: contentFolder)
         return Handlers(
             book: book,
-            firstBadge: try firstBadge ? FirstBadgeContent(folder: contentFolder, book: book) : nil,
-            trialBadge: askTheRules,
             isDatabaseUp: { isDatabaseUp },
             findInvite: findInvite,
             diary: diary,
@@ -64,14 +60,7 @@ struct AlwaysWritten: Diary {
     }
 }
 
-/// Asks the rules that `policy/build.sh` compiled. Loading them is slow, so all tests share them.
-@Sendable
-func askTheRules(for entry: EntryFacts) async throws -> BroughtBadge? {
-    try await sharedRules.value.trialBadge(for: entry)
-}
-
-private let sharedRules = Task { try await BadgeRules(compiledRules: compiledRules) }
-
+/// What `policy/build.sh` made.
 let compiledRules = repository.appending(path: "build/policy")
 let contentFolder = repository.appending(path: "content")
 

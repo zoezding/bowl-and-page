@@ -92,25 +92,6 @@ paths:
                 items: { $ref: "#/components/schemas/Day" }
         "404":
           description: This browser has no diary.
-  /api/first-badge:
-    post:
-      operationId: findFirstBadge
-      summary: Which foods are in these words, and which badge do they bring? Saves nothing, and goes in task S.4.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/FirstBadgeEntry" }
-      responses:
-        "200":
-          description: The foods and the badge, or the reply to an emergency.
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/FirstBadgeReply" }
-        "404":
-          description: The first badge is off, as on the live site.
-        "422":
-          description: More than 500 characters.
   /api/chapters:
     get:
       operationId: getChapters
@@ -359,49 +340,6 @@ components:
         sources:
           type: array
           items: { $ref: "#/components/schemas/Source" }
-    FirstBadgeEntry:
-      type: object
-      required: [words, found]
-      properties:
-        words: { type: string, maxLength: 500 }
-        found:
-          description: The badges this browser already has.
-          type: array
-          items: { type: string }
-    FirstBadgeReply:
-      type: object
-      required: [foods]
-      properties:
-        emergency:
-          description: The fixed reply to an emergency. When it is there, no badge is.
-          type: string
-        foods:
-          type: array
-          items: { $ref: "#/components/schemas/FoundFood" }
-        badge: { $ref: "#/components/schemas/FoundBadge" }
-    FoundFood:
-      type: object
-      required: [id, start, length]
-      properties:
-        id: { type: string }
-        start:
-          description: Where its name starts in the words, in UTF-16 code units, as JavaScript counts.
-          type: integer
-        length: { type: integer }
-    FoundBadge:
-      type: object
-      required: [id, name, summary, question, choices]
-      properties:
-        id: { type: string }
-        name: { type: string }
-        summary: { type: string }
-        question:
-          description: The gap is written as four underscores.
-          type: string
-        choices:
-          type: array
-          items: { type: string }
-        broughtBy: { $ref: "#/components/schemas/FoundFood" }
     Chapter:
       type: object
       required: [number, name, opening, closing, sections]
