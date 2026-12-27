@@ -24,8 +24,9 @@ function useIsCover() {
 /** The Food Almanac: a cover, six chapters, Foods, A to Z at the back, and the contents beside every page. */
 export function Almanac() {
   const { page: chapters, hasFailed, tryAgain } = useChapters();
-  // Whether it opens at the cover, and which pages are still in pencil, depends on them.
-  const { isPending } = useBadges();
+  // Whether it opens at the cover, and which pages are still in pencil, depends on them. Without an answer
+  // it opens all the same. `isPending` would be true again with each new try, and close it.
+  const { isFetched } = useBadges();
   const { pathname } = useLocation();
   const howWeCame = useNavigationType();
 
@@ -41,7 +42,7 @@ export function Almanac() {
     <div className={styles.desk}>
       <Top />
 
-      {chapters && !isPending ? (
+      {chapters && isFetched ? (
         <Book chapters={chapters} />
       ) : (
         <main className={styles.book}>
