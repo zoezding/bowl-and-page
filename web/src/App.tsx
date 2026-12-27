@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { useSession } from "./api/session";
+import { PageLight } from "./frame/PageLight";
 import { Home } from "./home/Home";
 import { HealthData, PrivacyPolicy } from "./privacy/Privacy";
 import { Settings } from "./settings/Settings";
@@ -35,6 +36,7 @@ const queries = new QueryClient();
 
 export const App = () => (
   <QueryClientProvider client={queries}>
+    <PageLight />
     <BrowserRouter>
       <Suspense>
         <Routes>

@@ -783,17 +783,6 @@ a.write {
   display: none;
 }
 
-/* A still picture of window light, over everything */
-.light {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  background: url("../../../design/canvas/pictures/window-light-web.webp") center / cover;
-  mix-blend-mode: multiply;
-  opacity: 0.8;
-  pointer-events: none;
-}
-
 /*
   On a computer the book is as high as the window, so nobody has to scroll to
   see a badge arrive. When a day or a lesson is too long for its page, only that

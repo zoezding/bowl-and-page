@@ -1346,17 +1346,6 @@
   line-height: 20px;
 }
 
-/* A still picture of window light, over everything */
-.light {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  background: url("../../../design/canvas/pictures/window-light-web.webp") center / cover;
-  mix-blend-mode: multiply;
-  opacity: 0.8;
-  pointer-events: none;
-}
-
 /*
   On a computer the contents stand on the left, and the page beside them. Everything grows and
   shrinks with the height of the window.

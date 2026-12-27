@@ -26,6 +26,8 @@ interface Props {
   onUndo?: () => void;
   onEdit?: () => void;
   onPoint?: () => void;
+  /** They tapped its time. */
+  onLight?: () => void;
   end?: Ref<HTMLSpanElement>;
 }
 
@@ -85,7 +87,13 @@ export function Sentence({
   return (
     // A finger only passes by, and is gone again at once.
     <span className={styles.entry} onPointerEnter={({ pointerType }) => pointerType === "mouse" && events.onPoint?.()}>
-      <time className={styles.time}>{time}</time>
+      {events.onLight ? (
+        <button type="button" className={styles.time} aria-label={`${time}, in its light`} onClick={events.onLight}>
+          <time>{time}</time>
+        </button>
+      ) : (
+        <time className={styles.time}>{time}</time>
+      )}
       {pieces.slice(0, -1)}
       {/* What comes after the last word stays with it. */}
       <span className={styles.tail}>

@@ -1,5 +1,5 @@
 import { foods, type FoodId } from "./foods";
-import { calm, type Light } from "./light";
+import { calm, type Light } from "../frame/light";
 import type { Places } from "./places";
 
 // The table of food, in depth. There is one camera: above the table, or in a chair. Where

@@ -6,6 +6,8 @@ import { answerQuestion, get, patch, Refused, remove, type Schemas } from "../ap
 import { useSession } from "../api/session";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
+import { hourNow, hourOf, hourOfLastMeal } from "../frame/hours";
+import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
 import { useFromGoogle } from "../signIn/fromGoogle";
 import { rememberedPage } from "../signIn/wayBack";
@@ -590,7 +592,6 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
           alt=""
         />
       )}
-      <div className={styles.light} aria-hidden="true" />
     </div>
   );
 }

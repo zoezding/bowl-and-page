@@ -4,6 +4,7 @@ import { useBadges } from "../almanac/stickers";
 import { get, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
+import { usePageLight } from "../frame/PageLight";
 import { PlainPage } from "../frame/PlainPage";
 import { Top } from "../frame/Top";
 import { pictureOf } from "../pictures";
@@ -52,6 +53,7 @@ interface Props extends Pick<Schemas["Session"], "who"> {
 /** On the left what they wrote, or the cover of the diary. On the right the way in. */
 function OpenBook({ who, days, kept, ending }: Props) {
   const heading = useHeading("Sign in");
+  usePageLight();
   const hasSeat = who === "guest" || who === "trial";
   const isDown = ending === "down";
   const from = (useLocation().state as { from?: string } | null)?.from ?? (ending ? rememberedPage() : undefined);
@@ -121,7 +123,6 @@ function OpenBook({ who, days, kept, ending }: Props) {
           </section>
         </div>
       </main>
-      <div className={book.light} aria-hidden="true" />
     </div>
   );
 }
