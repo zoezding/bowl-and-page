@@ -9,6 +9,15 @@ import PostgresNIO
 /// works on an entry claims it first, so two servers never sort the same one. The whole way of an entry
 /// is in `architecture/entry-flow.md`, and when we try again in `architecture/jobs.md`.
 struct EntrySorter: Sendable {
+    /// What came of an entry.
+    enum Result: Equatable, Sendable {
+        case saved
+        /// It isn't for the diary, so it's deleted. The reading says why.
+        case notSaved(EntryReading)
+        /// Someone else is at it, or Claude doesn't answer. The loop tries again.
+        case waits
+    }
+
     var postgres: PostgresClient
     var reader: any EntryReader
     var logger: Logger
@@ -24,26 +33,28 @@ struct EntrySorter: Sendable {
     /// After the first try, the second and so on. Then every hour.
     static let waits: [Double] = [15, 60, 5 * 60, 30 * 60]
 
-    /// Sorts one entry, unless someone is at it already. False when it has to wait for another try.
-    func processEntry(_ id: UUID) async -> Bool {
+    /// Sorts one entry, unless someone is at it already. `mayDelete` is asked when Claude finds that the
+    /// entry isn't for the diary. Without a yes, its words stay.
+    func processEntry(_ id: UUID, mayDelete: @Sendable () -> Bool = { false }) async -> Result {
         do {
-            guard let entry = try await claim(id) else { return false }
+            guard let entry = try await claim(id) else { return .waits }
             do {
-                let isSaved = try await save(try await ask(entry.words), for: entry)
-                if isSaved {
-                    logger.info("Sorted an entry", metadata: ["try": "\(entry.tries)"])
-                }
-                return isSaved
+                let reading = try await ask(about: entry)
+                let isToDelete = !reading.isToKeep && mayDelete()
+                let isStillOurs = isToDelete ? try await delete(entry) : try await save(reading, for: entry)
+                guard isStillOurs else { return .waits }
+                logger.info("Sorted an entry", metadata: ["try": "\(entry.tries)"])
+                return isToDelete ? .notSaved(reading) : .saved
             } catch {
                 try await tryLater(entry, after: error)
-                return false
+                return .waits
             }
         } catch {
             // The database doesn't answer, or this server is stopping. The claim runs out by itself.
             if !Task.isCancelled {
                 logger.error("Could not reach an entry", metadata: ["why": "\(nameForLog(error))"])
             }
-            return false
+            return .waits
         }
     }
 
@@ -73,6 +84,8 @@ struct EntrySorter: Sendable {
         var id: UUID
         var person: UUID
         var words: String
+        /// They said so after we asked.
+        var ateIt: Bool
         var writtenAt: Date
         var timeZone: TimeZone
         /// This one included. Whoever claims the entry next has a higher number.
@@ -89,21 +102,22 @@ struct EntrySorter: Sendable {
               next_try_at = \(now.addingTimeInterval(Self.claimSeconds)),
               give_up_at = coalesce(give_up_at, \(now.addingTimeInterval(Self.secondsUntilGivingUp)))
             WHERE id = \(id) AND state = 'waiting' AND next_try_at <= \(now)
-            RETURNING user_id, words, written_at, time_zone, tries, give_up_at
+            RETURNING user_id, words, ate_it, written_at, time_zone, tries, give_up_at
             """,
             logger: logger
         ).collect().first
         guard let row else { return nil }
-        let (person, words, writtenAt, zone, tries, giveUpAt) = try row.decode(
-            (UUID, String, Date, String, Int, Date).self
+        let (person, words, ateIt, writtenAt, zone, tries, giveUpAt) = try row.decode(
+            (UUID, String, Bool, Date, String, Int, Date).self
         )
         return Claimed(
-            id: id, person: person, words: words, writtenAt: writtenAt,
+            id: id, person: person, words: words, ateIt: ateIt, writtenAt: writtenAt,
             timeZone: TimeZone(identifier: zone) ?? .gmt, tries: tries, giveUpAt: giveUpAt
         )
     }
 
-    private func ask(_ words: String) async throws -> EntryReading {
+    private func ask(about entry: Claimed) async throws -> EntryReading {
+        let words = entry.ateIt ? "\(entry.words)\n\nI ate this." : entry.words
         do {
             return try await reader.read(words)
         } catch ReadingError.wrongShape {
@@ -111,8 +125,19 @@ struct EntrySorter: Sendable {
         }
     }
 
+    private func delete(_ entry: Claimed) async throws -> Bool {
+        try await !postgres.query(
+            """
+            DELETE FROM entries WHERE id = \(entry.id) AND user_id = \(entry.person)
+              AND state = 'waiting' AND tries = \(entry.tries)
+            RETURNING 1
+            """,
+            logger: logger
+        ).collect().isEmpty
+    }
+
     /// All of it or nothing. When the entry is gone by now, or someone else has claimed it, this
-    /// changes nothing and is false.
+    /// changes nothing and is false, like `delete`.
     private func save(_ reading: EntryReading, for entry: Claimed) async throws -> Bool {
         try await postgres.withTransaction(logger: logger) { connection -> Bool in
             let stillOurs = try await connection.query(
@@ -126,7 +151,7 @@ struct EntrySorter: Sendable {
                 logger: logger
             ).collect()
             guard !stillOurs.isEmpty else { return false }
-            // What isn't about their own food or body leaves nothing but the words.
+            // Then nothing but the words is kept.
             guard reading.situation == .log else { return true }
 
             let found = reading.checked(
@@ -249,11 +274,9 @@ struct EntrySorter: Sendable {
 }
 
 /// Waits for some work, but not longer than `limit`. Then this is nil, and the work goes on by itself.
-func answer<Value: Sendable>(
-    within limit: Duration, from work: @escaping @Sendable () async -> Value
-) async -> Value? {
+func answer<Value: Sendable>(within limit: Duration, from work: Task<Value, Never>) async -> Value? {
     let (answers, answer) = AsyncStream.makeStream(of: Value.self)
-    Task { answer.yield(await work()) }
+    Task { answer.yield(await work.value) }
     return await withTaskGroup(of: Value?.self) { group in
         group.addTask { await answers.first { _ in true } }
         group.addTask {

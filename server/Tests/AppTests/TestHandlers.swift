@@ -20,7 +20,8 @@ extension Handlers {
             findInvite: findInvite,
             diary: diary,
             safety: try SafetyMessages(folder: contentFolder),
-            sortEntry: { _ in true }
+            replies: try Replies(folder: contentFolder, book: book),
+            sortEntry: { _, _ in .saved }
         )
     }
 }
@@ -31,6 +32,16 @@ struct EmptyDiary: Diary {
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }
     func days(in browser: SessionToken, at now: Date) async throws -> [Day]? { nil }
+}
+
+/// Says that everything is saved, without a database.
+struct AlwaysWritten: Diary {
+    func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
+    func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
+    func days(in browser: SessionToken, at now: Date) async throws -> [Day]? { nil }
+    func save(_ writing: Writing, at now: Date) async throws -> Saved {
+        .written(Trial(left: 2, keptUntil: "2027-01-03"), newBrowser: nil, isSorted: false)
+    }
 }
 
 /// Asks the rules that `policy/build.sh` compiled. Loading them is slow, so all tests share them.

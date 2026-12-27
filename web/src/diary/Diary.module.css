@@ -91,9 +91,14 @@
 }
 
 .small[data-over="true"],
-.note {
+.note,
+.notSaved {
   color: var(--wine);
   font-weight: 500;
+}
+
+.notSaved {
+  margin-top: 14px;
 }
 
 .note:empty {

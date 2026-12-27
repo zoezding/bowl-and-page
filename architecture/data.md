@@ -68,6 +68,7 @@ Step 1 makes these, for what Claude finds in an entry.
 - **`state` is `waiting`, `sorted` or `given_up`.** Entries from before step 1 wait like new ones. `give_up_at` comes with the first try, so waiting for step 1 doesn't count.
 - **`tries` is also the number of the claim.** Whoever [claims an entry](entry-flow.md#rules) raises it, and only saves what Claude found while it is still the same.
 - **`prompt_version` is the model and the start of a hash** over everything we send with each entry. So it changes by itself when the instructions or the food table do.
+- **`ate_it`** is true after “Yes, save it”. A later change added it.
 - **A health detail is there once for each entry that mentions it.** It goes when the last of them goes.
 - **`day` is the day it was eaten or felt.** The one in `entries` is the day it was written.
 

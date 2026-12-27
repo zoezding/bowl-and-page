@@ -1,0 +1,23 @@
+{
+  "notSaved": {
+    "unrelated": { "reply": "Not saved. This diary is for food and how you feel." },
+    "unreadable": { "reply": "Not saved. That one was hard to read." },
+    "notEaten": { "reply": "Not saved yet. Did you eat this?" },
+    "question": { "reply": "Not saved. This page is about that:" },
+    "whatToEat": {
+      "reply": "Not saved. A diary can’t answer that for you, but a dietitian can. Here’s what the numbers mean.",
+      "section": "recommended-amounts"
+    },
+    "withMedicine": {
+      "reply": "Not saved. Please ask a pharmacist. They can check it against what you take."
+    },
+    "allergy": {
+      "reply": "Not saved. We can’t tell you if it’s safe for you. Read the ingredients and the Contains line every time, and ask your doctor.",
+      "section": "ingredient-order"
+    },
+    "isItTrue": {
+      "reply": "Not saved. We don’t judge single claims. These four questions can help you.",
+      "chapter": 5
+    }
+  }
+}

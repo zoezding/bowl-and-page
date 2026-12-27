@@ -153,7 +153,7 @@ struct DiaryTests {
             let replies = try await together(5) { _ in
                 try await ming.write("Oatmeal", id: id, start: Start(), in: client)
             }
-            // Only one of them sorts it. The others hear that this is still going on, or done.
+            // The last one gets the result. The others hear that it's still being sorted, or done.
             #expect(replies.allSatisfy { [.ok, .accepted].contains($0.status) && $0.written?.left == 2 })
             #expect(try await count("entries", config: config) == 1)
             #expect(try await count("users", config: config) == 1)
@@ -368,7 +368,7 @@ struct DiaryTests {
                 // Claude's own message may quote the entry too.
                 let reader = StandIn { throw ReadingError.refusedRequest(status: 400, message: "Odd: \($0)") }
                 let sorter = EntrySorter(postgres: postgres, reader: reader, logger: quiet)
-                handlers.sortEntry = { await sorter.processEntry($0) }
+                handlers.sortEntry = { await sorter.processEntry($0, mayDelete: $1) }
                 let app = Application(router: try buildRouter(handlers: handlers), logger: log.logger)
                 try await app.test(.live) { client in
                     var ming = Browser(invite: code.text)

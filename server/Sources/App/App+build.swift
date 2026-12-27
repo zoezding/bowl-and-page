@@ -47,7 +47,8 @@ func buildApplication(
             entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
         ),
         safety: try SafetyMessages(folder: content),
-        sortEntry: { await sorter?.processEntry($0) ?? false }
+        replies: try Replies(folder: content, book: book),
+        sortEntry: { await sorter?.processEntry($0, mayDelete: $1) ?? .waits }
     )
     let router = try buildRouter(
         handlers: handlers,
