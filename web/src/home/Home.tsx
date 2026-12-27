@@ -42,7 +42,7 @@ function hourNow() {
  * there is a seat with their name on it, and sitting down leads to the diary.
  */
 export function Home({ session }: { session?: Schemas["Session"] }) {
-  const ending = useFromGoogle();
+  const { ending } = useFromGoogle();
   // A phone has other foods in other places, so it gets a table of its own.
   const isSmall = useSmallScreen();
   return (

@@ -7,11 +7,15 @@ import { useSearchParams } from "react-router";
  */
 export function useFromGoogle() {
   const [params, setParams] = useSearchParams();
-  const [ending] = useState(() => params.get("google"));
+  const [news] = useState(() => ({
+    ending: params.get("google"),
+    /** How many came from the trial. They may have a diary already, with many more. */
+    entries: Number(params.get("entries")) || 0,
+  }));
 
   useEffect(() => {
-    if (ending) setParams({}, { replace: true });
+    if (news.ending) setParams({}, { replace: true });
   }, []);
 
-  return ending;
+  return news;
 }

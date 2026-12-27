@@ -29,7 +29,7 @@ protocol Diary: Sendable {
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays?
 
     /// Opens the diary of a Google account in this browser. The first time, the trial of this browser
-    /// becomes that diary, and without a trial the invite is enough.
+    /// becomes that diary, and without a trial the invite is enough. Later, a trial joins it.
     func signIn(
         _ account: GoogleAccount, in browser: SessionToken?, with invite: InviteCode?, at now: Date
     ) async throws -> SignedIn
@@ -45,7 +45,7 @@ enum DiaryOwner: Equatable, Sendable {
 }
 
 enum SignedIn: Equatable, Sendable {
-    /// `entries` are the ones of the trial that became their diary.
+    /// `entries` is how many came from the trial of this browser.
     case signedIn(SessionToken, entries: Int)
     /// A new account without an invite. We keep nothing about it.
     case noInvite

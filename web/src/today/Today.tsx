@@ -67,7 +67,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const badgeSpot = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
-  const ending = useFromGoogle();
+  const fromGoogle = useFromGoogle();
 
   const [draft, setDraft] = useDraft();
   const [isAsking, setAsking] = useState(false);
@@ -345,7 +345,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   ));
 
   const theirs = inNumbers(data ?? []);
-  const news = hasWritten ? undefined : newsFrom(ending, newest.length);
+  const news = hasWritten ? undefined : newsFrom(fromGoogle);
   const letterCount = today?.entries.reduce((sum, { words }) => sum + words.length, 0) ?? 0;
   const placeholder = today?.entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
   /** They did something, so on a phone the right page comes into view. */
@@ -362,7 +362,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
             </h1>
             <p className={styles.date}>{inWords(date, { dateStyle: "long" })}</p>
             {news && !isLoading && (
-              <p className={styles.news} data-good={ending === "welcome"} role="status">
+              <p className={styles.news} data-good={fromGoogle.ending === "welcome"} role="status">
                 {news}
               </p>
             )}
@@ -518,7 +518,7 @@ const isSorting = (days?: Day[]) =>
   days?.some((day) => day.entries.some((entry) => entry.state === "waiting")) ?? false;
 
 /** How signing in ended. The words are in `product/home-and-sign-in.md`. */
-function newsFrom(ending: string | null, entries: number) {
+function newsFrom({ ending, entries }: ReturnType<typeof useFromGoogle>) {
   switch (ending) {
     case "welcome":
       return entries === 1 ? "Your entry is here." : entries > 1 && `Your ${entries} entries are here.`;
