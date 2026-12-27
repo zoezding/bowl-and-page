@@ -101,6 +101,7 @@ extension Components.Schemas.Figure {
             note: figure.note,
             foods: figure.foods.map { .init(word: $0.word, picture: $0.picture) },
             places: figure.places,
+            package: figure.package.map { .init($0) },
             asks: figure.asks.map { .init($0) }
         )
     }
@@ -112,6 +113,7 @@ extension Components.Schemas.Figure.KindPayload {
         case .nutrients: self = .nutrients
         case .hours: self = .hours
         case .glass: self = .glass
+        case .package: self = .package
         }
     }
 }
@@ -126,7 +128,25 @@ extension Components.Schemas.Ask {
             light: ask.light,
             at: ask.at,
             taken: ask.taken,
-            brings: ask.brings
+            brings: ask.brings,
+            shows: ask.shows
+        )
+    }
+}
+
+extension Components.Schemas.Package {
+    init(_ package: Figure.Package) {
+        self.init(
+            name: package.name,
+            claim: package.claim,
+            symbol: package.symbol,
+            serving: package.serving,
+            table: package.table.map {
+                .init(name: $0.name, amount: $0.amount, percent: $0.percent)
+            },
+            rule: package.rule,
+            ingredients: package.ingredients,
+            allergens: package.allergens
         )
     }
 }

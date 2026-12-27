@@ -235,7 +235,7 @@ components:
         kind:
           description: Which picture it is. The page knows how to draw each.
           type: string
-          enum: [nutrients, hours, glass]
+          enum: [nutrients, hours, glass, package]
         title: { type: string }
         start:
           description: What it says before anything is tapped. Without it, the first answer is open.
@@ -250,6 +250,7 @@ components:
           description: Where the foods can be.
           type: array
           items: { type: string }
+        package: { $ref: "#/components/schemas/Package" }
         asks:
           type: array
           items: { $ref: "#/components/schemas/Ask" }
@@ -292,6 +293,31 @@ components:
           description: What the magnifying glass shows. At most three.
           type: array
           items: { type: string }
+        shows:
+          description: The words on the package that are tapped.
+          type: string
+    Package:
+      description: The words on a made-up package.
+      type: object
+      required: [name, claim, symbol, serving, table, rule, ingredients, allergens]
+      properties:
+        name: { type: string }
+        claim: { type: string }
+        symbol: { type: string }
+        serving: { type: string }
+        table:
+          type: array
+          items: { $ref: "#/components/schemas/PackageRow" }
+        rule: { type: string }
+        ingredients: { type: string }
+        allergens: { type: string }
+    PackageRow:
+      type: object
+      required: [name, amount, percent]
+      properties:
+        name: { type: string }
+        amount: { type: string }
+        percent: { type: string }
     Section:
       type: object
       required: [id, chapter, name, summary, text, mats, words, question, choices, sources]

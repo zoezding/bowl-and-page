@@ -503,6 +503,89 @@
         ]
       }
     },
+    "figure": {
+      "kind": "package",
+      "title": "Read this cup of noodles",
+      "start": "Six places on it can be tapped.",
+      "note": "A made-up product, and only a part of its label.",
+      "foods": [],
+      "package": {
+        "name": "Cup of noodles",
+        "claim": "Multigrain",
+        "symbol": "High in sodium",
+        "serving": "Per 1 cup (65 g)",
+        "table": [
+          {
+            "name": "Fibre",
+            "amount": "2 g",
+            "percent": "7%"
+          },
+          {
+            "name": "Sugars",
+            "amount": "4 g",
+            "percent": "4%"
+          },
+          {
+            "name": "Sodium",
+            "amount": "1150 mg",
+            "percent": "50%"
+          }
+        ],
+        "rule": "5% or less is a little, 15% or more is a lot",
+        "ingredients": "Wheat flour, canola oil, rye flour, salt, sugars (sugar, molasses), dried carrots, spices.",
+        "allergens": "Contains: Wheat, Rye."
+      },
+      "asks": [
+        {
+          "name": "Serving size",
+          "says": [
+            "Every number below it is for this amount. It isn’t advice about how much to eat."
+          ],
+          "leadsTo": "serving-size",
+          "shows": "Per 1 cup (65 g)"
+        },
+        {
+          "name": "% Daily Value",
+          "says": [
+            "One cup brings half of the daily amount set for labels. In Canada, 15% or more is a lot."
+          ],
+          "leadsTo": "daily-value",
+          "shows": "50%"
+        },
+        {
+          "name": "The first ingredient",
+          "says": [
+            "It comes first, so there’s more of it than of anything else in the cup."
+          ],
+          "leadsTo": "ingredient-order",
+          "shows": "Wheat flour"
+        },
+        {
+          "name": "Sugars",
+          "says": [
+            "The sugars that were added are gathered in these brackets. Molasses is one of them."
+          ],
+          "leadsTo": "sugars-other-names",
+          "shows": "sugars (sugar, molasses)"
+        },
+        {
+          "name": "The symbol",
+          "says": [
+            "It saves you turning the cup around. It covers only saturated fat, sugars and sodium."
+          ],
+          "leadsTo": "the-high-in-symbol",
+          "shows": "High in sodium"
+        },
+        {
+          "name": "The claim",
+          "says": [
+            "It means more than one grain, here wheat and rye. It doesn’t promise whole grain."
+          ],
+          "leadsTo": "front-of-package-claims",
+          "shows": "Multigrain"
+        }
+      ]
+    },
     "closing": [
       "You can now read a package, front and back, and keep what you cook safe.",
       "The last chapter turns to something trickier than a label: what people say about food, and how to tell whether to believe it."

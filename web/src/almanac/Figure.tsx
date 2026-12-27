@@ -6,6 +6,7 @@ import figure from "./Figure.module.css";
 import { Glass } from "./Glass";
 import { Hours } from "./Hours";
 import { Nutrients } from "./Nutrients";
+import { Package } from "./Package";
 
 type Drawn = NonNullable<Chapter["figure"]>;
 
@@ -20,6 +21,7 @@ const kinds: Record<Drawn["kind"], (props: FigureProps) => React.ReactNode> = {
   nutrients: Nutrients,
   hours: Hours,
   glass: Glass,
+  package: Package,
 };
 
 interface Props {
