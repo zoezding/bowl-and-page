@@ -65,6 +65,7 @@ The server sends these with every page:
 - The database can [go back to any moment in the last 7 days](https://docs.digitalocean.com/products/databases/postgresql/details/limits/). That makes a new database next to the old one.
 - **Practise it once before the first invite.** Write an entry, note the time, delete it, and restore to just before. Let your own IP address in for a moment to look. Write down the steps and how long they took, never the address of the database. Then delete the extra database, because it costs money.
 - **What the privacy policy promises:** after someone deletes their account, it's gone from the site at once. Backups hold it for up to 7 more days, and the AI provider usually deletes it within 30 days. We can't remove single records from either of those two.
+- **Going back brings back what people deleted since.** Before the site uses the new database, delete there every account and entry that the old one no longer has. Practise this too.
 
 ## Hearing about errors
 
