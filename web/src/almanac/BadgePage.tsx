@@ -6,6 +6,7 @@ import { glide, prefersStillness } from "../stillness";
 import { ActingBadge } from "./ActingBadge";
 import styles from "./Almanac.module.css";
 import type { Section } from "./book";
+import { fly, getReady, land } from "./flight";
 import { Choices } from "./Stage";
 import { dateOf, keep, useStickers } from "./stickers";
 
@@ -50,12 +51,27 @@ export function BadgePage({ section, onward, page }: Props) {
     if (hint) status.current?.scrollIntoView({ block: "nearest", behavior: glide() });
   }, [hint, crossedOut]);
 
-  // First the stamp comes down, and then the badge begins.
+  // First the stamp comes down. Then a copy flies to the contents, and the badge begins.
+  const willFly = useRef(false);
   useEffect(() => {
     if (!isColoured) return;
-    const wait = setTimeout(() => setActing(true), prefersStillness() ? 0 : 900);
-    return () => clearTimeout(wait);
-  }, [isColoured]);
+    let stop = () => {};
+    const start = setTimeout(() => {
+      if (willFly.current) stop = fly(id, spot.current!);
+    }, 600);
+    const wait = setTimeout(
+      () => setActing(true),
+      prefersStillness() ? 0 : willFly.current ? 1500 : 900,
+    );
+    return () => {
+      clearTimeout(start);
+      clearTimeout(wait);
+      stop();
+    };
+  }, [isColoured, id]);
+
+  // They left before it landed.
+  useEffect(() => land, []);
 
   async function choose(choice: string) {
     if (isBusy) return;
@@ -65,6 +81,7 @@ export function BadgePage({ section, onward, page }: Props) {
       if (reply.right) {
         setAnswer(choice);
         setHint("");
+        willFly.current = getReady(id);
         keep(id);
       } else {
         setCrossedOut([...crossedOut, choice]);

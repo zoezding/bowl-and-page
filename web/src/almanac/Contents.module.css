@@ -1,0 +1,522 @@
+/*
+  The contents of the book: one strip of paper, folded once for each part. On a computer it
+  stands beside the page. On a phone it lies at the end of every page, and unfolds over the
+  page from the bar at the top.
+*/
+
+/* How far the pages of a chapter are unfolded, from 0 to 1. It has a type, so it can move */
+@property --unfolded {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.contents {
+  /* How high a chapter and one of its pages are */
+  --chapter: 58px;
+  --page: 44px;
+  --slant: 6px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 656px;
+  margin: 26px auto 0;
+  filter: drop-shadow(0 0 0.6px rgb(38 36 33 / 0.5));
+}
+
+/* Every other fold leans the other way, so the edges of the strip run in a zigzag */
+.fold {
+  --top-left: 0px;
+  --top-right: var(--slant);
+  --paper: #faf9f6;
+  position: relative;
+  color: var(--text);
+}
+
+.fold:nth-child(even) {
+  --top-left: var(--slant);
+  --top-right: 0px;
+}
+
+.fold + .fold {
+  margin-top: calc(-1 * var(--slant));
+}
+
+.fold:nth-child(n + 7) {
+  color: var(--paper);
+}
+
+/* The paper of the whole fold. Under the pages it is a lighter shade of the same colour */
+.fold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(38 36 33 / 0.07), rgb(38 36 33 / 0) 55%),
+    color-mix(in srgb, var(--paper-of-fold) 36%, var(--paper));
+  clip-path: polygon(
+    0 var(--top-left),
+    100% var(--top-right),
+    100% calc(100% - var(--top-right)),
+    0 calc(100% - var(--top-left))
+  );
+}
+
+.fold:nth-child(even)::before {
+  background: linear-gradient(270deg, rgb(38 36 33 / 0.07), rgb(38 36 33 / 0) 55%),
+    color-mix(in srgb, var(--paper-of-fold) 36%, var(--paper));
+}
+
+/* The darkest one needs less of it, or its pages are hard to read */
+.fold:nth-child(7)::before {
+  background: linear-gradient(90deg, rgb(38 36 33 / 0.07), rgb(38 36 33 / 0) 55%),
+    color-mix(in srgb, var(--paper-of-fold) 22%, var(--paper));
+}
+
+.face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: calc(var(--chapter) + var(--slant));
+  padding: 3px 14px 4px 18px;
+  background: linear-gradient(90deg, rgb(38 36 33 / 0.07), rgb(38 36 33 / 0) 55%), var(--paper-of-fold);
+  clip-path: polygon(
+    0 var(--top-left),
+    100% var(--top-right),
+    100% calc(100% - var(--top-right)),
+    0 calc(100% - var(--top-left))
+  );
+  font-size: 18px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.fold:nth-child(even) .face {
+  background: linear-gradient(270deg, rgb(38 36 33 / 0.07), rgb(38 36 33 / 0) 55%), var(--paper-of-fold);
+}
+
+.fold:first-child .face {
+  min-height: calc(var(--chapter) * 1.16 + var(--slant));
+  background: linear-gradient(90deg, rgb(38 36 33 / 0.07), rgb(38 36 33 / 0) 55%),
+    url("../home/pictures/paper.webp") 0 0 / 320px 320px, var(--paper-of-fold);
+  background-blend-mode: normal, multiply;
+  font-size: 25px;
+  letter-spacing: -0.024em;
+}
+
+.face b {
+  flex: none;
+  width: 0.72em;
+  font-size: 1.16em;
+  font-weight: 500;
+}
+
+.fold[data-open="true"] .face,
+.fold[data-open="true"] .face b {
+  font-weight: 600;
+}
+
+.face:hover > span:not(.stickers),
+.pages a:hover > span:not(.sticker) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.face[aria-current] > span:not(.stickers) {
+  margin: 0 -0.32em;
+  padding: 1px 0.32em 2px;
+  background: var(--wine);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+/* Wine on wine wouldn't show */
+.fold:last-child .face[aria-current] > span:not(.stickers) {
+  background: var(--paper);
+  color: var(--wine);
+}
+
+.stickers {
+  display: flex;
+  margin-left: auto;
+}
+
+.stickers img {
+  display: block;
+  width: 2em;
+  height: 2em;
+  rotate: -6deg;
+  transition: translate 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.fold:first-child .stickers img {
+  width: 1.44em;
+  height: 1.44em;
+}
+
+.stickers img + img {
+  margin-left: -0.7em;
+  rotate: 5deg;
+}
+
+.face:is(:hover, :focus-visible) .stickers img {
+  translate: 0 -5px;
+}
+
+.fold[data-open="true"] .stickers {
+  display: none;
+}
+
+/* The pages of a chapter unfold one after another, like a letter */
+
+.pages {
+  --unfolded: 0;
+  position: relative;
+  color: var(--text);
+  visibility: hidden;
+  /* As fast as the other one unfolds, so the chapters around them hardly move */
+  transition: --unfolded 0.62s cubic-bezier(0.2, 1, 0.4, 1), visibility 0s 0.62s;
+}
+
+.fold[data-open="true"] .pages {
+  --unfolded: 1;
+  visibility: visible;
+  transition: --unfolded 0.62s cubic-bezier(0.25, 0.6, 0.3, 1), visibility 0s;
+}
+
+.pages ol {
+  margin: 0;
+  padding: calc(6px * var(--unfolded)) 0 calc((8px + var(--slant)) * var(--unfolded));
+  list-style: none;
+  perspective: 700px;
+}
+
+.pages li {
+  --own: clamp(0, var(--unfolded) * 1.6 - var(--at) * 0.0857, 1);
+  height: calc(var(--page) * sin(var(--own) * 90deg));
+}
+
+.pages a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: var(--page);
+  padding: 0 14px 0 18px;
+  font-size: 17px;
+  line-height: 1.15;
+  text-decoration: none;
+  transform: rotateX(calc((1 - var(--own)) * -90deg));
+  transform-origin: 50% 0;
+}
+
+.pages li:nth-child(even) a {
+  transform: rotateX(calc((1 - var(--own)) * 90deg));
+}
+
+/* While it unfolds, the side that turns away is darker */
+.pages a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #262421;
+  opacity: calc((1 - var(--own)) * 0.12);
+  pointer-events: none;
+}
+
+.pages li:nth-child(even) a::after {
+  opacity: calc((1 - var(--own)) * 0.3);
+}
+
+.pages b {
+  flex: none;
+  width: 1.75em;
+  color: #565249;
+  font-size: 0.94em;
+  font-weight: 500;
+}
+
+.pages a[aria-current] {
+  font-weight: 600;
+}
+
+.pages a[aria-current] b {
+  color: var(--wine);
+  font-weight: 600;
+}
+
+.pages a[aria-current]:hover > span {
+  text-decoration: none;
+}
+
+/* A slip of the page's own paper. It slides along to the page they open */
+.here {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  left: 0;
+  height: var(--page);
+  background: var(--paper);
+  box-shadow: 0 -1px 0 var(--rule), 0 1px 0 var(--rule);
+  translate: 0 calc(var(--at) * var(--page));
+  transition: translate 0.42s cubic-bezier(0.3, 1.3, 0.5, 1);
+  animation: slide-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.12s backwards;
+}
+
+@keyframes slide-in {
+  from {
+    clip-path: inset(-1px 0 -1px 100%);
+  }
+  to {
+    clip-path: inset(-1px 0 -1px 0);
+  }
+}
+
+/* Its size stays, also while it is empty, so a badge knows where to land */
+.sticker {
+  flex: none;
+  width: 33px;
+  height: 33px;
+  margin-left: auto;
+}
+
+.sticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: land 0.36s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+@keyframes land {
+  from {
+    scale: 1.35;
+  }
+}
+
+/* A phone: the chapter at the top of the page, and the contents over the page */
+
+.bar {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: calc(100% + 24px);
+  min-height: 50px;
+  margin: 0 -12px 10px;
+  padding: 3px 20px 4px;
+  border: 0;
+  background: var(--paper-of-fold);
+  box-shadow: 0 3px 6px -3px rgb(38 36 33 / 0.35);
+  color: var(--text);
+  font: inherit;
+  font-size: 16.5px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bar[data-dark="true"] {
+  color: var(--paper);
+}
+
+.bar b {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.unfold {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+  font-size: 15.5px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.unfold::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -5px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.sheet {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0 12px 24px;
+  border: 0;
+  background: var(--paper);
+  color: var(--text);
+  overscroll-behavior: contain;
+}
+
+.sheet::backdrop {
+  background: var(--paper);
+}
+
+.sheet form {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 656px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 0 8px;
+  background: var(--paper);
+  font-size: 18px;
+}
+
+.sheet button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.sheet .contents {
+  margin-top: 4px;
+  perspective: 900px;
+}
+
+/* The strip drops down, fold by fold */
+.sheet[open] .fold {
+  animation: drop 0.34s cubic-bezier(0.25, 0.7, 0.35, 1.15) backwards;
+  transform-origin: 50% 0;
+}
+
+.sheet[open] .fold:nth-child(2) { animation-delay: 0.05s; }
+.sheet[open] .fold:nth-child(3) { animation-delay: 0.1s; }
+.sheet[open] .fold:nth-child(4) { animation-delay: 0.15s; }
+.sheet[open] .fold:nth-child(5) { animation-delay: 0.2s; }
+.sheet[open] .fold:nth-child(6) { animation-delay: 0.25s; }
+.sheet[open] .fold:nth-child(7) { animation-delay: 0.3s; }
+.sheet[open] .fold:nth-child(8) { animation-delay: 0.35s; }
+
+/* Its pages come after the chapter's own fold has dropped */
+.sheet[open] .fold[data-open="true"] .pages {
+  animation: unfold 0.5s cubic-bezier(0.25, 0.6, 0.3, 1) backwards;
+  animation-delay: inherit;
+}
+
+@keyframes unfold {
+  from {
+    --unfolded: 0;
+  }
+}
+
+@keyframes drop {
+  from {
+    transform: rotateX(-86deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* A computer: beside the page, as high as the page, and it never scrolls */
+@media (min-width: 981px) and (min-height: 540px) {
+  .contents {
+    --chapter: calc(46 * var(--u));
+    --page: clamp(24px, 35 * var(--u), 37px);
+    --slant: 5px;
+    z-index: 2;
+    max-width: none;
+    margin: 14px -1px 14px 0;
+  }
+
+  .fold {
+    display: flex;
+    flex: 1 1 var(--chapter);
+    flex-direction: column;
+  }
+
+  .fold:first-child {
+    flex-basis: calc(var(--chapter) * 1.3);
+  }
+
+  .fold[data-open="true"] {
+    flex: none;
+  }
+
+  .face,
+  .fold:first-child .face {
+    flex: 1 0 auto;
+    gap: clamp(9px, 0.8vw, 12px);
+    min-height: 27px;
+    padding: 1px 10px 3px clamp(14px, 1.2vw, 18px);
+    font-size: clamp(15px, 1.18vw, 17px);
+    white-space: nowrap;
+  }
+
+  .fold:first-child .face {
+    font-size: clamp(20px, 1.7vw, 24px);
+  }
+
+  .fold[data-open="true"] .face {
+    flex: none;
+    height: calc(52 * var(--u));
+  }
+
+  .stickers img {
+    width: 1.7em;
+    height: 1.7em;
+  }
+
+  .stickers img + img {
+    margin-left: -0.85em;
+  }
+
+  .fold:first-child .stickers img {
+    width: 1.28em;
+    height: 1.28em;
+  }
+
+  .pages a {
+    gap: clamp(9px, 0.8vw, 12px);
+    padding: 0 8px 0 clamp(14px, 1.2vw, 18px);
+    font-size: clamp(13.5px, 1.08vw, 15.5px);
+    white-space: nowrap;
+  }
+
+  .pages b {
+    width: 1.66em;
+  }
+
+  .sticker {
+    width: calc(var(--page) * 0.8);
+    height: calc(var(--page) * 0.8);
+  }
+
+  .bar {
+    display: none;
+  }
+}
+
+/* Straight to the end of every movement */
+@media (prefers-reduced-motion: reduce) {
+  .sheet * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

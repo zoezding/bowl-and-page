@@ -30,16 +30,20 @@ export function standingIn(section: Section, hidden?: number): Standing[] {
 }
 
 /**
- * For the `ref` of a stage. Makes what stands on it smaller, until all of it fits between the
- * title and the words. A page on a phone is as long as it has to be, so nothing changes there.
+ * For the `ref` of a stage. Makes what stands on it smaller, until all of it fits on the page
+ * between the title and the words. A page on a phone is as long as it has to be, so nothing
+ * changes there.
  */
 export function makeRoom(stage: HTMLDivElement | null) {
   if (!stage) return;
   const fit = () => {
-    const top = stage.getBoundingClientRect().top;
+    const { top } = stage.getBoundingClientRect();
+    const mats = stage.firstElementChild!;
     for (let room = 1; room > 0.4; room -= 0.04) {
       stage.style.setProperty("--room", room.toFixed(2));
-      if (stage.firstElementChild!.getBoundingClientRect().top >= top) break;
+      // A card leans a little, so its corner may stick out.
+      const isWide = mats.scrollWidth > mats.clientWidth + 4;
+      if (mats.getBoundingClientRect().top >= top && !isWide) break;
     }
   };
   const sizes = new ResizeObserver(fit);
