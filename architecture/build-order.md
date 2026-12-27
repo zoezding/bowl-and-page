@@ -260,7 +260,7 @@ After signing in works.
   - Done when: the table of [21 bowls](../product/badge-rules.md#what-if-someone-always-eats-beef-noodle-soup) passes in `opa test` and in `swift test`.
 - [x] **2.12a Food badges, and nothing new.** The 36 food badges with their small facts, at most three new ones a day, and [the next page of the book](../product/badges.md#when-there-is-no-new-badge) when there is nothing else. At the table, the first food keeps its card, and Today answers its question.
   - Done when: `food-badge` and `next-page` have a matching page, a fourth new food in a day brings no badge, undoing the entry takes its food badge back, and the food on the card is the one Today tells about.
-- [ ] **2.12b Foods in the book.** Food badges on the cover and in the contents, “I don't eat this”, and Foods, A to Z with its colours and the days they wrote each food.
+- [x] **2.12b Foods in the book.** Food badges on the cover and in the contents, “I don't eat this”, and Foods, A to Z with its colours and the days they wrote each food.
   - Done when: `foods` has a matching page for someone with a diary, every food badge they have is on the cover, and nothing from a day with something serious is quoted.
 - [ ] **2.13 The margin.** The line about their own meal, the question to think about, and room to write. `UserSection`. [What is never quoted](../product/food-almanac.md#the-margin) isn't quoted.
   - Done when: a test for each of those cases finds no quote, and a note is still there on another device.

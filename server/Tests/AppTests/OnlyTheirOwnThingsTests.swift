@@ -37,12 +37,14 @@ struct OnlyTheirOwnThingsTests {
             "DELETE /api/entries/{id}": .namesSomethingOfA("/api/entries/\(entryOfA)"),
             "GET /api/days": .aboutThemselves("/api/days"),
             "GET /api/badges": .aboutThemselves("/api/badges"),
+            "PATCH /api/badges/{id}": .aboutThemselves("/api/badges/noodles"),
             "GET /api/settings": .aboutThemselves("/api/settings"),
             "PATCH /api/settings": .aboutThemselves("/api/settings"),
             "GET /api/export": .aboutThemselves("/api/export"),
             "DELETE /api/account": .aboutThemselves("/api/account"),
             "GET /api/chapters": .sameForEveryone("/api/chapters"),
             "GET /api/foods": .sameForEveryone("/api/foods"),
+            "GET /api/foods/{id}": .aboutThemselves("/api/foods/noodles"),
             "GET /api/sections/{section}": .sameForEveryone("/api/sections/grain-foods"),
             "GET /api/animations/{section}": .sameForEveryone("/api/animations/grain-foods"),
             // Without an entry, it is a question of the book and names nobody. That is in `StickerTests`.
@@ -74,6 +76,16 @@ struct OnlyTheirOwnThingsTests {
             var a = Browser(invite: link)
             a.session = try await a.write(words, id: entry, start: Start(), in: client).session
             try await bring("the-route", to: entry, config: config)
+            let meal = UUID()
+            try await run(
+                """
+                INSERT INTO meals (id, entry_id, position, dish, dish_is_plural, eaten_at, time_zone, day)
+                SELECT \(meal), id, 1, '', false, written_at, time_zone, day FROM entries WHERE id = \(entry)
+                """, config: config)
+            try await run(
+                "INSERT INTO meal_foods (meal_id, position, food, words) VALUES (\(meal), 1, 'noodles', 'soup')",
+                config: config)
+            #expect(try await a.days(with: "noodles", in: client).map(\.words) == [words])
             #expect(try await a.answerInTheBook("water", "cucumber", in: client).kept != nil)
             let diary = try #require(try await a.days(in: client))
             #expect(diary.first?.entries.map(\.id) == [entry.uuidString.lowercased()])

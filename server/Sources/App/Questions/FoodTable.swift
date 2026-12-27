@@ -27,6 +27,11 @@ struct FoodTable: Sendable {
         foods[id]
     }
 
+    /// Every food that counts for a food badge, and which one that is.
+    var withBadge: [(food: String, badge: String)] {
+        foods.values.compactMap { food in food.badge.map { (food.id, $0) } }
+    }
+
     /// What stands up on the page for a sentence, as ids of food badges: each once, and at most four.
     func drawings(of foods: [String]) -> [String] {
         var drawings: [String] = []

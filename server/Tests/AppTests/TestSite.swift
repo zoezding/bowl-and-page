@@ -53,7 +53,9 @@ func withDiary(_ test: (DatabaseDiary, InviteCode) async throws -> Void) async t
             try await setUpTables(in: postgres, logger: logger)
             let code = InviteCode()
             try await postgres.save(Invite(name: "Ming"), under: code, logger: logger)
-            try await test(DatabaseDiary(postgres: postgres, logger: logger, entriesPerInvite: 20), code)
+            let table = try FoodTable(folder: contentFolder)
+            try await test(
+                DatabaseDiary(postgres: postgres, logger: logger, table: table, entriesPerInvite: 20), code)
         }
     }
 }
