@@ -111,6 +111,7 @@ extension Components.Schemas.Figure.KindPayload {
         switch kind {
         case .nutrients: self = .nutrients
         case .hours: self = .hours
+        case .glass: self = .glass
         }
     }
 }
@@ -124,7 +125,8 @@ extension Components.Schemas.Ask {
             strong: ask.strong,
             light: ask.light,
             at: ask.at,
-            taken: ask.taken
+            taken: ask.taken,
+            brings: ask.brings
         )
     }
 }

@@ -142,7 +142,7 @@ struct Figure: Codable, Sendable {
     var asks: [Ask]
 
     enum Kind: String, Codable, Sendable {
-        case nutrients, hours
+        case nutrients, hours, glass
     }
 
     struct Food: Codable, Sendable {
@@ -164,6 +164,8 @@ struct Figure: Codable, Sendable {
         var at: [Int]?
         /// The foods that the body has taken in.
         var taken: [String]?
+        /// What the magnifying glass shows. At most three.
+        var brings: [String]?
     }
 }
 

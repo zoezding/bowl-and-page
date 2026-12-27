@@ -51,11 +51,12 @@ Vitamin D in milk and iodine in salt have different rules in every country. Sect
 
 ### Opening picture: a bowl of noodles under a magnifying glass
 
-- Tap a food or a button below. The magnifying glass shows at most three nutrients.
+- The noodles, beef, egg and bok choy of the bowl, and soy sauce. Tap one, and the magnifying glass goes there and shows at most three nutrients.
 - One sentence below it says something people often don't know.
 - Only list what this food brings. Don't list what the bowl lacks, and don't show numbers.
-- A food that isn't in the table shows “Nothing in our notes yet.” AI doesn't make something up.
-- It can use another meal, by the same rules as above.
+- Under the sentence is a link to the section that tells more. Its sources are there.
+- Later it can use another meal, by the same rules as above. A food that isn't in the table then shows “Nothing in our notes yet.” AI doesn't make something up.
+- The foods, what the glass shows and the sentences are in [`chapters.json`](../chapters.json), under `figure`.
 
 ## 1. Two kinds of vitamins
 

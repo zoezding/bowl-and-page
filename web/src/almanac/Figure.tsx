@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import styles from "./Almanac.module.css";
 import { addressOfSection, type Chapter } from "./book";
 import figure from "./Figure.module.css";
+import { Glass } from "./Glass";
 import { Hours } from "./Hours";
 import { Nutrients } from "./Nutrients";
 
@@ -18,6 +19,7 @@ export interface FigureProps {
 const kinds: Record<Drawn["kind"], (props: FigureProps) => React.ReactNode> = {
   nutrients: Nutrients,
   hours: Hours,
+  glass: Glass,
 };
 
 interface Props {
