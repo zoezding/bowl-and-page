@@ -92,6 +92,8 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 - The badges of that day stand side by side, each with its name. A tap brings back the question of one. With more than four, there is no room for names.
 - **Where to get help comes first here, too.** It stays on the right page whichever day is open, and comes up when someone changes an earlier day into something serious. Meanwhile the folds wait behind “Open the last few days”, and no badges stand on them.
 - Folds aren't pulled by hand. An early version did that.
+- A day that is further back opens from its address. Its fold joins the row on the left while it is open.
+- **"Edit this day"** opens every entry on it at once, each with its time, its words and Delete. Nothing changes before Save, so Delete only takes a line out of the form. With all of them out, it says "Everything on this day will be deleted when you save."
 
 ## Food Almanac
 

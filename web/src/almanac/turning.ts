@@ -80,6 +80,8 @@ export function turnPaper({ stage, page, from, to, passing }: Turn): () => void 
   });
 
   const next = copyOf(page);
+  // For what only stands up once the paper lies.
+  next.element.dataset.next = "true";
   const folds = Array.from({ length: count }, (_, index) => {
     const part = first + index;
     const { element, above } =

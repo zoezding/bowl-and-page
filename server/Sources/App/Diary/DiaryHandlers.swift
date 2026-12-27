@@ -107,14 +107,25 @@ extension Handlers {
         else {
             return .notFound
         }
-        var answer = latest.days.map { day in
-            Components.Schemas.Day(
-                date: day.date, entries: day.entries.map { shown($0, in: latest) }, isFirst: day.isFirst ? true : nil)
-        }
+        var answer = latest.days.map { shown($0, in: latest) }
         if latest.areBadgesStopped {
             answer[0].stopped = safety.message(for: .restricting, isMember: latest.isMember)
         }
         return .ok(.init(body: .json(answer)))
+    }
+
+    func getDay(_ input: Operations.GetDay.Input) async throws -> Operations.GetDay.Output {
+        let date = input.path.date
+        guard moment(on: date, at: 0, in: .gmt) != nil, let browser = Visitor.current.browser,
+            let found = try await diary.oneDay(date, in: browser, at: .now), let day = found.days.first
+        else {
+            return .notFound
+        }
+        return .ok(.init(body: .json(shown(day, in: found))))
+    }
+
+    private func shown(_ day: Day, in latest: LatestDays) -> Components.Schemas.Day {
+        .init(date: day.date, entries: day.entries.map { shown($0, in: latest) }, isFirst: day.isFirst ? true : nil)
     }
 
     private func shown(_ entry: Entry, in latest: LatestDays) -> Components.Schemas.Entry {
