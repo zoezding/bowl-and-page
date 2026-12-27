@@ -2,7 +2,7 @@
 
 17 tables. All of them hang on `User`, so deleting an account deletes everything.
 
-We write SQL by hand with [PostgresNIO](https://github.com/vapor/postgres-nio), without an ORM. The steps that change tables are kept in the code with [postgres-migrations](https://github.com/hummingbird-project/postgres-migrations), and run when the server starts.
+We write SQL by hand with [PostgresNIO](https://github.com/vapor/postgres-nio), without an ORM. [How tables change](#changing-the-tables) is further down.
 
 The names below are the ones we use when we talk about them. In SQL they are plural and lower case: `UserBadge` is `user_badges`.
 
@@ -42,9 +42,20 @@ Step 0 makes these. An `invites` row stands for a link, `users` for a person, `s
 | `sessions` | `token_hash`, `user_id`, `expires_at` |
 | `entries` | `id`, `user_id`, `words`, `written_at`, `time_zone`, `day` |
 
-- **When an account is deleted,** the user, their sessions and entries and their invite go in one transaction.
+- **What may be empty in `users`:** `invite_id` and the two ticks, for [someone who only answers questions](sign-in.md#the-trial). `google_id` and `email` until they sign in, and `expires_at` after that.
+- **When an account is deleted,** the user, their sessions and entries and their invite go in one transaction. A trial on the same invite, in another browser, stays until its date, without the invite.
 - **When a trial runs out,** the user, their sessions and entries go. The invite stays, so the link starts over.
 - **A trial entry locks its invite while it is saved,** so two at once can't make four.
+
+## Changing the tables
+
+The changes are a list in `server/Sources/App/Tables.swift`. When the server starts, and before it takes requests, [postgres-migrations](https://github.com/hummingbird-project/postgres-migrations) makes the ones this database doesn't have yet.
+
+- **A new change goes at the end.** One that has run online doesn't run again, so write a new one instead of editing it.
+- **A change only adds. The next release removes.** During a deploy, and after going back to an earlier version, an older server runs on newer tables. It leaves them alone.
+- **One server at a time.** The library takes no lock, so we do. A second server waits until the first is done.
+- **All or nothing.** If one part of a change fails, none of it stays, and the server doesn't start.
+- **We never undo a change.** That could delete what people wrote since.
 
 ## What the database itself makes sure of
 

@@ -14,12 +14,10 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
         return logger
     }()
 
-    let postgres = try databaseConfiguration(from: config.scoped(to: "database")).map {
-        PostgresClient(configuration: $0, backgroundLogger: logger)
-    }
-    if postgres == nil {
-        logger.notice("No DATABASE_HOST, so running without a database")
-    }
+    let postgres = PostgresClient(
+        configuration: try databaseConfiguration(from: config.scoped(to: "database")),
+        backgroundLogger: logger
+    )
 
     // Run from the top folder of the repo, "content" is where it should be.
     let content = URL(filePath: config.string(forKey: "content.path", default: "content"))
@@ -29,12 +27,7 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     let handlers = Handlers(
         book: book,
         firstBadge: try hasFirstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
-        isDatabaseUp: {
-            guard let postgres else {
-                return true
-            }
-            return await canReach(postgres, logger: logger)
-        }
+        isDatabaseUp: { await canReach(postgres, logger: logger) }
     )
     let router = try buildRouter(
         handlers: handlers,
@@ -46,8 +39,13 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
         configuration: ApplicationConfiguration(reader: config.scoped(to: "http")),
         logger: logger
     )
-    if let postgres {
-        app.addServices(postgres)
+    app.addServices(postgres)
+    app.beforeServerStarts {
+        // Without this check it would wait a whole minute before it says that something is wrong.
+        guard await canReach(postgres, logger: logger) else {
+            throw DatabaseNotThere()
+        }
+        try await setUpTables(in: postgres, logger: logger)
     }
     return app
 }

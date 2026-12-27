@@ -8,6 +8,7 @@ What we looked up on 24 December 2026. `server/Package.resolved` and `web/packag
 | Hummingbird | 2.28.1 |
 | hummingbird-postgres | 1.1 |
 | postgres-nio | 1.33 |
+| postgres-migrations | 1.2 |
 | swift-nio-ssl | 2.39 |
 | jwt-kit | 5.9 |
 | swift-openapi-generator | 1.14 |

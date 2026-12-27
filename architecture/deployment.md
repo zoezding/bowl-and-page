@@ -6,8 +6,8 @@
 - Tests run on every push. After a merge into `main`, App Platform builds the image and puts it online by itself. Its builds get [8 cores, 15 GB of memory and up to an hour](https://docs.digitalocean.com/products/app-platform/details/limits/), which is enough to compile Swift.
 - **The image** is built in this order: the page, the rules, then the server. The result goes into `swift:6.4.4-slim`.
 - **The settings of the site** are in `.do/app.yaml`: Toronto, 512 MB, one server, checked at `/health`, connected to the database. Keys are typed into App Platform and encrypted there.
-- **`/health`** asks the database something and only answers `200` if it replies. Until task 0.8 adds the database, the server also starts without `DATABASE_HOST`, writes a line in its log about it, and answers `200`.
-- **Only the app may reach the database.** That also means [a build can't](https://docs.digitalocean.com/products/app-platform/details/limits/), so tables are changed when the server starts.
+- **`/health`** asks the database something and only answers `200` if it replies. Without its database, the server doesn't even start.
+- **Only the app may reach the database.** That also means [a build can't](https://docs.digitalocean.com/products/app-platform/details/limits/), so [tables are changed](data.md#changing-the-tables) when the server starts.
 - **Everything between the app and the database is encrypted,** and the server checks that it reached ours: DigitalOcean gives each database a certificate for that. Without the certificate, the server only takes a database on its own computer, and otherwise doesn't start.
 - **The smallest database takes [22 connections](https://docs.digitalocean.com/products/databases/postgresql/details/limits/).** Each server uses at most 8, so two fit during a deploy.
 - **Nothing is kept on the server's disk.** A restart empties it.
@@ -24,7 +24,7 @@ Once, in this order. Zoe does what needs her password, her card or her yes. Corr
 3. **The database.** Create a PostgreSQL database in Toronto with the name `bowl-and-page`. Take version 17, because our tests use it. Take [Standard Edition](https://docs.digitalocean.com/products/databases/postgresql/how-to/create/), Basic, with 1 GB of memory, for [US$15.15 a month](limits-and-costs.md). The edition can't be changed later, and Advanced starts at US$130 a month.
 4. **Its settings.** Under Settings, App Spec, upload `.do/app.yaml`. Do the same whenever that file changes, because App Platform keeps its own copy.
 5. **Only the app.** In the database, under Network Access, the app has to be the only trusted source.
-6. **Look at it** at the address that ends in `ondigitalocean.app`. `/health` answers `200`, and the log doesn't say "No DATABASE_HOST, so running without a database".
+6. **Look at it** at the address that ends in `ondigitalocean.app`. `/health` answers `200`.
 7. **The domain, at Cloudflare.** Two `CNAME` records, `@` and `www`, both to that address. Set them to "DNS only". DNSSEC has to be off, because [App Platform doesn't support it](https://docs.digitalocean.com/products/app-platform/how-to/manage-domains/). App Platform gets the certificate by itself.
 
 - **When a build fails,** the version before stays online, and Zoe gets an email.
