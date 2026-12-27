@@ -36,7 +36,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 1.6 and 1.7 | An answer to the unexpected, and to something serious |
 | S.2, S.3 and S.4 | The badge that their meal brings, its question, and colouring it in |
 | 1.8, only “Undo” | They can delete an entry, as the privacy page says |
-| 0.14a, only the way in | The invite shows their name and Zoe's line, and a button leads to the diary |
+| 0.14a, only the way in. Done | The invite shows their name and Zoe's line, and “Sit down” leads to the diary |
 | 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
 
 **After them, once signing in works:**
@@ -128,7 +128,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 They follow the pictures, on the web and on a phone. The pictures show the finished site, so leave out what belongs to a later step and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to the Food Almanac and Week. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light wait for step 2, and so does putting foods on the plate by hand. Until then the box says "What did you eat?".
 
-- [ ] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`.
+- [ ] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`. The name tag is there already, with the four foods, and “Sit down” leads to the plain diary page. What's left is everything after sitting down, and a taken seat.
   - Done when: every Home and Invites picture has a matching page, and each food works from the keyboard.
 - [ ] **0.14b The diary page.** Today, as someone on trial sees it, and the three closed days.
   - Done when: an entry written on Monday is found and opened on Wednesday, in the same browser.

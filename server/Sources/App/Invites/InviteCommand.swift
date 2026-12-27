@@ -74,6 +74,14 @@ extension Invite {
                 foods = value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
             }
         }
+        guard name.count <= Self.longestName, (line ?? "").count <= Self.longestLine else {
+            throw InviteMistake(
+                description: """
+                    The name tag has room for \(Self.longestName) characters in the name and \
+                    \(Self.longestLine) in the line.
+                    """
+            )
+        }
         if let unknown = foods.first(where: { !table.contains($0) }) {
             throw InviteMistake(
                 description: "\"\(unknown)\" isn't on the table. These are: \(table.joined(separator: ", "))."
@@ -84,6 +92,9 @@ extension Invite {
         }
     }
 
+    // What fits on the plate of a phone, tried out in the browser.
+    private static let longestName = 24
+    private static let longestLine = 120
     private static let example = #"invite "Ming" --line "You always get the noodles." --foods noodles,eggs"#
 }
 
