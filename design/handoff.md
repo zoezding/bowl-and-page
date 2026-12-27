@@ -8,6 +8,7 @@ The [pictures](screens/README.md) show the layout, and the [boards](canvas/READM
 
 - **The name is Bowl & Page,** on Home, on Sign in and at the top of every page. Always with &, never with "and".
 - **There are four tabs:** Today, Almanac, Week and Settings. The current one is wine. Signed out, there are Almanac, Week and Sign in.
+- **GitHub's mark is in the top right corner,** after the tabs, on every page. It opens the repo in a new tab, and is wine when you point at it.
 - **Today and the Food Almanac are one pop-up book.** What you ate stands up from the paper, and the words are below it. Settings and the Telegram page use the same folded paper.
 - **Plates belong to the signed-out home page, and nowhere else.** The one exception is the badge and the animation of *The plate picture*, because that section is about the plate in Canada's Food Guide.
 - **Whatever you can drag also has a button or a tap,** and works from the keyboard.
