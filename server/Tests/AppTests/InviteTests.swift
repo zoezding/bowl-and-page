@@ -59,11 +59,11 @@ struct InviteTests {
     @Test
     func aNameCannotBreakThePage() async throws {
         try await withSite { client, config in
-            let code = try await newCode([#"<script>"Ming" & 'Lin'</script>"#], config: config)
+            let code = try await newCode([#"<i>"Ming" & 'Lin'</i>"#], config: config)
             let page = try await open("/invite/\(code)", in: client)
             #expect(
                 page.text.contains(
-                    #"content="&lt;script&gt;&quot;Ming&quot; &amp; 'Lin'&lt;/script&gt;, Zoe saved you a seat""#
+                    #"content="&lt;i&gt;&quot;Ming&quot; &amp; 'Lin'&lt;/i&gt;, Zoe saved you a seat""#
                 )
             )
         }
@@ -133,6 +133,8 @@ struct InviteTests {
         (["--line", "Hello"], "Who is it for?"),
         (["Ming", "Li"], "I don't understand \"Li\""),
         (["Ming", "--line"], "I don't understand \"--line\""),
+        (["Ming the Magnificent of Toronto"], "24 characters in the name and 120 in the line"),
+        (["Ming", "--line", String(repeating: "noodles ", count: 16)], "24 characters in the name and 120 in the line"),
         (["Ming", "--foods", "eggs,pizza"], "\"pizza\" isn't on the table. These are: noodles, eggs, fish, rice, nuts."),
         (["Ming", "--foods", "noodles,eggs,fish,rice,nuts"], "Up to four foods"),
         (["Ming", "--foods", "eggs,eggs"], "Up to four foods"),

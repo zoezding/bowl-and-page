@@ -2,17 +2,19 @@ import {
   type CSSProperties,
   type PointerEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import type { Schemas } from "../api/server";
 import { GitHubLink } from "../frame/GitHubLink";
 import { pictureOf } from "../pictures";
 import { foods, type FoodId } from "./foods";
 import styles from "./Home.module.css";
 import { calm, Light } from "./light";
-import { phone, type Places, web } from "./places";
+import { phone, type Places, web, withFavourites } from "./places";
 import { Table } from "./table";
 
 const smallScreen = matchMedia("(max-width: 719px)");
@@ -34,22 +36,31 @@ function hourNow() {
   return hour < 6 ? hour + 24 : hour;
 }
 
-/** The home page for someone without an invite. They can't write yet, but they can pick a food. */
-export function Home() {
+/**
+ * The table of food. Without an invite, nobody can write yet, but they can pick a food. With one,
+ * there is a seat with their name on it, and sitting down leads to the diary.
+ */
+export function Home({ seat }: { seat?: Schemas["Seat"] }) {
   // A phone has other foods in other places, so it gets a table of its own.
   return useSmallScreen() ? (
-    <TableOfFood key="phone" places={phone} />
+    <TableOfFood key="phone" size={phone} seat={seat} />
   ) : (
-    <TableOfFood key="web" places={web} />
+    <TableOfFood key="web" size={web} seat={seat} />
   );
 }
 
-function TableOfFood({ places }: { places: Places }) {
+function TableOfFood({ size, seat }: { size: Places; seat?: Schemas["Seat"] }) {
+  const isWide = size === web;
+  const places = useMemo(
+    () => withFavourites(size, (seat?.foods ?? []).filter((food): food is FoodId => food in foods)),
+    [size, seat],
+  );
+  const navigate = useNavigate();
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const table = useRef<Table>(null);
-  // You look down on the table first, and sit down after two seconds.
-  const [isSeated, setSeated] = useState(calm);
+  // You look down on the table first. Without a name tag to read, you sit down after two seconds.
+  const [isSeated, setSeated] = useState(() => !seat && calm());
   const [served, setServed] = useState<FoodId | null>(null);
 
   useEffect(() => {
@@ -63,7 +74,7 @@ function TableOfFood({ places }: { places: Places }) {
     fit();
     const all = (part: string) => [...home.querySelectorAll<HTMLElement>(`[data-part="${part}"]`)];
     const hour = hourNow();
-    const light = Light.over(home, places === web);
+    const light = Light.over(home, isWide);
     const made = new Table(
       home,
       {
@@ -100,20 +111,22 @@ function TableOfFood({ places }: { places: Places }) {
   useEffect(() => table.current?.riseFrom(hourNow() > 19 ? 17.6 : 6.4), [places]);
 
   useEffect(() => {
-    if (isSeated) return;
+    if (isSeated || seat) return;
     const sit = setTimeout(() => setSeated(true), 1900);
     return () => clearTimeout(sit);
-  }, [isSeated]);
+  }, [isSeated, seat]);
 
   // Now and then a food rocks a little, until something is picked.
   useEffect(() => {
     if (served) return;
-    const food = places === web ? "mushrooms" : "tomatoes";
+    const food = isWide ? "mushrooms" : "tomatoes";
     const rock = setInterval(() => document.hidden || table.current?.nudge(food), 6000);
     return () => clearInterval(rock);
-  }, [places, served]);
+  }, [isWide, served]);
 
-  const serve = (food: FoodId) => setServed((now) => (now === food ? null : food));
+  // Whoever has a seat sits down, whichever food they touch.
+  const serve = (food: FoodId) =>
+    seat ? navigate("/today") : setServed((now) => (now === food ? null : food));
   const hold = (event: PointerEvent, i: number, food: FoodId) =>
     table.current?.hold(event.nativeEvent, i, () => serve(food));
 
@@ -121,7 +134,12 @@ function TableOfFood({ places }: { places: Places }) {
     <div ref={frame} className={styles.window}>
       <div
         ref={host}
-        className={[styles.home, isSeated && styles.seated, served && styles.served]
+        className={[
+          styles.home,
+          isSeated && styles.seated,
+          served && styles.served,
+          seat && styles.invited,
+        ]
           .filter(Boolean)
           .join(" ")}
         onPointerMove={(event) => table.current?.follow(event.nativeEvent)}
@@ -153,7 +171,8 @@ function TableOfFood({ places }: { places: Places }) {
           </div>
 
           <div className={styles.words}>
-            {!served && (
+            {seat && <NameTag seat={seat} />}
+            {!seat && !served && (
               <>
                 <h1 className={styles.title}>
                   Every bowl <br />
@@ -199,8 +218,8 @@ function TableOfFood({ places }: { places: Places }) {
         </main>
         <footer className={styles.note}>
           <span>
-            We’re testing with a few friends right now. General knowledge, not medical advice. A
-            dietitian hasn’t reviewed it yet.
+            {!seat && "We’re testing with a few friends right now. "}
+            General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.
           </span>
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/health-data">Your health data</Link>
@@ -209,6 +228,23 @@ function TableOfFood({ places }: { places: Places }) {
     </div>
   );
 }
+
+/** What Zoe wrote on the invite. */
+const NameTag = ({ seat: { name, line } }: { seat: Schemas["Seat"] }) => (
+  <>
+    <div className={styles.tag} data-full={name.length > 9 || (line ?? "").length > 90}>
+      <p className={styles.friend} data-long={name.length > 9}>
+        {name}
+      </p>
+      {line && <p>{line}</p>}
+      <p className={styles.zoe}>Zoe</p>
+    </div>
+    <div className={styles.sit}>
+      <h1>Every bowl has a page</h1>
+      <Link to="/today">Sit down</Link>
+    </div>
+  </>
+);
 
 /** The table moves the middle of a food's bottom edge, so that point sits at 0, 0. */
 function sizeOf({ food, width }: Places["foods"][number]): CSSProperties {

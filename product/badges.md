@@ -89,7 +89,7 @@ A wrong answer costs nothing and says why on the spot, and they can choose again
 **Rules**
 
 - One entry brings at most one knowledge badge and one new food badge. A day brings at most three new food badges. Knowledge badges have no daily limit, because every page is open anyway: writing more is never the faster way.
-- Once learned, nothing needs reviewing. Today opens ready to write. To be tested again, take the challenge.
+- Once learned, nothing needs reviewing. Today opens ready to write. To be tested again, answer a section’s question again in the book, or take the challenge.
 - You can colour in all 47 without eating any particular food. A food badge can be marked “I don’t eat this”, and the collection still counts as complete.
 - No badge rewards eating less, avoiding a food, or logging many days in a row.
 - A badge you have is never taken back, except a food badge when you undo the entry that just brought it. After a break, you carry on where you left off.

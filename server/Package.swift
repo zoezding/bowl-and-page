@@ -44,6 +44,7 @@ let package = Package(
             dependencies: [
                 "API",
                 "BadgeRules",
+                "EntryReader",
                 .product(name: "Configuration", package: "swift-configuration"),
                 .product(name: "Crypto", package: "swift-crypto"),
                 .product(name: "Hummingbird", package: "hummingbird"),
@@ -69,6 +70,7 @@ let package = Package(
                 "API",
                 "App",
                 "BadgeRules",
+                "EntryReader",
                 .product(name: "Configuration", package: "swift-configuration"),
                 .product(name: "HummingbirdTesting", package: "hummingbird"),
                 .product(name: "PostgresNIO", package: "postgres-nio"),
@@ -79,6 +81,7 @@ let package = Package(
             name: "EntryReader",
             dependencies: [
                 .product(name: "AsyncHTTPClient", package: "async-http-client"),
+                .product(name: "Crypto", package: "swift-crypto"),
             ]
         ),
         .testTarget(

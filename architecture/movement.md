@@ -13,7 +13,7 @@ Rows without a step belong to step 2.
 | Today, after the colouring | The date stamp comes down | CSS animation |
 | Past days | A row of folds under the book, one for each day. Tap one and the paper turns to that day. "Back to today" comes back. On a phone they run down the end of the page | `TURN` in `Day-Web`. It turns the way chapters do |
 | Turning to a past day | The foods of that day stand up, at most four for each sentence. Moving the pointer left and right shifts the near ones against the far ones | `Day-Web`. The 36 drawings go into one image, and their shadows, made beforehand, into another. Milk tea and Pop have drawings of their own. The white edge of a food is a live `drop-shadow` in the design. Draw it into the image instead, because it slows Safari down |
-| Cover of the Food Almanac | Badges are stickers. Touch one and it colours in. You can drag and throw them, and they push each other away | A small piece of physics in the canvas, carried over |
+| Cover of the Food Almanac | Badges are stickers. You can drag and throw them, and they push each other away. Tap one, and it glides out of the pile to its slip. Its date is pressed on there, and when it is put back it falls | A small piece of physics: `PILE` in `Notes-Web`, and `pile.ts` on the site. The lifted sticker hangs on a soft spring and touches nothing. With motion turned off it is there at once. When nothing moves, it stops drawing |
 | A section of the Food Almanac | As the page opens, everything the text talks about stands up, one after another. Pointing at a sentence fades the rest. The question is beside it, and a right answer only moves the page with the badge | `LES` in `Notes-Web`. On the site the left page is `SectionPage.tsx` and the right one `BadgePage.tsx`, and neither knows what the other is doing. The code for a phone and a computer is the same here, so write one component and only lay it out differently |
 | The text of *Colours* | You rub off the green pencil that covers one sentence | `RUB` in `Notes-Web` |
 | A chapter challenge, passed | Hold the big stamp and let go. Too light and it's patchy, long enough and it fills | `Stamp`, drawn on a plain canvas. Four saved numbers draw the same stamp again |
@@ -30,7 +30,7 @@ Rows without a step belong to step 2.
 
 ## The badge that acts by itself
 
-After a right answer, the badge acts out what it teaches. The code for all 47 sections is in `design/canvas/Act.dc.html`, drawn on a plain canvas without a library.
+After a right answer, the badge acts out what it teaches, on a card with its words. The picture takes the height that the words on the page leave, and `ActingBadge.tsx` keeps room for the longest words from the start. The code for all 47 sections is in `design/canvas/Act.dc.html`, drawn on a plain canvas without a library.
 
 - On the site it is `web/src/acts/`. `stage.ts` has the pencils, the springs and the hands, and `badge.ts` cuts a badge into pieces.
 - `scenes/` has one short file for each section, and none depends on another. It is only fetched when its badge acts. These files were turned from the design's code into files of their own by a script, so they are plain JavaScript and still have the design's short names.

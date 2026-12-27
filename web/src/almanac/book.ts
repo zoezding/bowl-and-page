@@ -5,6 +5,7 @@ export type Chapter = Schemas["Chapter"];
 export type Section = Schemas["Section"];
 export type Mat = Schemas["Mat"];
 export type Food = Schemas["Food"];
+export type Animation = Schemas["Animation"];
 
 // The book is the same for everyone, so each page of it is only asked for once.
 const pages = new Map<string, Promise<unknown>>();
@@ -39,7 +40,7 @@ export const readBackAhead = () => read("/api/foods").catch(() => {});
 export const useChapters = () => usePage<Chapter[]>("/api/chapters");
 /** What a badge says while it acts, and what is written in its picture. */
 export const useAnimation = (id: string) =>
-  usePage<Schemas["Animation"]>(`/api/animations/${id}`);
+  usePage<Animation>(`/api/animations/${id}`);
 export const useFoods = () => usePage<Food[]>("/api/foods");
 export const useSection = (id: string) => usePage<Section>(`/api/sections/${id}`);
 

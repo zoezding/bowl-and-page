@@ -47,7 +47,7 @@ From the next day, Today shows only these two lines, until they turn things back
 >
 > See the phone numbers again
 
-The second line is a link that opens the message above. Someone who is signed out has no Settings, so they see only the second line.
+The second line is a link that opens the message above. Someone who is signed out has no Settings, so they see only the second line. Undoing the entry that stopped them doesn't start them again.
 
 ## Dizzy or shaky
 
@@ -81,7 +81,7 @@ If they made themselves vomit, use the message under [Barely eating](#barely-eat
 
 ## Other fixed replies
 
-These are questions, so none of them is saved.
+These are questions, so none of them is saved. Each reply starts with “Not saved.”
 
 | They ask | The reply | The link with it |
 | --- | --- | --- |

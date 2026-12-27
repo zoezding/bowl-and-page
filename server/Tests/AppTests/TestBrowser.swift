@@ -30,9 +30,18 @@ struct Session: Decodable, Equatable {
 }
 
 struct Written: Decodable {
+    struct NotSaved: Decodable, Equatable {
+        struct Link: Decodable, Equatable {
+            var to: String
+            var name: String
+        }
+        var reply: String
+        var link: Link?
+        var offer: String?
+    }
     var left: Int
     var keptUntil: String
-    var help: String?
+    var notSaved: NotSaved?
 }
 
 struct DiaryDay: Decodable, Equatable {
@@ -40,9 +49,25 @@ struct DiaryDay: Decodable, Equatable {
         var id: String
         var words: String
         var time: String
+        var state: String
+        var help: String?
+        var badge: Badge?
+    }
+    struct Badge: Decodable, Equatable {
+        struct Coloured: Decodable, Equatable {
+            struct Source: Decodable, Equatable {
+                var name: String
+            }
+            var date: String
+            var lesson: [String]
+            var sources: [Source]
+        }
+        var id: String
+        var coloured: Coloured?
     }
     var date: String
     var entries: [Entry]
+    var stopped: String?
 }
 
 struct Reply: Sendable {
@@ -74,8 +99,8 @@ struct Browser: Sendable {
     }
 
     func write(
-        _ words: String, id: UUID = UUID(), start: Start? = nil, from page: HTTPFields = fromOurPage,
-        in client: any TestClientProtocol
+        _ words: String, id: UUID = UUID(), start: Start? = nil, saveAs: String? = nil,
+        from page: HTTPFields = fromOurPage, in client: any TestClientProtocol
     ) async throws -> Reply {
         struct Body: Encodable {
             struct Start: Encodable {
@@ -86,11 +111,13 @@ struct Browser: Sendable {
             var id: String
             var words: String
             var start: Start?
+            var saveAs: String?
         }
         let body = Body(
             id: id.uuidString,
             words: words,
-            start: start.map { Body.Start(adult: $0.adult, ai: $0.ai) }
+            start: start.map { Body.Start(adult: $0.adult, ai: $0.ai) },
+            saveAs: saveAs
         )
         return try await client.execute(
             uri: "/api/entries",

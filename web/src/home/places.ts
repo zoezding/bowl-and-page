@@ -32,6 +32,8 @@ export interface Places {
   served: { width: number; fromAbove: number; fromChair: number };
   /** The small card under a food. `keepOut` is the room the words need: to each side, up, and down. */
   card: { width: number; largest: number; keepOut: [number, number, number] };
+  /** The places closest to the plate. Zoe picks up to four foods for a friend, and they go here. */
+  close: FoodId[];
   foods: {
     food: FoodId;
     /** From above: a share of the screen, across and down. */
@@ -49,6 +51,7 @@ export const web: Places = {
   chair: { tip: 55, zoom: 1.3, leastZoom: 0.88, distance: 1500, time: 1250 },
   served: { width: 150, fromAbove: -170, fromChair: -60 },
   card: { width: 182, largest: 1.25, keepOut: [262, 170, 190] },
+  close: ["noodles", "meat", "rice", "greens"],
   // prettier-ignore
   foods: [
     { food: "coffee", above: [0.345, 0.12], tilt: 8, width: 134, seated: [-98, -560], seatedWidth: 132 },
@@ -77,6 +80,7 @@ export const phone: Places = {
   chair: { tip: 50, zoom: 1.12, leastZoom: 0.96, distance: 1100, time: 1100 },
   served: { width: 92, fromAbove: -108, fromChair: -32 },
   card: { width: 142, largest: 0.95, keepOut: [152, 112, 150] },
+  close: ["noodles", "rice", "tomatoes", "greens"],
   // prettier-ignore
   foods: [
     { food: "greens", above: [0.09, 0.15], tilt: -12, width: 138, seated: [-98, -392], seatedWidth: 106 },
@@ -91,3 +95,17 @@ export const phone: Places = {
     { food: "berries", above: [0.95, 0.875], tilt: 10, width: 116, seated: [8, 410], seatedWidth: 78 },
   ],
 };
+
+/** Swaps the foods a friend likes with those closest to the plate. */
+export function withFavourites(places: Places, favourites: FoodId[]): Places {
+  const foods = places.foods.map((place) => ({ ...place }));
+  favourites.forEach((food, i) => {
+    const close = foods[places.foods.findIndex((place) => place.food === places.close[i])];
+    if (!close) return;
+    // A phone doesn't have every food, so there may be nothing to swap.
+    const now = foods.find((place) => place.food === food);
+    if (now) now.food = close.food;
+    close.food = food;
+  });
+  return { ...places, foods };
+}

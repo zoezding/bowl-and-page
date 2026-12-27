@@ -66,8 +66,27 @@ Step 1 makes these, for what Claude finds in an entry.
 - **`position` is the place in the sentence,** counting from 1. `starts_at` is where the word begins, in UTF-16.
 - **What may be empty:** `food`, while it's undecided. `starts_at`, when the words aren't in the entry. `meal_id`, for a feeling that stands alone, or once its meal is gone.
 - **`state` is `waiting`, `sorted` or `given_up`.** Entries from before step 1 wait like new ones. `give_up_at` comes with the first try, so waiting for step 1 doesn't count.
+- **`tries` is also the number of the claim.** Whoever [claims an entry](entry-flow.md#rules) raises it, and only saves what Claude found while it is still the same.
+- **`prompt_version` is the model and the start of a hash** over everything we send with each entry. So it changes by itself when the instructions or the food table do.
+- **`ate_it`** is true after “Yes, save it”. A later change added it.
+- **`sorted_at`** says when Claude was done. When that is only the next day, a [safety message](../product/safety-messages.md) still shows on that day.
+- **`badges_stopped_at` in `users`** is when someone first wrote about barely eating. While it holds a time, nothing brings a badge or a question.
 - **A health detail is there once for each entry that mentions it.** It goes when the last of them goes.
 - **`day` is the day it was eaten or felt.** The one in `entries` is the day it was written.
+
+## Badges and answers
+
+Task S.2 makes these.
+
+| Table | Columns |
+| --- | --- |
+| `user_badges` | `user_id`, `badge`, `day`, `entry_id` |
+| `answers` | `id`, `user_id`, `entry_id`, `badge`, `choice`, `is_right`, `answered_at` |
+
+- **`badge` in `entries`** is the one it brought, and `badge_food` the food that did. While a badge is in pencil, it only stands there.
+- **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it.
+- **`answers` holds every choice,** right or wrong. When there is none, they skipped the question or left.
+- **When an entry is undone,** its answers go with it. A coloured badge stays, without its entry.
 
 ## Changing the tables
 

@@ -142,6 +142,51 @@ let tableChanges = [
             """,
         ]
     ),
+    TableChange(
+        name: "whether they said that they ate it",
+        statements: [
+            // They tapped yes under "Did you eat this?". Claude can't tell that from the words.
+            "ALTER TABLE entries ADD COLUMN ate_it boolean NOT NULL DEFAULT false"
+        ]
+    ),
+    TableChange(
+        name: "what follows when an entry sounds serious",
+        statements: [
+            "ALTER TABLE entries ADD COLUMN sorted_at timestamptz",
+            // Badges and questions stay stopped until the person turns them on again.
+            "ALTER TABLE users ADD COLUMN badges_stopped_at timestamptz",
+        ]
+    ),
+    TableChange(
+        name: "the badge an entry brings, and answers",
+        statements: [
+            // While a badge is in pencil, only its entry knows about it. So it goes with the entry.
+            // `badge_food` is the food that brought it, if one did.
+            "ALTER TABLE entries ADD COLUMN badge text, ADD COLUMN badge_food text",
+            // The ones that are coloured in, with the day on the stamp. They stay when the entry goes.
+            """
+            CREATE TABLE user_badges (
+                user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+                badge text NOT NULL,
+                day date NOT NULL,
+                entry_id uuid REFERENCES entries ON DELETE SET NULL,
+                PRIMARY KEY (user_id, badge)
+            )
+            """,
+            // Right and wrong ones. An answer can quote the entry, so it goes with it.
+            """
+            CREATE TABLE answers (
+                id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+                user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+                entry_id uuid REFERENCES entries ON DELETE CASCADE,
+                badge text NOT NULL,
+                choice text NOT NULL,
+                is_right boolean NOT NULL,
+                answered_at timestamptz NOT NULL
+            )
+            """,
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

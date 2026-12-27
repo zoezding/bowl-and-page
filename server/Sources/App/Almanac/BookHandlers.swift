@@ -1,6 +1,8 @@
 import API
+import Foundation
 
-/// The addresses of the Food Almanac. They are the same for everyone, and save nothing.
+/// The addresses of the Food Almanac. They are the same for everyone. Only an answer about an entry is
+/// saved.
 extension Handlers {
     func getChapters(_ input: Operations.GetChapters.Input) -> Operations.GetChapters.Output {
         .ok(.init(body: .json(book.chapters.map { .init($0, in: book) })))
@@ -26,11 +28,18 @@ extension Handlers {
         return .ok(.init(body: .json(words)))
     }
 
-    func answerQuestion(_ input: Operations.AnswerQuestion.Input) -> Operations.AnswerQuestion.Output {
+    func answerQuestion(
+        _ input: Operations.AnswerQuestion.Input
+    ) async throws -> Operations.AnswerQuestion.Output {
         switch input.body {
-        case .json(let answer):
-            guard book.section(answer.badge) != nil else { return .notFound }
-            guard let reply = book.reply(to: answer) else { return .unprocessableContent }
+        case .json(let new):
+            guard book.section(new.badge) != nil else { return .notFound }
+            guard let reply = book.reply(to: new) else { return .unprocessableContent }
+            if let entry = new.entry {
+                guard let id = UUID(uuidString: entry), let browser = Visitor.current.browser else { return .notFound }
+                let answer = Answer(entry: id, badge: new.badge, choice: new.choice, isRight: reply.right)
+                guard try await diary.save(answer, in: browser, at: .now) else { return .notFound }
+            }
             return .ok(.init(body: .json(reply)))
         }
     }
@@ -171,6 +180,24 @@ extension Components.Schemas.Food {
             fact: food.fact,
             source: food.source.map { .init($0) },
             sections: food.sections
+        )
+    }
+}
+
+/// Like a section, it only says which choice is right once that was chosen.
+extension Components.Schemas.EntryBadge {
+    init(_ badge: EntryBadge, _ section: BookSection) {
+        let lesson = section.lesson
+        self.init(
+            id: badge.id,
+            name: section.name,
+            summary: lesson.summary,
+            question: lesson.question.example.text,
+            choices: section.choices,
+            broughtBy: badge.broughtBy.map { .init(start: $0.start, length: $0.length) },
+            coloured: badge.colouredOn.map {
+                .init(date: $0, lesson: lesson.example, sources: lesson.sources.map { .init($0) })
+            }
         )
     }
 }

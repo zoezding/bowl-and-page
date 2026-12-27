@@ -1,7 +1,8 @@
 import { prefersStillness } from "../stillness";
 
 // Written again from PILE in design/canvas/Notes-Web. The stickers on the cover fall, roll,
-// and push each other away. You can pick one up and throw it. When nothing moves, it stops.
+// and push each other away. You can pick one up and throw it, and a tap lifts one out, to its
+// place beside the slip that says what it is. When nothing moves, it stops.
 
 interface Sticker {
   element: HTMLElement;
@@ -12,6 +13,18 @@ interface Sticker {
   speedY: number;
   angle: number;
   spin: number;
+  /** How large it looks, next to its own size. */
+  scale: number;
+}
+
+/** The sticker that was lifted out, and the box it goes to. */
+interface Lifted {
+  sticker: Sticker;
+  slot: HTMLElement;
+  /** Where the middle of that box is, and how wide it is. */
+  x: number;
+  y: number;
+  width: number;
 }
 
 const STEP = 1 / 120;
@@ -31,6 +44,7 @@ export class Pile {
   private stillFor = 0;
   private awakeFor = 0;
   private held: Sticker | null = null;
+  private lifted: Lifted | null = null;
   /** Where on the sticker the finger is. */
   private grip = { x: 0, y: 0 };
   private pointer = { x: 0, y: 0, time: 0 };
@@ -42,12 +56,14 @@ export class Pile {
   /**
    * @param room - the cover, which holds the stickers.
    * @param edge - how far the pile stays from the sides and the bottom.
+   * @param onPull - someone pulls the lifted sticker away.
    */
   constructor(
     private readonly room: HTMLElement,
     elements: HTMLElement[],
     private readonly edge: number,
     private readonly onTap: (element: HTMLElement) => void,
+    private readonly onPull: () => void,
   ) {
     this.stickers = elements.map((element) => ({
       element,
@@ -58,6 +74,7 @@ export class Pile {
       speedY: 0,
       angle: 0,
       spin: 0,
+      scale: 1,
     }));
 
     const { signal } = this.end;
@@ -81,6 +98,42 @@ export class Pile {
     cancelAnimationFrame(this.frame);
   }
 
+  /** Lifts one out of the pile, to where the slot is. The one that was up there falls back. */
+  lift(id?: string, slot?: HTMLElement | null) {
+    const sticker = this.stickers.find(({ element }) => element.dataset.id === id);
+    const former = this.lifted?.sticker;
+    // It falls towards the middle, or it would stand on the one below.
+    if (former && former !== sticker) former.speedX += former.x > this.width / 2 ? -320 : 320;
+    this.lifted = sticker && slot ? { sticker, slot, x: 0, y: 0, width: 0 } : null;
+    this.onTop(this.lifted?.sticker, "3");
+    this.findSlot();
+    if (prefersStillness()) this.settleDown();
+    this.wake();
+  }
+
+  /** The slip lies at 2: over the pile, and under what is in the hand or lifted out. */
+  private onTop(sticker: Sticker | undefined, height: string) {
+    for (const { element } of this.stickers) element.style.zIndex = "";
+    if (sticker) sticker.element.style.zIndex = height;
+  }
+
+  private findSlot() {
+    const { lifted } = this;
+    if (!lifted) return;
+    const room = this.room.getBoundingClientRect();
+    const { left, top, width, height } = lifted.slot.getBoundingClientRect();
+    lifted.x = left + width / 2 - room.left;
+    lifted.y = top + height / 2 - room.top;
+    lifted.width = width;
+  }
+
+  /** On until everything lies still, without showing it. */
+  private settleDown() {
+    for (let step = 0; step < 900; step++) this.step();
+    for (const sticker of this.stickers) sticker.speedX = sticker.speedY = sticker.spin = 0;
+    this.draw();
+  }
+
   /** The more stickers there are, the smaller they get. Then they lie down without a sound. */
   private settle() {
     const { clientWidth: width, clientHeight: height } = this.room;
@@ -90,7 +143,7 @@ export class Pile {
 
     // About half of the cover is for the pile, and the title keeps the rest.
     const count = this.stickers.length;
-    const size = Math.max(36, Math.min(width * 0.235, 132, Math.sqrt((width * height * 0.56) / count)));
+    const size = Math.max(36, Math.min(width * 0.235, 150, Math.sqrt((width * height * 0.56) / count)));
     this.stickers.forEach((sticker, index) => {
       sticker.radius = (size * (0.9 + (((index * 37) % 5) * 0.05))) / 2;
       sticker.element.style.width = sticker.element.style.height = `${sticker.radius * 2}px`;
@@ -103,15 +156,22 @@ export class Pile {
       sticker.y = height - this.edge - (size / 2) * (1 + 1.8 * row);
       sticker.angle = 0;
     });
-    for (let step = 0; step < 900; step++) this.step();
-    for (const sticker of this.stickers) sticker.speedX = sticker.speedY = sticker.spin = 0;
-    this.draw();
+    this.findSlot();
+    this.settleDown();
   }
 
   private step() {
+    const { lifted } = this;
     for (const sticker of this.stickers) {
       const isHeld = sticker === this.held;
-      if (isHeld) {
+      const isLifted = sticker === lifted?.sticker && !isHeld;
+      const size = isLifted ? lifted.width / (2 * sticker.radius) : 1;
+      sticker.scale += (size - sticker.scale) * 0.07;
+      if (isLifted) {
+        // A long, soft spring takes it up to its place.
+        sticker.speedX += ((lifted.x - sticker.x) * 130 - sticker.speedX * 19) * STEP;
+        sticker.speedY += ((lifted.y - sticker.y) * 130 - sticker.speedY * 19) * STEP;
+      } else if (isHeld) {
         // It follows the finger on a short spring.
         sticker.speedX = (this.pointer.x - this.grip.x - sticker.x) * 14;
         sticker.speedY = (this.pointer.y - this.grip.y - sticker.y) * 14;
@@ -119,7 +179,7 @@ export class Pile {
         sticker.speedY += GRAVITY * STEP;
       }
       const speed = Math.hypot(sticker.speedX, sticker.speedY);
-      const most = isHeld ? FASTEST_HELD : FASTEST;
+      const most = isHeld || isLifted ? FASTEST_HELD : FASTEST;
       if (speed > most) {
         sticker.speedX *= most / speed;
         sticker.speedY *= most / speed;
@@ -138,7 +198,9 @@ export class Pile {
   }
 
   private pushApart() {
-    const { stickers, held } = this;
+    const { held } = this;
+    // The one that was lifted out touches nothing.
+    const stickers = this.stickers.filter((one) => one !== this.lifted?.sticker);
     for (let i = 0; i < stickers.length; i++) {
       for (let j = i + 1; j < stickers.length; j++) {
         const a = stickers[i]!;
@@ -176,6 +238,7 @@ export class Pile {
 
   private keepInside() {
     for (const sticker of this.stickers) {
+      if (sticker === this.lifted?.sticker) continue;
       const { radius } = sticker;
       const side = radius * 0.95 + this.edge * 0.4;
       const floor = this.height - this.edge - radius * 0.95;
@@ -197,8 +260,8 @@ export class Pile {
   }
 
   private draw() {
-    for (const { element, radius, x, y, angle } of this.stickers) {
-      element.style.transform = `translate(${x - radius}px, ${y - radius}px) rotate(${angle}rad)`;
+    for (const { element, radius, x, y, angle, scale } of this.stickers) {
+      element.style.transform = `translate(${x - radius}px, ${y - radius}px) rotate(${angle}rad) scale(${scale})`;
     }
   }
 
@@ -241,7 +304,9 @@ export class Pile {
   }
 
   private under({ x, y }: { x: number; y: number }) {
-    return this.stickers.findLast((one) => Math.hypot(one.x - x, one.y - y) < one.radius);
+    return this.stickers.findLast(
+      (one) => Math.hypot(one.x - x, one.y - y) < one.radius * one.scale,
+    );
   }
 
   private pick(event: PointerEvent) {
@@ -253,9 +318,7 @@ export class Pile {
     if (!sticker) return;
     this.held = sticker;
     this.grip = { x: place.x - sticker.x, y: place.y - sticker.y };
-    // The one in the hand lies on top.
-    for (const { element } of this.stickers) element.style.zIndex = "";
-    sticker.element.style.zIndex = "1";
+    this.onTop(sticker, "3");
     this.wake();
   }
 
@@ -293,6 +356,9 @@ export class Pile {
       sticker.speedY = -620;
       sticker.spin = 3;
       this.onTap(sticker.element);
+    } else {
+      this.onTop(sticker, "1");
+      if (sticker === this.lifted?.sticker) this.onPull();
     }
     this.wake();
   }

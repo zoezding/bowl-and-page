@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { answerQuestion } from "../api/server";
 import { Badge } from "../badges/Badge";
 import { glide, prefersStillness } from "../stillness";
 import { ActingBadge } from "./ActingBadge";
 import styles from "./Almanac.module.css";
-import type { Section } from "./book";
+import { useAnimation, type Section } from "./book";
 import { fly, getReady, land } from "./flight";
 import { Choices } from "./Stage";
 import { dateOf, keep, useStickers } from "./stickers";
@@ -13,7 +13,7 @@ import { dateOf, keep, useStickers } from "./stickers";
 interface Props {
   section: Section;
   /** The next page that is still in pencil, or the chapter. */
-  onward: { address: string; words: string };
+  onward: { address: string; words: string; inSentence: string };
   page: RefObject<HTMLElement | null>;
 }
 
@@ -26,6 +26,8 @@ const longDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric
 export function BadgePage({ section, onward, page }: Props) {
   const { id, name } = section;
   const day = useStickers()[id];
+  // Early, so the card has its size as soon as the badge acts.
+  const { page: animation } = useAnimation(id);
 
   const [crossedOut, setCrossedOut] = useState<string[]>([]);
   const [hint, setHint] = useState("");
@@ -33,11 +35,28 @@ export function BadgePage({ section, onward, page }: Props) {
   const [answer, setAnswer] = useState("");
   const [isBusy, setBusy] = useState(false);
   const [isColoured, setColoured] = useState(false);
+  /** The badge was in colour before this answer. They can answer as often as they like. */
+  const [isAgain, setAgain] = useState(false);
   /** The badge acts out its lesson: by itself after a right answer, and later when it is tapped. */
   const [isActing, setActing] = useState(false);
   const spot = useRef<HTMLButtonElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
+
+  // The words under the badge make room for its card, or come back up. They glide there.
+  const before = useRef({ top: 0, isActing });
+  useLayoutEffect(() => {
+    const asking = words.current!;
+    const now = { top: asking.offsetTop, isActing };
+    const moved = before.current.top - now.top;
+    if (isActing !== before.current.isActing && moved && !prefersStillness()) {
+      asking.animate([{ translate: `0 ${moved}px` }, { translate: "0" }], {
+        duration: 500,
+        easing: "cubic-bezier(0.3, 1, 0.4, 1)",
+      });
+    }
+    before.current = now;
+  });
 
   // The choices are gone after the right answer, so the keyboard needs a new place.
   // On a phone the badge comes in above the question, so bring it into view.
@@ -61,14 +80,14 @@ export function BadgePage({ section, onward, page }: Props) {
     }, 600);
     const wait = setTimeout(
       () => setActing(true),
-      prefersStillness() ? 0 : willFly.current ? 1500 : 900,
+      prefersStillness() ? 0 : willFly.current ? 1500 : isAgain ? 600 : 900,
     );
     return () => {
       clearTimeout(start);
       clearTimeout(wait);
       stop();
     };
-  }, [isColoured, id]);
+  }, [isColoured, isAgain, id]);
 
   // They left before it landed.
   useEffect(() => land, []);
@@ -81,7 +100,10 @@ export function BadgePage({ section, onward, page }: Props) {
       if (reply.right) {
         setAnswer(choice);
         setHint("");
-        willFly.current = getReady(id);
+        setAgain(day !== undefined);
+        // The first day stays on its stamp, and the sticker is in the contents already.
+        willFly.current = day === undefined && getReady(id);
+        if (day !== undefined) setColoured(true);
         keep(id);
       } else {
         setCrossedOut([...crossedOut, choice]);
@@ -94,6 +116,14 @@ export function BadgePage({ section, onward, page }: Props) {
     }
   }
 
+  function startOver() {
+    setAnswer("");
+    setCrossedOut([]);
+    setColoured(false);
+    setActing(false);
+    words.current?.focus({ preventScroll: true });
+  }
+
   return (
     <section
       ref={page}
@@ -102,6 +132,7 @@ export function BadgePage({ section, onward, page }: Props) {
       tabIndex={-1}
       data-coloured={day !== undefined}
       data-acting={isActing}
+      data-again={isAgain && answer !== ""}
     >
       <div className={styles.ground} aria-hidden="true">
         <div className={styles.butter} data-on={answer !== ""} />
@@ -118,7 +149,7 @@ export function BadgePage({ section, onward, page }: Props) {
         <Badge
           id={id}
           name={name}
-          coloured={!day ? "no" : !answer ? "stamped" : isColoured ? "already" : "now"}
+          coloured={!day ? "no" : !answer || isAgain ? "stamped" : isColoured ? "already" : "now"}
           date={dateOf(day ?? "")}
           onColoured={() => setColoured(true)}
         />
@@ -127,33 +158,50 @@ export function BadgePage({ section, onward, page }: Props) {
         <ActingBadge
           id={id}
           name={name}
+          words={animation}
           round={spot.current!.offsetHeight}
           onClose={() => setActing(false)}
         />
       )}
 
       <div ref={words} className={styles.asking} tabIndex={-1}>
-        {(!day || answer) && <Question text={section.question} answer={answer} />}
-        {!day ? (
+        <Question text={section.question} answer={answer} />
+        {answer ? (
+          <div className={styles.then} data-late={!isAgain}>
+            {isAgain ? (
+              <p>
+                <strong>Right again.</strong> Coloured in on {longDate.format(dateOf(day!))}.
+              </p>
+            ) : (
+              <p>
+                <strong>Coloured in.</strong> It stays in this browser.{" "}
+                <span className={styles.together}>Sign-ups</span> open later.
+              </p>
+            )}
+            <div className={styles.ways}>
+              <Link className={styles.main} to={onward.address}>
+                {onward.words}
+              </Link>
+              <button type="button" className={styles.quiet} onClick={startOver}>
+                Answer again
+              </button>
+            </div>
+          </div>
+        ) : (
           <>
             <Choices section={section} crossedOut={crossedOut} onChoose={choose} />
             <p ref={status} className={hint ? styles.hint : styles.how} role="status">
-              {hint || "Tap the answer, or drag it into the line."}
+              {hint ||
+                (day ? (
+                  <>
+                    Coloured in on {longDate.format(dateOf(day))}. Answer again, or{" "}
+                    <Link to={onward.address}>{onward.inSentence}</Link>.
+                  </>
+                ) : (
+                  "Tap the answer, or drag it into the line."
+                ))}
             </p>
           </>
-        ) : (
-          <div className={styles.then} data-late={answer !== ""}>
-            {answer ? (
-              <p>
-                <strong>Coloured in.</strong> It stays in this browser. Sign-ups open later.
-              </p>
-            ) : (
-              <p>Coloured in on {longDate.format(dateOf(day))}.</p>
-            )}
-            <Link className={styles.main} to={onward.address}>
-              {onward.words}
-            </Link>
-          </div>
         )}
       </div>
     </section>
