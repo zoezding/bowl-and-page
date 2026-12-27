@@ -9,7 +9,7 @@ import styles from "./SignIn.module.css";
 
 /** Signing in, in words only. The pictures of design/screens/sign-in/ come with task 0.14c. */
 export function SignIn() {
-  const ending = useFromGoogle();
+  const { ending } = useFromGoogle();
   const { data: session, isPending } = useSession();
   const { data: days = [], isLoading } = useQuery({
     queryKey: ["days"],

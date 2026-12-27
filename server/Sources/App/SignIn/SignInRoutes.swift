@@ -62,7 +62,7 @@ private func finish(_ request: Request, google: Google, diary: any Diary) async 
     switch try await diary.signIn(account, in: visitor.browser, with: visitor.invite, at: .now) {
     case .signedIn(let newBrowser, let entries):
         visitor.newBrowser.token = newBrowser
-        return entries > 0 ? "/today?google=welcome" : "/today"
+        return entries > 0 ? "/today?google=welcome&entries=\(entries)" : "/today"
     case .noInvite:
         return "/?google=no-invite"
     case .seatTaken:

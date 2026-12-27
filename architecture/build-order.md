@@ -151,7 +151,7 @@ The seven days of the first friend are running, so nothing comes between.
 - [ ] **0.11 Signing in with Google.** Sign in, cancel and sign out. A middleware tells every `/api` route who is asking.
   - Done when: three trial entries are still there after signing in. A Google account without an invite, or a second one on the same invite, can't get in. Cancelling brings back the words in the box. A real Google account works on localhost.
   - Only that last point is open. It needs Zoe's project at Google. Until 0.12 and 0.15b are merged, [signing in stays closed](deployment.md#putting-it-online).
-- [ ] **0.12 Joining a diary that exists.** Move the trial's entries into it and remove the trial, in one transaction.
+- [x] **0.12 Joining a diary that exists.** Move the trial's entries into it and remove the trial, in one transaction.
   - Done when: old and new entries are all there, each one once, even if signing in is tried twice at the same moment.
 - [ ] **0.14c Sign in and Settings.** Sign in with its four states. The name tag on page one, and the ticks for someone who signed in without a trial. Settings with the account, time zone, mealtimes, download, sign out and delete, what we remember from [Safety](../product/privacy-and-safety.md#safety), and the row that turns stopped badges back on.
   - Done when: someone can go from an invite link to Today on a phone, change the time zone, and sign out.

@@ -1,4 +1,5 @@
 import Configuration
+import EntryReader
 import Foundation
 import Hummingbird
 import HummingbirdTesting
@@ -34,7 +35,7 @@ struct SignInTests {
             let onTrial = browser
 
             let page = try await browser.signIn(as: ming, at: google, in: client)
-            #expect(page == "/today?google=welcome")
+            #expect(page == "/today?google=welcome&entries=3")
             #expect(browser.signIn == nil)
             #expect(try await browser.session(in: client) == Session(who: "member", canSignIn: true))
             #expect(try await browser.days(in: client) == before)
@@ -110,6 +111,147 @@ struct SignInTests {
             // Other words with the same id would be lost without a sign, so they are refused.
             #expect(try await member.write("Tea", id: id, in: client).status == .badRequest)
             #expect(try await member.days(in: client)?.first?.entries.map(\.words) == ["Toast"])
+        }
+    }
+
+    // MARK: Joining the diary they have
+
+    @Test
+    func aTrialJoinsTheDiaryTheyHave() async throws {
+        try await withGoogle { client, config, google in
+            var (computer, phone) = try await twoTrials(in: client, config: config)
+            _ = try await computer.signIn(as: ming, at: google, in: client)
+            #expect(try await computer.days(in: client)?.first?.entries.map(\.words) == ["Noodle soup"])
+
+            let page = try await phone.signIn(as: ming, at: google, in: client)
+            #expect(page == "/today?google=welcome&entries=2")
+            let days = try await phone.days(in: client)
+            #expect(days?.first?.entries.map(\.words) == ["Noodle soup", "Toast", "Tea"])
+            #expect(try await computer.days(in: client) == days)
+            #expect(try await phone.write("Rice", in: client).status == .ok)
+            #expect(try await count("users", config: config) == 1)
+            #expect(try await count("sessions", config: config) == 2)
+        }
+    }
+
+    @Test
+    func pressingTwiceMovesEachEntryOnce() async throws {
+        try await withGoogle { client, config, google in
+            var (computer, phone) = try await twoTrials(in: client, config: config)
+            _ = try await computer.signIn(as: ming, at: google, in: client)
+            let onTrial = phone
+            let sessions = try await together(6) { [ming] _ in
+                var tab = onTrial
+                let page = try await tab.signIn(as: ming, at: google, in: client)
+                #expect(["/today", "/today?google=welcome&entries=2"].contains(page))
+                return tab.session
+            }
+            for session in sessions {
+                let days = try await Browser(session: session).days(in: client)
+                #expect(days?.first?.entries.map(\.words) == ["Noodle soup", "Toast", "Tea"])
+            }
+            #expect(try await count("entries", config: config) == 3)
+            #expect(try await count("users", config: config) == 1)
+        }
+    }
+
+    /// Someone who signed in on one phone before writing anything, and ticked the boxes on another.
+    @Test
+    func theTicksOfTheTrialCount() async throws {
+        try await withGoogle { client, config, google in
+            let code = try await newCode(["Ming"], config: config)
+            var phone = Browser(invite: code)
+            phone.session = try await phone.write("Toast", start: Start(), in: client).session
+            var computer = Browser(invite: code)
+            _ = try await computer.signIn(as: ming, at: google, in: client)
+            #expect(try await computer.session(in: client).needsTicks == true)
+
+            _ = try await phone.signIn(as: ming, at: google, in: client)
+            #expect(try await computer.session(in: client) == Session(who: "member", canSignIn: true))
+            #expect(try await count("users WHERE time_zone = 'America/Toronto'", config: config) == 1)
+        }
+    }
+
+    /// Iron and water are coloured in on both sides, and each side was first once.
+    @Test
+    func aBadgeKeepsTheEarlierDayAndTheRestComesAlong() async throws {
+        try await withDiary { diary, code in
+            let noon = try Date("2026-12-24T12:00:00Z", strategy: .iso8601)
+            func day(_ number: Double) -> Date { noon.addingTimeInterval(number * 24 * 60 * 60) }
+            func colour(_ badge: String, on now: Date, by writing: Writing, in browser: SessionToken) async throws {
+                let bring: PostgresQuery = "UPDATE entries SET badge = \(badge) WHERE id = \(writing.id)"
+                try await diary.postgres.query(bring, logger: logger)
+                let answer = Answer(
+                    entry: writing.id, badge: badge, question: "\(badge)-book", choice: "yes", isRight: true
+                )
+                #expect(try await diary.save(answer, in: browser, at: now))
+            }
+
+            let toast = Writing(words: "Toast", invite: code, tickedIn: .gmt)
+            let phone = try newBrowser(await diary.save(toast, at: day(0)))
+            let soup = Writing(words: "Soup", invite: code, tickedIn: .gmt)
+            var computer = try newBrowser(await diary.save(soup, at: day(0)))
+            guard case .signedIn(let signedIn, 1) = try await diary.signIn(ming, in: computer, with: code, at: day(0))
+            else { throw NotSignedIn() }
+            computer = signedIn
+
+            try await colour("iron", on: day(1), by: toast, in: phone)
+            try await colour("iron", on: day(2), by: soup, in: computer)
+            try await colour("water", on: day(2), by: soup, in: computer)
+            try await colour("water", on: day(3), by: toast, in: phone)
+            try await colour("fats", on: day(3), by: toast, in: phone)
+            // In a hard time on the phone, and something about their health.
+            try await diary.postgres.query(
+                "UPDATE users SET badges_stopped_at = \(day(3)) WHERE google_id IS NULL", logger: logger
+            )
+            try await diary.postgres.query(
+                "INSERT INTO health_notes (entry_id, kind) VALUES (\(toast.id), 'pregnancy')", logger: logger
+            )
+
+            guard case .signedIn(_, 1) = try await diary.signIn(ming, in: phone, with: code, at: day(4))
+            else { throw NotSignedIn() }
+            let badges = try await diary.postgres.query(
+                "SELECT badge, day::text, entry_id FROM user_badges ORDER BY badge", logger: logger
+            ).collect().map { try $0.decode((String, String, UUID).self) }
+            #expect(badges.map(\.0) == ["fats", "iron", "water"])
+            #expect(badges.map(\.1) == ["2026-12-27", "2026-12-25", "2026-12-26"])
+            #expect(badges.map(\.2) == [toast.id, toast.id, soup.id])
+            let answers = try await diary.postgres.query("SELECT 1 FROM answers", logger: logger).collect()
+            #expect(answers.count == 5)
+            let days = try await diary.days(in: computer, at: day(4))
+            #expect(days?.areBadgesStopped == true)
+            #expect(days?.healthNotes == [.pregnancy])
+            #expect(try await diary.owner(in: phone, at: day(4)) == nil)
+        }
+    }
+
+    /// What it finds must not get lost, because the entry can be a serious one.
+    @Test
+    func whileClaudeIsReadingAnEntryItMovesToo() async throws {
+        try await withDiary { [ming] diary, code in
+            let toast = Writing(words: "Toast", invite: code, tickedIn: .gmt)
+            let computer = try newBrowser(await diary.save(toast, at: .now))
+            guard case .signedIn(let member, _) = try await diary.signIn(ming, in: computer, with: nil, at: .now)
+            else { throw NotSignedIn() }
+            // Another invite, because the first one is taken by now.
+            let another = InviteCode()
+            try await diary.postgres.save(Invite(name: "Ming"), under: another, logger: logger)
+            let entry = Writing(words: "Barely ate today", invite: another, tickedIn: .gmt)
+            let phone = try newBrowser(await diary.save(entry, at: .now))
+
+            let reader = StandIn { _ in
+                _ = try await diary.signIn(ming, in: phone, with: another, at: .now)
+                var reading = EntryReading.nothing
+                reading.safety = .restricting
+                return reading
+            }
+            let sorter = try EntrySorter.forTests(diary.postgres, reader: reader)
+            // The first answer was for the trial. The second one doesn't have to wait for its turn.
+            #expect(await sorter.processEntry(entry.id) == .waits)
+            #expect(await sorter.processEntry(entry.id) == .saved)
+            let days = try await diary.days(in: member, at: .now)
+            #expect(days?.areBadgesStopped == true)
+            #expect(days?.days.first?.entries.map(\.safety) == [.allClear, .restricting])
         }
     }
 
@@ -230,7 +372,7 @@ struct SignInTests {
             // A moment later it does.
             google.have(nil)
             let page = try await browser.signIn(as: ming, at: google, in: client)
-            #expect(page == "/today?google=welcome")
+            #expect(page == "/today?google=welcome&entries=1")
         }
     }
 
@@ -458,4 +600,23 @@ struct SignInTests {
         let ours = try #require(google(from: testConfig(overrides: both)))
         #expect(ours.clientID == "id" && ours.wayBack.hasSuffix("/auth/google/callback"))
     }
+
+    // MARK: Helpers
+
+    /// The same link on two devices. One has "Noodle soup", and the other "Toast" and "Tea".
+    private func twoTrials(
+        in client: any TestClientProtocol, config: ConfigReader
+    ) async throws -> (computer: Browser, phone: Browser) {
+        let code = try await newCode(["Ming"], config: config)
+        var computer = Browser(invite: code)
+        computer.session = try await computer.write("Noodle soup", start: Start(), in: client).session
+        var phone = Browser(invite: code)
+        phone.session = try await phone.write("Toast", start: Start(), in: client).session
+        _ = try await phone.write("Tea", in: client)
+        return (computer, phone)
+    }
 }
+
+private struct NotSignedIn: Error {}
+
+private let logger = Logger(label: "tests")

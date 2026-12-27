@@ -49,6 +49,7 @@ struct DatabaseDiary: Diary {
             var entries = 0
             if let before = try await findMember(account, on: connection) {
                 member = before
+                if let onTrial { entries = try await move(onTrial, into: member, at: now, on: connection) }
             } else {
                 guard let invite else { return .noInvite }
                 guard try await !seat(invite, at: now, on: connection).isTaken else { return .seatTaken }
@@ -463,6 +464,56 @@ struct DatabaseDiary: Diary {
         return try await connection.query(
             "SELECT count(*) FROM entries WHERE user_id = \(trial.id)", logger: logger
         ).collect()[0].decode(Int.self)
+    }
+
+    /// Everything of the trial goes into the diary they have already, and the trial goes away. Answers with
+    /// the number of its entries.
+    private func move(
+        _ trial: Person, into member: Person, at now: Date, on connection: PostgresConnection
+    ) async throws -> Int {
+        // For the second of two at the same moment, it is gone by now, or it has become the diary itself.
+        // While an answer of Claude is just being saved, this waits.
+        let isThere = try await !connection.query(
+            "SELECT 1 FROM users WHERE id = \(trial.id) AND google_id IS NULL FOR UPDATE", logger: logger
+        ).collect().isEmpty
+        guard isThere else { return 0 }
+
+        // If Claude is reading one right now, that answer would still go to the trial, so nobody saves it.
+        // The next try comes right away.
+        let entries = try await connection.query(
+            """
+            UPDATE entries SET user_id = \(member.id), next_try_at = least(next_try_at, \(now))
+            WHERE user_id = \(trial.id) RETURNING 1
+            """,
+            logger: logger
+        ).collect().count
+        try await connection.query(
+            "UPDATE answers SET user_id = \(member.id) WHERE user_id = \(trial.id)", logger: logger
+        )
+        // A badge that is coloured in on both sides keeps the earlier day.
+        try await connection.query(
+            """
+            INSERT INTO user_badges (user_id, badge, day, entry_id)
+            SELECT \(member.id), badge, day, entry_id FROM user_badges WHERE user_id = \(trial.id)
+            ON CONFLICT (user_id, badge) DO UPDATE SET day = excluded.day, entry_id = excluded.entry_id
+              WHERE excluded.day < user_badges.day
+            """,
+            logger: logger
+        )
+        // Stopped on either side, badges stay stopped. The ticks, and the time zone that came with them,
+        // only count for someone who signed in before writing anything.
+        try await connection.query(
+            """
+            UPDATE users SET badges_stopped_at = least(users.badges_stopped_at, trial.badges_stopped_at),
+              time_zone = CASE WHEN users.adult_at IS NULL THEN trial.time_zone ELSE users.time_zone END,
+              adult_at = coalesce(users.adult_at, trial.adult_at),
+              ai_consent_at = coalesce(users.ai_consent_at, trial.ai_consent_at)
+            FROM users AS trial WHERE users.id = \(member.id) AND trial.id = \(trial.id)
+            """,
+            logger: logger
+        )
+        try await connection.query("DELETE FROM users WHERE id = \(trial.id)", logger: logger)
+        return entries
     }
 
     /// Someone who signs in before writing anything. The two ticks, and with them the time zone, come with
