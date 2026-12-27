@@ -53,7 +53,9 @@ struct ReadCookies: RouterMiddleware {
             "/api/account",
         ].contains(path)
         // The days with a food are theirs too, but not the 36 foods.
-        let begin = ["/auth/", "/api/badges/", "/api/days/", "/api/foods/", "/api/challenges"]
+        let begin = [
+            "/auth/", "/api/badges/", "/api/days/", "/api/foods/", "/api/challenges", "/api/margins/",
+        ]
         if areTheirs || begin.contains(where: path.hasPrefix) {
             response.headers[.cacheControl] = "private, no-store"
         }

@@ -134,6 +134,14 @@ struct Stickers: Decodable, Equatable {
     var stopped: Bool?
 }
 
+/// What is only theirs on a page of the book.
+struct BookMargin: Decodable, Equatable {
+    var latest: Stickers.Coloured.Quote?
+    var isMeal: Bool?
+    var day: String?
+    var note: String?
+}
+
 /// What an answer in the book brings back.
 struct BookAnswer: Decodable {
     struct Kept: Decodable, Equatable {
@@ -258,6 +266,19 @@ struct Browser: Sendable {
         let reply = try await ask(.get, "/api/foods/\(food)", in: client)
         #expect(reply.status == .ok)
         return try JSONDecoder().decode([Stickers.Coloured.Quote].self, from: Data(reply.text.utf8))
+    }
+
+    func margin(of section: String, in client: any TestClientProtocol) async throws -> BookMargin {
+        let reply = try await ask(.get, "/api/margins/\(section)", in: client)
+        #expect(reply.status == .ok && reply.cacheControl == "private, no-store")
+        return try JSONDecoder().decode(BookMargin.self, from: Data(reply.text.utf8))
+    }
+
+    func write(
+        _ note: String, inMarginOf section: String, in client: any TestClientProtocol
+    ) async throws -> HTTPResponse.Status {
+        let body = String(decoding: try JSONEncoder().encode(["note": note]), as: UTF8.self)
+        return try await ask(.patch, "/api/margins/\(section)", body: body, in: client).status
     }
 
     /// Presses "Continue with Google". Answers with the address there.

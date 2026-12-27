@@ -53,6 +53,8 @@ struct OnlyTheirOwnThingsTests {
             "GET /api/foods/{id}": .aboutThemselves("/api/foods/noodles"),
             "GET /api/sections/{section}": .sameForEveryone("/api/sections/grain-foods"),
             "GET /api/animations/{section}": .sameForEveryone("/api/animations/grain-foods"),
+            "GET /api/margins/{section}": .aboutThemselves("/api/margins/water"),
+            "PATCH /api/margins/{section}": .aboutThemselves("/api/margins/water"),
             // Without an entry, it is a question of the book and names nobody. That is in `StickerTests`.
             "POST /api/answers": .namesSomethingOfA("/api/answers", body: answer),
         ]

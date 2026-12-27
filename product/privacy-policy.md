@@ -72,7 +72,7 @@ What you eat and how you feel can say a lot about your health, so we treat all o
 
 **What counts**
 
-Your meals and feelings, foods you don’t eat, any condition or medicine you mention, and what we work out from them, such as badges and weekly summaries.
+Your meals and feelings, your notes in the margins, foods you don’t eat, any condition or medicine you mention, and what we work out from them, such as badges and weekly summaries.
 
 **Where it comes from**
 

@@ -28,16 +28,19 @@ async function send<Reply>(address: string, options?: RequestInit): Promise<Repl
 export const get = <Reply>(address: string, signal?: AbortSignal) =>
   send<Reply>(address, { signal });
 
-const sendBody = (method: string) => <Reply>(address: string, body: unknown, signal?: AbortSignal) =>
+const sendBody = (method: string, keepalive = false) => <Reply>(address: string, body: unknown, signal?: AbortSignal) =>
   send<Reply>(address, {
     signal,
     method,
+    keepalive,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
 
 export const post = sendBody("POST");
 export const patch = sendBody("PATCH");
+/** Arrives too when they leave the page or close the tab right after it. */
+export const patchOnTheWayOut = sendBody("PATCH", true);
 
 export const remove = (address: string, signal?: AbortSignal) =>
   send<void>(address, { signal, method: "DELETE" });

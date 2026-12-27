@@ -11,7 +11,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `User` | Google account ID, email, time zone, mealtimes, which reminders are on, and whether the Telegram suggestion was put away. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. The foods they marked “I don’t eat this”. Someone who isn't signed in also has a date to expire | 0 |
 | `Session` | The hash of a sign-in cookie, and when it runs out | 0 |
 | `Invite` | The hash of the code, who it's for, the line for them, four foods, and the `User` it connected to | 0 |
-| `Entry` | The original words and their id. The knowledge badge it brought, if any. Whether they came from the page or Telegram, and which question of the bot they answer. The language and the safety result. Its state, how often we tried, when to try next and when to give up. The day in their time zone, and which version of the prompt read it | 0, sorting from 1 |
+| `Entry` | The original words and their id. The knowledge badge it brought, if any, and every section it fits. Whether they came from the page or Telegram, and which question of the bot they answer. The language and the safety result. Its state, how often we tried, when to try next and when to give up. The day in their time zone, and which version of the prompt read it | 0, sorting from 1 |
 | `Meal` | Its `Entry`, the dish, when it was eaten, and the time zone at that moment | 1 |
 | `MealFood` | One food in a meal: its id, the word in the entry, where that word starts, and whether it's still undecided | 1 |
 | `Feeling` | The words, the kind, the time, and the meal it belongs to | 1 |
@@ -103,6 +103,14 @@ Task 2.16 makes `page_stamps`, with a row for each chapter whose challenge someo
 - **`questions` are the ids of the five it asks,** and `answers` says for each one they answered whether it was right. So the next question is the one after the last answer, on any device. A new challenge starts both over.
 - **`earned_with` are the answers that earned the stamp,** the latest time that four were right. While it is there without a `force`, the stamp waits to be pressed. A challenge that goes worse later changes neither.
 - **The four numbers** always draw the same stamp. `stamped_on` is the day they pressed it, where they were, and pressing it again brings a new one.
+
+## The margin
+
+Task 2.13 makes `user_sections`, with a row for each section they wrote something in the margin of: `user_id`, `section`, `note`, `changed_at`. An emptied note has no row.
+
+- **`fits` in `entries`** holds every badge that fits the entry, each with the food that does, such as `{"iron": "beef", "the-route": null}`. The [rules](badge-engine.md#what-goes-in-and-out) say so once, when the entry is sorted, so nobody has to ask them about a whole diary when a page opens. A later change to the list doesn't reach the entries from before.
+- **It is empty** while an entry waits, when the entry sounds serious, and while badges are stopped. So those never stand in a margin.
+- **The line leads to a day,** and that isn't always the date it names. “Slept badly after last night's dinner” was written today, and Today shows it with the dinner, on yesterday.
 
 ## Changing the tables
 

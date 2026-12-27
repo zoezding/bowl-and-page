@@ -102,15 +102,16 @@ A game on the left page, for anyone who feels like it. “Put them back yourself
 
 ## The margin
 
-- **Their own meal.** One line under the text, such as “You had this on Thursday: “Beef noodle soup with an egg and bok choy.”” For a feeling or a claim it says “You wrote this”. It’s the latest entry that fits the section, by the same table the badges use. Tapping it opens that day. Without one, there is no line, and nothing says that something is missing.
+- **Their own meal.** One line under the text, such as “You had this on Thursday: “Beef noodle soup with an egg and bok choy””. For a feeling or a claim it says “You wrote this”. It’s the latest entry that fits the section, by the same table the badges use. Tapping it opens that day. Without one, there is no line, and nothing says that something is missing.
 - **Quoting.** Only quote what someone wrote, without changing a letter. Some things are never quoted, not here, not on the cover, not at the opening of a chapter, and not at the back:
   - An entry from a day with anything that belongs to [Safety](privacy-and-safety.md#safety), or from a day on which we couldn’t read everything yet.
   - An entry that isn’t in English.
   - An entry with a claim to avoid a food, or about losing weight, fasting or a detox.
   - Any meal, in a section that matters for [something they mentioned](privacy-and-safety.md#safety), such as a pregnancy.
   - Anything at all, while badges are stopped.
-- **A question to think about.** It shows once the badge is coloured in. It asks what they noticed, never what they should do. Three sections have questions about the days they wrote on, and those [come later](#later-told-with-your-own-meals).
-- **Writing in the margin.** People can write there once the badge is coloured in, and change it at any time. AI doesn’t change it or comment.
+- **A question to think about.** It shows once the badge is coloured in. It asks what they noticed, never what they should do. 16 sections have one, and 28 only have room to write. The other three have questions about the days they wrote on, and those [come later](#later-told-with-your-own-meals). While badges are stopped, there is no question.
+- **Writing in the margin.** People can write there once the badge is coloured in, up to 500 characters, and change it at any time. AI doesn’t change it or comment, and never gets to read it.
+- **When a note sounds serious.** For an emergency, and for not wanting to live, the same [message](safety-messages.md) as in Today takes the place of the badge and the question. The page finds those words by itself. What only the AI would notice, such as barely eating, brings no message here.
 
 ## Signed out
 

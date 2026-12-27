@@ -78,7 +78,7 @@ struct BookTests {
                 let allowed: Set = [
                     "id", "chapter", "name", "summary", "text", "mats", "crowd", "tryIt", "rubOff",
                     "words",
-                    "question", "choices", "card", "sources",
+                    "question", "choices", "card", "margin", "sources",
                 ]
                 #expect(Set(fields.keys).isSubset(of: allowed))
                 #expect(!String(buffer: response.body).contains(hint))

@@ -137,8 +137,8 @@ export function useColourIn() {
       coloured: coloured.some((badge) => badge.id === id) ? coloured : [...coloured, { id, date: kept.date }],
       keptUntil: kept.until,
     });
-    // Then there may be more.
-    if (!before) queries.invalidateQueries({ queryKey: ["badges"] });
+    // Then there may be more. In any case, its page has room to write now.
+    queries.invalidateQueries({ queryKey: before ? ["badges", "margin", id] : ["badges"] });
     // An entry in Today may have brought it.
     queries.removeQueries({ queryKey: ["days"] });
   };

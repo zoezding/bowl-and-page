@@ -192,6 +192,7 @@ extension Components.Schemas.Section {
             question: question.text,
             choices: section.choices.map { .init(word: $0, picture: question.pictures?[$0]) },
             card: lesson.card.map { .init($0) },
+            margin: lesson.margin.flatMap { $0.comesWithTheBadge ? $0.text : nil },
             sources: lesson.sources.map { .init($0) }
         )
     }

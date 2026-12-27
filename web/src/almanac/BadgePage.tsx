@@ -8,8 +8,9 @@ import styles from "./Almanac.module.css";
 import { useAnimation, type Section } from "./book";
 import { fly, getReady, land } from "./flight";
 import { OneMore, WayToKeep } from "./Keeping";
+import { Note, useMargin } from "./Margin";
 import { Choices } from "./Stage";
-import { dateOf, useColourIn, useStickers } from "./stickers";
+import { dateOf, useBadges, useColourIn, useStickers } from "./stickers";
 
 interface Props {
   section: Section;
@@ -39,6 +40,14 @@ export function BadgePage({ section, onward, page }: Props) {
   const [isColoured, setColoured] = useState(false);
   /** The badge was in colour before this answer. They can answer as often as they like. */
   const [isAgain, setAgain] = useState(false);
+  // It was in colour before they came. Then whoever is signed in finds room to write, until they want the
+  // question again.
+  const [isFinished] = useState(day !== undefined);
+  const [isAskedAgain, setAskedAgain] = useState(false);
+  const { data: margin, isLoading, isFetched } = useMargin(id);
+  const isFirstTry = isLoading && !isFetched;
+  const hasRoom = isFinished && !isAskedAgain && !answer && (isFirstTry || margin?.note !== undefined);
+  const isStopped = useBadges().data?.stopped === true;
   /** The badge acts out its lesson: by itself after a right answer, and later when it is tapped. */
   const [isActing, setActing] = useState(false);
   const spot = useRef<HTMLButtonElement>(null);
@@ -97,6 +106,8 @@ export function BadgePage({ section, onward, page }: Props) {
   async function choose(choice: string) {
     if (isBusy) return;
     setBusy(true);
+    // The margin may still come, and must not take the question away now.
+    setAskedAgain(true);
     try {
       const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
       const reply = await answerQuestion({ badge: id, choice, timeZone });
@@ -120,12 +131,24 @@ export function BadgePage({ section, onward, page }: Props) {
   }
 
   function startOver() {
+    setAskedAgain(true);
     setAnswer("");
     setCrossedOut([]);
     setColoured(false);
     setActing(false);
     words.current?.focus({ preventScroll: true });
   }
+
+  const next = (
+    <Link className={styles.main} to={onward.address}>
+      {onward.words}
+    </Link>
+  );
+  const again = (
+    <button type="button" className={styles.quiet} onClick={startOver}>
+      Answer again
+    </button>
+  );
 
   return (
     <section
@@ -167,29 +190,37 @@ export function BadgePage({ section, onward, page }: Props) {
         />
       )}
 
-      <div ref={words} className={styles.asking} tabIndex={-1}>
-        <Question text={section.question} answer={answer} />
-        {answer ? (
-          <div className={styles.then} data-late={!isAgain}>
-            {isAgain ? (
-              <p>
-                <strong>Right again.</strong> Coloured in on {longDate.format(dateOf(day!))}.
-              </p>
-            ) : (
-              <OneMore id={id} day={day!} />
-            )}
+      <div ref={words} className={styles.asking} data-margin={hasRoom} tabIndex={-1}>
+        {hasRoom ? (
+          <>
+            {/* In a hard time, nobody asks them about their meals. */}
+            <Note section={id} question={isStopped ? undefined : section.margin} note={margin?.note} />
             <div className={styles.ways}>
-              <Link className={styles.main} to={onward.address}>
-                {onward.words}
-              </Link>
-              {!isAgain && <WayToKeep id={id} />}
-              <button type="button" className={styles.quiet} onClick={startOver}>
-                Answer again
-              </button>
+              {next}
+              {again}
             </div>
-          </div>
+          </>
+        ) : answer ? (
+          <>
+            <Question text={section.question} answer={answer} />
+            <div className={styles.then} data-late={!isAgain}>
+              {isAgain ? (
+                <p>
+                  <strong>Right again.</strong> Coloured in on {longDate.format(dateOf(day!))}.
+                </p>
+              ) : (
+                <OneMore id={id} day={day!} />
+              )}
+              <div className={styles.ways}>
+                {next}
+                {!isAgain && <WayToKeep id={id} />}
+                {again}
+              </div>
+            </div>
+          </>
         ) : (
           <>
+            <Question text={section.question} answer="" />
             <Choices section={section} crossedOut={crossedOut} onChoose={choose} />
             <p ref={status} className={hint ? styles.hint : styles.how} role="status">
               {hint ||

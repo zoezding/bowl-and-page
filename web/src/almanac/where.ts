@@ -17,5 +17,11 @@ export function whereFrom({ heard, meal }: Schemas["WaitingBadge"], today: strin
   return meal ? `From ${when(meal.date, today)}’s ${meal.name}, ` : "From what you wrote, ";
 }
 
+/** “You had this on Thursday:” What they wrote comes after it, letter for letter, so without a full stop of ours. */
+export function beforeTheQuote({ date }: Schemas["Quote"], isMeal: boolean, today: string) {
+  const day = when(date, today);
+  return `You ${isMeal ? "had" : "wrote"} this ${day === "today" ? day : `on ${day}`}:`;
+}
+
 /** "Thu, Jan 7" */
 export const shortDay = (day: string) => inWords(day, { weekday: "short", month: "short", day: "numeric" });

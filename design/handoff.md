@@ -154,8 +154,8 @@ Two pages side by side, folded at three fifths of the width, like Today. On a ph
 - **The answers are foods only when all of them have a drawing.** Otherwise all of them are cards.
 - **On a phone** the big badge only comes in after a right answer, above the question, so that the question stays right under the text. Until then the outline is in the corner of the lesson, and tapping it goes down to the question.
 - **Every section has its own mats,** with their names on them. A word without a drawing is a small card with the word on it. When there is a lot on the mats, everything gets smaller until it fits above the text, in one row or two.
-- **A finished section** keeps the whole lesson on the left. On the right are the badge with its date, the question to think about, their own notes, "Next page" and "Answer again". Tapping the badge plays its picture again. Without a diary there are no notes, so the question is open right away.
-- **The line about their own meal** is one quiet line under the text, in every section that has one, before and after the answer. It isn't there while they put things back. The light on the page is the hour of that meal.
+- **A finished section** keeps the whole lesson on the left. On the right are the badge with its date, the question to think about, their own notes, "Next page" and "Answer again". Tapping the badge plays its picture again. Without a diary there are no notes, so the question is open right away. The box for the notes grows with the words, and scrolls when the page is full.
+- **The line about their own meal** is one quiet line under the text, in every section that has one, before and after the answer. It isn't there while they put things back. The light on the page is the hour of that meal. Its quote is a link to that day. In a small window the line is one row, because the foods need the room, and *Kinds of studies* has none there.
 
 ### Put them back yourself
 
