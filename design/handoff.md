@@ -204,6 +204,8 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - After four right answers, the whole page lies flat and turns butter, and the stamp is pressed on the right.
 - Hold the stamp, then let go. From the keyboard, or with motion turned off, one press is enough for a full stamp.
 - If they leave first, the stamp waits at the opening of the chapter. Once pressed, it stays there, and can be pressed again.
+- After a wrong answer, the right choice turns light butter, theirs is crossed out and the others fade. The margin says which page of the book it is in.
+- With fewer than four right, the paper keeps its fold. A dashed circle shows where the stamp would go: "Three of five. Not this time."
 
 ## Week
 

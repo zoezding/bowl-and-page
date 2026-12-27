@@ -102,8 +102,7 @@ struct ContentTests {
 
         let onMats = (file.lesson.mats ?? []).flatMap(\.holds).compactMap(\.picture)
         for name in onMats + (question.pictures.map { Array($0.values) } ?? []) {
-            let picture = content.deletingLastPathComponent().appending(path: "web/src/pictures/\(name).webp")
-            #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(name)")
+            #expect(isDrawn(name), "\(name)")
         }
     }
 
@@ -171,6 +170,11 @@ struct ContentTests {
             let row = "| \(question.text) | \(question.answer) | \(others.joined(separator: " / ")) |"
             let isInTheBook = try bookPage(file.folder).contains(row)
             #expect(isInTheBook, "\(question.id)")
+
+            #expect((question.foods ?? []).count <= 4, "\(question.id)")
+            for name in question.foods ?? [] {
+                #expect(isDrawn(name), "\(name)")
+            }
         }
     }
 
@@ -444,6 +448,8 @@ struct Questions: Decodable {
         let answer: String
         let others: [String]?
         let hint: String?
+        /// Only a challenge question can have them.
+        let foods: [String]?
 
         var shown: [String] {
             [text, answer] + (others ?? []) + [hint].compactMap { $0 }
@@ -484,6 +490,12 @@ private func filled(_ text: String, with blanks: [String: String]) -> String {
         text = text.replacingOccurrences(of: "{\(name)}", with: example)
     }
     return text
+}
+
+/// Whether the page has a drawing with this name.
+private func isDrawn(_ name: String) -> Bool {
+    let picture = content.deletingLastPathComponent().appending(path: "web/src/pictures/\(name).webp")
+    return FileManager.default.fileExists(atPath: picture.path(percentEncoded: false))
 }
 
 private func wordCount(_ text: String) -> Int {

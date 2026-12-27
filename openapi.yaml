@@ -296,6 +296,87 @@ paths:
           description: There is no such badge, or this browser's diary has no such entry that brought it.
         "422":
           description: There is no such question, or it has no such choice.
+  /api/challenges:
+    get:
+      operationId: getChallenges
+      summary: How far they are with the challenge of each chapter, and which stamps they have. Only for whoever is signed in.
+      responses:
+        "200":
+          description: One for each chapter whose challenge they started, in the order of the book.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Challenge" }
+        "404":
+          description: Nobody is signed in here.
+  /api/challenges/{chapter}:
+    post:
+      operationId: startChallenge
+      summary: Start a challenge with five new questions. One that was still going is over then, but a stamp stays.
+      parameters:
+        - name: chapter
+          description: Its number, counted from 0.
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The challenge, with its first question.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Challenge" }
+        "404":
+          description: Nobody is signed in here, or there is no such chapter.
+    patch:
+      operationId: pressStamp
+      summary: Save how they pressed the stamp of a chapter. Pressing it again uses this too.
+      parameters:
+        - name: chapter
+          description: Its number, counted from 0.
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StampPress" }
+      responses:
+        "200":
+          description: The challenge, with its stamp.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Challenge" }
+        "400":
+          description: One of the four numbers is too big or too small.
+        "404":
+          description: Nobody is signed in here, or they haven't earned the stamp of this chapter.
+  /api/challenges/{chapter}/answers:
+    post:
+      operationId: answerChallenge
+      summary: Answer the question that is up. The first answer counts, so sending it again changes nothing.
+      parameters:
+        - name: chapter
+          description: Its number, counted from 0.
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChallengeAnswer" }
+      responses:
+        "200":
+          description: Whether it was right, what the right one is, and where the challenge stands now.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChallengeReply" }
+        "404":
+          description: Nobody is signed in here, or their challenge of this chapter doesn't ask this question now.
+        "422":
+          description: The question has no such choice.
 components:
   schemas:
     Session:
@@ -1054,4 +1135,87 @@ components:
           type: string
         name:
           description: What they called it, for the middle of a sentence, such as "beef noodle soup". Or the food that brought the badge.
+          type: string
+    Challenge:
+      description: What someone did with the challenge of one chapter.
+      type: object
+      required: [chapter, right]
+      properties:
+        chapter: { type: integer }
+        right:
+          description: For each question they answered in the latest one, whether that was right. Five of them once it is over.
+          type: array
+          items: { type: boolean }
+        question: { $ref: "#/components/schemas/ChallengeQuestion" }
+        earnedWith:
+          description: The five answers that earned the stamp, the latest time that four were right. Missing until then.
+          type: array
+          items: { type: boolean }
+        stamp: { $ref: "#/components/schemas/ChapterStamp" }
+    ChallengeQuestion:
+      description: The question that is up. It is missing once the challenge is over. The answer is never in it.
+      type: object
+      required: [id, text, choices, foods]
+      properties:
+        id: { type: string }
+        text: { type: string }
+        choices:
+          type: array
+          items: { type: string }
+        foods:
+          description: The drawings that stand up for it, at most four.
+          type: array
+          items: { type: string }
+    ChallengeAnswer:
+      type: object
+      required: [question, choice]
+      properties:
+        question:
+          description: Its id.
+          type: string
+        choice: { type: string }
+    ChallengeReply:
+      type: object
+      required: [right, answer, section, challenge]
+      properties:
+        right: { type: boolean }
+        answer:
+          description: The right one.
+          type: string
+        section:
+          description: The id of the section that explains it.
+          type: string
+        challenge: { $ref: "#/components/schemas/Challenge" }
+    ChapterStamp:
+      description: |
+        How they pressed it. The four numbers always draw the same stamp. It is missing until they did. When `earnedWith` is
+        there, it waits for them.
+      type: object
+      required: [force, angle, across, down, date]
+      properties:
+        force:
+          description: From 0, a light touch, to 1.
+          type: number
+        angle:
+          description: How far it is turned, in radians. Not more than 1 either way.
+          type: number
+        across:
+          description: Where its middle is, from 0 on the left to 1 on the right.
+          type: number
+        down:
+          description: From 0 at the top to 1 at the bottom.
+          type: number
+        date:
+          description: The day they pressed it, such as 2026-12-24, where they were.
+          type: string
+    StampPress:
+      type: object
+      required: [force, angle, across, down]
+      properties:
+        force: { type: number }
+        angle: { type: number }
+        across: { type: number }
+        down: { type: number }
+        timeZone:
+          description: Where the browser is, such as America/Toronto, for someone who hasn't written anything yet.
           type: string

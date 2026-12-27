@@ -25,8 +25,10 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `GET /api/sections/{section}` | The text of one section. It is the same for everyone and needs no sign-in, so browsers may keep it. The answer to its question isn't in it | 2 |
 | `GET`, `PATCH /api/margins/{section}` | Their own margin of a section: the latest entry that fits it, and what they wrote there. `PATCH` saves the note | 2 |
 | `GET /api/animations/{section}` | What a badge says while it acts out its lesson. The same for everyone | 2 |
-| `POST /api/challenges/{chapter}` | Starts a challenge with five questions | 2 |
-| `PATCH /api/challenges/{chapter}` | Saves how the big stamp was pressed. Pressing it again uses this too | 2 |
+| `GET /api/challenges` | How far they are with the challenge of each chapter: the question that is up, and which of the ones before were right. Also which stamps they earned, and how they pressed them. Like the next three, only for someone who is signed in | 2 |
+| `POST /api/challenges/{chapter}` | Starts a challenge with five questions, in place of the one before | 2 |
+| `POST /api/challenges/{chapter}/answers` | Answers the question that is up. It says whether that was right, what the right one is and which section explains it. Only the first answer to a question counts | 2 |
+| `PATCH /api/challenges/{chapter}` | Saves how the big stamp was pressed. Pressing it again uses this too. Before it is earned, `404` | 2 |
 | `POST`, `DELETE /api/telegram` | Gets a code to connect, or disconnects | 4 |
 | `POST /telegram/webhook` | Receives messages from Telegram | 4 |
 | `GET /api/weeks/{date}` | The summary of one week | 5 |
