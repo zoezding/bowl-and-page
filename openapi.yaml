@@ -1,5 +1,6 @@
-# The one description of our HTTP API.
-# TypeScript types are generated from it now; Swift types follow in task 0.4.
+# The one description of our HTTP API. The TypeScript types, the Swift types and the Swift
+# routes are made from it at every build, so an address here needs an answer in
+# server/Sources/App/Handlers.swift. The plan for the others is architecture/api.md.
 openapi: 3.1.0
 info:
   title: Bowl & Page API
@@ -14,6 +15,16 @@ paths:
           description: Up, and the database answered.
         "503":
           description: Up, but the database did not answer in time.
+  /api/session:
+    get:
+      operationId: getSession
+      summary: Who is this browser? The site asks this first, and then decides which page to show.
+      responses:
+        "200":
+          description: For now, everyone is a stranger.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Session" }
   /api/entries:
     post:
       operationId: writeEntry
@@ -29,6 +40,8 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EntryReply" }
+        "404":
+          description: The first badge is off, as on the live site.
         "422":
           description: More than 500 characters.
   /api/chapters:
@@ -111,6 +124,14 @@ paths:
           description: The question has no such choice.
 components:
   schemas:
+    Session:
+      type: object
+      required: [who]
+      properties:
+        who:
+          description: No invite, an invite, a seat that is taken, on trial, or signed in.
+          type: string
+          enum: [stranger, guest, taken, trial, member]
     NewEntry:
       type: object
       required: [words, found]
@@ -172,37 +193,40 @@ components:
           items: { type: string }
         sections:
           type: array
-          items:
-            type: object
-            required: [id, name]
-            properties:
-              id: { type: string }
-              name: { type: string }
-        bowl:
-          description: The picture to play with in the first chapter. Its foods go onto its mats.
-          type: object
-          required: [title, mats, foods, done]
-          properties:
-            title: { type: string }
-            mats:
-              type: array
-              items: { type: string }
-            foods:
-              type: array
-              items:
-                type: object
-                required: [word, picture, mat, hint]
-                properties:
-                  word: { type: string }
-                  picture: { type: string }
-                  mat:
-                    description: Counted from 0.
-                    type: integer
-                  hint:
-                    description: After the wrong mat.
-                    type: string
-            done: { type: string }
+          items: { $ref: "#/components/schemas/SectionTitle" }
+        bowl: { $ref: "#/components/schemas/Bowl" }
         figure: { $ref: "#/components/schemas/Figure" }
+    SectionTitle:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+    Bowl:
+      description: The picture to play with in the first chapter. Its foods go onto its mats.
+      type: object
+      required: [title, mats, foods, done]
+      properties:
+        title: { type: string }
+        mats:
+          type: array
+          items: { type: string }
+        foods:
+          type: array
+          items: { $ref: "#/components/schemas/BowlFood" }
+        done: { type: string }
+    BowlFood:
+      type: object
+      required: [word, picture, mat, hint]
+      properties:
+        word: { type: string }
+        picture: { type: string }
+        mat:
+          description: Counted from 0.
+          type: integer
+        hint:
+          description: After the wrong mat.
+          type: string
     Figure:
       description: The picture to play with in the other chapters. Every tap brings one answer.
       type: object
@@ -219,22 +243,23 @@ components:
         note:
           description: A line that always stays, such as that the times are rough.
           type: string
+        foods:
+          type: array
+          items: { $ref: "#/components/schemas/FigureFood" }
         places:
           description: Where the foods can be.
           type: array
           items: { type: string }
-        foods:
-          type: array
-          items:
-            type: object
-            required: [word, picture]
-            properties:
-              word: { type: string }
-              picture: { type: string }
         package: { $ref: "#/components/schemas/Package" }
         asks:
           type: array
           items: { $ref: "#/components/schemas/Ask" }
+    FigureFood:
+      type: object
+      required: [word, picture]
+      properties:
+        word: { type: string }
+        picture: { type: string }
     Ask:
       description: Something to tap in a figure, and what it says.
       type: object
@@ -282,16 +307,17 @@ components:
         serving: { type: string }
         table:
           type: array
-          items:
-            type: object
-            required: [name, amount, percent]
-            properties:
-              name: { type: string }
-              amount: { type: string }
-              percent: { type: string }
+          items: { $ref: "#/components/schemas/PackageRow" }
         rule: { type: string }
         ingredients: { type: string }
         allergens: { type: string }
+    PackageRow:
+      type: object
+      required: [name, amount, percent]
+      properties:
+        name: { type: string }
+        amount: { type: string }
+        percent: { type: string }
     Section:
       type: object
       required: [id, chapter, name, summary, text, mats, words, question, choices, sources]
@@ -313,16 +339,7 @@ components:
           description: Ten thousand people in place of mats, and how many of them stand out.
           type: array
           items: { $ref: "#/components/schemas/Crowd" }
-        tryIt:
-          description: What to do with that crowd, in place of putting things back on their mats.
-          type: object
-          required: [text, how, right]
-          properties:
-            text: { type: string }
-            how: { type: string }
-            right:
-              description: Once it is done.
-              type: string
+        tryIt: { $ref: "#/components/schemas/TryIt" }
         rubOff:
           description: The sentence, counted from 0, that lies under green pencil until someone rubs it off.
           type: integer
@@ -341,6 +358,16 @@ components:
         sources:
           type: array
           items: { $ref: "#/components/schemas/Source" }
+    TryIt:
+      description: What to do with a crowd, in place of putting things back on their mats.
+      type: object
+      required: [text, how, right]
+      properties:
+        text: { type: string }
+        how: { type: string }
+        right:
+          description: Once it is done.
+          type: string
     Animation:
       type: object
       required: [spoken, written]
@@ -410,13 +437,7 @@ components:
         says: { type: string }
         table:
           type: array
-          items:
-            type: object
-            required: [words, means, section]
-            properties:
-              words: { type: string }
-              means: { type: string }
-              section: { type: string }
+          items: { $ref: "#/components/schemas/TableRow" }
         leadsTo:
           description: The ids of other sections.
           type: array
@@ -424,6 +445,13 @@ components:
         page:
           description: The address of a page on another site.
           type: string
+    TableRow:
+      type: object
+      required: [words, means, section]
+      properties:
+        words: { type: string }
+        means: { type: string }
+        section: { type: string }
     Card:
       description: A small extra text.
       type: object
