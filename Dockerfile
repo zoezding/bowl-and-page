@@ -40,6 +40,10 @@ COPY --from=server --chown=bowl:bowl /src/App ./App
 COPY --from=web --chown=bowl:bowl /src/web/dist ./web/dist
 COPY --from=policy --chown=bowl:bowl /src/build/policy ./build/policy
 COPY --chown=bowl:bowl content/ ./content/
+# Swift brings time zones from 2025, when Vancouver still changed its clocks. This is late in the file, so
+# that every new version of the server gets the newest ones.
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata-icu && rm -rf /var/lib/apt/lists/*
+ENV ICU_TIMEZONE_FILES_DIR=/usr/share/zoneinfo-icu/44/le
 USER bowl
 # Where the links of invites lead
 ENV HTTP_HOST=0.0.0.0 HTTP_PORT=8080 SITE_ADDRESS=https://bowlandpage.com

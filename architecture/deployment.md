@@ -5,6 +5,7 @@
 - One repo holds `server/`, `web/`, `policy/`, `content/`, `openapi.yaml` and one `Dockerfile`.
 - Tests run on every push. After a merge into `main`, App Platform builds the image and puts it online by itself. Its builds get [8 cores, 15 GB of memory and up to an hour](https://docs.digitalocean.com/products/app-platform/details/limits/), which is enough to compile Swift.
 - **The image** is built in this order: the page, the rules, then the server. The result goes into `swift:6.4.4-slim`.
+- **The time zones** are Ubuntu's, from `tzdata-icu`, and every new version of the server gets the newest ones. Swift brings its own, but they [are from 2025](https://github.com/swiftlang/swift-foundation-icu/issues/107), when Vancouver and Edmonton still changed their clocks.
 - **The settings of the site** are in `.do/app.yaml`: Toronto, 512 MB, one server, checked at `/health`, connected to the database. Keys are typed into App Platform and encrypted there.
 - **`/health`** asks the database something and only answers `200` if it replies. Without its database, the server doesn't even start.
 - **Only the app may reach the database.** That also means [a build can't](https://docs.digitalocean.com/products/app-platform/details/limits/), so [tables are changed](data.md#changing-the-tables) when the server starts.
