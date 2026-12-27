@@ -349,18 +349,78 @@ struct DatabaseDiary: Diary {
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {
                 return nil
             }
-            let coloured = try await connection.query(
+            var badges = Badges(
+                keptUntil: person.keptUntil, areStopped: person.areBadgesStopped,
+                healthNotes: try await healthNotes(of: person, on: connection)
+            )
+            // In a hard time, nothing they wrote stands in front of them.
+            let brought = person.areBadgesStopped ? [] : try await brought(to: person, on: connection)
+            badges.coloured = try await connection.query(
                 """
-                SELECT badge, day::text FROM user_badges WHERE user_id = \(person.id)
+                SELECT badge, day::text, entry_id FROM user_badges WHERE user_id = \(person.id)
                 ORDER BY coloured_at, day, badge
                 """,
                 logger: logger
             ).collect().map { row in
-                let (id, date) = try row.decode((String, String).self)
-                return Badges.Coloured(id: id, date: date)
+                let (id, date, entry) = try row.decode((String, String, UUID?).self)
+                return Badges.Coloured(id: id, date: date, broughtBy: brought.first { $0.entry == entry }?.quote)
             }
-            return Badges(
-                coloured: coloured, keptUntil: person.keptUntil, areStopped: person.areBadgesStopped
+            badges.waiting = brought.map(\.badge).filter { waiting in
+                !badges.coloured.contains { $0.id == waiting.id }
+            }
+            return badges
+        }
+    }
+
+    /// A badge and the entry that brought it.
+    private struct Brought {
+        var entry: UUID
+        var badge: Badges.Waiting
+        var quote: Badges.Quote?
+    }
+
+    /// Every badge their entries brought, the latest one first.
+    private func brought(to person: Person, on connection: PostgresConnection) async throws -> [Brought] {
+        try await connection.query(
+            """
+            WITH theirs AS (
+              -- Until we have read what they wrote, it may be serious.
+              SELECT id, day, chosen_day,
+                state <> 'sorted' OR safety <> \(EntryReading.Safety.allClear.rawValue) AS may_be_serious
+              FROM entries WHERE user_id = \(person.id)
+            ), placed AS (
+              -- The day they wrote an entry, and every day it is about.
+              SELECT id, may_be_serious, unnest(ARRAY[day, chosen_day]) AS day FROM theirs
+              UNION ALL
+              SELECT theirs.id, may_be_serious, meals.day FROM meals JOIN theirs ON theirs.id = entry_id
+              UNION ALL
+              SELECT theirs.id, may_be_serious, feelings.day FROM feelings JOIN theirs ON theirs.id = entry_id
+            )
+            SELECT entries.id, badge, coalesce(edited_words, entries.words),
+              coalesce(meal.day, chosen_day, entries.day)::text, dish, meal.words,
+              in_english AND NOT EXISTS (
+                SELECT FROM placed JOIN placed AS other ON other.day = placed.day
+                WHERE placed.id = entries.id AND other.may_be_serious
+              ) AND NOT EXISTS (
+                SELECT FROM claims WHERE entry_id = entries.id AND (says_avoid OR about_dieting)
+              )
+            FROM entries LEFT JOIN LATERAL (
+              -- The one with the food that brought it, or else the first.
+              SELECT meals.day, dish, meal_foods.words
+              FROM meals LEFT JOIN meal_foods ON meal_id = meals.id AND food = badge_food
+              WHERE entry_id = entries.id ORDER BY food IS NULL, meals.position, meal_foods.position LIMIT 1
+            ) AS meal ON true
+            WHERE user_id = \(person.id) AND badge IS NOT NULL ORDER BY written_at DESC
+            """,
+            logger: logger
+        ).collect().map { row in
+            let (entry, badge, words, date, dish, food, mayBeQuoted) = try row.decode(
+                (UUID, String, String, String, String?, String?, Bool?).self
+            )
+            guard mayBeQuoted == true else { return Brought(entry: entry, badge: .init(id: badge)) }
+            let meal = dish.map { Badges.Meal(date: date, dish: $0, food: food) }
+            return Brought(
+                entry: entry, badge: .init(id: badge, meal: meal), quote: .init(date: date, words: words)
             )
         }
     }

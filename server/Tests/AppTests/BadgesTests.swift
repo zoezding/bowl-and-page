@@ -429,8 +429,8 @@ struct BadgesTests {
 }
 
 /// Lets an entry bring a badge, without asking the rules.
-func bring(_ badge: String, to entry: UUID, config: ConfigReader) async throws {
-    try await run("UPDATE entries SET badge = \(badge) WHERE id = \(entry)", config: config)
+func bring(_ badge: String, by food: String? = nil, to entry: UUID, config: ConfigReader) async throws {
+    try await run("UPDATE entries SET badge = \(badge), badge_food = \(food) WHERE id = \(entry)", config: config)
 }
 
 func run(_ query: PostgresQuery, config: ConfigReader) async throws {

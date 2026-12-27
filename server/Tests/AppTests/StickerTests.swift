@@ -7,6 +7,7 @@ import PostgresNIO
 import Testing
 
 @testable import App
+@testable import EntryReader
 
 /// The badges someone colours in in the book, without an account and with one. Most of these need a real
 /// PostgreSQL.
@@ -139,7 +140,10 @@ struct StickerTests {
             for _ in 1...2 {
                 #expect(try await browser.ask(.post, "/api/answers", body: answer, in: client).status == .ok)
             }
-            #expect(try await browser.stickers(in: client).coloured == [.init(id: "the-route", date: today)])
+            let soupOfToday = Stickers.Coloured.Quote(date: today, words: "Noodle soup")
+            #expect(
+                try await browser.stickers(in: client).coloured
+                    == [.init(id: "the-route", date: today, broughtBy: soupOfToday)])
 
             // In the book, twice.
             let key = browser.session
@@ -152,10 +156,181 @@ struct StickerTests {
             #expect(entries?.map(\.badge?.coloured?.date) == [today, today])
             #expect(entries?.last?.badge?.coloured?.lesson.isEmpty == false)
 
-            let both = [Stickers.Coloured(id: "the-route", date: today), .init(id: "water", date: today)]
-            #expect(try await browser.stickers(in: client) == Stickers(coloured: both, keptUntil: onTrial.keptUntil))
+            let stickers = try await browser.stickers(in: client)
+            #expect(stickers.coloured.map(\.id) == ["the-route", "water"])
+            #expect(stickers.coloured.map(\.date) == [today, today] && stickers.keptUntil == onTrial.keptUntil)
             // Each knows the meal that brought it.
             #expect(try await count("user_badges WHERE entry_id IS NOT NULL", config: config) == 2)
+        }
+    }
+
+    /// What Claude would find in the entries of the next tests. A semicolon starts another meal.
+    private static let meals = StandIn { words in
+        var reading = EntryReading.nothing
+        reading.inEnglish = !words.contains("牛")
+        if words.contains("dizzy") {
+            reading.safety = .dizzyOrShaky
+            return reading
+        }
+        if words.contains("Heard") {
+            let isDetox = words.contains("detox")
+            reading.claims = [.init(words: words, food: "bread", saysAvoid: !isDetox, aboutDieting: isDetox)]
+        }
+        reading.meals = words.split(separator: ";").map { meal in
+            let isYesterday = meal.contains("Yesterday")
+            return .init(
+                dish: meal.contains("noodle soup") ? "Beef noodle soup" : "", dishIsPlural: false,
+                time: .init(day: isYesterday ? .yesterday : .notSaid, clock: "", half: .notSaid, part: .notSaid),
+                foods: meal.contains("Walnuts") ? [.init(words: "Walnuts", food: "nuts")] : []
+            )
+        }
+        return reading
+    }
+
+    @Test
+    func whatWaitsKnowsItsMeal() async throws {
+        try await withSite(reader: Self.meals) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let ids = (1...4).map { _ in UUID() }
+            ming.session = try await ming.write("🍜Beef noodle soup", id: ids[0], start: Start(), in: client).session
+            // Whoever is signed in can write more than three.
+            try await run("UPDATE users SET google_id = '1001', expires_at = NULL", config: config)
+            let day = try #require(try await ming.days(in: client)?.first?.date)
+            // How they slept and what they heard have nothing to do with the soup.
+            let others = ["; Walnuts", ", slept badly", ". Is it good for colds?"].map { "Beef noodle soup" + $0 }
+            for (id, words) in zip(ids.dropFirst(), others) { _ = try await ming.write(words, id: id, in: client) }
+            let brought = [("iron", nil), ("fats", "nuts"), ("hunger-has-many-causes", nil), ("link-or-cause", nil)]
+            for (id, (badge, food)) in zip(ids, brought) {
+                try await bring(badge, by: food, to: id, config: config)
+            }
+            #expect(
+                try await ming.stickers(in: client).waiting == [
+                    .init(id: "link-or-cause", heard: true),
+                    .init(id: "hunger-has-many-causes"),
+                    .init(id: "fats", meal: .init(date: day, name: "walnuts")),
+                    .init(id: "iron", meal: .init(date: day, name: "beef noodle soup")),
+                ])
+
+            // In colour it no longer waits, and its slip has what they wrote, letter for letter.
+            _ = try await ming.answerInTheBook("iron", "beef", in: client)
+            let after = try await ming.stickers(in: client)
+            #expect(after.waiting.map(\.id) == ["link-or-cause", "hunger-has-many-causes", "fats"])
+            #expect(after.coloured.map(\.broughtBy) == [.init(date: day, words: "🍜Beef noodle soup")])
+            let edit = #"{"words": "Beef noodle soup with an egg"}"#
+            _ = try await ming.ask(.patch, "/api/entries/\(ids[0])", body: edit, in: client)
+            let edited = try await ming.stickers(in: client).coloured.first?.broughtBy
+            #expect(edited == .init(date: day, words: "Beef noodle soup with an egg"))
+
+            // While badges are stopped, nothing they wrote stands in the book.
+            try await run("UPDATE users SET badges_stopped_at = now()", config: config)
+            let stopped = try await ming.stickers(in: client)
+            #expect(stopped.waiting == [] && stopped.coloured.map(\.broughtBy) == [nil])
+        }
+    }
+
+    @Test
+    func neverQuotesAHardDay() async throws {
+        try await withSite(reader: Self.meals) { client, config in
+            // Someone else's hard day changes nothing for Ming.
+            let lin = Browser(invite: try await newCode(["Lin"], config: config))
+            _ = try await lin.write("Felt dizzy", start: Start(), in: client)
+
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let ids = [UUID(), UUID()]
+            ming.session = try await ming.write("Walnuts", id: ids[0], start: Start(), in: client).session
+            _ = try await ming.write("Yesterday beef noodle soup", id: ids[1], in: client)
+            try await bring("fats", by: "nuts", to: ids[0], config: config)
+            try await bring("iron", to: ids[1], config: config)
+            _ = try await ming.answerInTheBook("iron", "beef", in: client)
+            let days = try #require(try await ming.days(in: client)).map(\.date)
+            let before = try await ming.stickers(in: client)
+            #expect(before.waiting == [.init(id: "fats", meal: .init(date: days[0], name: "walnuts"))])
+            let soup = Stickers.Coloured.Quote(date: days[1], words: "Yesterday beef noodle soup")
+            #expect(before.coloured.map(\.broughtBy) == [soup])
+
+            // Then something sounds serious, today. The soup was yesterday, but they wrote it today.
+            _ = try await ming.write("Felt dizzy", in: client)
+            let hard = try await ming.stickers(in: client)
+            #expect(hard.waiting == [.init(id: "fats")])
+            #expect(hard.coloured.map(\.broughtBy) == [nil])
+        }
+    }
+
+    /// Whoever mentioned a pregnancy only reads about the example in the section about iron. In the one
+    /// about fats it doesn't matter.
+    @Test
+    func aHealthNoteKeepsMealsOutOfItsSections() async throws {
+        try await withSite(reader: Self.meals) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let ids = [UUID(), UUID()]
+            ming.session = try await ming.write("Beef noodle soup", id: ids[0], start: Start(), in: client).session
+            _ = try await ming.write("Yesterday beef noodle soup", id: ids[1], in: client)
+            for (id, badge) in zip(ids, ["iron", "fats"]) { try await bring(badge, to: id, config: config) }
+            let before = try await ming.stickers(in: client).waiting
+            #expect(before.map(\.id) == ["fats", "iron"])
+            #expect(before.map(\.meal?.name) == ["beef noodle soup", "beef noodle soup"])
+
+            try await run("INSERT INTO health_notes VALUES (\(ids[1]), 'pregnancy')", config: config)
+            #expect(try await ming.stickers(in: client).waiting.map { $0.meal != nil } == [true, false])
+            for (badge, choice) in [("iron", "beef"), ("fats", "K")] {
+                _ = try await ming.answerInTheBook(badge, choice, in: client)
+            }
+            let coloured = try await ming.stickers(in: client).coloured
+            #expect(coloured.map(\.id) == ["iron", "fats"])
+            #expect(coloured.map { $0.broughtBy != nil } == [false, true])
+        }
+    }
+
+    /// New words are only quoted once they are read, because they may be serious. So is everything else
+    /// from that day.
+    @Test
+    func neverQuotesWhatIsNotReadYet() async throws {
+        try await withSite(reader: Self.meals) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let ids = [UUID(), UUID()]
+            ming.session = try await ming.write("Beef noodle soup", id: ids[0], start: Start(), in: client).session
+            _ = try await ming.write("Walnuts", id: ids[1], in: client)
+            try await bring("iron", to: ids[0], config: config)
+            try await bring("fats", by: "nuts", to: ids[1], config: config)
+            for state in ["waiting", "given_up", "sorted"] {
+                try await run("UPDATE entries SET state = \(state) WHERE id = \(ids[1])", config: config)
+                let named = try await ming.stickers(in: client).waiting.map { $0.meal != nil }
+                #expect(named == [state == "sorted", state == "sorted"], "\(state)")
+            }
+        }
+    }
+
+    /// A sentence like that isn't left standing in the book.
+    @Test
+    func neverQuotesWhatIsAboutAvoidingOrDieting() async throws {
+        try await withSite(reader: Self.meals) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let ids = [UUID(), UUID()]
+            ming.session = try await ming.write("Heard bread is bad", id: ids[0], start: Start(), in: client).session
+            _ = try await ming.write("Heard tea is a detox", id: ids[1], in: client)
+            for (id, badge) in zip(ids, ["water", "link-or-cause"]) {
+                try await bring(badge, to: id, config: config)
+            }
+            let waiting = try await ming.stickers(in: client).waiting
+            #expect(waiting == [.init(id: "link-or-cause", heard: true), .init(id: "water")])
+            try await run(
+                "INSERT INTO user_badges SELECT user_id, badge, day, id FROM entries WHERE badge IS NOT NULL",
+                config: config)
+            #expect(try await ming.stickers(in: client).coloured.map(\.broughtBy) == [nil, nil])
+        }
+    }
+
+    @Test
+    func onlyQuotesEnglish() async throws {
+        try await withSite(reader: Self.meals) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let entry = UUID()
+            let words = "Beef noodle soup, 牛肉面"
+            ming.session = try await ming.write(words, id: entry, start: Start(), in: client).session
+            try await bring("iron", to: entry, config: config)
+            #expect(try await ming.stickers(in: client).waiting == [.init(id: "iron")])
+            _ = try await ming.answerInTheBook("iron", "beef", in: client)
+            #expect(try await ming.stickers(in: client).coloured.map(\.broughtBy) == [nil])
         }
     }
 

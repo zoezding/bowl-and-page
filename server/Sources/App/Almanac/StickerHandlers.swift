@@ -8,7 +8,37 @@ extension Handlers {
         if let browser = Visitor.current.browser {
             theirs = try await diary.badges(in: browser, at: .now)
         }
-        return .ok(.init(body: .json(.init(theirs ?? Badges()))))
+        return .ok(.init(body: .json(inTheBook(theirs ?? Badges()))))
+    }
+
+    private func inTheBook(_ badges: Badges) -> Components.Schemas.Badges {
+        .init(
+            coloured: badges.coloured.map { badge in
+                let quote = mayQuote(for: badge.id, in: badges) ? badge.broughtBy : nil
+                return .init(
+                    id: badge.id, date: badge.date,
+                    broughtBy: quote.map { .init(date: $0.date, words: $0.words) }
+                )
+            },
+            waiting: badges.waiting.map { badge in
+                let isNamed = questions.isAboutMeal(badge.id) && mayQuote(for: badge.id, in: badges)
+                let meal = isNamed ? badge.meal : nil
+                let name = meal.flatMap { questions.inSentence($0.dish) ?? $0.food.flatMap(questions.inSentence) }
+                return .init(
+                    id: badge.id,
+                    heard: questions.isAboutClaim(badge.id) ? true : nil,
+                    meal: meal.flatMap { meal in name.map { .init(date: meal.date, name: $0) } }
+                )
+            },
+            keptUntil: badges.keptUntil,
+            stopped: badges.areStopped ? true : nil
+        )
+    }
+
+    /// Not when the section matters for something they mentioned, such as a pregnancy. Then it is only
+    /// about the example.
+    private func mayQuote(for badge: String, in badges: Badges) -> Bool {
+        !questions.staysOnExample(badge, with: badges.healthNotes)
     }
 
     /// A right answer in the book colours the badge in. Nothing else is kept, so whoever only reads, or only
@@ -39,16 +69,6 @@ extension Handlers {
         let (browser, kept) = try await diary.addReader(colouring: badge, from: timeZone, at: .now)
         visitor.newBrowser.token = browser
         return kept
-    }
-}
-
-extension Components.Schemas.Badges {
-    init(_ badges: Badges) {
-        self.init(
-            coloured: badges.coloured.map { .init(id: $0.id, date: $0.date) },
-            keptUntil: badges.keptUntil,
-            stopped: badges.areStopped ? true : nil
-        )
     }
 }
 

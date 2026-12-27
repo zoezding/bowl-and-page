@@ -48,9 +48,19 @@ struct QuestionPicker: Sendable {
     /// - Parameter food: the one that brought it.
     func own(for badge: String, broughtBy food: String?, in entry: CheckedReading) -> Question? {
         guard let own = book.section(badge)?.lesson.question.own else { return nil }
-        return badge == "link-or-cause"
+        return isAboutClaim(badge)
             ? aboutClaim(own, in: entry)
             : aboutMeal(own, for: badge, broughtBy: food, in: entry)
+    }
+
+    /// Whether something they heard brings it.
+    func isAboutClaim(_ badge: String) -> Bool {
+        badge == "link-or-cause"
+    }
+
+    /// Whether a meal brings it. How hungry someone gets comes from their whole day.
+    func isAboutMeal(_ badge: String) -> Bool {
+        !isAboutClaim(badge) && badge != "hunger-has-many-causes"
     }
 
     /// Whether someone who ever mentioned one of these is only asked about the example.
@@ -135,14 +145,19 @@ struct QuestionPicker: Sendable {
 
     /// "your beef noodle soup", or "this meal" when they didn't call it anything.
     private func name(of meal: CheckedReading.Meal) -> String {
-        var words = meal.dish.split(separator: " ").map(String.init)
+        inSentence(meal.dish).map { "your " + $0 } ?? "this meal"
+    }
+
+    /// "beef noodle soup", as it stands in the middle of a sentence. Nil without a name.
+    func inSentence(_ name: String) -> String? {
+        var words = name.split(separator: " ").map(String.init)
         if words.count > 1, ["a", "an", "the", "some", "my", "our"].contains(words[0].lowercased()) {
             words.removeFirst()
         }
-        guard let first = words.first else { return "this meal" }
+        guard let first = words.first else { return nil }
         // "Beef" and "Grilled" got their capital from the start of a sentence, but "Caesar" didn't.
         if table.isPlain(first) || first.hasSuffix("ed") { words[0] = first.lowercased() }
-        return "your " + words.joined(separator: " ")
+        return words.joined(separator: " ")
     }
 
     /// Fills in the word they tapped: "Walnuts are mostly fat", but "Olive oil is mostly fat".

@@ -119,7 +119,7 @@ paths:
   /api/badges:
     get:
       operationId: getBadges
-      summary: Which badges they coloured in, in the book or in Today. The cover, the contents and every page of the book use it.
+      summary: Which badges they coloured in, in the book or in Today, and which ones wait. The cover, the contents and every page of the book use it.
       responses:
         "200":
           description: Their badges. Whoever has none yet, or has no record any more, gets an empty list.
@@ -919,12 +919,16 @@ components:
           type: string
     Badges:
       type: object
-      required: [coloured]
+      required: [coloured, waiting]
       properties:
         coloured:
           description: The latest one last.
           type: array
           items: { $ref: "#/components/schemas/ColouredBadge" }
+        waiting:
+          description: Those that an entry brought and that are still in pencil, the latest one first. None while `stopped`.
+          type: array
+          items: { $ref: "#/components/schemas/WaitingBadge" }
         keptUntil:
           description: The day all of them are deleted, such as 2026-12-31. Missing for whoever is signed in.
           type: string
@@ -938,4 +942,39 @@ components:
         id: { type: string }
         date:
           description: The day on its stamp, such as 2026-12-24, where they were.
+          type: string
+        broughtBy: { $ref: "#/components/schemas/Quote" }
+    Quote:
+      description: |
+        The entry that brought a badge. It is missing when none did, and when we don't quote it: it isn't in English, it
+        says to avoid a food or is about losing weight, something that day may be serious, or the section matters for
+        something they mentioned, such as a pregnancy.
+      type: object
+      required: [date, words]
+      properties:
+        date:
+          description: The day it is about, such as 2026-12-24.
+          type: string
+        words:
+          description: What they wrote, letter for letter.
+          type: string
+    WaitingBadge:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        heard:
+          description: Something they heard brought it, and not a meal.
+          type: boolean
+        meal: { $ref: "#/components/schemas/WaitingMeal" }
+    WaitingMeal:
+      description: The meal that brought it. It is missing when none did, when it has no name, and when we don't quote the entry.
+      type: object
+      required: [date, name]
+      properties:
+        date:
+          description: The day they ate it, such as 2026-12-24.
+          type: string
+        name:
+          description: What they called it, for the middle of a sentence, such as "beef noodle soup". Or the food that brought the badge.
           type: string

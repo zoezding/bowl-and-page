@@ -90,6 +90,13 @@ export function useStickers() {
   return useMemo(() => together(here, data?.coloured ?? []), [here, data]);
 }
 
+/** The pages an entry brought that are still in pencil, the latest one first. */
+export function useWaiting() {
+  const stickers = useStickers();
+  const { data } = useBadges();
+  return (data?.waiting ?? []).filter(({ id }) => !stickers[id]);
+}
+
 /** After a right answer in the book. */
 export function useColourIn() {
   const queries = useQueryClient();
@@ -100,6 +107,7 @@ export function useColourIn() {
     const before = queries.getQueryData<Badges>(["badges"]);
     const coloured = before?.coloured ?? [];
     queries.setQueryData<Badges>(["badges"], {
+      waiting: [],
       ...before,
       coloured: coloured.some((badge) => badge.id === id) ? coloured : [...coloured, { id, date: kept.date }],
       keptUntil: kept.until,

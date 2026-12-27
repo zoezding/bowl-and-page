@@ -27,13 +27,16 @@ Badges and lessons are in one book, and the navigation has a single tab for it, 
 
 | Part | It shows | What is on it |
 | --- | --- | --- |
-| Cover | What I collected | Every coloured badge is a sticker you can pick up and throw. The whole page is the cover. Tap a sticker, and it comes out of the pile, with a slip beside it that says what it is and which meal brought it. Tap it again to turn to its section, or to the back for a food. Tap anywhere else, and it falls back |
+| Cover | What I collected | Every coloured badge is a sticker you can pick up and throw. The whole page is the cover. Tap a sticker, and it comes out of the pile, with a slip beside it that says what it is and what they wrote when it came, such as “Thu, Jan 7. “Beef noodle soup with an egg and bok choy””. Tap it again to turn to its section, or to the back for a food. Tap anywhere else, and it falls back |
 | Six chapters | What there is to learn | A chapter opens with all of its badges, each with the number of its page. They are pencil outlines until they are coloured in. Beside them are the opening text, a picture to play with and the challenge. Tap a badge to turn to its section |
 | Foods, A to Z, at the back | What I ate | 36 foods in alphabetical order. Tap one for its small fact, the days you ate it, and the sections it turns up in, which are those where it stands on a mat |
 
-- Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter. They can open it from the contents too, and there it says “Stickers land here as you learn.” and names the first page to read.
+- Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter. They can open it from the contents too, and there it says “Stickers land here as you learn.” and names the first page to read, or the one that already waits.
 - A badge that is still a pencil outline isn’t on the cover. When a meal brought a question that is still open, one line under the title names the latest one, such as “Still waiting: Taking a dish apart”. Tapping it opens that page.
-- The opening of a chapter suggests one page to read. It’s the latest one a meal brought and that is still in pencil, such as “From today’s rice, Insulin.” Without one, it’s the next page in the chapter that is still in pencil.
+- The opening of a chapter suggests one page to read. It’s the latest one that an entry brought and that is still in pencil. Without one, it’s the next page in the chapter that is still in pencil, such as “Next, Fibre.” What brought it comes first:
+  - After a meal, “From today’s rice, Insulin.” A dish goes by the name they gave it, and [the day reads like in a lesson](../content/food-almanac/blanks.md#rules-for-all-of-them).
+  - After something they heard, “From what you heard, Link or cause.”
+  - After how they felt, or a meal that we [never quote](#the-margin), “From what you wrote, Hunger has many causes.”
 - A hidden badge has no outline anywhere. It appears on the cover once you have it, and opening it says what it was for.
 - The more stickers there are, the smaller they get. There is room for 100.
 - On a phone, the back first lists only the foods you wrote. One tap opens the rest.
@@ -98,8 +101,12 @@ A game on the left page, for anyone who feels like it. “Put them back yourself
 ## The margin
 
 - **Their own meal.** One line under the text, such as “You had this on Thursday: “Beef noodle soup with an egg and bok choy.”” For a feeling or a claim it says “You wrote this”. It’s the latest entry that fits the section, by the same table the badges use. Tapping it opens that day. Without one, there is no line, and nothing says that something is missing.
-- **Quoting.** Only quote what someone wrote, without changing a letter. An entry that isn’t in English isn’t quoted.
-- **An entry from a day with a feeling that belongs to [Safety](privacy-and-safety.md#safety) is never quoted.**
+- **Quoting.** Only quote what someone wrote, without changing a letter. Some things are never quoted, not here, not on the cover, and not at the opening of a chapter:
+  - An entry from a day with anything that belongs to [Safety](privacy-and-safety.md#safety), or from a day on which we couldn’t read everything yet.
+  - An entry that isn’t in English.
+  - An entry with a claim to avoid a food, or about losing weight, fasting or a detox.
+  - Any meal, in a section that matters for [something they mentioned](privacy-and-safety.md#safety), such as a pregnancy.
+  - Anything at all, while badges are stopped.
 - **A question to think about.** It shows once the badge is coloured in. It asks what they noticed, never what they should do. Three sections have questions about the days they wrote on, and those [come later](#later-told-with-your-own-meals).
 - **Writing in the margin.** People can write there once the badge is coloured in, and change it at any time. AI doesn’t change it or comment.
 

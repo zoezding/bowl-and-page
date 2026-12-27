@@ -87,6 +87,7 @@ Task S.2 makes these.
 
 - **`badge` in `entries`** is the one it brought, and `badge_food` the food that did. While a badge is in pencil, it only stands there.
 - **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it. `coloured_at` is only for their order, and task 2.9a added it. `entry_id` is empty when no meal brought the badge.
+- **What still waits isn't saved anywhere.** It is every `badge` in `entries` that isn't in `user_badges`.
 - **`own_question` in `entries`** is the question about their own words, as it was asked, with its choices as JSON. It quotes the entry, so it goes when the entry goes. Without one, the badge asks the question of the book. Task S.3 added it.
 - **`answers` holds every choice in Today,** right or wrong. One in the book isn't saved, only the badge it colours in. Without a `choice`, they skipped the question. `question` is its id, such as `iron-own`, `iron-book` or `iron-1`, and older answers have none.
 - **Which question is up next follows from the answers.** After a wrong or skipped one, it's the next spare one of that section, then the one of the book, and then the one from longest ago.

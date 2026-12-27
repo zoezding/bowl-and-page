@@ -95,7 +95,8 @@ struct OnlyTheirOwnThingsTests {
             }
             // B's tries left nothing behind, and A still has everything.
             #expect(try await a.days(in: client) == diary)
-            #expect(try await a.stickers(in: client).coloured.map(\.id) == ["water"])
+            let stickers = try await a.stickers(in: client)
+            #expect(stickers.coloured.map(\.id) == ["water"] && stickers.waiting.map(\.id) == ["the-route"])
             #expect(try await count("entries", config: config) == 3)
             #expect(try await count("users", config: config) == 3)
             #expect(try await count("answers", config: config) == 0)
@@ -134,6 +135,7 @@ struct OnlyTheirOwnThingsTests {
             #expect(keys.allSatisfy { $0 == b.session }, "\(address)")
         }
         // The id of a badge is in the whole book, so it can't be one of the secrets.
-        #expect(try await b.stickers(in: client).coloured == [])
+        let stickers = try await b.stickers(in: client)
+        #expect(stickers.coloured == [] && stickers.waiting == [])
     }
 }
