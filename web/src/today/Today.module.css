@@ -94,6 +94,10 @@
   vertical-align: 0.9em;
 }
 
+.tail {
+  white-space: nowrap;
+}
+
 .appears {
   animation: appear 0.24s ease-out backwards;
 }
@@ -126,7 +130,8 @@
   font: inherit;
   letter-spacing: inherit;
   text-decoration: underline dotted var(--wine) 3px;
-  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.22em;
 }
 
 .tappable:hover {
@@ -831,6 +836,8 @@
 
   .under {
     display: block;
+    /* The sentence comes into view with it */
+    scroll-margin-top: 150px;
   }
 
   .under[data-waiting="true"] {

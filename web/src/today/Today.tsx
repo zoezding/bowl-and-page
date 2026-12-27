@@ -428,7 +428,11 @@ function Book({ isNew, left, keptUntil }: Props) {
               spot={badgeSpot}
               onAnswer={(choice) => open && answer(open, choice)}
               onSkip={() => open && skip(open)}
-              onAsk={(now) => open && setAsked({ ...asked, [open.id]: now })}
+              onAsk={(now) => {
+                if (!open) return;
+                setOpenId(open.id);
+                setAsked({ ...asked, [open.id]: now });
+              }}
               onColoured={() => setColouringId(undefined)}
             />
           )}

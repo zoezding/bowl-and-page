@@ -79,7 +79,7 @@ There are two ways to its question:
 - **Write something.** A meal, a feeling or a claim brings one badge. Its outline flies out of the sentence, with the section's one-line summary and one question. When it can, the question is about what they just wrote, and the answer is one of their own words.
 - **Open the book.** Every page can be read from the first day, and its question comes at the end. You can also go straight to the question.
 
-A wrong answer costs nothing and says why on the spot, and they can choose again right away. A right choice then colours the badge in as usual. If they leave without the right one, or skip the question, the badge simply stays in pencil. The next time, there is a different question.
+A wrong answer costs nothing and says why on the spot, and they can choose again right away. A right choice then colours the badge in as usual. If they leave without the right one, or skip the question, the badge simply stays in pencil. After a wrong answer or a skipped question, there is a different one the next time.
 
 **The chapter challenge**
 

@@ -37,13 +37,13 @@ export function OwnQuestion({ question, hint, onSkip }: Props) {
   );
 }
 
-/** With a line where the answer goes. */
+/** With a line where the answer goes. Some only ask, and have none. */
 export function WithGap({ text }: { text: string }) {
   const [start, end] = text.split("____");
   return (
     <>
       {start}
-      <span className={styles.gap} role="img" aria-label="blank" />
+      {end !== undefined && <span className={styles.gap} role="img" aria-label="blank" />}
       {end}
     </>
   );

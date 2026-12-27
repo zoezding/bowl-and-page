@@ -65,27 +65,32 @@ export function Sentence({ entry, tapping, isArriving, isColouring, isOpen, onOp
       ? [{ ...learned, piece: <mark className={styles.learned}>{appearing(textAt(words, learned))}</mark> }]
       : [];
 
+  const pieces = withMarks(words, marks, appearing);
   return (
     <span className={styles.entry}>
       <time className={styles.time}>{time}</time>
-      {withMarks(words, marks, appearing)}
-      <span ref={end} />
-      {/* While its badge is on the right page, wait until the pencil is done. */}
-      {badge && !isArriving && (!isOpen || (badge.coloured && !isColouring)) && (
-        <button
-          type="button"
-          className={styles.sticker}
-          onClick={onOpen}
-          aria-label={badge.coloured ? badge.name : `${badge.name}, not coloured in yet`}
-        >
-          <img src={drawingOf(badge.id, badge.coloured ? "colour" : "outline")} alt="" />
-        </button>
-      )}{" "}
-      {!isArriving && (
-        <button type="button" className={styles.undo} aria-label={`Undo “${words}”`} onClick={onUndo}>
-          Undo
-        </button>
-      )}{" "}
+      {pieces.slice(0, -1)}
+      {/* What comes after the last word stays with it. */}
+      <span className={styles.tail}>
+        {pieces.at(-1)}
+        <span ref={end} />
+        {/* While its badge is on the right page, wait until the pencil is done. */}
+        {badge && !isArriving && (!isOpen || (badge.coloured && !isColouring)) && (
+          <button
+            type="button"
+            className={styles.sticker}
+            onClick={onOpen}
+            aria-label={badge.coloured ? badge.name : `${badge.name}, not coloured in yet`}
+          >
+            <img src={drawingOf(badge.id, badge.coloured ? "colour" : "outline")} alt="" />
+          </button>
+        )}{" "}
+        {!isArriving && (
+          <button type="button" className={styles.undo} aria-label={`Undo “${words}”`} onClick={onUndo}>
+            Undo
+          </button>
+        )}
+      </span>{" "}
     </span>
   );
 }
@@ -95,15 +100,24 @@ type Mark = Schemas["Place"] & { piece: ReactNode };
 
 const textAt = (words: string, { start, length }: Schemas["Place"]) => words.slice(start, start + length);
 
+/** The last piece never has to break: the last word, a mark that ends the sentence, or nothing. */
 function withMarks(words: string, marks: Mark[], plain: (text: string) => ReactNode) {
   const pieces: ReactNode[] = [];
   let next = 0;
+  let length = 0;
+  const add = (piece: ReactNode, end: number) => {
+    if (end === next) return;
+    pieces.push(<span key={next}>{piece}</span>);
+    length = end - next;
+    next = end;
+  };
   for (const { start, length, piece } of marks.sort((one, other) => one.start - other.start)) {
-    pieces.push(
-      <span key={next}>{plain(words.slice(next, start))}</span>,
-      <span key={`at ${start}`}>{piece}</span>,
-    );
-    next = start + length;
+    add(plain(words.slice(next, start)), start);
+    add(piece, start + length);
   }
-  return [...pieces, <span key={next}>{plain(words.slice(next))}</span>];
+  const lastWord = /(?:^|\s)(\S{0,20})$/.exec(words.slice(next))?.[1] ?? "";
+  const last = words.length - lastWord.length;
+  add(plain(words.slice(next, last)), last);
+  add(plain(lastWord), words.length);
+  return length > 20 ? [...pieces, null] : pieces;
 }
