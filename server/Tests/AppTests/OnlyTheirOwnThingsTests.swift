@@ -1,0 +1,123 @@
+import Foundation
+import Hummingbird
+import HummingbirdTesting
+import Logging
+import PostgresNIO
+import Testing
+
+@testable import App
+
+/// A has written something. B tries every address of the API, and gets nothing of it.
+@Suite
+struct OnlyTheirOwnThingsTests {
+    /// What B asks at an address.
+    private enum Line {
+        /// The answer has nothing to do with whoever asks, so A gets the same one.
+        case sameForEveryone(String, body: String? = nil)
+        /// The answer is about whoever asks.
+        case aboutThemselves(String)
+        /// B names something of A's, and is refused.
+        case namesSomethingOfA(String, body: String? = nil)
+    }
+
+    /// Every address of `openapi.yaml` needs a line here. One that takes the id of something people
+    /// have, such as an entry, gets the one of A.
+    private func lines(entryOfA: UUID) -> [String: Line] {
+        let entry = """
+            {"id": "\(entryOfA)", "words": "Toast", "start": {"adult": true, "ai": true, "timeZone": "GMT"}}
+            """
+        return [
+            "GET /health": .sameForEveryone("/health"),
+            "GET /api/session": .aboutThemselves("/api/session"),
+            "POST /api/entries": .namesSomethingOfA("/api/entries", body: entry),
+            "GET /api/days": .aboutThemselves("/api/days"),
+            "POST /api/first-badge": .sameForEveryone("/api/first-badge", body: #"{"words": "Toast", "found": []}"#),
+            "GET /api/chapters": .sameForEveryone("/api/chapters"),
+            "GET /api/foods": .sameForEveryone("/api/foods"),
+            "GET /api/sections/{section}": .sameForEveryone("/api/sections/grain-foods"),
+            "GET /api/animations/{section}": .sameForEveryone("/api/animations/grain-foods"),
+            "POST /api/answers": .sameForEveryone("/api/answers", body: #"{"badge": "grain-foods", "choice": "Rice"}"#),
+        ]
+    }
+
+    @Test
+    func everyAddressHasALine() throws {
+        let yaml = try String(contentsOf: repository.appending(path: "openapi.yaml"), encoding: .utf8)
+        var addresses: Set<String> = []
+        var path = ""
+        for line in yaml.split(separator: "\n") {
+            if let match = line.wholeMatch(of: /^  (\/.*):/) {
+                path = String(match.1)
+            } else if let match = line.wholeMatch(of: /^    (get|post|put|patch|delete):/) {
+                addresses.insert("\(match.1.uppercased()) \(path)")
+            }
+        }
+        #expect(addresses == Set(lines(entryOfA: UUID()).keys))
+    }
+
+    @Test
+    func nobodyGetsAnythingOfSomeoneElse() async throws {
+        try await withSite { client, config in
+            let words = "zebra soup under a purple moon"
+            let entry = UUID()
+            let link = try await newCode(["Ming", "--line", "You always get the noodles."], config: config)
+            var a = Browser(invite: link)
+            a.session = try await a.write(words, id: entry, start: Start(), in: client).session
+            let diary = try #require(try await a.days(in: client))
+            #expect(diary.first?.entries.map(\.id) == [entry.uuidString])
+
+            // Whoever has the link may see the name tag, but not the diary.
+            let diaryOfA = [words, "zebra", entry.uuidString]
+            let allOfA = diaryOfA + ["Ming", "You always get the noodles."]
+
+            var friend = Browser(invite: try await newCode(["Lin"], config: config))
+            friend.session = try await friend.write("Toast", start: Start(), in: client).session
+            let secondPhone = Browser(invite: link)
+            var secondDiary = secondPhone
+            secondDiary.session = try await secondDiary.write("Toast", start: Start(), in: client).session
+
+            for (b, secrets) in [
+                (friend, allOfA), (Browser(), allOfA), (secondPhone, diaryOfA), (secondDiary, diaryOfA),
+            ] {
+                try await expectNothing(of: a, saying: secrets, entry: entry, for: b, in: client)
+            }
+            // B's tries left nothing behind, and A still has everything.
+            #expect(try await a.days(in: client) == diary)
+            #expect(try await count("entries", config: config) == 3)
+            #expect(try await count("users", config: config) == 3)
+
+            // After the seven days, A's own cookie opens nothing either.
+            _ = try await withClient(databaseConfiguration(from: config.scoped(to: "database"))) { postgres in
+                try await postgres.query("UPDATE users SET expires_at = now()", logger: Logger(label: "tests"))
+            }
+            let tooLate = Browser(session: a.session)
+            try await expectNothing(of: a, saying: allOfA, entry: entry, for: tooLate, in: client)
+        }
+    }
+
+    private func expectNothing(
+        of a: Browser, saying secrets: [String], entry: UUID, for b: Browser, in client: any TestClientProtocol
+    ) async throws {
+        for (address, line) in lines(entryOfA: entry) {
+            let method = try #require(HTTPRequest.Method(rawValue: String(address.prefix { $0 != " " })))
+            let reply: Reply
+            switch line {
+            case .sameForEveryone(let uri, let body):
+                reply = try await b.ask(method, uri, body: body, in: client)
+                let forA = try await a.ask(method, uri, body: body, in: client)
+                #expect(reply.status == forA.status && reply.text == forA.text, "\(address)")
+            case .aboutThemselves(let uri):
+                reply = try await b.ask(method, uri, in: client)
+            case .namesSomethingOfA(let uri, let body):
+                reply = try await b.ask(method, uri, body: body, in: client)
+                #expect(reply.status.kind == .clientError, "\(address)")
+            }
+            for secret in secrets {
+                #expect(!reply.text.localizedCaseInsensitiveContains(secret), "\(address)")
+            }
+            // Nor a key to a diary, except B's own again.
+            let keys = (reply.cookie ?? "").matches(of: /session=([^;,]*)/).map { String($0.1) }
+            #expect(keys.allSatisfy { $0 == b.session }, "\(address)")
+        }
+    }
+}

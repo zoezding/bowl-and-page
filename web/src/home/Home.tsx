@@ -198,8 +198,12 @@ function TableOfFood({ places }: { places: Places }) {
           </div>
         </main>
         <footer className={styles.note}>
-          We’re testing with a few friends right now. General knowledge, not medical advice. A
-          dietitian hasn’t reviewed it yet.
+          <span>
+            We’re testing with a few friends right now. General knowledge, not medical advice. A
+            dietitian hasn’t reviewed it yet.
+          </span>
+          <Link to="/privacy">Privacy policy</Link>
+          <Link to="/health-data">Your health data</Link>
         </footer>
       </div>
     </div>

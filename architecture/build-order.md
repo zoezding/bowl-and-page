@@ -23,6 +23,33 @@ The numbers are names, not the order. There are two lines, the book and the diar
 
 Changed on 26 December 2026. Before, the book waited for step 1, and signing in came before the first friend. That day the book became [the same for everyone](decisions.md#what-we-build-with), so it needs no account, no database and no AI. And two or three friends who write three entries each need no account either.
 
+### What the first friends need
+
+Changed on 27 December 2026: going live soon matters more than having everything. So the first friends don't wait for all of step 0 and step 1. Nothing is dropped.
+
+**Before them, in this order:**
+
+| Task | What it gives them |
+| --- | --- |
+| 1.4 | Claude sorts what they write |
+| 0.13 and 0.15a | Nobody sees anyone else's things, and seven days are seven days |
+| 1.6 and 1.7 | An answer to the unexpected, and to something serious |
+| S.2, S.3 and S.4 | The badge that their meal brings, its question, and colouring it in |
+| 1.8, only “Undo” | They can delete an entry, as the privacy page says |
+| 0.14a, only the way in | The invite shows their name and Zoe's line, and a button leads to the diary |
+| 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
+
+**After them, once signing in works:**
+
+| Task | What there is until then |
+| --- | --- |
+| The rest of 0.14a, and 0.14b | Plain pages that work |
+| 0.16 | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
+| 0.17 | Backups that nobody has tried out yet |
+| Editing, from 1.8 | They undo an entry and write it again |
+| 1.9 | One plain line that says what Claude understood |
+| 1.10 | The monthly limit at Claude |
+
 ## The steps at a glance
 
 Steps 0 to 6 are v0. Step 7 is v1, open to everyone.
@@ -94,7 +121,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
   - Done when: a link posted in a chat shows "Ming, Zoe saved you a seat" and is still unused. The invite code is nowhere in the log.
 - [x] **0.10 Trial entries.** `POST /api/entries` and `GET /api/days`, with the plainest page that works. The two ticks make the person, and nothing is sent before them. Write `content/emergency.json` and check it in the browser and on the server. Zoe reads the list. Notice a chat app's own browser.
   - Done when: pressing twice saves one entry, and a fourth is refused. "Ate peanuts, can't breathe" shows the message with the network turned off, and "Breathing exercises after lunch" doesn't.
-- [ ] **0.13 Nobody sees anyone else's things.**
+- [x] **0.13 Nobody sees anyone else's things.**
   - Done when: a test signed in as B tries every address on everything A has, and gets nothing. Adding an address without adding it to this test fails.
 
 ### The pages
@@ -110,7 +137,7 @@ They follow the pictures, on the web and on a phone. The pictures show the finis
 
 ### Before anyone else's words
 
-- [ ] **0.15a Clean up.** The [hourly job](jobs.md) that deletes what ran out.
+- [x] **0.15a Clean up.** The [hourly job](jobs.md) that deletes what ran out.
   - Done when: a trial set to end yesterday is gone after the clean-up, and its link works again.
 - [ ] **0.16 Messages to Zoe.** Errors, and "Ming sat down.", through the test bot. A free outside service watches `/health`.
   - Done when: a made-up error reaches her phone once, without a word of any entry. Stopping the server reaches her too. With Telegram out of reach, entries are still saved.
@@ -152,11 +179,11 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
   - Done when: it comes back in the right shape, and each new field has a test.
 - [x] **1.2 Does it miss anything serious?** Write 60 more sentences about safety, and two for each unexpected case that Claude recognises. Run them together with the 57 we have and the 28 that [1.1 left out](https://github.com/zoezding/bowl-and-page/pull/51). A safety entry without a usable answer counts as missed. The instructions are cached, because [what is cached costs a tenth](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
   - Done when: the report is in the repo, says which model we use, and shows no missed safety case and how many false alarms. **Nobody but Zoe gets an invite before this.**
-- [ ] **1.3 Six more tables.** `Meal`, `MealFood`, `Feeling`, `Claim`, `HealthNote` and `Usage`, and what [`Entry`](data.md) still lacks for its queue.
+- [x] **1.3 Six more tables.** `Meal`, `MealFood`, `Feeling`, `Claim`, `HealthNote` and `Usage`, and what [`Entry`](data.md) still lacks for its queue.
   - Done when: a database that already has entries from step 0 keeps them all, and deleting a person empties the new tables too.
 - [ ] **1.4 Save first, sort second.** `processEntry(id)`, the loop that looks every 5 seconds, and [the retries](jobs.md). `POST /api/entries` answers `202` after 10 seconds.
   - Done when: with Claude out of reach, an entry is saved, and sorted by itself once Claude is back. Two servers at once sort it once. A restart in the middle loses nothing.
-- [ ] **1.5 Code checks what Claude says.** Words, their place in the sentence, times, undecided foods, and which meal a feeling belongs to, as in [How code checks it](ai.md#how-code-checks-it).
+- [x] **1.5 Code checks what Claude says.** Words, their place in the sentence, times, undecided foods, and which meal a feeling belongs to, as in [How code checks it](ai.md#how-code-checks-it).
   - Done when: “Dinner at 7”, written at noon, is 7 last night. An emoji before a food doesn't shift its place. Tests cross midnight and a change of time zone.
 - [ ] **1.6 A fixed answer for every case.** `content/replies.json`, with the words from [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Other fixed replies](../product/safety-messages.md#other-fixed-replies), “Save it anyway”, and “Did you eat this?”.
   - Done when: each case gives what the table says, and what the site calls “not saved” is in no table.
