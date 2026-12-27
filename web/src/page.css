@@ -1,3 +1,18 @@
+/*
+  The light on a page takes some of the contrast away. With these, small words keep 4.5 to 1 at any hour. The
+  first grey is the one the design's boards have for them.
+*/
+:root[data-light] {
+  --text-muted: #565249;
+}
+
+:root[data-light="low"] {
+  --text-muted: #4a4741;
+  --text-muted-on-butter: #37342c;
+  --text-dim: #5f5c55;
+  --fold-6: #57534c;
+}
+
 *,
 *::before,
 *::after {

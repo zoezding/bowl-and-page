@@ -265,7 +265,7 @@ After signing in works.
   - Done when: a test for each of those cases finds no quote, and a note is still there on another device.
 - [x] **2.14 Past days.** Paper that turns to a closed day, older days one at a time, editing a whole day, and foods that shift a little with the pointer.
   - Done when: `past-day` and `past-day-edit` have a matching page, and paper turns with the component of 2.6.
-- [ ] **2.15a In the light of the meal.** The light of Home on every page, written once: a window by day, a lamp at night. It follows the last meal, and a time they tap.
+- [x] **2.15a In the light of the meal.** The light of Home on every page, written once: a window by day, a lamp at night. It follows the last meal, and a time they tap.
   - Done when: small text keeps a contrast of 4.5 to 1 at any hour, and without WebGL everything else still works.
 - [ ] **2.15b One long sheet.** Turning from tab to tab, swiping on a phone, and “Step back” on a computer.
   - Done when: every tab turns to every other one, on a phone that is too slow it slides, and scrolling and selecting text work as before.

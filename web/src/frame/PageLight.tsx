@@ -93,5 +93,13 @@ export function PageLight() {
   useEffect(() => light.current?.see(isOn), [isOn, isWide, wasOn]);
   useEffect(() => light.current?.moveTo(hour), [hour, isWide, wasOn]);
 
+  // The light takes some of the contrast away, the most when the sun is low and at night. The small words get
+  // darker with it. See `page.css`.
+  const kind = !isOn ? undefined : hour < 7.5 || hour > 15 ? "low" : "high";
+  useEffect(() => {
+    if (kind) document.documentElement.dataset.light = kind;
+    return () => void delete document.documentElement.dataset.light;
+  }, [kind]);
+
   return <div ref={host} className={styles.light} data-on={isOn} aria-hidden="true" />;
 }
