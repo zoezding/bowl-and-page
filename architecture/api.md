@@ -24,6 +24,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `GET /api/chapters` | The six chapters, each with its opening and closing text and its sections in order. The same for everyone | 2 |
 | `GET /api/sections/{section}` | The text of one section. It is the same for everyone and needs no sign-in, so browsers may keep it. The answer to its question isn't in it | 2 |
 | `GET`, `PATCH /api/margins/{section}` | Their own margin of a section: the latest entry that fits it, and what they wrote there. `PATCH` saves the note | 2 |
+| `GET /api/animations/{section}` | What a badge says while it acts out its lesson. The same for everyone | 2 |
 | `POST /api/challenges/{chapter}` | Starts a challenge with five questions | 2 |
 | `PATCH /api/challenges/{chapter}` | Saves how the big stamp was pressed. Pressing it again uses this too | 2 |
 | `POST`, `DELETE /api/telegram` | Gets a code to connect, or disconnects | 4 |

@@ -4,6 +4,7 @@ import { answerQuestion } from "../api/server";
 import { Badge, DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { prefersStillness } from "../stillness";
+import { ActingBadge } from "./ActingBadge";
 import styles from "./Almanac.module.css";
 import { addressOfChapter, addressOfSection, useSection, type Chapter } from "./book";
 import { Crowd } from "./Crowd";
@@ -40,7 +41,10 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   /** The right answer, once it is given. */
   const [answer, setAnswer] = useState("");
   const [isColoured, setColoured] = useState(false);
+  /** The badge acts out its lesson: by itself after a right answer, and later when it is tapped. */
+  const [isActing, setActing] = useState(false);
   const [isBusy, setBusy] = useState(false);
+  const won = useRef<HTMLDivElement>(null);
   /** What a tapped word opened. */
   const [slip, setSlip] = useState<Slip | null>(null);
   /** The green pencil in *Colours*. It goes when someone rubs it off, or presses the button. */
@@ -55,6 +59,7 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   useEffect(() => {
     if (lastStep.current === step) return;
     lastStep.current = step;
+    setActing(false);
     scrollTo(0, 0);
     words.current?.focus({ preventScroll: true });
   }, [step]);
@@ -74,6 +79,13 @@ export function SectionPage({ chapters, chapter, id }: Props) {
     }
     lastPlace.current = place;
   }, [at, hint]);
+
+  // First the stamp comes down, and then the badge begins.
+  useEffect(() => {
+    if (!isColoured) return;
+    const wait = setTimeout(() => setActing(true), prefersStillness() ? 0 : 900);
+    return () => clearTimeout(wait);
+  }, [isColoured]);
 
   const day = stickers[id];
   // The next page in the chapter that is still in pencil. After the last one it starts over.
@@ -133,7 +145,7 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   );
 
   return (
-    <main className={styles.book} data-step={step}>
+    <main className={styles.book} data-step={step} data-acting={isActing}>
       <Paper isCalm={isFinished} isButter={step === "right"} />
       <div className={styles.head} data-opening="false">
         <Link className={styles.chapter} to={addressOfChapter(chapter.number)}>
@@ -147,19 +159,34 @@ export function SectionPage({ chapters, chapter, id }: Props) {
 
       <Contents chapter={chapter} open={id} />
 
-      {step !== "right" && (
-        <div className={styles.corner}>
-          <img src={drawingOf(id, day ? "colour" : "outline")} alt="" />
-          {day && <DateStamp date={dateOf(day)} />}
-        </div>
-      )}
+      {step !== "right" &&
+        (day ? (
+          <button
+            type="button"
+            className={styles.corner}
+            aria-label={`Watch ${name}`}
+            onClick={() => setActing(true)}
+          >
+            <img src={drawingOf(id, "colour")} alt="" />
+            <DateStamp date={dateOf(day)} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={styles.corner}
+            aria-label="Go to the question"
+            onClick={() => setStep("question")}
+          >
+            <img src={drawingOf(id, "outline")} alt="" />
+          </button>
+        ))}
 
       {hasFailed && <Failed tryAgain={tryAgain} />}
 
       {section && stop && (
         <>
           <div className={styles.stage}>
-            {step === "read" && !section.crowd && (
+            {step === "read" && !isActing && !section.crowd && (
               <Mats
                 mats={section.mats}
                 standing={standingAt(section, stop, hasGreen ? section.rubOff : undefined)}
@@ -178,14 +205,14 @@ export function SectionPage({ chapters, chapter, id }: Props) {
               ) : (
                 <EmptyMats section={section} state={putBack} />
               ))}
-            {step === "read" && section.crowd && (
+            {step === "read" && !isActing && section.crowd && (
               <Crowd {...crowdAt(section.text, section.crowd, stop)} />
             )}
             {step === "question" && (
               <Choices section={section} crossedOut={crossedOut} onChoose={choose} />
             )}
             {step === "right" && (
-              <div className={styles.won}>
+              <div ref={won} className={styles.won} data-acting={isActing}>
                 <Badge
                   id={id}
                   name={name}
@@ -194,6 +221,14 @@ export function SectionPage({ chapters, chapter, id }: Props) {
                   onColoured={() => setColoured(true)}
                 />
               </div>
+            )}
+            {isActing && (
+              <ActingBadge
+                id={id}
+                name={name}
+                round={won.current?.offsetHeight ?? 0}
+                onClose={() => setActing(false)}
+              />
             )}
           </div>
 

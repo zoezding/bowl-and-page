@@ -30,8 +30,9 @@ Rows without a step belong to step 2.
 
 After a right answer, the badge acts out what it teaches. The code for all 47 sections is in `design/canvas/Act.dc.html`, drawn on a plain canvas without a library.
 
-- It starts with shared pencils and gestures. After that comes one short piece for each section, and none depends on another.
-- Split it into one file for each section, and load it only when that section is opened.
+- On the site it is `web/src/acts/`. `stage.ts` has the pencils, the springs and the hands, and `badge.ts` cuts a badge into pieces.
+- `scenes/` has one short file for each section, and none depends on another. It is only fetched when its badge acts. These files were turned from the design's code into files of their own by a script, so they are plain JavaScript and still have the design's short names.
+- A scene asks for its words by their number: `spoken[2]` is the third of the `lines` under `animation` in its lesson, and `written[0]` the first of `drawn`. A test checks that they are there. Whoever adds or removes a line changes the numbers in the scene too.
 - The pictures are cut out of the coloured badge SVGs. If a badge is drawn again, check how its section cuts it.
 
 ## Rules for all of them

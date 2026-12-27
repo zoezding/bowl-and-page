@@ -37,6 +37,9 @@ export const readAhead = (chapter: Chapter) =>
 export const readBackAhead = () => read("/api/foods").catch(() => {});
 
 export const useChapters = () => usePage<Chapter[]>("/api/chapters");
+/** What a badge says while it acts, and what is written in its picture. */
+export const useAnimation = (id: string) =>
+  usePage<Schemas["Animation"]>(`/api/animations/${id}`);
 export const useFoods = () => usePage<Food[]>("/api/foods");
 export const useSection = (id: string) => usePage<Section>(`/api/sections/${id}`);
 

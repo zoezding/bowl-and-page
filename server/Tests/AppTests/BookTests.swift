@@ -136,6 +136,21 @@ struct BookTests {
         }
     }
 
+    // MARK: Badges that act
+
+    /// Each scene asks for its words by their number, so it has to find as many as it asks for.
+    @Test(arguments: everySection)
+    func everySceneFindsItsWords(_ id: String) throws {
+        let file = repository.appending(path: "web/src/acts/scenes/\(id).js")
+        let scene = try String(contentsOf: file, encoding: .utf8)
+        let animation = try #require(book.section(id)).lesson.animation
+        for (name, count) in [("spoken", animation.lines.count), ("written", animation.drawn?.count ?? 0)] {
+            let numbers = try Regex<(Substring, Substring)>("\(name)\\[(\\d+)\\]")
+            let asked = scene.matches(of: numbers).compactMap { Int($0.output.1) }
+            #expect((asked.max() ?? -1) < count, "\(name)")
+        }
+    }
+
     // MARK: Pages
 
     @Test(arguments: [
