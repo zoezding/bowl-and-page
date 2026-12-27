@@ -132,13 +132,17 @@ struct Figure: Codable, Sendable {
     /// Which picture it is. The page knows how to draw each.
     var kind: Kind
     var title: String
-    /// What it says before anything is tapped.
-    var start: String
+    /// What it says before anything is tapped. Without it, the first answer is open.
+    var start: String?
+    /// A line that always stays, such as that the times are rough.
+    var note: String?
     var foods: [Food]
+    /// Where the foods can be.
+    var places: [String]?
     var asks: [Ask]
 
     enum Kind: String, Codable, Sendable {
-        case nutrients
+        case nutrients, hours
     }
 
     struct Food: Codable, Sendable {
@@ -156,6 +160,10 @@ struct Figure: Codable, Sendable {
         /// The foods that bring a lot of it, and those that bring some.
         var strong: [String]?
         var light: [String]?
+        /// Where each food is, in the order of the foods. Places are counted from 0.
+        var at: [Int]?
+        /// The foods that the body has taken in.
+        var taken: [String]?
     }
 }
 

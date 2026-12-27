@@ -98,7 +98,9 @@ extension Components.Schemas.Figure {
             kind: .init(figure.kind),
             title: figure.title,
             start: figure.start,
+            note: figure.note,
             foods: figure.foods.map { .init(word: $0.word, picture: $0.picture) },
+            places: figure.places,
             asks: figure.asks.map { .init($0) }
         )
     }
@@ -108,6 +110,7 @@ extension Components.Schemas.Figure.KindPayload {
     init(_ kind: Figure.Kind) {
         switch kind {
         case .nutrients: self = .nutrients
+        case .hours: self = .hours
         }
     }
 }
@@ -119,7 +122,9 @@ extension Components.Schemas.Ask {
             says: ask.says,
             leadsTo: ask.leadsTo,
             strong: ask.strong,
-            light: ask.light
+            light: ask.light,
+            at: ask.at,
+            taken: ask.taken
         )
     }
 }

@@ -347,7 +347,8 @@ struct Chapter: Decodable {
             texts += [bowl.title, bowl.done] + bowl.mats + bowl.foods.flatMap { [$0.word, $0.hint] }
         }
         if let figure {
-            texts += [figure.title, figure.start] + figure.foods.map(\.word)
+            texts += [figure.title, figure.start, figure.note].compactMap { $0 }
+            texts += figure.foods.map(\.word) + (figure.places ?? [])
             texts += figure.asks.flatMap { [$0.name] + $0.says }
         }
         return texts
@@ -368,8 +369,10 @@ struct Chapter: Decodable {
 
     struct Figure: Decodable {
         let title: String
-        let start: String
+        let start: String?
+        let note: String?
         let foods: [Food]
+        let places: [String]?
         let asks: [Ask]
 
         struct Food: Decodable {
