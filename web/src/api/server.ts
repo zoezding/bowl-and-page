@@ -5,6 +5,7 @@ export type AnswerReply = Schemas["AnswerReply"];
 
 /** The server answered, but not with what we asked for. */
 export class Refused extends Error {
+  status?: number;
   /** Only when an entry is refused. */
   why?: Schemas["RefusalReason"];
 }
@@ -13,10 +14,12 @@ async function send<Reply>(address: string, options?: RequestInit): Promise<Repl
   const response = await fetch(address, options);
   if (!response.ok) {
     const refused = new Refused(`${address} answered ${response.status}`);
+    refused.status = response.status;
     refused.why = (await response.json().catch(() => null))?.why;
     throw refused;
   }
-  return response.json();
+  // 204: it worked, and there is nothing more to say.
+  return response.status === 204 ? (undefined as Reply) : response.json();
 }
 
 export const get = <Reply>(address: string, signal?: AbortSignal) =>
@@ -29,6 +32,9 @@ export const post = <Reply>(address: string, body: unknown, signal?: AbortSignal
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+
+export const remove = (address: string, signal?: AbortSignal) =>
+  send<void>(address, { signal, method: "DELETE" });
 
 export const answerQuestion = (answer: Schemas["NewAnswer"]) =>
   post<AnswerReply>("/api/answers", answer);

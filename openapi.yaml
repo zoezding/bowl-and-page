@@ -64,6 +64,20 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Refusal" }
+  /api/entries/{id}:
+    delete:
+      operationId: undoEntry
+      summary: Undo an entry. Its words and everything Claude found in them are gone right away.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: It's gone, and doesn't count as one of the three.
+        "404":
+          description: The diary of this browser has no such entry.
   /api/days:
     get:
       operationId: getDays

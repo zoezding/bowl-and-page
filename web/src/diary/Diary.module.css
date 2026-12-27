@@ -200,6 +200,13 @@
 }
 
 .day li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.day p {
   font-size: 19px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;

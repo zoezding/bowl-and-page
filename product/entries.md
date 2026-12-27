@@ -10,7 +10,7 @@ You write one sentence. AI sorts it and it's saved. You fix it only if it's wron
 | “Stressful day” | Now, a feeling that belongs to no meal |
 | “Read that green tea helps you live longer” | Now, a claim they heard |
 
-- The result shows as soon as it's saved, with one tap to undo or edit. Don't ask “Are you sure?” first. Undoing an entry also takes away the question and the food badge it just brought. A badge that is already coloured in stays.
+- The result shows as soon as it's saved, with one tap to undo or edit. Don't ask “Are you sure?” first. Undoing an entry also takes away the question and the food badge it just brought. A badge that is already coloured in stays. During the trial, an undone entry doesn't count as one of the three.
 - After many entries in a day, every one can still be seen, and the text doesn't shrink. With more than eight, the last six show and the earlier ones fold up. “Show 8 earlier” opens them all.
 - The original words of a saved entry are kept for good. An amount that wasn't given isn't guessed.
 - “Last night” and “at 8” use the person's own time zone. It comes from the browser, and Settings can change it. Entries they already have stay on their day. A meal from yesterday that someone adds today goes on yesterday, in the diary and in Week alike. Today answers with one line that says which day it was saved to, and its question still comes up in Today. If one entry covers two days, both days show that line.

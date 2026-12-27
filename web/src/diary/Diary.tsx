@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, Fragment, type ReactNode, useRef, useState } from "react";
 import { Link, Navigate } from "react-router";
-import { get, post, Refused, type Schemas } from "../api/server";
+import { get, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
 import { Top } from "../frame/Top";
@@ -97,6 +97,22 @@ function Today({ isNew, left, keptUntil }: Props) {
     }
   }
 
+  async function undo(id: string) {
+    setNote("");
+    try {
+      await remove(`/api/entries/${id}`, AbortSignal.timeout(15_000));
+    } catch (error) {
+      // Another tab may have been faster. Then it's gone, as they wanted.
+      if (!(error instanceof Refused && error.status === 404)) {
+        setNote(`Not undone. ${error instanceof Refused ? "Try again in a moment." : "Check your connection and try again."}`);
+        return;
+      }
+    }
+    // The button they pressed goes away, and the keyboard needs a place to go on from.
+    heading.current?.focus({ preventScroll: true });
+    await Promise.all(["session", "days"].map((key) => queries.invalidateQueries({ queryKey: [key] })));
+  }
+
   let page: ReactNode;
   if (help) {
     page = (
@@ -190,15 +206,15 @@ function Today({ isNew, left, keptUntil }: Props) {
                 </section>
               </details>
             )}
-            {today && <OneDay day={today} isToday />}
+            {today && <OneDay day={today} isToday onUndo={undo} />}
             {isHard && past.length > 0 ? (
               // What they wrote then isn't left in front of them.
               <details className={styles.fold}>
                 <summary>Open the last few days</summary>
-                {past.map((day) => <OneDay key={day.date} day={day} />)}
+                {past.map((day) => <OneDay key={day.date} day={day} onUndo={undo} />)}
               </details>
             ) : (
-              past.map((day) => <OneDay key={day.date} day={day} />)
+              past.map((day) => <OneDay key={day.date} day={day} onUndo={undo} />)
             )}
           </>
         )}
@@ -317,7 +333,11 @@ const withLinks = (paragraph: string) =>
     return isBold ? <strong key={i}>{piece}</strong> : <Fragment key={i}>{piece}</Fragment>;
   });
 
-function OneDay({ day, isToday = false }: { day: Schemas["Day"]; isToday?: boolean }) {
+function OneDay({ day, isToday = false, onUndo }: {
+  day: Schemas["Day"];
+  isToday?: boolean;
+  onUndo: (id: string) => void;
+}) {
   if (day.entries.length === 0) return null;
   return (
     <section className={styles.day} aria-label={isToday ? "Today" : dayAndMonth(day.date)}>
@@ -325,7 +345,12 @@ function OneDay({ day, isToday = false }: { day: Schemas["Day"]; isToday?: boole
       <ul>
         {day.entries.map(({ id, words, time }) => (
           <li key={id}>
-            <span className={styles.time}>{time}</span> {words}
+            <p>
+              <span className={styles.time}>{time}</span> {words}
+            </p>
+            <button className={styles.back} type="button" aria-label={`Undo “${words}”`} onClick={() => onUndo(id)}>
+              Undo
+            </button>
           </li>
         ))}
       </ul>
