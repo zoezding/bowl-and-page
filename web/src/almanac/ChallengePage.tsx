@@ -202,6 +202,7 @@ function Result({ chapter, challenge, right }: Props & { right: boolean[] }) {
       const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
       const body: Schemas["StampPress"] = { ...press, timeZone };
       await keep(await patch(`/api/challenges/${chapter.number}`, body, AbortSignal.timeout(15_000)));
+      setAgain(false);
     } catch {
       setNote("That one isn’t saved. Press it again in a moment.");
       setAgain(true);
@@ -220,7 +221,7 @@ function Result({ chapter, challenge, right }: Props & { right: boolean[] }) {
   }
 
   return (
-    <main className={`${styles.book} ${own.result}`}>
+    <main className={`${styles.book} ${own.result}`} data-passed={hasPassed}>
       <Paper isFlat={hasPassed} />
       <div className={styles.head} data-opening="true">
         <WayBack chapter={chapter} />

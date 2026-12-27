@@ -381,8 +381,13 @@
   }
 
   /* The words on the left page, and the stamp on the right one */
-  .result {
+  .result.result {
     grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) min(calc(464 * var(--u)), 50%);
+  }
+
+  /* Otherwise the paper keeps its fold, and the words are below it like on any page */
+  .result.result[data-passed="false"] {
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, calc(var(--words) - 110 * var(--u)));
   }
 
   .result > :nth-child(2) {
@@ -392,8 +397,11 @@
 
   .result > :nth-child(3) {
     grid-area: 2 / 1;
-    margin: calc(26 * var(--u)) 0 0;
-    padding-top: 0;
+    margin: 0;
+  }
+
+  .result[data-passed="true"] > :nth-child(3) {
+    padding-top: calc(26 * var(--u));
   }
 
   .text {
@@ -475,5 +483,12 @@
   .small {
     width: calc(150 * var(--u));
     height: calc(150 * var(--u));
+  }
+}
+
+/* Like the other pages at this width */
+@media (min-width: 981px) and (min-height: 540px) and (max-width: 1120px) {
+  .ways {
+    padding-left: 28px;
   }
 }
