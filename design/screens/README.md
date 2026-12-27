@@ -115,6 +115,10 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | --- | --- | --- | --- |
 | `question` | A question | [picture](chapter-challenge/question-web.webp) | [picture](chapter-challenge/question-phone.webp) |
 | `stamp` | Four right: press the stamp yourself | [picture](chapter-challenge/stamp-web.webp) | [picture](chapter-challenge/stamp-phone.webp) |
+| `stamped` | The stamp pressed | [picture](chapter-challenge/stamped-web.webp) | [picture](chapter-challenge/stamped-phone.webp) |
+| `chapter-stamped` | Back in the chapter, with its stamp | [picture](chapter-challenge/chapter-stamped-web.webp) | [picture](chapter-challenge/chapter-stamped-phone.webp) |
+
+The last two are pictures of the site, because the stamp drawings came into the repo with it.
 
 ## Week
 
@@ -146,12 +150,6 @@ Not in the first version. See [Told with your own meals](../../product/food-alma
 | `section-your-meals` | An underlined word, with the meals behind it | [picture](later/section-your-meals-web.webp) | [picture](later/section-your-meals-phone.webp) |
 | `section-drag-meal` | Dragging another meal into the text | [picture](later/section-drag-meal-web.webp) | [picture](later/section-drag-meal-phone.webp) |
 | `retell` | Asks whether to put this meal into the section | [picture](later/retell-web.webp) | [picture](later/retell-phone.webp) |
-
-## Still to come
-
-| Picture | Why it isn't here |
-| --- | --- |
-| `chapter-challenge/stamped`, `chapter-challenge/chapter-stamped` | They show a chapter stamp, and the [six stamp drawings](../canvas/README.md#not-here-yet) aren't in the repo yet |
 
 ## Naming
 

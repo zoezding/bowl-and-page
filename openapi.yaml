@@ -126,6 +126,26 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Badges" }
+  /api/badges/{id}:
+    patch:
+      operationId: changeBadge
+      summary: Marks a food “I don’t eat this”, or takes that back. If they write it all the same, it gets its colour.
+      parameters:
+        - name: id
+          description: The id of one of the 36 foods.
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BadgeChange" }
+      responses:
+        "204":
+          description: It's changed.
+        "404":
+          description: There is no such food, or nobody is signed in here.
   /api/settings:
     get:
       operationId: getSettings
@@ -201,6 +221,25 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Food" }
+  /api/foods/{id}:
+    get:
+      operationId: getFoodDays
+      summary: What they wrote on the latest days with one of those foods.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The latest one first, and at most four. Whoever has no diary gets none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Quote" }
+        "404":
+          description: There is no such food.
   /api/sections/{section}:
     get:
       operationId: getSection
@@ -1027,21 +1066,32 @@ components:
           type: string
     Badges:
       type: object
-      required: [coloured, waiting]
+      required: [coloured, waiting, leftOut]
       properties:
         coloured:
-          description: The latest one last.
+          description: The latest one last. The foods they wrote are among them.
           type: array
           items: { $ref: "#/components/schemas/ColouredBadge" }
         waiting:
           description: Those that an entry brought and that are still in pencil, the latest one first. None while `stopped`.
           type: array
           items: { $ref: "#/components/schemas/WaitingBadge" }
+        leftOut:
+          description: The foods they marked “I don’t eat this” and never wrote.
+          type: array
+          items: { type: string }
         keptUntil:
           description: The day all of them are deleted, such as 2026-12-31. Missing for whoever is signed in.
           type: string
         stopped:
           description: Since they wrote about barely eating. Then the book doesn't ask them to sign in either.
+          type: boolean
+    BadgeChange:
+      type: object
+      required: [leftOut]
+      properties:
+        leftOut:
+          description: Whether they don't eat it.
           type: boolean
     ColouredBadge:
       type: object
@@ -1054,9 +1104,9 @@ components:
         broughtBy: { $ref: "#/components/schemas/Quote" }
     Quote:
       description: |
-        The entry that brought a badge. It is missing when none did, and when we don't quote it: it isn't in English, it
-        says to avoid a food or is about losing weight, something that day may be serious, or the section matters for
-        something they mentioned, such as a pregnancy.
+        An entry of theirs, such as the one that brought a badge. It is missing when none did, and when we don't quote
+        it: it isn't in English, it says to avoid a food or is about losing weight, something that day may be serious,
+        badges are stopped, or the section matters for something they mentioned, such as a pregnancy.
       type: object
       required: [date, words]
       properties:

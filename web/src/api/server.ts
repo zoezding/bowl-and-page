@@ -3,6 +3,9 @@ import type { components } from "./schema";
 export type Schemas = components["schemas"];
 export type AnswerReply = Schemas["AnswerReply"];
 
+/** When something they pressed didn't work. */
+export const FAILED = "That didn’t work. Check your connection and try again.";
+
 /** The server answered, but not with what we asked for. */
 export class Refused extends Error {
   status?: number;

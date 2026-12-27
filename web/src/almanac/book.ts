@@ -29,13 +29,11 @@ function read<Page>(address: string): Promise<Page> {
 /** Readers count chapters from 1. */
 export const addressOfChapter = (number: number) => `/almanac/chapters/${number + 1}`;
 export const addressOfSection = (id: string) => `/almanac/${id}`;
+export const addressOfFood = (id: string) => `/almanac/foods/${id}`;
 
 /** Reads the sections of a chapter ahead, so turning a page doesn't wait. */
 export const readAhead = (chapter: Chapter) =>
   chapter.sections.forEach(({ id }) => read(`/api/sections/${id}`).catch(() => {}));
-
-/** Reads the back of the book ahead, so it is there when the paper turns to it. */
-export const readBackAhead = () => read("/api/foods").catch(() => {});
 
 export const useChapters = () => usePage<Chapter[]>("/api/chapters");
 /** What a badge says while it acts, and what is written in its picture. */

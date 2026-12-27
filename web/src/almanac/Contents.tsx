@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router";
 import { drawingOf } from "../badges/drawings";
-import { addressOfChapter, addressOfSection, type Chapter } from "./book";
+import { addressOfChapter, addressOfSection, type Chapter, type Food } from "./book";
 import styles from "./Contents.module.css";
 import { useFlying } from "./flight";
 import { useStickers } from "./stickers";
 
 interface Props {
   chapters: Chapter[];
+  foods: Food[];
   open: number | "cover" | "foods";
   /** The section that is open, by its id. */
   section?: string;
@@ -17,7 +18,7 @@ interface Props {
  * The whole book as one folded strip of paper: the cover on top, then the chapters,
  * and Foods, A to Z. The open chapter unfolds, and its pages lie right under its name.
  */
-export function Contents({ chapters, open, section }: Props) {
+export function Contents({ chapters, foods, open, section }: Props) {
   const flying = useFlying();
   // The badge that is still on its way here isn't in the contents yet.
   const coloured = Object.keys(useStickers()).filter((id) => id !== flying);
@@ -51,8 +52,8 @@ export function Contents({ chapters, open, section }: Props) {
         name="Foods, A to Z"
         paper="var(--fold-7)"
         isHere={open === "foods"}
-        // The foods they wrote, once there is a diary.
-        badges={[]}
+        // The first two they wrote.
+        badges={coloured.filter((id) => foods.some((food) => food.id === id))}
       />
     </nav>
   );
@@ -131,7 +132,7 @@ function Pages({ chapter, section, coloured, isOpen = false }: PagesProps) {
 }
 
 /** On a phone there is no room beside the page. This says which chapter it is, and unfolds the contents over the page. */
-export function ContentsBar({ chapters, open, section }: Props) {
+export function ContentsBar({ chapters, foods, open, section }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [isUnfolded, setUnfolded] = useState(false);
   const { pathname } = useLocation();
@@ -170,7 +171,7 @@ export function ContentsBar({ chapters, open, section }: Props) {
           <strong>Contents</strong>
           <button type="submit">Close</button>
         </form>
-        {isUnfolded && <Contents chapters={chapters} open={open} section={section} />}
+        {isUnfolded && <Contents chapters={chapters} foods={foods} open={open} section={section} />}
       </dialog>
     </>
   );

@@ -99,17 +99,18 @@ struct LeavingTests {
                 try await [
                     browser.ask(.get, "/api/settings", in: client).status,
                     browser.ask(.patch, "/api/settings", body: "{}", in: client).status,
+                    browser.ask(.patch, "/api/badges/fish", body: #"{"leftOut": true}"#, in: client).status,
                     browser.ask(.get, "/api/export", in: client).status,
                     browser.ask(.delete, "/api/account", in: client).status,
                 ]
             }
-            #expect(try await answers() == [.notFound, .notFound, .notFound, .notFound])
+            #expect(try await answers() == Array(repeating: .notFound, count: 5))
             #expect(try await count("entries", config: config) == 1)
             #expect(try await count("invites", config: config) == 1)
 
             _ = try await browser.signIn(as: ming, at: google, in: client)
             _ = try await browser.write("Tea", in: client)
-            #expect(try await answers() == [.ok, .ok, .ok, .noContent])
+            #expect(try await answers() == [.ok, .ok, .noContent, .ok, .noContent])
         }
     }
 

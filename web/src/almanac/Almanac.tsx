@@ -3,7 +3,7 @@ import { Navigate, useLocation, useMatch, useNavigationType } from "react-router
 import { Top } from "../frame/Top";
 import { forgetPage } from "../signIn/wayBack";
 import styles from "./Almanac.module.css";
-import { readAhead, readBackAhead, useChapters, type Chapter } from "./book";
+import { readAhead, useChapters, useFoods, type Chapter, type Food } from "./book";
 import { ChallengePage } from "./ChallengePage";
 import { ChapterPage } from "./ChapterPage";
 import { Contents, ContentsBar } from "./Contents";
@@ -24,7 +24,10 @@ function useIsCover() {
 
 /** The Food Almanac: a cover, six chapters, Foods, A to Z at the back, and the contents beside every page. */
 export function Almanac() {
-  const { page: chapters, hasFailed, tryAgain } = useChapters();
+  const chapters = useChapters();
+  // Every page needs them, because the contents show the first two they wrote.
+  const foods = useFoods();
+  const tryAgain = () => [chapters, foods].forEach((part) => part.hasFailed && part.tryAgain());
   // Whether it opens at the cover, and which pages are still in pencil, depends on them. Without an answer
   // it opens all the same. `isPending` would be true again with each new try, and close it.
   const { isFetched } = useBadges();
@@ -43,12 +46,12 @@ export function Almanac() {
     <div className={styles.desk}>
       <Top />
 
-      {chapters && isFetched ? (
-        <Book chapters={chapters} />
+      {chapters.page && foods.page && isFetched ? (
+        <Book chapters={chapters.page} foods={foods.page} />
       ) : (
         <main className={styles.book}>
           <Paper />
-          {hasFailed && <Failed tryAgain={tryAgain} />}
+          {(chapters.hasFailed || foods.hasFailed) && <Failed tryAgain={tryAgain} />}
         </main>
       )}
 
@@ -61,7 +64,7 @@ export function Almanac() {
 }
 
 /** The page at this address, and the contents. */
-function Book({ chapters }: { chapters: Chapter[] }) {
+function Book({ chapters, foods }: { chapters: Chapter[]; foods: Food[] }) {
   const stickers = useStickers();
   const isStart = useMatch("/almanac") !== null;
   const isCover = useIsCover();
@@ -78,19 +81,18 @@ function Book({ chapters }: { chapters: Chapter[] }) {
   useEffect(() => {
     if (chapter) readAhead(chapter);
   }, [chapter]);
-  useEffect(() => void readBackAhead(), []);
 
   if (!isCover && !isBack && !chapter) return <Navigate to="/almanac" replace />;
   const open = isCover ? "cover" : isBack ? "foods" : chapter!.number;
   const part = open === "cover" ? 0 : open === "foods" ? chapters.length + 1 : open + 1;
   return (
     <>
-      <ContentsBar chapters={chapters} open={open} section={id} />
+      <ContentsBar chapters={chapters} foods={foods} open={open} section={id} />
       <TurningPage part={part} chapters={chapters} stickers={stickers}>
         {open === "cover" ? (
-          <Cover chapters={chapters} />
+          <Cover chapters={chapters} foods={foods} />
         ) : open === "foods" ? (
-          <Foods chapters={chapters} />
+          <Foods chapters={chapters} foods={foods} />
         ) : id ? (
           <SectionPage key={id} chapters={chapters} chapter={chapter!} id={id} />
         ) : challengeMatch || stampMatch ? (
@@ -105,7 +107,7 @@ function Book({ chapters }: { chapters: Chapter[] }) {
         )}
       </TurningPage>
       {isCover && Object.keys(stickers).length > 0 && <UnderTheCover />}
-      <Contents chapters={chapters} open={open} section={id} />
+      <Contents chapters={chapters} foods={foods} open={open} section={id} />
     </>
   );
 }

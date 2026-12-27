@@ -440,7 +440,8 @@ struct DiaryTests {
                 try await postgres.save(Invite(name: "Ming"), under: code, logger: quiet)
 
                 var handlers = try Handlers.forTests()
-                handlers.diary = DatabaseDiary(postgres: postgres, logger: quiet, entriesPerInvite: 3)
+                handlers.diary = DatabaseDiary(
+                    postgres: postgres, logger: quiet, table: handlers.questions.table, entriesPerInvite: 3)
                 // Claude's own message may quote the entry too.
                 let reader = StandIn { throw ReadingError.refusedRequest(status: 400, message: "Odd: \($0)") }
                 let sorter = try EntrySorter.forTests(postgres, reader: reader, logger: quiet)

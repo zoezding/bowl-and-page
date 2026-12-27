@@ -184,7 +184,9 @@ A food has no colour until they write it for the first time. The line for one th
 
 A food they wrote lists every section it turns up in, coloured ones first. The first three have their names. The others are only their badges, and pointing at one says its name.
 
-On a computer, all 36 stand in three rows and never cover the title. In a low window they shrink to fit. Below 600 pixels high the title makes room for them, and the contents still say which part of the book is open.
+It opens with only the foods they wrote. "21 more you haven't written yet" shows all 36, and then the same link says "Only mine". On a computer it is on the line of the title, on a phone under the words.
+
+On a computer, up to 24 foods stand in rows of eight. More than that are smaller, in rows of twelve, or of nine in a narrow window. The last row is at the foot of the wall, and none of them cover the title. In a low window they shrink to fit, and the words under them scroll. Below 600 pixels high the title makes room for them, and the contents still say which part of the book is open.
 
 ### Later: their own meals in the text
 
@@ -202,6 +204,8 @@ On a computer, all 36 stand in three rows and never cover the title. In a low wi
 - After four right answers, the whole page lies flat and turns butter, and the stamp is pressed on the right.
 - Hold the stamp, then let go. From the keyboard, or with motion turned off, one press is enough for a full stamp.
 - If they leave first, the stamp waits at the opening of the chapter. Once pressed, it stays there, and can be pressed again.
+- After a wrong answer, the right choice turns light butter, theirs is crossed out and the others fade. The margin says which page of the book it is in.
+- With fewer than four right, the paper keeps its fold. A dashed circle shows where the stamp would go: "Three of five. Not this time."
 
 ## Week
 

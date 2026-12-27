@@ -260,7 +260,7 @@ After signing in works.
   - Done when: the table of [21 bowls](../product/badge-rules.md#what-if-someone-always-eats-beef-noodle-soup) passes in `opa test` and in `swift test`.
 - [x] **2.12a Food badges, and nothing new.** The 36 food badges with their small facts, at most three new ones a day, and [the next page of the book](../product/badges.md#when-there-is-no-new-badge) when there is nothing else. At the table, the first food keeps its card, and Today answers its question.
   - Done when: `food-badge` and `next-page` have a matching page, a fourth new food in a day brings no badge, undoing the entry takes its food badge back, and the food on the card is the one Today tells about.
-- [ ] **2.12b Foods in the book.** Food badges on the cover and in the contents, “I don't eat this”, and Foods, A to Z with its colours and the days they wrote each food.
+- [x] **2.12b Foods in the book.** Food badges on the cover and in the contents, “I don't eat this”, and Foods, A to Z with its colours and the days they wrote each food.
   - Done when: `foods` has a matching page for someone with a diary, every food badge they have is on the cover, and nothing from a day with something serious is quoted.
 - [ ] **2.13 The margin.** The line about their own meal, the question to think about, and room to write. `UserSection`. [What is never quoted](../product/food-almanac.md#the-margin) isn't quoted.
   - Done when: a test for each of those cases finds no quote, and a note is still there on another device.
@@ -268,8 +268,8 @@ After signing in works.
   - Done when: `past-day` and `past-day-edit` have a matching page, and paper turns with the component of 2.6.
 - [ ] **2.15 One long sheet, in the light of the meal.** Turning from tab to tab, swiping on a phone, “Step back” on a computer, and the light on every page, written once.
   - Done when: all of it runs well on Zoe's phone, small text keeps a contrast of 4.5 to 1 at any hour, and without WebGL everything else still works.
-- [ ] **2.16 The chapter challenge.** Five questions from the pool, the stamp they press themselves, and `PageStamp`. The [six stamp drawings](../design/canvas/README.md#not-here-yet) come into the repo first.
-  - Done when: someone who leaves before pressing the stamp finds it waiting, and Zoe has stamped the first two chapters.
+- [x] **2.16 The chapter challenge.** Five questions from the pool, the stamp they press themselves, and `PageStamp`. The six stamp drawings come into the repo first.
+  - Done when: `question` and `stamp` have a matching page, and someone who leaves before pressing the stamp finds it waiting, also on another device.
 - [ ] **2.17 Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
   - Done when: a note says how each line was checked. Then ask a few friends to write two or three meals and read the pages they bring, and to read one more page that no meal brought. A few days later, ask which one they remember.
 

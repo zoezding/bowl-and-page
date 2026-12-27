@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { onTheSlip, when, whereFrom } from "../src/almanac/where.ts";
+import { shortDay, when, whereFrom } from "../src/almanac/where.ts";
 
 test("a day has a name for a week, and then a date", () => {
   const today = "2027-01-07";
@@ -11,7 +11,7 @@ test("a day has a name for a week, and then a date", () => {
   assert.equal(when("2026-12-31", today), "December 31");
   // After a flight to the west, a meal can be from tomorrow.
   assert.equal(when("2027-01-08", today), "January 8");
-  assert.equal(onTheSlip("2027-01-07"), "Thu, Jan 7.");
+  assert.equal(shortDay("2027-01-07"), "Thu, Jan 7");
 });
 
 test("a page says where it came from", () => {

@@ -56,6 +56,7 @@ func buildApplication(
         diary: DatabaseDiary(
             postgres: postgres,
             logger: quietLogger,
+            table: questions.table,
             entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
         ),
         newReaders: newReaders,

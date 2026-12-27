@@ -8,7 +8,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 
 | Table | What it holds | Step |
 | --- | --- | --- |
-| `User` | Google account ID, email, time zone, mealtimes, which reminders are on, and whether the Telegram suggestion was put away. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. Someone who isn't signed in also has a date to expire | 0 |
+| `User` | Google account ID, email, time zone, mealtimes, which reminders are on, and whether the Telegram suggestion was put away. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. The foods they marked “I don’t eat this”. Someone who isn't signed in also has a date to expire | 0 |
 | `Session` | The hash of a sign-in cookie, and when it runs out | 0 |
 | `Invite` | The hash of the code, who it's for, the line for them, four foods, and the `User` it connected to | 0 |
 | `Entry` | The original words and their id. The knowledge badge it brought, if any. Whether they came from the page or Telegram, and which question of the bot they answer. The language and the safety result. Its state, how often we tried, when to try next and when to give up. The day in their time zone, and which version of the prompt read it | 0, sorting from 1 |
@@ -17,7 +17,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `Feeling` | The words, the kind, the time, and the meal it belongs to | 1 |
 | `Claim` | The words, the food it's about, and whether it tells people to avoid it | 1 |
 | `HealthNote` | A condition or medicine someone mentioned, and the entry it came from. Some questions then [only use the example](../product/privacy-and-safety.md#safety) | 1 |
-| `UserBadge` | One row for each badge they have. For a knowledge badge: the day they got it right, which is the date on the stamp, and the entry that brought it, if one did. For a food badge also whether they marked it "I don't eat this" | The small slice, food badges in 2 |
+| `UserBadge` | One row for each badge they have. For a knowledge badge: the day they got it right, which is the date on the stamp, and the entry that brought it, if one did. | The small slice, food badges in 2 |
 | `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | The small slice |
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
@@ -88,12 +88,21 @@ Task S.2 makes these.
 - **`badge` in `entries`** is the one it brought, and `badge_food` the food that did. While a badge is in pencil, it only stands there.
 - **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it. `coloured_at` is only for their order, and task 2.9a added it. `entry_id` is the entry with the question they answered, or for an answer in the book the latest one that brought the badge. It is empty when none did.
 - **`kind` in `user_badges`** is `knowledge` or `food`. A food badge has no question, so it is in colour from the start. Its `entry_id` is the entry that brought it, and its `day` the one they wrote that entry on, which is what [three a day](../product/badges.md#how-to-earn-a-knowledge-badge) counts. Task 2.12a added it.
+- **`foods_left_out` in `users`** are the foods they marked “I don’t eat this”. It isn't a row in `user_badges`, because a row there is a badge they have. If they write such a food all the same, it brings its badge like any other. Task 2.12b added it.
 - **`more_to_learn` in `entries`** is the number in “20 more to learn from this bowl”. Only the first entry of a diary gets one, and the page shows it until there is a second. Task 2.12a added it.
 - **What still waits isn't saved anywhere.** It is every `badge` in `entries` that isn't in `user_badges`. A badge in pencil [can come back](../product/badge-rules.md#one-list-from-top-to-bottom), so several entries can have the same one, and then the latest counts.
 - **`own_question` in `entries`** is the question about their own words, as it was asked, with its choices as JSON. It quotes the entry, so it goes when the entry goes. Without one, the badge asks the question of the book. Task S.3 added it.
 - **`answers` holds every choice in Today,** right or wrong. One in the book isn't saved, only the badge it colours in. Without a `choice`, they skipped the question. `question` is its id, such as `iron-own`, `iron-book` or `iron-1`, and older answers have none.
 - **Which question is up next follows from the answers.** After a wrong or skipped one, it's the next spare one of that section, then the one of the book, and then the one from longest ago. That goes for every entry that brought the badge. Only the one about their own words is new with each entry.
 - **When an entry is undone,** its answers go with it. A coloured badge stays, without its entry.
+
+## The chapter challenges
+
+Task 2.16 makes `page_stamps`, with a row for each chapter whose challenge someone started: `user_id`, `chapter`, `questions`, `answers`, `earned_with`, `force`, `angle`, `across`, `down`, `stamped_on`.
+
+- **`questions` are the ids of the five it asks,** and `answers` says for each one they answered whether it was right. So the next question is the one after the last answer, on any device. A new challenge starts both over.
+- **`earned_with` are the answers that earned the stamp,** the latest time that four were right. While it is there without a `force`, the stamp waits to be pressed. A challenge that goes worse later changes neither.
+- **The four numbers** always draw the same stamp. `stamped_on` is the day they pressed it, where they were, and pressing it again brings a new one.
 
 ## Changing the tables
 

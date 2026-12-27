@@ -46,8 +46,10 @@
   min-height: 0;
 }
 
+/* Not “visibility”: the title takes the keyboard's focus right away, and something hidden can't */
 .turning[data-turning="true"] > main {
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* A copy is there at once, without its own movement */
@@ -1157,6 +1159,8 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px 4px;
   padding: 0 10px 8px;
+  /* On a phone the bar with the contents stays over it */
+  scroll-margin-top: 64px;
 }
 
 .foods a {
@@ -1179,13 +1183,15 @@
   height: var(--tall);
   object-fit: contain;
   object-position: bottom;
-  /* No food has its colour yet */
-  filter: grayscale(1) opacity(0.5);
   transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-.foods a:hover img,
-.foods a[aria-current] img {
+/* Until they write it */
+.foods a[data-coloured="false"] img {
+  filter: grayscale(1) opacity(0.5);
+}
+
+.foods a[data-coloured="false"]:is(:hover, [aria-current]) img {
   filter: grayscale(1) opacity(0.85);
 }
 
@@ -1209,6 +1215,43 @@
   font-weight: 500;
   letter-spacing: -0.012em;
   line-height: 1.25;
+}
+
+/* The latest days with a food, and what they wrote */
+.days {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 14px;
+  margin: 8px 0 0;
+}
+
+.days dt {
+  color: var(--text-muted);
+}
+
+/* What they wrote can be long */
+.days dd {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow-wrap: anywhere;
+}
+
+.notYet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+
+/* The other list of foods */
+.others {
+  order: 2;
+  align-self: start;
+  margin: 6px var(--side) 0;
 }
 
 .leads {
@@ -1849,9 +1892,9 @@
     margin: 0;
   }
 
-  /* Three rows of foods, and less to say about each. The last row stands at the foot of the wall */
+  /* The last row of foods stands at the foot of the wall. In a low window it's rather the words that scroll */
   .book[data-back="true"] {
-    --words: max(206 * var(--u), 163px);
+    --words: calc(400 * var(--u) - 110px);
     --ground: calc(14 * var(--u) + 49px);
   }
 
@@ -1863,6 +1906,27 @@
     margin-bottom: 8px;
     /* The line under the source is not cut off */
     padding-bottom: 6px;
+  }
+
+  .book[data-back="true"] .slipSources {
+    margin-top: 2px;
+  }
+
+  .book[data-back="true"] :is(.quiet, .outlined) {
+    min-height: 34px;
+  }
+
+  .days {
+    gap: 0 14px;
+    margin-top: 4px;
+  }
+
+  /* On the line of the title. The words scroll in a low window, and there it would be out of sight */
+  .others {
+    z-index: 1;
+    grid-area: 1 / 1 / auto / span 2;
+    place-self: end;
+    margin: 0 60px 0 0;
   }
 
   .book[data-back="true"] .side {
@@ -1887,6 +1951,15 @@
      The other 8px keep them off the title */
   .foods img {
     --tall: min(61 * var(--u), 5vw, (100cqh - 109px - 20 * var(--u)) / 3);
+  }
+
+  /* The ones they wrote are larger, up to three rows of eight. Under each are at most two lines */
+  .foods[data-close-up="true"] {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .foods[data-close-up="true"] img {
+    --tall: min(92 * var(--u), 7vw, (100cqh - 24 * var(--u) - 16px) / var(--rows) - 41px);
   }
 
   .foods a {
@@ -2239,6 +2312,11 @@
 
   .foods {
     padding-top: 16px;
+  }
+
+  .others {
+    align-self: start;
+    margin-top: 14px;
   }
 }
 
