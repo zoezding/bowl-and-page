@@ -126,7 +126,7 @@ jobs:
           if docker exec site ./App invite Ming --foods pizza; then exit 1; fi
       - name: Reach Claude, with a wrong key so that it costs nothing. The entry above still waits
         run: |
-          docker run -d --name wrong-key --network host --env-file database.env -e HTTP_PORT=8083 \
+          docker run -d --name wrong-key --network host --env-file database.env -e HTTP_PORT=8084 \
             -e ANTHROPIC_API_KEY=wrong bowl-and-page
           timeout 60 sh -c 'until docker logs wrong-key 2>&1 | grep "Claude answered"; do sleep 1; done' ||
             { docker logs wrong-key; exit 1; }
@@ -177,4 +177,4 @@ jobs:
           test "$(timeout 60 docker wait none)" -gt 0
           docker logs none 2>&1 | grep DATABASE_CA_CERT
       - if: failure()
-        run: for name in site first-badge alone elsewhere ours other none; do docker logs $name || true; done
+        run: for name in site wrong-key first-badge alone elsewhere ours other none; do docker logs $name || true; done
