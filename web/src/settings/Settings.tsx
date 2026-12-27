@@ -5,6 +5,7 @@ import { forgetStickers, today } from "../almanac/stickers";
 import { FAILED, get, patch, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
+import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
 import { dayAndMonth } from "../today/days";
 import { forgetDraft } from "../today/draft";
@@ -36,6 +37,7 @@ export function Settings() {
 /** The account, what the diary goes by, and the two ways to leave. Telegram comes with step 4. */
 function FoldedPaper() {
   const heading = useHeading("Settings");
+  usePageLight();
   const { data: settings } = useQuery({
     queryKey: ["settings"],
     queryFn: () => get<Schemas["Settings"]>("/api/settings"),
@@ -227,7 +229,6 @@ function FoldedPaper() {
             <p className={styles.edge}>{settings?.begunOn && `Begun ${dayAndMonth(settings.begunOn)}`}</p>
           </div>
         </main>
-        <div className={book.light} aria-hidden="true" />
       </div>
       {/* It stays in view, wherever they pressed. */}
       <p className={styles.note} role="alert">

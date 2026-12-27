@@ -19,7 +19,8 @@ import { TwoTicks } from "../today/TwoTicks";
 import { useWriting } from "../today/writing";
 import { foods, type FoodId } from "./foods";
 import styles from "./Home.module.css";
-import { calm, Light } from "./light";
+import { hourNow } from "../frame/hours";
+import { calm, Light } from "../frame/light";
 import { forFriend, phone, type Places, web } from "./places";
 import { Question } from "./Question";
 import { asksAbout, foodsIn, toggle } from "./sentence";
@@ -35,13 +36,6 @@ function useSmallScreen() {
     },
     () => smallScreen.matches,
   );
-}
-
-/** The visitor's own clock. After midnight it goes on counting, so that night stays night. */
-function hourNow() {
-  const now = new Date();
-  const hour = now.getHours() + now.getMinutes() / 60;
-  return hour < 6 ? hour + 24 : hour;
 }
 
 /**

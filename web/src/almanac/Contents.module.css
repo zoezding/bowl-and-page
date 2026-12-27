@@ -249,6 +249,14 @@
   font-weight: 500;
 }
 
+:root[data-light] .pages b {
+  color: #4f4b43;
+}
+
+:root[data-light="low"] .pages b {
+  color: #45423b;
+}
+
 .pages a[aria-current] {
   font-weight: 600;
 }
