@@ -48,7 +48,7 @@ Two or three friends try the small slice. After step 2 a few more are invited. T
 
 These don't need each other, but the home page goes before the first badge, because both start the page.
 
-- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there. Running it is put off, and nothing before 1.2 needs the report.
+- [ ] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). The command is there, and so is [the first report](../server/TestData/reading-report-claude-haiku-5-5.md): Haiku 5.5 isn't good enough yet. Which model we start with is still open, and nothing before 1.2 needs to know.
   - Done when: the report is in the repo. It says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
 - [x] **0.2 Can Swift run a badge rule?** The [first nine](../product/badge-rules.md#first-nine-that-surprise) of the badge list in Rego, with their test cases in one file, and the Swift code that asks it.
   - Done when: three bowls of beef noodle soup bring Iron, Water and The route in `opa test` and in `swift test`.
@@ -77,11 +77,11 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 ### An empty site, live
 
-- [ ] **0.4 One description of the API.** Write the `/api` addresses of step 0 in `openapi.yaml`, and generate the Swift types and routes from it, as TypeScript already does. Start with `GET /api/session`, which answers `stranger` for now.
+- [x] **0.4 One description of the API.** Generate the Swift types and routes from `openapi.yaml`, as TypeScript already does, for every address in it. Add `GET /api/session`, which answers `stranger` for now. Each of the other addresses comes with the task that builds it.
   - Done when: changing one field name in the YAML stops both sides from compiling.
 - [ ] **0.5 The page's frame.** React Router and TanStack Query, with empty pages for Home, Sign in, Today, Settings and the two privacy pages. Our own copy of the font, and the colours in `design/palette.css`. The server sends the built page, answers unknown addresses with `index.html` and unknown `/api` addresses with `404`, and adds the [security headers](deployment.md#what-the-browser-may-do).
   - Done when: `localhost:8080` shows Home, and reloading `/settings` still works.
-- [ ] **0.6 Checks before merging.** The image builds and three checks run already. Add PostgreSQL to the server check, so tests can use a real one. Zoe turns on protection for `main`.
+- [x] **0.6 Checks before merging.** The image builds and three checks run already. Add PostgreSQL to the server check, so tests can use a real one. Zoe turns on protection for `main`.
   - Done when: a pull request with a failing test can't be merged.
 - [ ] **0.7 The live site.** The [settings](deployment.md#going-live) in `.do/app.yaml`, the managed database over TLS with its own certificate, and bowlandpage.com. The home page for people without an invite can go online before the database is there.
   - Done when: merging to `main` changes https://bowlandpage.com without anyone doing anything else.

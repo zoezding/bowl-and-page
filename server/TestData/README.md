@@ -4,7 +4,7 @@
 
 ## Run the test
 
-Each run sends 500 short requests, which should cost well under one US dollar.
+Each run sends 500 requests. With Haiku 5.5 that costs about US$0.43. With Sonnet 5.6 it would be US$9 or more, nearly all of the US$10 a month we allow.
 
 **On GitHub.** Add a repository secret named `ANTHROPIC_API_KEY` under Settings, Secrets and variables, Actions. Then open Actions, choose "Reading test" and press "Run workflow". The report is on the page of that run.
 
@@ -19,6 +19,8 @@ The report goes to `server/TestData/`. To try another model or fewer runs, put t
 ```sh
 READING_MODEL=claude-sonnet-5-6 READING_RUNS=2
 ```
+
+Sonnet 5.6 refuses our request for now. [Choosing the model](../../architecture/ai.md#choosing-the-model) says why.
 
 ## Write an entry
 
