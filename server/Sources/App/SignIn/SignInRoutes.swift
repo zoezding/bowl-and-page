@@ -64,7 +64,8 @@ private func finish(_ request: Request, google: Google, diary: any Diary) async 
         visitor.newBrowser.token = newBrowser
         return entries > 0 ? "/today?google=welcome&entries=\(entries)" : "/today"
     case .noInvite:
-        return "/?google=no-invite"
+        // On trial, their seat went with an account that another phone deleted.
+        return await hasDiary(diary) ? "/today?google=taken" : "/?google=no-invite"
     case .seatTaken:
         // Home says so by itself, because the invite of this browser is taken.
         return await hasDiary(diary) ? "/today?google=taken" : "/"
