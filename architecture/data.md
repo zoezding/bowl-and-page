@@ -42,7 +42,7 @@ Step 0 makes these. An `invites` row stands for a link, `users` for a person, `s
 | `sessions` | `token_hash`, `user_id`, `expires_at` |
 | `entries` | `id`, `user_id`, `words`, `written_at`, `time_zone`, `day` |
 
-- **What may be empty in `users`:** `invite_id` and the two ticks, for [someone who only answers questions](sign-in.md#the-trial). `google_id` and `email` until they sign in, and `expires_at` after that.
+- **What may be empty in `users`:** `invite_id` and the two ticks, for [someone who only answers in the book](sign-in.md#the-trial). `google_id` and `email` until they sign in, and `expires_at` after that.
 - **When an account is deleted,** the user, their sessions and entries and their invite go in one transaction. A trial on the same invite, in another browser, stays until its date, without the invite.
 - **When a trial runs out,** the user, their sessions and entries go. The invite stays, so the link starts over.
 - **A trial entry locks its invite while it is saved,** so two at once can't make four.
@@ -82,13 +82,13 @@ Task S.2 makes these.
 
 | Table | Columns |
 | --- | --- |
-| `user_badges` | `user_id`, `badge`, `day`, `entry_id` |
+| `user_badges` | `user_id`, `badge`, `day`, `entry_id`, `coloured_at` |
 | `answers` | `id`, `user_id`, `entry_id`, `badge`, `question`, `choice`, `is_right`, `answered_at` |
 
 - **`badge` in `entries`** is the one it brought, and `badge_food` the food that did. While a badge is in pencil, it only stands there.
-- **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it.
+- **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it. `coloured_at` is only for their order, and task 2.9a added it. `entry_id` is empty when no meal brought the badge.
 - **`own_question` in `entries`** is the question about their own words, as it was asked, with its choices as JSON. It quotes the entry, so it goes when the entry goes. Without one, the badge asks the question of the book. Task S.3 added it.
-- **`answers` holds every choice,** right or wrong. Without a `choice`, they skipped the question. `question` is its id, such as `iron-own`, `iron-book` or `iron-1`, and older answers have none.
+- **`answers` holds every choice in Today,** right or wrong. One in the book isn't saved, only the badge it colours in. Without a `choice`, they skipped the question. `question` is its id, such as `iron-own`, `iron-book` or `iron-1`, and older answers have none.
 - **Which question is up next follows from the answers.** After a wrong or skipped one, it's the next spare one of that section, then the one of the book, and then the one from longest ago.
 - **When an entry is undone,** its answers go with it. A coloured badge stays, without its entry.
 

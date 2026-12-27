@@ -116,6 +116,16 @@ paths:
                 items: { $ref: "#/components/schemas/Day" }
         "404":
           description: This browser has no diary.
+  /api/badges:
+    get:
+      operationId: getBadges
+      summary: Which badges they coloured in, in the book or in Today. The cover, the contents and every page of the book use it.
+      responses:
+        "200":
+          description: Their badges. Whoever has none yet, or has no record any more, gets an empty list.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Badges" }
   /api/settings:
     get:
       operationId: getSettings
@@ -229,7 +239,7 @@ paths:
   /api/answers:
     post:
       operationId: answerQuestion
-      summary: Is this the right answer to a badge's question?
+      summary: Is this the right answer to a badge's question? A right one colours the badge in.
       requestBody:
         required: true
         content:
@@ -237,7 +247,9 @@ paths:
             schema: { $ref: "#/components/schemas/NewAnswer" }
       responses:
         "200":
-          description: Right, with the lesson, or wrong, with a hint. Skipping isn't right either.
+          description: |
+            Right, with the lesson, or wrong, with a hint. Skipping isn't right either. In the book, someone's first right
+            answer brings a cookie along, and with it this browser finds its badges again.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AnswerReply" }
@@ -867,7 +879,14 @@ components:
           description: Missing when they skip the question of an entry.
           type: string
         entry:
-          description: The id of the entry that brought the badge. Then the answer is saved, and a right one colours the badge in. Without it, as in the book, nothing is saved.
+          description: |
+            The id of the entry that brought the badge. Then the answer is saved, a wrong one too. Without it, as in the
+            book, only the badge is, once it's in colour.
+          type: string
+        timeZone:
+          description: |
+            Where the browser is, such as America/Toronto. In the book, so the badge gets the right day from someone who
+            hasn't written anything yet.
           type: string
     AnswerReply:
       type: object
@@ -884,3 +903,39 @@ components:
         sources:
           type: array
           items: { $ref: "#/components/schemas/Source" }
+        kept: { $ref: "#/components/schemas/Kept" }
+    Kept:
+      description: |
+        After a right answer in the book. It is missing when too many new people came from the same internet address
+        today. Then we keep nothing, and the badge only stays in their browser.
+      type: object
+      required: [date]
+      properties:
+        date:
+          description: The day on the badge's stamp, such as 2026-12-24. Answered right again, it is still the first one.
+          type: string
+        until:
+          description: The day their badges are deleted, such as 2026-12-31. Missing for whoever is signed in.
+          type: string
+    Badges:
+      type: object
+      required: [coloured]
+      properties:
+        coloured:
+          description: The latest one last.
+          type: array
+          items: { $ref: "#/components/schemas/ColouredBadge" }
+        keptUntil:
+          description: The day all of them are deleted, such as 2026-12-31. Missing for whoever is signed in.
+          type: string
+        stopped:
+          description: Since they wrote about barely eating. Then the book doesn't ask them to sign in either.
+          type: boolean
+    ColouredBadge:
+      type: object
+      required: [id, date]
+      properties:
+        id: { type: string }
+        date:
+          description: The day on its stamp, such as 2026-12-24, where they were.
+          type: string

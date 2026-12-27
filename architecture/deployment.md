@@ -47,6 +47,8 @@ The server sends these with every page:
 - A content security policy that only lets the page load things from our own address.
 - `Referrer-Policy: same-origin`, so an invite link never reaches another site.
 
+**A visitor's IP address** comes in the header `do-connecting-ip`, which [App Platform adds](https://docs.digitalocean.com/support/where-can-i-find-the-client-ip-address-of-a-request-connecting-to-my-app/). The usual `x-forwarded-for` has the address of one of their own servers. We only need it for [one limit](limits-and-costs.md#limits). Their page doesn't say whether a visitor can send that header too. If so, the limit doesn't stop them, and what they make is still deleted after seven days.
+
 ## Accounts Zoe has to open
 
 | Account | For |

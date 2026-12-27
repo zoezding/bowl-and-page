@@ -8,6 +8,12 @@ func day(of moment: Date, in timeZone: TimeZone) -> String {
     moment.formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day())
 }
 
+/// Where a browser says it is, such as "America/Toronto". One that doesn't know says "Etc/Unknown".
+func timeZone(ofBrowser name: String?) -> TimeZone {
+    guard let name, name != "Etc/Unknown" else { return .gmt }
+    return TimeZone(identifier: name) ?? .gmt
+}
+
 /// The moment when a clock there shows this many minutes after midnight, on a day such as "2026-12-24".
 /// When that isn't over yet, it's the day before. Nil when there is no such day.
 func moment(

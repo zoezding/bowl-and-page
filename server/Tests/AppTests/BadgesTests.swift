@@ -341,11 +341,12 @@ struct BadgesTests {
             try await bring("water", to: entry, config: config)
             #expect(try await answer("iron", "beef", for: entry, by: ming, in: client).status == .notFound)
             #expect(try await answer("iron", "beef", for: UUID(), by: ming, in: client).status == .notFound)
-            // In the book nobody has to have a diary, and nothing is saved.
+            #expect(try await count("user_badges", config: config) == 0)
+            // In the book it needs no entry. Then the badge is saved, but not what they chose.
             let inTheBook = #"{"badge": "iron", "choice": "beef"}"#
             #expect(try await ming.ask(.post, "/api/answers", body: inTheBook, in: client).status == .ok)
             #expect(try await count("answers", config: config) == 0)
-            #expect(try await count("user_badges", config: config) == 0)
+            #expect(try await count("user_badges", config: config) == 1)
         }
     }
 

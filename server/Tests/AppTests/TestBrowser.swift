@@ -95,12 +95,34 @@ struct DiaryDay: Decodable, Equatable {
     var stopped: String?
 }
 
+struct Stickers: Decodable, Equatable {
+    struct Coloured: Decodable, Equatable {
+        var id: String
+        var date: String
+    }
+    var coloured: [Coloured] = []
+    var keptUntil: String?
+    var stopped: Bool?
+}
+
+/// What an answer in the book brings back.
+struct BookAnswer: Decodable {
+    struct Kept: Decodable, Equatable {
+        var date: String
+        var until: String?
+    }
+    var right: Bool
+    var kept: Kept?
+}
+
 struct Reply: Sendable {
     var status: HTTPResponse.Status
     var text: String
     /// The whole `Set-Cookie`, when there is one.
     var cookie: String? { cookies.first }
     var cookies: [String] = []
+    /// Who may keep a copy of it.
+    var cacheControl: String?
 
     var written: Written? { try? JSONDecoder().decode(Written.self, from: Data(text.utf8)) }
 
@@ -116,6 +138,8 @@ struct Browser: Sendable {
     var session: String?
     /// Only while someone is at Google.
     var signIn: String?
+    /// Where on the internet it is.
+    var address: String?
 
     private func headers(_ others: HTTPFields = [:]) -> HTTPFields {
         var headers = others
@@ -125,6 +149,7 @@ struct Browser: Sendable {
         if !cookies.isEmpty {
             headers[.cookie] = cookies.joined(separator: "; ")
         }
+        headers[.init("do-connecting-ip")!] = address
         return headers
     }
 
@@ -174,9 +199,29 @@ struct Browser: Sendable {
             Reply(
                 status: response.status,
                 text: String(buffer: response.body),
-                cookies: response.headers[values: .setCookie]
+                cookies: response.headers[values: .setCookie],
+                cacheControl: response.headers[.cacheControl]
             )
         }
+    }
+
+    /// Answers the question of a section in the book, and keeps the cookie that may come back.
+    mutating func answerInTheBook(
+        _ section: String, _ choice: String, in client: any TestClientProtocol
+    ) async throws -> BookAnswer {
+        let body = """
+            {"badge": "\(section)", "choice": "\(choice)", "timeZone": "America/Toronto"}
+            """
+        let reply = try await ask(.post, "/api/answers", body: body, in: client)
+        #expect(reply.status == .ok)
+        if let cookie = reply.cookie { keep(cookie) }
+        return try JSONDecoder().decode(BookAnswer.self, from: Data(reply.text.utf8))
+    }
+
+    func stickers(in client: any TestClientProtocol) async throws -> Stickers {
+        let reply = try await ask(.get, "/api/badges", in: client)
+        #expect(reply.status == .ok)
+        return try JSONDecoder().decode(Stickers.self, from: Data(reply.text.utf8))
     }
 
     /// Presses "Continue with Google". Answers with the address there.

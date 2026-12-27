@@ -1,9 +1,12 @@
-import { useSyncExternalStore } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useSyncExternalStore } from "react";
+import { get, type Schemas } from "../api/server";
+import { together, type Stickers } from "./together";
 
-// Until there is a database, the coloured badges stay in this browser: the id of each
-// one, and the day it was coloured in. Nothing is stored before the first right answer.
+// The server keeps the coloured badges. Before there were accounts, they stayed in this browser: the id
+// of each one, and the day it was coloured in. Those are still here, and so is one the server can't keep.
 
-type Stickers = Record<string, string>;
+type Badges = Schemas["Badges"];
 
 const KEY = "bowl-and-page.stickers";
 
@@ -31,8 +34,8 @@ export function today() {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
-/** Keeps a badge that was just coloured in. The day it already has stays. */
-export function keep(badge: string) {
+/** Keeps a badge in this browser only. The day it already has stays. */
+function keepHere(badge: string) {
   // Another tab may have added some.
   stickers = { ...stickers, ...read() };
   stickers = { ...stickers, [badge]: stickers[badge] ?? today() };
@@ -69,5 +72,41 @@ function listen(listener: () => void) {
   };
 }
 
+/** What the server knows about them. The book opens without an answer too, so nobody waits long for it. */
+export const useBadges = () =>
+  useQuery({
+    queryKey: ["badges"],
+    queryFn: () => get<Badges>("/api/badges", AbortSignal.timeout(3000)),
+    // Turning pages doesn't ask every time.
+    staleTime: 60_000,
+    networkMode: "always",
+    retry: false,
+  });
+
 /** The day each badge was coloured in. */
-export const useStickers = () => useSyncExternalStore(listen, () => stickers);
+export function useStickers() {
+  const here = useSyncExternalStore(listen, () => stickers);
+  const { data } = useBadges();
+  return useMemo(() => together(here, data?.coloured ?? []), [here, data]);
+}
+
+/** After a right answer in the book. */
+export function useColourIn() {
+  const queries = useQueryClient();
+  return async (id: string, kept?: Schemas["Kept"]) => {
+    if (!kept) return keepHere(id);
+    // An older answer that is still on its way doesn't know this one.
+    await queries.cancelQueries({ queryKey: ["badges"] });
+    const before = queries.getQueryData<Badges>(["badges"]);
+    const coloured = before?.coloured ?? [];
+    queries.setQueryData<Badges>(["badges"], {
+      ...before,
+      coloured: coloured.some((badge) => badge.id === id) ? coloured : [...coloured, { id, date: kept.date }],
+      keptUntil: kept.until,
+    });
+    // Then there may be more.
+    if (!before) queries.invalidateQueries({ queryKey: ["badges"] });
+    // An entry in Today may have brought it.
+    queries.removeQueries({ queryKey: ["days"] });
+  };
+}

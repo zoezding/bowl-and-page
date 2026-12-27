@@ -1,16 +1,17 @@
 import { useEffect } from "react";
 import { Navigate, useLocation, useMatch, useNavigationType } from "react-router";
-import { useSession } from "../api/session";
 import { Top } from "../frame/Top";
+import { forgetPage } from "../signIn/wayBack";
 import styles from "./Almanac.module.css";
 import { readAhead, readBackAhead, useChapters, type Chapter } from "./book";
 import { ChapterPage } from "./ChapterPage";
 import { Contents, ContentsBar } from "./Contents";
 import { Cover } from "./Cover";
 import { Foods } from "./Foods";
+import { UnderTheCover } from "./Keeping";
 import { Failed, Paper } from "./Paper";
 import { SectionPage } from "./SectionPage";
-import { useStickers } from "./stickers";
+import { useBadges, useStickers } from "./stickers";
 import { TurningPage } from "./TurningPage";
 
 /** Someone without a single sticker starts at the first chapter, and everyone else at the cover. */
@@ -23,6 +24,8 @@ function useIsCover() {
 /** The Food Almanac: a cover, six chapters, Foods, A to Z at the back, and the contents beside every page. */
 export function Almanac() {
   const { page: chapters, hasFailed, tryAgain } = useChapters();
+  // Whether it opens at the cover, and which pages are still in pencil, depends on them.
+  const { isPending } = useBadges();
   const { pathname } = useLocation();
   const howWeCame = useNavigationType();
 
@@ -31,11 +34,14 @@ export function Almanac() {
     if (howWeCame === "PUSH") scrollTo(0, 0);
   }, [pathname, howWeCame]);
 
+  // They are back.
+  useEffect(forgetPage, []);
+
   return (
     <div className={styles.desk}>
       <Top />
 
-      {chapters ? (
+      {chapters && !isPending ? (
         <Book chapters={chapters} />
       ) : (
         <main className={styles.book}>
@@ -55,9 +61,6 @@ export function Almanac() {
 /** The page at this address, and the contents. */
 function Book({ chapters }: { chapters: Chapter[] }) {
   const stickers = useStickers();
-  const { data: session } = useSession();
-  // For someone with a seat, they are open already.
-  const isLater = !session?.canSignIn || session.who === "stranger" || session.who === "taken";
   const isStart = useMatch("/almanac") !== null;
   const isCover = useIsCover();
   const isBack = useMatch("/almanac/foods/*") !== null;
@@ -94,9 +97,7 @@ function Book({ chapters }: { chapters: Chapter[] }) {
           />
         )}
       </TurningPage>
-      {isCover && Object.keys(stickers).length > 0 && (
-        <p className={styles.keep}>Your stickers stay in this browser.{isLater && " Sign-ups open later."}</p>
-      )}
+      {isCover && Object.keys(stickers).length > 0 && <UnderTheCover />}
       <Contents chapters={chapters} open={open} section={id} />
     </>
   );

@@ -10,6 +10,7 @@ struct Handlers: APIProtocol {
     var isDatabaseUp: @Sendable () async -> Bool
     var findInvite: FindInvite
     var diary: any Diary
+    var newReaders = NewReaders()
     /// Nil until Zoe has set the two values from Google.
     var google: Google? = nil
     var safety: SafetyMessages

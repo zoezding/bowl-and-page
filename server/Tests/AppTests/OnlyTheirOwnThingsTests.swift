@@ -36,6 +36,7 @@ struct OnlyTheirOwnThingsTests {
             "PATCH /api/entries/{id}": .namesSomethingOfA("/api/entries/\(entryOfA)", body: #"{"words": "Toast"}"#),
             "DELETE /api/entries/{id}": .namesSomethingOfA("/api/entries/\(entryOfA)"),
             "GET /api/days": .aboutThemselves("/api/days"),
+            "GET /api/badges": .aboutThemselves("/api/badges"),
             "GET /api/settings": .aboutThemselves("/api/settings"),
             "PATCH /api/settings": .aboutThemselves("/api/settings"),
             "GET /api/export": .aboutThemselves("/api/export"),
@@ -44,7 +45,7 @@ struct OnlyTheirOwnThingsTests {
             "GET /api/foods": .sameForEveryone("/api/foods"),
             "GET /api/sections/{section}": .sameForEveryone("/api/sections/grain-foods"),
             "GET /api/animations/{section}": .sameForEveryone("/api/animations/grain-foods"),
-            // Without an entry, it is a question of the book, and the same for everyone.
+            // Without an entry, it is a question of the book and names nobody. That is in `StickerTests`.
             "POST /api/answers": .namesSomethingOfA("/api/answers", body: answer),
         ]
     }
@@ -73,6 +74,7 @@ struct OnlyTheirOwnThingsTests {
             var a = Browser(invite: link)
             a.session = try await a.write(words, id: entry, start: Start(), in: client).session
             try await bring("the-route", to: entry, config: config)
+            #expect(try await a.answerInTheBook("water", "cucumber", in: client).kept != nil)
             let diary = try #require(try await a.days(in: client))
             #expect(diary.first?.entries.map(\.id) == [entry.uuidString.lowercased()])
 
@@ -93,6 +95,7 @@ struct OnlyTheirOwnThingsTests {
             }
             // B's tries left nothing behind, and A still has everything.
             #expect(try await a.days(in: client) == diary)
+            #expect(try await a.stickers(in: client).coloured.map(\.id) == ["water"])
             #expect(try await count("entries", config: config) == 3)
             #expect(try await count("users", config: config) == 3)
             #expect(try await count("answers", config: config) == 0)
@@ -117,6 +120,8 @@ struct OnlyTheirOwnThingsTests {
                 #expect(reply.status == forA.status && reply.text == forA.text, "\(address)")
             case .aboutThemselves(let uri):
                 reply = try await b.ask(method, uri, in: client)
+                // Nobody in between keeps a copy.
+                #expect(reply.cacheControl == "private, no-store", "\(address)")
             case .namesSomethingOfA(let uri, let body):
                 reply = try await b.ask(method, uri, body: body, in: client)
                 #expect(reply.status.kind == .clientError, "\(address)")
@@ -128,5 +133,7 @@ struct OnlyTheirOwnThingsTests {
             let keys = (reply.cookie ?? "").matches(of: /session=([^;,]*)/).map { String($0.1) }
             #expect(keys.allSatisfy { $0 == b.session }, "\(address)")
         }
+        // The id of a badge is in the whole book, so it can't be one of the secrets.
+        #expect(try await b.stickers(in: client).coloured == [])
     }
 }

@@ -8,6 +8,10 @@ struct Visitor: Sendable {
 
     var invite: InviteCode?
     var browser: SessionToken?
+    /// Where on the internet they are. Only `NewReaders` counts with it, and it never goes into the log or
+    /// the database. App Platform puts it into this header:
+    /// https://docs.digitalocean.com/support/where-can-i-find-the-client-ip-address-of-a-request-connecting-to-my-app/
+    var address: String?
     /// Where an answer leaves the key to a diary it just opened, so that `ReadCookies` sends it along.
     /// The generated code can't: it changes the spaces and semicolons that a cookie needs.
     let newBrowser = NewBrowser()
@@ -36,14 +40,18 @@ struct ReadCookies: RouterMiddleware {
     ) async throws -> Response {
         let visitor = Visitor(
             invite: request.cookies["invite"].flatMap { InviteCode($0.value) },
-            browser: request.cookies["session"].flatMap { SessionToken($0.value) }
+            browser: request.cookies["session"].flatMap { SessionToken($0.value) },
+            address: request.headers[.init("do-connecting-ip")!]
         )
         var response = try await Visitor.$current.withValue(visitor) {
             try await next(request, context)
         }
         // These are only for this one browser. The book is the same for everyone.
         let path = request.uri.path
-        let areTheirs = ["/api/session", "/api/days", "/api/entries", "/api/settings", "/api/export"].contains(path)
+        let areTheirs = [
+            "/api/session", "/api/days", "/api/entries", "/api/answers", "/api/badges", "/api/settings", "/api/export",
+            "/api/account",
+        ].contains(path)
         if areTheirs || path.hasPrefix("/auth/") {
             response.headers[.cacheControl] = "private, no-store"
         }

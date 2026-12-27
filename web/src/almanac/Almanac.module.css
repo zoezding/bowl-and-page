@@ -803,7 +803,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 20px;
+  gap: 4px 16px;
+}
+
+/* After a right answer and under the cover. Nowhere else does the book mention it */
+.signIn {
+  color: var(--text);
+  font-weight: 600;
+  text-underline-offset: 5px;
+}
+
+.ways .signIn {
+  line-height: 44px;
 }
 
 .how a {
@@ -1478,6 +1489,10 @@
 
   .then .quiet {
     min-height: 32px;
+  }
+
+  .ways .signIn {
+    line-height: 32px;
   }
 
   .tray {
