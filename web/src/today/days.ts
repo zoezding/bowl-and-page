@@ -22,19 +22,24 @@ export const opensAt = ([today, latest]: Day[], isDone: boolean) =>
   isDone && today?.entries.length === 0 && latest ? latest.date : "today";
 
 /** Something sounded serious. Then nobody talks about badges. */
-const isHard = (days: Day[]) =>
+export const isHard = (days: Day[]) =>
   days[0]?.stopped !== undefined || days.some(({ entries }) => entries.some(({ help }) => help));
 
+/** How many entries there are. One about two days is on both. */
+export const entriesIn = (days: Day[]) => new Set(days.flatMap(({ entries }) => entries.map(({ id }) => id))).size;
+
+/** Every badge these days brought, the first one first. */
+export function badgesIn(days: Day[]) {
+  if (isHard(days)) return [];
+  const all = days.toReversed().flatMap(({ entries }) => entries.flatMap(({ badge }) => badge ?? []));
+  return [...new Map(all.map((badge) => [badge.id, badge])).values()];
+}
+
 /** What someone on trial has, such as "3 entries and 2 badges". Empty without an entry. */
-export function inNumbers(days: Day[]) {
-  const all = days.flatMap((day) => day.entries);
-  // One about two days is on both.
-  const entries = new Set(all.map(({ id }) => id));
-  const badges = new Set(isHard(days) ? [] : all.flatMap(({ badge }) => badge?.id ?? []));
-  return [count(entries.size, "entry", "entries"), count(badges.size, "badge", "badges")]
+export const inNumbers = (days: Day[]) =>
+  [count(entriesIn(days), "entry", "entries"), count(badgesIn(days).length, "badge", "badges")]
     .filter(Boolean)
     .join(" and ");
-}
 
 export const count = (number: number, one: string, many: string) =>
   number === 0 ? "" : `${number} ${number === 1 ? one : many}`;

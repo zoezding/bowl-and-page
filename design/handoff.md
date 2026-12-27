@@ -43,11 +43,14 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 
 | They come from | Left | Right |
 | --- | --- | --- |
-| A trial | The entries they wrote | The badges that come along |
+| A trial | The entries they wrote. With several days, the last one | The badges that come along |
 | Nowhere, straight to signing in | The cover of the diary, with foods to pick up and throw | A card standing up, with no name on it yet |
 | The Food Almanac | The cover of the diary, with the stickers they have so far | "Keep your 4 stickers", and the same card without a name |
 
-Someone without an invite may have a diary already, so they get the button too. In place of "If you're new, this makes your account", they read "No account yet? Sign-ups open later."
+- **Someone without an invite** may have a diary already, so they get the button too. In place of "If you're new, this makes your account", they read "No account yet? Sign-ups open later."
+- **No badge to bring along:** the card without a name stands there too.
+- **After something serious,** the paper lies flat here as well, and nothing stands on it.
+- **Right after the first time they sign in,** Today shows all badges that came along, until they write, open one or turn the page. Someone whose diary was there before sees the usual page.
 
 ## Today
 

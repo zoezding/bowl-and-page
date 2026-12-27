@@ -169,6 +169,7 @@
 
 .sticker {
   position: relative;
+  display: inline-block;
   width: 1.3em;
   height: 1.3em;
   margin: 0 0.1em 0 0.25em;
@@ -430,11 +431,15 @@
   text-decoration: none;
 }
 
-/* How signing in ended */
+/* How signing in ended. The foods stand a little in front of the fold, so it keeps some distance */
 .news {
-  margin-top: 10px;
+  margin-top: clamp(20px, 3.4dvh, 30px);
   color: var(--wine);
   font-weight: 600;
+}
+
+.news + .entries {
+  margin-top: 6px;
 }
 
 .news[data-good="true"] {
@@ -820,6 +825,25 @@
 
   .flat {
     display: block;
+  }
+}
+
+/* On a laptop the way to sign in goes beside its words, so their sentences keep the room */
+@media (min-width: 861px) and (max-height: 899px) {
+  .closed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 24px;
+  }
+
+  .closed > * {
+    grid-column: 1;
+  }
+
+  .closed a {
+    grid-area: 1 / 2 / span 2;
+    margin: 0;
   }
 }
 
