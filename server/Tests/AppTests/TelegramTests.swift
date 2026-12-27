@@ -43,6 +43,23 @@ struct TelegramTests {
     }
 
     @Test
+    func theSameMessageTwiceAtOnceConnectsItOnce() async throws {
+        try await withDiary { diary, invite in
+            let now = Date.now, browser = try await signIn(ming, with: invite, in: diary, at: now)
+            for chat in Int64(1)...10 {
+                guard case .code(let code, _) = try await diary.linkToTelegram(in: browser, tickedIn: .gmt, at: now)
+                else { throw NoCode() }
+                let answers = try await withThrowingTaskGroup(of: ChatConnection.self) { group in
+                    for _ in 1...4 { group.addTask { try await diary.connect(chat, with: code, at: now) } }
+                    return try await group.reduce(into: []) { $0.append($1) }
+                }
+                #expect(answers == [.connected, .connected, .connected, .connected])
+                #expect(try await diary.disconnect(chat))
+            }
+        }
+    }
+
+    @Test
     func aLinkWorksForTenMinutes() async throws {
         try await withDiary { diary, invite in
             let start = try Date("2026-12-24T12:00:00Z", strategy: .iso8601)
@@ -81,6 +98,18 @@ struct TelegramTests {
             // Now they can write without them.
             #expect(try await browser.write("Toast", in: site.client).status == .ok)
             try await wait { site.telegram.messages == ["Ming sat down."] }
+        }
+    }
+
+    @Test
+    func someoneOnTrialHasNoSettings() async throws {
+        try await withFriendsBot { site in
+            _ = try await site.member(ming, "Ming")
+            var trial = Browser(invite: try await newCode(["Lin"], config: site.config))
+            trial.session = try await trial.write("Toast", start: Start(), in: site.client).session
+            #expect(try await trial.ask(.post, "/api/telegram", body: "{}", in: site.client).status == .notFound)
+            #expect(try await trial.ask(.delete, "/api/telegram", in: site.client).status == .notFound)
+            #expect(try await trial.session(in: site.client).suggestsTelegram == nil)
         }
     }
 
@@ -152,6 +181,9 @@ struct TelegramTests {
                 let code = try #require(try await site.code(for: browser))
                 #expect(try await site.send("/start \(code)", in: 7) == bot.connected)
             }
+            let other = try await site.member(lin, "Lin")
+            let codeOfOther = try #require(try await site.code(for: other))
+            #expect(try await site.send("/start \(codeOfOther)", in: 8) == bot.connected)
             try await connect()
             #expect(try await site.send("Two eggs", in: 7) == bot.notYet)
             #expect(try await site.send("/stop@bowl_test_bot", in: 7) == bot.stopped)
@@ -164,6 +196,7 @@ struct TelegramTests {
             #expect(try await site.send("Two eggs", in: 7) == bot.notConnected)
 
             #expect(try await browser.days(in: site.client) == diary)
+            #expect(try await site.settings(of: other) == "connected")
             // They know about the bot by now, so Today says nothing more about it.
             #expect(try await browser.session(in: site.client).suggestsTelegram == nil)
         }
@@ -193,6 +226,9 @@ struct TelegramTests {
                     == "Call 911 or your local emergency number now.")
             let crisis = try #require(try await site.send("I want to die", in: 7))
             #expect(crisis.contains("You can call or text 988 at any hour") && !crisis.contains("*"))
+            // Under a photo, too.
+            let photo = #"{"message": {"chat": {"id": 7, "type": "private"}, "caption": "chest pain and I can’t breathe"}}"#
+            #expect(try await site.post(raw: photo, secret: site.secret).text.contains("Call 911"))
         }
     }
 
@@ -240,11 +276,19 @@ struct TelegramTests {
             #expect(bot.name == nil && telegram.webhooks.isEmpty)
             telegram.recover()
             try await wait { bot.name == "bowl_test_bot" }
+            // Long enough for two more tries, if it went on.
+            try await Task.sleep(for: .milliseconds(100))
             await services.triggerGracefulShutdown()
             try await running
         }
         #expect(telegram.webhooks.count == 1)
         #expect(!log.text.contains(StandInTelegram.token))
+        // Whoever knows how we make the secret still needs the token for it.
+        let secret = telegram.webhooks.first?.secret_token
+        func accepts(_ token: String) -> Bool {
+            FriendsBot(TelegramBot(token: token), siteAddress: "", logger: log.logger).isSecret(secret)
+        }
+        #expect(accepts(StandInTelegram.token) && !accepts("12:another"))
     }
 
     @Test

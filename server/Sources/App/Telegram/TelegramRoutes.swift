@@ -14,7 +14,8 @@ func addTelegram(to router: some RouterMethods<AppRequestContext>, bot: FriendsB
         }
         // In a group, everyone would read about someone's diary.
         guard let message = update.message, message.chat.type == "private" else { return Response(status: .ok) }
-        let words = try await handlers.botReply(to: message.text ?? "", in: message.chat.id)
+        let text = message.text ?? message.caption ?? ""
+        let words = try await handlers.botReply(to: text, in: message.chat.id)
         return try BotReply(chat_id: message.chat.id, text: words).response(from: request, context: context)
     }
 }
@@ -29,6 +30,8 @@ private struct TelegramUpdate: Decodable {
         var chat: Chat
         /// Nil for a picture, a sticker or a voice message.
         var text: String?
+        /// What someone wrote under a picture.
+        var caption: String?
     }
     var message: Message?
 }

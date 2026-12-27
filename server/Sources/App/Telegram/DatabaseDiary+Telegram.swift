@@ -62,29 +62,32 @@ extension DatabaseDiary {
 
     func connect(_ chat: Int64, with code: TelegramCode?, at now: Date) async throws -> ChatConnection {
         try await postgres.withTransaction(logger: logger) { connection -> ChatConnection in
-            func isThere(_ query: PostgresQuery) async throws -> Bool {
-                try await !connection.query(query, logger: logger).collect().isEmpty
+            func first(_ query: PostgresQuery) async throws -> PostgresRow? {
+                try await connection.query(query, logger: logger).collect().first
             }
-            let isConnected = try await isThere("SELECT 1 FROM telegram_links WHERE chat = \(chat)")
-            guard let code else { return isConnected ? .connected : .toNone }
-            guard !isConnected else {
-                // The code of the other diary stays, so its link works once they have sent /stop.
-                let isGood = try await isThere(
-                    "SELECT 1 FROM telegram_links WHERE code_hash = \(code.hash) AND code_expires_at > \(now)")
-                return isGood ? .toAnotherDiary : .connected
+            if let code,
+                let person = try await first(
+                    """
+                    UPDATE telegram_links SET chat = \(chat), code_hash = NULL, code_expires_at = NULL
+                    WHERE code_hash = \(code.hash) AND code_expires_at > \(now)
+                    AND NOT EXISTS (SELECT 1 FROM telegram_links WHERE chat = \(chat))
+                    RETURNING user_id
+                    """)?.decode(UUID.self)
+            {
+                // Today doesn't suggest it any more, not even after they disconnect.
+                try await connection.query(
+                    "UPDATE users SET telegram_line_closed_at = \(now) WHERE id = \(person)", logger: logger)
+                return .connected
             }
-            let person = try await connection.query(
-                """
-                UPDATE telegram_links SET chat = \(chat), code_hash = NULL, code_expires_at = NULL
-                WHERE code_hash = \(code.hash) AND code_expires_at > \(now) RETURNING user_id
-                """,
-                logger: logger
-            ).collect().first?.decode(UUID.self)
-            guard let person else { return .toNone }
-            // Today doesn't suggest it any more, not even after they disconnect.
-            try await connection.query(
-                "UPDATE users SET telegram_line_closed_at = \(now) WHERE id = \(person)", logger: logger)
-            return .connected
+            // Only now, because Telegram can send the same message twice at once. The second one waited above
+            // until the first was done, and finds its chat connected.
+            guard try await first("SELECT 1 FROM telegram_links WHERE chat = \(chat)") != nil else { return .toNone }
+            // The code of the other diary stays, so its link works once they have sent /stop.
+            guard let code,
+                try await first(
+                    "SELECT 1 FROM telegram_links WHERE code_hash = \(code.hash) AND code_expires_at > \(now)") != nil
+            else { return .connected }
+            return .toAnotherDiary
         }
     }
 

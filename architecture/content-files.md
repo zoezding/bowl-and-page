@@ -13,7 +13,7 @@ The lessons, questions and foods were written as pages first, in [`content/food-
 | `badges/badges.json` | 100 badges: chapter and drawings |
 | `food-facts/food-facts.json` | One small fact for each of the 36 food badges, and the 16 questions on the home page |
 | `headlines.json` | 12 made-up headlines, one for each week, in the order they show. After the last one they start again. Each has its question, what it leaves out, an accurate way to put it, and the section it leads to |
-| `replies.json` | Every fixed reply. Their words are in [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Safety messages](../product/safety-messages.md) |
+| `replies.json` | Every fixed reply. Their words are in [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Safety messages](../product/safety-messages.md), and those of the bot in [Telegram bot](../product/telegram.md) |
 | `emergency.json` | The emergency line, the words that bring it up, and sentences to test them with. The browser and the server read the same file |
 | `crisis.json` | The same for someone who doesn't want to live |
 | `table.json` | The 16 foods on the table of the home page, each with the words that put it on the plate. Only the page reads those words. What a meal really holds, Claude says after it was sent |

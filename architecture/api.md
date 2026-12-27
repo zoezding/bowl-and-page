@@ -9,8 +9,8 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `GET /invite/{code}` | Opens an invite link | 0 |
 | `GET /auth/google`, `GET /auth/google/callback` | Signs in | 0 |
 | `POST /auth/logout` | Signs out | 0 |
-| `GET /api/session` | Who this browser is: no invite, an invite, a seat that's taken, on trial, or signed in. The site asks this first and then decides which page to show | 0 |
-| `GET`, `PATCH /api/settings` | Reads and changes settings, turns stopped badges back on, and shows and deletes the `HealthNote` rows | 0 |
+| `GET /api/session` | Who this browser is: no invite, an invite, a seat that's taken, on trial, or signed in. The site asks this first and then decides which page to show. Also whether Today suggests Telegram | 0 |
+| `GET`, `PATCH /api/settings` | Reads and changes settings, turns stopped badges back on, and shows and deletes the `HealthNote` rows. Says whether Telegram is connected, and puts away the line about it in Today | 0 |
 | `GET /api/export` | Downloads every record as JSON | 0 |
 | `DELETE /api/account` | Deletes the account and every record | 0 |
 | `POST /api/entries` | Writes an entry. `200` when it's sorted, or when it isn't saved and why. `202` while it's still being sorted | 0, sorted from 1 |
@@ -29,8 +29,9 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `POST /api/challenges/{chapter}` | Starts a challenge with five questions, in place of the one before | 2 |
 | `POST /api/challenges/{chapter}/answers` | Answers the question that is up. It says whether that was right, what the right one is and which section explains it. Only the first answer to a question counts | 2 |
 | `PATCH /api/challenges/{chapter}` | Saves how the big stamp was pressed. Pressing it again uses this too. Before it is earned, `404` | 2 |
-| `POST`, `DELETE /api/telegram` | Gets a code to connect, or disconnects | 4 |
-| `POST /telegram/webhook` | Receives messages from Telegram | 4 |
+| `POST /api/telegram` | Makes a link that connects Telegram. It takes the two ticks of someone who hasn't written anything yet, and without them it answers `403`. When a chat is connected already, there is no link in the answer | 4 |
+| `DELETE /api/telegram` | Disconnects it | 4 |
+| `POST /telegram/webhook` | Receives messages from Telegram, and answers with what the bot says. `403` without [our secret](telegram.md) | 4 |
 | `GET /api/weeks/{date}` | The week with this day: what they wrote, the badges they coloured in, [what code says about it](../product/week.md#what-code-says-about-a-week), and which other weeks there are. `latest` is the last week that is over and has an entry. Only for someone who is signed in | 5 |
 | `POST /api/weeks/{date}` | They read this week to its end. The first time, that brings a hidden badge. `404` when code had nothing to say about it | 5 |
 | `POST /api/weeks/{date}/headline` | They asked [the headline](../product/week.md#one-made-up-headline) of this week its question. The first time, that brings a hidden badge. `404` when this week has none | 6 |

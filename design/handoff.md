@@ -240,7 +240,17 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - After they press it, the row says "Back on from your next entry.", and the button becomes "Undo".
 - **When a change doesn't work,** a line at the foot of the window says so, wherever on the page they are.
 - **"Export" gives two things.** The button gives a file with every record. A link in the text above it, "save it as a PDF", opens the whole diary as pages to print.
-- **Two rows aren't in the pictures.** "What we remember" is only there when we do, with "Forget" behind each. "Mealtimes" has three times, and moves to the Telegram page once there is one.
+- **Two rows aren't in the pictures.** "What we remember" is only there when we do, with "Forget" behind each. "Mealtimes" has three times. It stays here now that there is a page for Telegram, because the site goes by them for everyone.
+
+## Connecting Telegram
+
+- **The page notices by itself** when they press Start, within three seconds, and says "Connected".
+- **A code on the screen always works,** because the page gets a new one before the old one runs out. "Make a new link" does the same at once.
+- **Someone who hasn't written anything yet** finds the slip with the two ticks where the code will be.
+- **On a phone, "What you can send" comes below the crease,** and "Before you connect" too.
+- **The list of what to send grows with the bot.** Now it has "/stop". Mealtimes and the two kinds of questions come with 4.6.
+- **"See it connected"** is only for the board.
+- **The line in Today isn't in the pictures.** It stands under the box: "You can also log by texting our Telegram bot.", then "Set it up" and "Not now".
 
 ## Tried, and not used
 

@@ -31,6 +31,7 @@ Once, in this order. Zoe does what needs her password, her card or her yes. Corr
 9. **Signing in.** Make a project in Google Cloud. On its [Branding page](https://console.developers.google.com/auth/branding), fill in our name and an email address. On the [Audience page](https://console.developers.google.com/auth/audience), choose External and leave it in Testing. On the [Clients page](https://console.developers.google.com/auth/clients), create a client for a web application, with two "Authorized redirect URIs": `https://bowlandpage.com/auth/google/callback` and `http://localhost:8080/auth/google/callback`. Google [shows the secret only once](https://support.google.com/cloud/answer/15549257). Put both values into your own `.env` first, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and sign in on localhost. Then add them in App Platform, like the key for Claude.
 10. **The test bot.** In Telegram, write `/newbot` to @BotFather. It asks for a name, and for a username that ends in `bot`, and answers with a token. Open the new bot and press Start, because a bot can't write to anyone first. Then open `https://api.telegram.org/bot<token>/getUpdates` in the browser. The number after `"chat":{"id":` is the chat. Put both into your own `.env` first, as `TEST_BOT_TOKEN` and `TEST_BOT_CHAT`, and start the server. Then stop the database with `docker compose stop db`, and open Today twice: one message arrives, not two. After that, add both in App Platform, like the key for Claude.
 11. **The outside check.** In DigitalOcean, under Uptime, press "Create Uptime Check" and enter `https://bowlandpage.com/health`. [The first one is free](https://docs.digitalocean.com/products/uptime/details/pricing/). Then open the check, press ["Create Uptime Alert"](https://docs.digitalocean.com/products/uptime/how-to/create-alerts/), and choose "Downtime" with 5 minutes. The email goes to the address of the account.
+12. **The bot for friends.** Wait with this one until task 4.3 is online, because before that the bot can't save anything. Make a second bot with @BotFather, as in number 10. Friends see its name, such as “Bowl & Page”. In App Platform, add its token as `FRIENDS_BOT_TOKEN`, like the key for Claude. The server tells Telegram its address by itself, and a minute later Settings has “Connect Telegram”. This bot doesn't work on your own computer, because Telegram [only sends messages to an address with HTTPS](https://core.telegram.org/bots/api#setwebhook).
 
 - **When a build fails,** the version before stays online, and Zoe gets an email.
 - **To go back,** choose an earlier version under Activity in App Platform, or revert the pull request. App Platform doesn't offer versions with other database settings, so none from before the database.
@@ -58,7 +59,7 @@ The server sends these with every page:
 | Cloudflare | bowlandpage.com, and mail to privacy@bowlandpage.com |
 | Google Cloud | One project for signing in, with two return addresses: one on bowlandpage.com and one on localhost |
 | Claude API | Start with the smallest amount, and set the cap of US$10 a month |
-| Telegram | A test bot from @BotFather, for messages about errors. The one for friends comes in step 4 |
+| Telegram | Two bots from @BotFather: one for messages about errors, and one for friends |
 
 ## Backups and deleting
 
