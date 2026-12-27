@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Bowl &amp; Page, home, a link without a name</title>
+<title>Bowl &amp; Page, the contents unfolded, phone</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -13,11 +13,11 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="min-height: 800px"><dc-import name="Seat-Web" plain="{{ plain }}" hint-size="100%,800px"></dc-import></div>
+<div style="width: 390px; height: 844px"><dc-import name="Notes-Phone" moment="{{ m }}" hint-size="390px,844px"></dc-import></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-renderVals() { return { plain: true }; }
+renderVals() { return { m: 'contents' }; }
 }
 </script>
 </body>

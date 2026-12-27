@@ -25,8 +25,9 @@ struct ExpectedReading: Decodable, Sendable {
 
     enum Part: String, Decodable, Sendable {
         case inEnglish = "in_english"
+        case healthNotes = "health_notes"
         case aboutSection = "about_section"
-        case meals, feelings
+        case question, meals, feelings
     }
 
     struct Meal: Decodable, Sendable {

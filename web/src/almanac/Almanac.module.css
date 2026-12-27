@@ -137,16 +137,6 @@
   text-wrap: balance;
 }
 
-.chapter {
-  color: var(--text-muted);
-  font-size: 16px;
-  text-decoration: none;
-}
-
-.chapter:hover {
-  text-decoration: underline;
-}
-
 .summary {
   margin-top: 2px;
   color: var(--text-muted);
@@ -183,33 +173,6 @@
   bottom: -6px;
   width: 44%;
   height: 44%;
-}
-
-.contents {
-  display: flex;
-  order: 3;
-  justify-content: space-between;
-  padding: 14px var(--side) 18px;
-}
-
-.contents a[aria-label] {
-  padding-bottom: 5px;
-  border-bottom: 4px solid transparent;
-}
-
-.contents a[aria-current] {
-  border-color: var(--wine);
-}
-
-.contents img {
-  display: block;
-  width: 38px;
-  height: 38px;
-  transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.contents a:hover img {
-  transform: translateY(-4px) scale(1.12);
 }
 
 /* The mats, and what stands on them */
@@ -941,92 +904,6 @@
   transform: translate(-50%, -50%);
 }
 
-/* The folds with the other chapters. On a phone they lie under the page */
-
-.folds {
-  width: 100%;
-  max-width: 656px;
-  margin: 26px auto 0;
-}
-
-.folds a {
-  position: relative;
-  display: block;
-  text-decoration: none;
-}
-
-.foldFace {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 58px;
-  padding: 6px 18px;
-  background: var(--paper-of-fold);
-  clip-path: polygon(0 0, 100% 7px, 100% 100%, 0 calc(100% - 7px));
-}
-
-.folds a:nth-child(even) .foldFace {
-  clip-path: polygon(0 7px, 100% 0, 100% calc(100% - 7px), 0 100%);
-}
-
-.folds a + a {
-  margin-top: 16px;
-}
-
-.folds a:nth-child(n + 7) {
-  color: var(--paper);
-}
-
-.folds b {
-  font-size: 21px;
-  font-weight: 500;
-}
-
-.folds a[aria-current] .foldFace > span {
-  margin: 0 -5px;
-  padding: 1px 5px;
-  background: var(--wine);
-  color: var(--paper);
-}
-
-/* Wine on wine wouldn't show */
-.folds a[aria-current]:last-child .foldFace > span {
-  background: var(--paper);
-  color: var(--wine);
-}
-
-.peeking {
-  position: absolute;
-  right: 18px;
-  bottom: 26px;
-  display: flex;
-  gap: 4px;
-}
-
-.peeking img {
-  display: block;
-  width: 58px;
-  height: 58px;
-  rotate: -5deg;
-  transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.peeking img + img {
-  rotate: 4deg;
-}
-
-.folds a:is(:hover, :focus-visible) .peeking img {
-  transform: translateY(-12px);
-}
-
-.ring {
-  width: 54px;
-  height: 54px;
-  border: 2px dashed var(--text-dim);
-  border-radius: 50%;
-}
-
 /* The cover, and the page beside it */
 
 .cover {
@@ -1252,6 +1129,12 @@
   text-decoration: underline;
 }
 
+.shelf b {
+  margin-bottom: -4px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
 .standing {
   position: relative;
   width: 68px;
@@ -1288,31 +1171,46 @@
   pointer-events: none;
 }
 
-/* On a computer. Everything grows and shrinks with the height of the window */
-@media (min-width: 861px) and (min-height: 540px) {
+/*
+  On a computer the contents stand on the left, and the page beside them. Everything grows and
+  shrinks with the height of the window.
+*/
+@media (min-width: 981px) and (min-height: 540px) {
   .desk {
     /* 1px in the design's pictures */
     --u: clamp(0.7px, 100dvh / 860, 1.12px);
-    --tall: min(calc(142 * var(--u)), 9.4vw);
-    --side: 40px;
+    --tall: min(calc(142 * var(--u)), 8.6vw);
+    --side: 38px;
     /* The part under the mats */
-    --words: calc(262 * var(--u));
+    --words: calc(274 * var(--u));
     /* From there up to the foot of the wall */
     --ground: calc(148 * var(--u));
+    display: grid;
+    grid-template: auto minmax(0, 860px) auto / clamp(240px, 20vw, 292px) minmax(0, 1fr);
+    align-content: start;
     height: 100dvh;
-    padding: 0 40px;
+    padding: 0 max(30px, (100vw - 1380px) / 2);
   }
 
-  .book,
+  .desk > header,
   .note {
-    max-width: 1200px;
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  .turning,
+  .desk > main {
+    grid-area: 2 / 2;
+  }
+
+  .book {
+    max-width: none;
   }
 
   .book {
     display: grid;
     grid-template: auto minmax(0, 1fr) var(--words) / minmax(0, 1fr) 256px;
     min-height: 0;
-    max-height: 860px;
   }
 
   .paper {
@@ -1348,7 +1246,7 @@
   .head,
   .head[data-opening="true"] {
     grid-area: 1 / 1 / auto / span 2;
-    padding: calc(34 * var(--u)) 470px 0 var(--side);
+    padding: calc(34 * var(--u)) 60px 0 var(--side);
   }
 
   .head h1 {
@@ -1356,17 +1254,12 @@
     line-height: 1.12;
   }
 
-  .chapter,
   .head[data-opening] .summary {
     display: block;
     min-height: 24px;
     margin: 0;
     font-size: 17px;
     line-height: 24px;
-  }
-
-  .chapter {
-    width: max-content;
   }
 
   .stage {
@@ -1383,7 +1276,7 @@
   }
 
   .mat {
-    min-width: min(150px, 12vw);
+    min-width: min(150px, 9.6vw);
   }
 
   .mat::before {
@@ -1500,7 +1393,7 @@
     --ground: calc(126 * var(--u));
     /* The part of a page that lies flat */
     --flat: calc(var(--words) + var(--ground));
-    --tallest: calc(100 * var(--u));
+    --tallest: calc(104 * var(--u));
     grid-template: auto minmax(0, 1fr) minmax(var(--words), auto) / var(--middle) minmax(0, 1fr);
     min-height: 0;
   }
@@ -1517,27 +1410,6 @@
 
   .corner {
     display: none;
-  }
-
-  /* Beside the name of the chapter */
-  .contents {
-    position: absolute;
-    top: calc(24 * var(--u) - 7px);
-    right: calc(100% - var(--middle) + 32px);
-    align-items: center;
-    gap: 9px;
-    padding: 0;
-  }
-
-  .contents a[aria-label] {
-    padding: 3px 0;
-    border-width: 3px;
-    border-top: 0;
-  }
-
-  .contents img {
-    width: 30px;
-    height: 30px;
   }
 
   .section .stage {
@@ -1701,7 +1573,7 @@
   }
 
   .choice img {
-    --tall: min(calc(104 * var(--u)), 6.2vw);
+    --tall: min(calc(84 * var(--u)), 5.6vw);
   }
 
   .choice .word {
@@ -1739,22 +1611,16 @@
     font-size: calc(33 * var(--u));
   }
 
-  .ring {
-    width: calc(60 * var(--u));
-    height: calc(60 * var(--u));
-  }
-
   .cover {
     grid-template: minmax(0, 1fr) / 5fr 7fr;
-    max-width: 1200px;
-    max-height: 860px;
+    max-width: none;
     min-height: 0;
   }
 
   .front {
     height: auto;
     padding: calc(40 * var(--u)) 44px 0;
-    clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
+    clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 calc(100% - 14px));
   }
 
   .front h1 {
@@ -1775,7 +1641,7 @@
     background: linear-gradient(var(--fold-2), var(--fold-3)) 0 0 / 100% var(--floor) no-repeat,
       linear-gradient(var(--fold-1) 1px, transparent 1px) 0 0 / 20px 20px,
       linear-gradient(90deg, var(--fold-1) 1px, transparent 1px) 0 0 / 20px 20px, var(--paper);
-    clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 calc(100% - 14px));
+    clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
     overflow-y: auto;
   }
 
@@ -1823,49 +1689,6 @@
 
   .slip dt {
     margin: 0;
-  }
-
-  .folds {
-    display: flex;
-    flex: none;
-    max-width: 1200px;
-    margin: calc(34 * var(--u)) auto 0;
-  }
-
-  .folds a {
-    flex: 1 1 0;
-  }
-
-  .folds a + a {
-    margin-top: 0;
-  }
-
-  .foldFace,
-  .folds a:nth-child(even) .foldFace {
-    gap: 11px;
-    height: 100%;
-    min-height: calc(64 * var(--u));
-    /* With less, the slant cuts into the second line */
-    padding: 8px 8px 8px 14px;
-    font-size: 16px;
-    line-height: 1.15;
-  }
-
-  .foldFace {
-    clip-path: polygon(0 0, 100% 7px, 100% calc(100% - 7px), 0 100%);
-  }
-
-  .peeking {
-    right: 0;
-    bottom: calc(40 * var(--u));
-    left: 0;
-    gap: 8px;
-    justify-content: center;
-  }
-
-  .peeking img {
-    width: calc(64 * var(--u));
-    height: calc(64 * var(--u));
   }
 
   /* Three rows of foods, and less to say about each. The last row stands at the foot of the wall */
@@ -1933,31 +1756,46 @@
     height: calc(38 * var(--u));
   }
 
+  /* One fold for each page of the chapter, with its number at the top */
   .shelf {
     display: flex;
     grid-area: 2 / 1 / auto / span 2;
     align-self: end;
-    justify-content: space-around;
-    padding: 0 30px calc(20 * var(--u));
+    gap: 0;
+    padding: 0;
   }
 
   .shelf a {
-    flex: 0 1 150px;
-    gap: 12px;
-    justify-content: flex-start;
-    min-height: calc(142 * var(--u) + 52px);
-    font-size: 16px;
-    line-height: 20px;
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows: auto auto 56px;
+    gap: calc(14 * var(--u));
+    align-items: start;
+    justify-items: center;
+    min-width: 0;
+    padding: calc(16 * var(--u)) 4px 0;
+    background: linear-gradient(90deg, rgb(38 36 33 / 0.07), rgb(38 36 33 / 0) 70%);
+    font-size: clamp(14px, 1.2vw, 16px);
+    line-height: 18px;
+  }
+
+  .shelf a:nth-child(even) {
+    background: linear-gradient(270deg, rgb(38 36 33 / 0.07), rgb(38 36 33 / 0) 70%);
+  }
+
+  .shelf a + a {
+    border-left: 1px solid rgb(38 36 33 / 0.12);
+  }
+
+  .shelf b {
+    color: var(--text);
+    font-size: calc(25 * var(--u));
+    line-height: 1.2;
   }
 
   .standing {
-    width: calc(142 * var(--u));
-    height: calc(142 * var(--u));
-  }
-
-  /* They don't stand in one line */
-  .shelf a:nth-child(odd) .standing {
-    margin: calc(-14 * var(--u)) 0 calc(14 * var(--u));
+    width: min(calc(132 * var(--u)), 7.6vw);
+    height: min(calc(132 * var(--u)), 7.6vw);
   }
 
   .note {
@@ -1966,8 +1804,250 @@
   }
 }
 
-/* In a very low window the 36 foods need the room of the title. A screen reader still finds it */
-@media (min-width: 861px) and (min-height: 540px) and (max-height: 599px) {
+/* The book is narrower than about 1000 */
+@media (min-width: 981px) and (min-height: 540px) and (max-width: 1340px) {
+  .head h1 {
+    font-size: calc(43 * var(--u));
+  }
+
+  .text {
+    font-size: max(17px, calc(20.5 * var(--u)));
+  }
+
+  .section .stage {
+    padding-inline: 26px 20px;
+  }
+
+  .section .mats {
+    gap: 8px;
+  }
+
+  .section .holds {
+    gap: 4px;
+    padding: 0 6px;
+  }
+
+  .section .matName {
+    padding: 2px 4px 6px;
+  }
+
+  .section .head {
+    padding-inline: 32px 20px;
+  }
+
+  .section .said {
+    padding-inline: 32px 24px;
+  }
+
+  .asking {
+    padding-inline: 28px 30px;
+  }
+
+  .act {
+    right: 30px;
+    left: 28px;
+  }
+
+  .question {
+    font-size: max(18.5px, calc(23.5 * var(--u)));
+  }
+
+  /* Both in one line */
+  .badgePage[data-coloured="true"] .asking .then {
+    font-size: 15px;
+  }
+}
+
+/* The two pages of a section in a low window */
+@media (min-width: 981px) and (min-height: 540px) and (max-height: 719px) {
+  .section .head {
+    padding-top: 20px;
+  }
+
+  .section .more {
+    margin-top: 0;
+  }
+
+  .spot,
+  .badgePage[data-coloured="true"] .spot {
+    width: calc(176 * var(--u));
+    height: calc(176 * var(--u));
+  }
+
+  .act {
+    top: 14px;
+  }
+
+  .act canvas {
+    width: min(calc(320 * var(--u)), 100%);
+  }
+
+  .asking {
+    padding-top: calc(24 * var(--u));
+  }
+
+  .badgePage[data-acting="true"] .asking {
+    padding-top: calc(88 * var(--u) + 43px);
+  }
+
+  .asking :is(.how, .hint) {
+    margin-top: 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+}
+
+/* About as narrow as a tablet on its side, or half a laptop */
+@media (min-width: 981px) and (min-height: 540px) and (max-width: 1120px) {
+  /* The book takes almost the whole width. The top stays where it is on the other pages */
+  .desk {
+    padding-inline: 16px;
+  }
+
+  .desk > header,
+  .note {
+    margin-inline: 14px;
+  }
+
+  .head,
+  .head[data-opening="true"] {
+    padding-inline: 28px 20px;
+  }
+
+  .said {
+    padding-inline: 28px 24px;
+  }
+
+  .text,
+  .section .text {
+    font-size: max(16px, calc(17 * var(--u)));
+    line-height: 1.45;
+  }
+
+  .side {
+    margin-right: 24px;
+  }
+
+  .book:not(.section) {
+    grid-template-columns: minmax(0, 1fr) 218px;
+  }
+
+  .book:not(.section, [data-back="true"]) {
+    --words: max(calc(300 * var(--u)), 236px);
+  }
+
+  .section {
+    --middle: 62%;
+    --words: max(calc(330 * var(--u)), 276px);
+    --ground: calc(104 * var(--u));
+  }
+
+  .section .head[data-opening] .summary {
+    display: none;
+  }
+
+  .section .head {
+    padding-inline: 26px 14px;
+  }
+
+  .section .stage {
+    padding-inline: 20px 12px;
+  }
+
+  .section .mats {
+    gap: 5px;
+  }
+
+  .section .holds {
+    padding: 0 4px;
+  }
+
+  .section .matName {
+    font-size: 15px;
+    line-height: 18px;
+  }
+
+  .section .said {
+    padding: 4px 16px 14px 26px;
+  }
+
+  .section[data-practising="true"] .more {
+    right: 16px;
+  }
+
+  /* Four or five mats in a row */
+  .section .mats:has(> :nth-child(4)) .holds {
+    padding: 0 1px;
+  }
+
+  .section .mats:has(> :nth-child(4)) .card {
+    padding-inline: 5px;
+  }
+
+  .section .mats:has(> :nth-child(5)) .card {
+    max-width: 76px;
+    padding-inline: 4px;
+  }
+
+  .asking {
+    padding-inline: 22px 18px;
+  }
+
+  .act {
+    right: 24px;
+    left: 22px;
+  }
+
+  .question {
+    font-size: 18px;
+    line-height: 1.34;
+  }
+
+  .choices {
+    gap: calc(12 * var(--u)) 9px;
+    padding: calc(16 * var(--u)) 0 calc(8 * var(--u));
+  }
+
+  .choice .card {
+    padding-inline: 14px;
+  }
+
+  .choice img {
+    --tall: min(calc(76 * var(--u)), 5vw);
+  }
+
+  .choice .word {
+    font-size: 15px;
+  }
+
+  .saying p {
+    font-size: 15px;
+  }
+
+  /* Four rows of nine foods */
+  .foods {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    padding-inline: 18px;
+  }
+
+  .foods img {
+    --tall: min(61 * var(--u), 6vw, (100cqh - 128px - 30 * var(--u)) / 4);
+  }
+}
+
+/* In a small window the picture of a chapter needs the room of the title. A screen reader still finds it */
+@media (min-width: 981px) and (min-height: 540px) and (max-width: 1120px),
+  (min-width: 981px) and (min-height: 540px) and (max-height: 599px) {
+  .book[data-playing="true"] .head {
+    height: 0;
+    overflow: hidden;
+    padding-block: 0;
+    opacity: 0;
+  }
+}
+
+/* In a very low window the 36 foods need it too */
+@media (min-width: 981px) and (min-height: 540px) and (max-height: 599px) {
   .book[data-back="true"] .head {
     height: 0;
     overflow: hidden;
@@ -1980,218 +2060,10 @@
   }
 }
 
-/* A narrower window has no room for everything at the top */
-@media (min-width: 861px) and (max-width: 1240px) and (min-height: 540px) {
-  .head,
-  .head[data-opening="true"] {
-    padding-right: 420px;
-  }
-
-  .head h1 {
-    font-size: calc(38 * var(--u));
-  }
-
-  .contents {
-    gap: 3px;
-  }
-
-  .contents img {
-    width: 27px;
-    height: 27px;
-  }
-}
-
-@media (min-width: 861px) and (max-width: 1100px) and (min-height: 540px) {
-  /* So that no name needs three lines */
-  .foldFace,
-  .folds a:nth-child(even) .foldFace {
-    gap: 8px;
-    padding-inline: 10px 5px;
-  }
-}
-
-/* The two pages of a section in a low window, and in a narrow one */
-@media (min-width: 861px) and (min-height: 540px) and (max-height: 719px),
-  (min-width: 861px) and (min-height: 540px) and (max-width: 1100px) {
-  .section {
-    --words: calc(272 * var(--u));
-    --ground: calc(150 * var(--u));
-  }
-
-  .section .head {
-    padding-top: 16px;
-  }
-
-  .contents {
-    top: 9px;
-  }
-
-  .section .text {
-    line-height: 1.43;
-  }
-
-  .section .more {
-    margin-top: 0;
-  }
-
-  .section .said {
-    padding-bottom: 12px;
-  }
-
-  .spot,
-  .badgePage[data-coloured="true"] .spot {
-    width: calc(172 * var(--u));
-    height: calc(172 * var(--u));
-  }
-
-  .act {
-    top: 12px;
-  }
-
-  .act canvas {
-    width: min(calc(330 * var(--u)), 100%);
-  }
-
-  .asking {
-    padding-top: calc(22 * var(--u));
-  }
-
-  .badgePage[data-acting="true"] .asking {
-    padding-top: calc(100 * var(--u) + 38px);
-  }
-
-  .question {
-    font-size: max(18px, calc(24 * var(--u)));
-    line-height: 1.36;
-  }
-
-  .asking :is(.how, .hint) {
-    margin-top: 0;
-    font-size: 16px;
-    line-height: 1.4;
-  }
-
-  /* Both in one line */
-  .badgePage[data-coloured="true"] .asking .then {
-    flex-direction: row-reverse;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 14px;
-    font-size: 15px;
-    line-height: 1.35;
-  }
-}
-
-@media (min-width: 861px) and (min-height: 540px) and (max-width: 1100px) {
-  .section .head {
-    padding-inline: 28px 24px;
-  }
-
-  .section .head[data-opening] .summary {
-    display: none;
-  }
-
-  .section .stage {
-    padding-inline: 24px 20px;
-  }
-
-  .section .mats {
-    gap: 6px;
-  }
-
-  .section .holds {
-    gap: 4px;
-    padding: 0 6px;
-  }
-
-  .section .matName {
-    padding: 2px 4px 6px;
-    font-size: 15px;
-    line-height: 18px;
-  }
-
-  .section .said {
-    padding-inline: 28px 24px;
-  }
-
-  .contents {
-    right: calc(100% - var(--middle) + 24px);
-  }
-
-  .asking {
-    padding-inline: 26px 28px;
-  }
-
-  .act {
-    right: 28px;
-    left: 26px;
-  }
-
-  .act canvas {
-    width: min(calc(284 * var(--u)), 100%);
-  }
-
-  /* Five mats in a row */
-  .section .mats:has(> :nth-child(5)) .card {
-    max-width: 88px;
-    padding-inline: 6px;
-  }
-
-  .saying p {
-    font-size: 15px;
-  }
-
-  .section .chapter {
-    min-height: 20px;
-    line-height: 20px;
-  }
-}
-
-/* Two pages side by side hardly fit here, so they are longer */
-@media (min-width: 861px) and (min-height: 540px) and (max-width: 960px) {
-  .desk:has(.section) {
-    height: max(100dvh, 820px);
-  }
-
-  .section {
-    /* The lines are short here, so the text needs the height that larger letters would take */
-    --u: clamp(0.7px, 100dvh / 1080, 1.12px);
-    --words: calc(330 * var(--u));
-  }
-
-  .section .mats:has(> :nth-child(5)) .card {
-    padding-inline: 4px;
-  }
-
-  .section .mats {
-    gap: 3px;
-  }
-
-  .section .holds {
-    padding: 0 3px;
-  }
-
-  .section .mats .card {
-    max-width: 96px;
-    padding-inline: 7px;
-  }
-
-  .badgePage[data-coloured="true"] .asking .then {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-}
-
-/* In a small window on a computer the picture needs the room of the title. A screen reader still finds it */
-
-@media (min-width: 861px) and (min-height: 540px) and (max-width: 1100px),
-  (min-width: 861px) and (min-height: 540px) and (max-height: 599px) {
-  .book[data-playing="true"] .head {
-    height: 0;
-    overflow: hidden;
-    padding-block: 0;
-    opacity: 0;
+/* The contents have no room beside the page yet, so everything is as on a phone, the top too */
+@media (min-width: 861px) and (max-width: 980px) {
+  .desk > header {
+    max-width: 656px;
   }
 }
 
@@ -2201,22 +2073,5 @@
   .desk *::before {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-/* A tablet on its side: a bit smaller, so that no badge and no line is cut off */
-
-@media (min-width: 861px) and (min-height: 540px) and (max-width: 1200px) {
-  .shelf {
-    padding-inline: 10px;
-  }
-
-  .shelf a {
-    min-width: 0;
-    font-size: clamp(14px, 1.5vw, 16px);
-  }
-
-  .text {
-    font-size: max(17px, calc(19.5 * var(--u)));
   }
 }

@@ -44,7 +44,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 
 ## Who is this?
 
-`GET /api/session` answers `stranger`, `guest`, `taken`, `trial` or `member`, and what that page needs: the name tag, how many entries are left, the date they are kept until, and whether the ticks are done.
+`GET /api/session` answers `stranger`, `guest`, `taken`, `trial` or `member`, and what that page needs: the name tag for a guest, how many entries are left, the date they are kept until, and whether the ticks are done.
 
 ## When an entry is refused
 

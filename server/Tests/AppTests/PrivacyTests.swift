@@ -62,6 +62,34 @@ struct PrivacyTests {
         }
     }
 
+    /// Whoever has the code has the seat.
+    @Test
+    func theCodeOfAnInviteStaysOutOfTheLog() async throws {
+        let code = InviteCode().text
+        let log = Log()
+        let app = Application(
+            router: try buildRouter(
+                handlers: .forTests(findInvite: { _ in Invite(name: "Ming") }),
+                // Its index.html is the page before Vite builds it.
+                pageFolder: repository.appending(path: "web").path()
+            ),
+            logger: log.logger
+        )
+        try await app.test(.live) { client in
+            for address in ["/invite/\(code)", "/invite/\(code)/", "/invite/\(code)/more", "/api/\(code)"] {
+                try await client.execute(uri: address, method: .get) { _ in }
+            }
+            let cookie: HTTPFields = [.cookie: "invite=\(code)"]
+            try await client.execute(uri: "/api/session", method: .get, headers: cookie) { response in
+                #expect(String(buffer: response.body).contains("Ming"))
+            }
+        }
+        #expect(!log.text.contains(code))
+        // The log itself works.
+        #expect(log.text.contains("/invite/{code}"))
+        #expect(log.text.contains("/api/session"))
+    }
+
     // MARK: Helpers
 
     private func failing(
