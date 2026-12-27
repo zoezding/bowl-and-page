@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
-import { Navigate } from "react-router";
+import { Link, Navigate } from "react-router";
 import { get, post, Refused, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
@@ -12,6 +12,9 @@ import { messageFor } from "./safety";
 const LONGEST = 500;
 /** From here on, the box says how many characters are left. */
 const NEAR = 420;
+/** How often the page asks whether Claude is done, and for how long. After that, they see it next time. */
+const ASK_EVERY = 3_000;
+const ASK_FOR = 60_000;
 
 /** Today, as plain as it gets. The pages of the design replace it in 0.14a and 0.14b. */
 export function Diary() {
@@ -35,18 +38,21 @@ function Today({ isNew, left, keptUntil }: Props) {
   const [draft, setDraft] = useDraft();
   const [isAsking, setAsking] = useState(false);
   const [help, setHelp] = useState("");
+  const [notSaved, setNotSaved] = useState<Schemas["NotSaved"]>();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const askUntil = useRef(Date.now() + ASK_FOR);
   const { data: days } = useQuery({
     queryKey: ["days"],
     queryFn: () => get<Schemas["Day"][]>("/api/days"),
     enabled: !isNew,
+    refetchInterval: ({ state }) => isSorting(state.data) && Date.now() < askUntil.current && ASK_EVERY,
   });
 
   const over = draft.words.trim().length - LONGEST;
 
-  async function write(start?: Schemas["Start"]) {
+  async function write({ start, saveAs }: Pick<Schemas["NewEntry"], "start" | "saveAs"> = {}) {
     const words = draft.words.trim();
     if (busy) return;
     if (!words || over > 0) {
@@ -66,11 +72,14 @@ function Today({ isNew, left, keptUntil }: Props) {
     setNote("");
     setBusy(true);
     try {
-      const entry: Schemas["NewEntry"] = { id, words, start };
-      const saved = await post<Schemas["WrittenEntry"]>("/api/entries", entry, AbortSignal.timeout(15_000));
-      setDraft({ words: "" });
+      const entry: Schemas["NewEntry"] = { id, words, start, saveAs };
+      const written = await post<Schemas["WrittenEntry"]>("/api/entries", entry, AbortSignal.timeout(15_000));
+      // Without an entry, their words stay in the box.
+      setNotSaved(written.notSaved);
+      if (!written.notSaved) setDraft({ words: "" });
       setAsking(false);
-      const session: Schemas["Session"] = { who: "trial", left: saved.left, keptUntil: saved.keptUntil };
+      askUntil.current = Date.now() + ASK_FOR;
+      const session: Schemas["Session"] = { who: "trial", left: written.left, keptUntil: written.keptUntil };
       queries.setQueryData(["session"], session);
       await queries.invalidateQueries({ queryKey: ["days"] });
     } catch (error) {
@@ -92,7 +101,7 @@ function Today({ isNew, left, keptUntil }: Props) {
       </p>
     );
   } else if (isAsking) {
-    page = <TwoTicks busy={busy} onWrite={write} onBack={() => setAsking(false)} />;
+    page = <TwoTicks busy={busy} onWrite={(start) => write({ start })} onBack={() => setAsking(false)} />;
   } else {
     page = (
       <form
@@ -110,7 +119,10 @@ function Today({ isNew, left, keptUntil }: Props) {
           aria-label="What did you eat?"
           placeholder="What did you eat?"
           aria-describedby="left"
-          onChange={(event) => setDraft({ words: event.target.value })}
+          onChange={(event) => {
+            setDraft({ words: event.target.value });
+            setNotSaved(undefined);
+          }}
         />
         <div className={styles.row}>
           <button className={styles.write} type="submit" disabled={over > 0}>
@@ -120,6 +132,17 @@ function Today({ isNew, left, keptUntil }: Props) {
             {howMuchIsLeft(over, isNew, left)}
           </p>
         </div>
+        {notSaved && !busy && (
+          <NotSaved
+            {...notSaved}
+            onSave={(saveAs) => write({ saveAs })}
+            onNo={() => {
+              setDraft({ words: "" });
+              setNotSaved(undefined);
+              box.current?.focus();
+            }}
+          />
+        )}
       </form>
     );
   }
@@ -135,8 +158,11 @@ function Today({ isNew, left, keptUntil }: Props) {
         <p className={styles.note} role="alert">
           {note}
         </p>
+        <p className={styles.sorting} role="status">
+          {!help && isSorting(days) && "Saved. Still sorting it out."}
+        </p>
         {!help && days?.map((day, i) => <OneDay key={day.date} day={day} isToday={i === 0} />)}
-        {!isNew && left > 0 && keptUntil && (
+        {left > 0 && keptUntil && days?.some((day) => day.entries.length > 0) && (
           <p className={styles.small}>What you wrote is kept until {dayAndMonth(keptUntil)}.</p>
         )}
         <p className={styles.small}>
@@ -146,6 +172,37 @@ function Today({ isNew, left, keptUntil }: Props) {
     </div>
   );
 }
+
+/** The fixed reply to an entry that isn't for the diary, and what they can do then. */
+function NotSaved({ reply, link, offer, onSave, onNo }: Schemas["NotSaved"] & {
+  onSave: (saveAs: Schemas["SaveAs"]) => void;
+  onNo: () => void;
+}) {
+  return (
+    <>
+      <p className={styles.notSaved} role="alert">
+        {reply}
+      </p>
+      <div className={styles.row}>
+        {link && <Link to={link.to}>{link.name}</Link>}
+        {offer && (
+          <button className={styles.back} type="button" onClick={() => onSave(offer)}>
+            {offer === "meal" ? "Yes, save it" : "It is food. Save it anyway"}
+          </button>
+        )}
+        {offer === "meal" && (
+          <button className={styles.back} type="button" onClick={onNo}>
+            No
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** Claude is slow, or didn't answer. The server goes on asking by itself. */
+const isSorting = (days?: Schemas["Day"][]) =>
+  days?.some((day) => day.entries.some((entry) => entry.state === "waiting")) ?? false;
 
 function howMuchIsLeft(over: number, isNew: boolean, left: number) {
   if (over > 0) return `That’s ${over} ${over === 1 ? "character" : "characters"} over. Try one meal at a time.`;

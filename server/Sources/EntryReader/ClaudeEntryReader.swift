@@ -1,8 +1,12 @@
 import AsyncHTTPClient
+import Crypto
 import Foundation
 
 /// Reads entries with Claude, one request each.
 public struct ClaudeEntryReader: EntryReader {
+    /// Such as "claude-haiku-5-5 3f2a9c1e". The end changes by itself when the instructions,
+    /// the foods or the shape of the answer do.
+    public let version: String
     private let apiKey: String
     private let model: String
     private let http: HTTPClient
@@ -28,6 +32,25 @@ public struct ClaudeEntryReader: EntryReader {
             "system":[{"type":"text","text":\(quoted(prompt(foods: foods))),\
             "cache_control":{"type":"ephemeral","ttl":"1h"}}],
             """
+        let fingerprint = SHA256.hash(data: Data(requestStart.utf8)).prefix(4)
+        self.version = "\(model) \(fingerprint.map { String(format: "%02x", $0) }.joined())"
+    }
+
+    /// Knows the foods and the sections of `content/`.
+    public init(apiKey: String, model: String = "claude-haiku-5-5", content: URL) throws {
+        struct Badge: Decodable {
+            var id: String
+            var kind: String
+        }
+        func load<Value: Decodable>(_ type: [Value].Type, from file: String) throws -> [Value] {
+            try JSONDecoder().decode(type, from: Data(contentsOf: content.appending(path: file)))
+        }
+        self.init(
+            apiKey: apiKey,
+            model: model,
+            foods: try load([KnownFood].self, from: "foods.json"),
+            sections: try load([Badge].self, from: "badges/badges.json").filter { $0.kind == "knowledge" }.map(\.id)
+        )
     }
 
     public func read(_ entry: String) async throws -> EntryReading {
@@ -70,8 +93,10 @@ public struct MeasuredReading: Sendable {
         decoder.keyDecodingStrategy = .convertFromSnakeCase
 
         guard status == 200 else {
-            let problem = try? decoder.decode(ProblemBody.self, from: body)
-            throw ReadingError.refusedRequest(status: status, message: problem?.error.message ?? "no message")
+            let problem = try? decoder.decode(ProblemBody.self, from: body).error
+            throw ReadingError.refusedRequest(
+                status: status, message: problem?.message ?? "no message", code: problem?.details?.errorCode
+            )
         }
         let answer = try decoder.decode(AnswerBody.self, from: body)
 
@@ -100,19 +125,28 @@ public struct MeasuredReading: Sendable {
 public enum ReadingError: Error, Equatable, CustomStringConvertible {
     /// The message helps while testing. The server should log only the status,
     /// because nothing promises that the message never quotes the entry.
-    case refusedRequest(status: Int, message: String)
+    case refusedRequest(status: Int, message: String, code: String? = nil)
     case stoppedEarly(reason: String)
     case wrongShape
 
     /// Whether the same request could work a moment later.
     public var isWorthRetrying: Bool {
-        guard case .refusedRequest(let status, _) = self else { return false }
+        guard case .refusedRequest(let status, _, _) = self else { return false }
         return status == 429 || status >= 500
+    }
+
+    /// Whether only we can change something: the money for the month is used up, the key doesn't
+    /// work, or our request is broken. [To a limit we set ourselves, Claude answers 400 like to a
+    /// broken request](https://platform.claude.com/docs/en/api/errors), and only its message tells
+    /// them apart. The limit of the account is a 429 with a code.
+    public var isOursToFix: Bool {
+        guard case .refusedRequest(let status, _, let code) = self else { return false }
+        return code == "enforced_spend_limit_reached" || ((400..<500).contains(status) && status != 429)
     }
 
     public var description: String {
         switch self {
-        case .refusedRequest(let status, let message): "Claude answered \(status): \(message)"
+        case .refusedRequest(let status, let message, _): "Claude answered \(status): \(message)"
         case .stoppedEarly(let reason): "Claude stopped early: \(reason)"
         case .wrongShape: "Claude's answer had the wrong shape"
         }
@@ -137,7 +171,11 @@ private struct AnswerBody: Decodable {
 
 private struct ProblemBody: Decodable {
     struct Problem: Decodable {
+        struct Details: Decodable {
+            let errorCode: String?
+        }
         let message: String
+        let details: Details?
     }
     let error: Problem
 }

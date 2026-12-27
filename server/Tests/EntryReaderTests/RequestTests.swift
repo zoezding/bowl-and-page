@@ -43,6 +43,18 @@ struct RequestTests {
         #expect(shape.contains(#""enum":["none","iron"]"#))
     }
 
+    /// Every entry remembers what read it, so we can tell later which ones an older version sorted.
+    @Test
+    func theVersionChangesWithWhatWeSend() {
+        func version(model: String = "claude-haiku-5-5", foods: [KnownFood]) -> String {
+            ClaudeEntryReader(apiKey: "none", model: model, foods: foods, sections: []).version
+        }
+        #expect(version(foods: foods) == version(foods: foods))
+        #expect(version(foods: foods) != version(foods: [foods[0]]))
+        #expect(version(foods: foods).hasPrefix("claude-haiku-5-5 "))
+        #expect(version(foods: foods).count == "claude-haiku-5-5 3f2a9c1e".count)
+    }
+
     @Test
     func thePromptNamesEveryFood() {
         #expect(prompt(foods: foods).contains("beef: Beef, steak\negg: Egg"))

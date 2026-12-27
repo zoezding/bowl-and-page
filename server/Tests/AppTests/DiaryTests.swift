@@ -7,6 +7,7 @@ import PostgresNIO
 import Testing
 
 @testable import App
+@testable import EntryReader
 
 /// Three entries without an account. Most of these need a real PostgreSQL.
 @Suite
@@ -152,7 +153,8 @@ struct DiaryTests {
             let replies = try await together(5) { _ in
                 try await ming.write("Oatmeal", id: id, start: Start(), in: client)
             }
-            #expect(replies.allSatisfy { $0.status == .ok && $0.written?.left == 2 })
+            // The last one gets the result. The others hear that it's still being sorted, or done.
+            #expect(replies.allSatisfy { [.ok, .accepted].contains($0.status) && $0.written?.left == 2 })
             #expect(try await count("entries", config: config) == 1)
             #expect(try await count("users", config: config) == 1)
         }
@@ -245,7 +247,7 @@ struct DiaryTests {
             let night = try Date("2026-12-28T05:15:00Z", strategy: .iso8601)
 
             let soup = Writing(words: "Soup", invite: invite, tickedIn: toronto)
-            let browser = try browser(await diary.save(soup, at: evening))
+            let browser = try newBrowser(await diary.save(soup, at: evening))
             _ = try await diary.save(Writing(words: "Toast", browser: browser), at: night)
 
             let days = try #require(try await diary.days(in: browser, at: night))
@@ -262,7 +264,7 @@ struct DiaryTests {
             func noon(_ day: Int) -> Date { start.addingTimeInterval(Double(day) * 24 * 60 * 60) }
 
             let first = Writing(words: "Day 0", invite: invite, tickedIn: .gmt)
-            let browser = try browser(await diary.save(first, at: noon(0)))
+            let browser = try newBrowser(await diary.save(first, at: noon(0)))
             for day in [1, 2, 4] {
                 _ = try await diary.save(Writing(words: "Day \(day)", browser: browser), at: noon(day))
             }
@@ -285,7 +287,7 @@ struct DiaryTests {
             let after = start.addingTimeInterval(7 * 24 * 60 * 60 + 60)
 
             let soup = Writing(words: "Soup", invite: invite, tickedIn: .gmt)
-            let browser = try browser(await diary.save(soup, at: start))
+            let browser = try newBrowser(await diary.save(soup, at: start))
             #expect(try await diary.trial(in: browser, at: almost) != nil)
 
             #expect(try await diary.trial(in: browser, at: after) == nil)
@@ -297,7 +299,7 @@ struct DiaryTests {
             var toast = Writing(words: "Toast", browser: browser, invite: invite)
             #expect(try await diary.save(toast, at: after) == .refused(.ticksMissing))
             toast.tickedIn = .gmt
-            let again = try self.browser(await diary.save(toast, at: after))
+            let again = try newBrowser(await diary.save(toast, at: after))
             let days = try #require(try await diary.days(in: again, at: after))
             #expect(days.flatMap(\.entries).map(\.words) == ["Toast"])
         }
@@ -363,11 +365,15 @@ struct DiaryTests {
 
                 var handlers = try Handlers.forTests()
                 handlers.diary = DatabaseDiary(postgres: postgres, logger: quiet, entriesPerInvite: 3)
+                // Claude's own message may quote the entry too.
+                let reader = StandIn { throw ReadingError.refusedRequest(status: 400, message: "Odd: \($0)") }
+                let sorter = EntrySorter(postgres: postgres, reader: reader, logger: quiet)
+                handlers.sortEntry = { await sorter.processEntry($0, mayDelete: $1) }
                 let app = Application(router: try buildRouter(handlers: handlers), logger: log.logger)
                 try await app.test(.live) { client in
                     var ming = Browser(invite: code.text)
                     let reply = try await ming.write(sentence, start: Start(), in: client)
-                    #expect(reply.status == .ok)
+                    #expect(reply.status == .accepted)
                     ming.session = reply.session
                     #expect(try await ming.days(in: client)?.first?.entries.first?.words == sentence)
                     #expect(!log.text.contains(ming.session ?? ""))
@@ -384,30 +390,10 @@ struct DiaryTests {
         // The log itself works.
         #expect(log.text.contains("Failed to answer"))
         #expect(log.text.contains("/api/days"))
+        #expect(log.text.contains("Claude answered 400"))
     }
 
     // MARK: Helpers
-
-    /// The diary without the rest of the server, so a test can say what time it is.
-    private func withDiary(_ test: (DatabaseDiary, InviteCode) async throws -> Void) async throws {
-        try await withEmptyDatabase { name in
-            var configuration = try testDatabase()
-            configuration.database = name
-            try await withClient(configuration) { postgres in
-                try await setUpTables(in: postgres, logger: logger)
-                let code = InviteCode()
-                try await postgres.save(Invite(name: "Ming"), under: code, logger: logger)
-                try await test(DatabaseDiary(postgres: postgres, logger: logger, entriesPerInvite: 20), code)
-            }
-        }
-    }
-
-    private func browser(_ saved: Saved) throws -> SessionToken {
-        guard case .written(_, let browser) = saved else { throw NotWritten() }
-        return try #require(browser)
-    }
-
-    private struct NotWritten: Error {}
 
     private func together(
         _ times: Int, _ work: @escaping @Sendable (Int) async throws -> Reply

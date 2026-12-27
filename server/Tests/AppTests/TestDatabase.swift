@@ -44,6 +44,8 @@ func withClient<Result>(
 
 /// Hands the test the name of a new, empty database, and removes it afterwards.
 func withEmptyDatabase(_ test: (String) async throws -> Void) async throws {
+    await places.take()
+    defer { await places.giveBack() }
     let name = "test_" + UUID().uuidString.lowercased().filter { $0 != "-" }
     let logger = Logger(label: "tests")
     try await withClient(testDatabase()) { postgres in
@@ -52,5 +54,34 @@ func withEmptyDatabase(_ test: (String) async throws -> Void) async throws {
             _ = try? await postgres.query("DROP DATABASE \(unescaped: name) WITH (FORCE)", logger: logger)
         }
         try await test(name)
+    }
+}
+
+/// All tests start at the same moment, but PostgreSQL takes 100 connections. One test needs up to
+/// nine: eight for its server, and one to make and remove its database.
+private let places = Places(10)
+
+private actor Places {
+    private var free: Int
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    init(_ count: Int) {
+        free = count
+    }
+
+    func take() async {
+        if free > 0 {
+            free -= 1
+        } else {
+            await withCheckedContinuation { waiting.append($0) }
+        }
+    }
+
+    func giveBack() {
+        if waiting.isEmpty {
+            free += 1
+        } else {
+            waiting.removeFirst().resume()
+        }
     }
 }
