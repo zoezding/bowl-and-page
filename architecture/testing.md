@@ -11,7 +11,7 @@
 | Emergencies, and not wanting to live | The examples in `emergency.json` and `crisis.json`, read by the Swift tests and by the tests of the page, `npm --prefix web test` | Every push |
 | [Safety messages](../product/safety-messages.md) | Each is word for word the one in `product/`, and each phone number in it can be tapped | Every push |
 | [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong) | Every row by hand, on a real phone and a computer | Before the first invite |
-| The whole way | Playwright goes from an invite link to a right answer, on a phone and on a computer | Every pull request, from task S.4 on |
+| The whole way | By hand in a real browser: from an invite link to a right answer, on a phone and on a computer. Playwright can take over once friends use the site. Until then it would only make every check slower | When Today changes |
 
 - Tests that need PostgreSQL use the one in `compose.yaml` on our own computer, and GitHub starts the same version. Without a database they fail. They are never skipped.
 - GitHub Actions runs `swift test`, `opa test`, and tests, checks and builds the page. `main` is protected: every change needs a pull request, and `server`, `web` and `image` have to pass before a merge. This holds for Zoe too.

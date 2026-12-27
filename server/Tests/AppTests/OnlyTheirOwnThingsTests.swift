@@ -35,7 +35,6 @@ struct OnlyTheirOwnThingsTests {
             "POST /api/entries": .namesSomethingOfA("/api/entries", body: entry),
             "DELETE /api/entries/{id}": .namesSomethingOfA("/api/entries/\(entryOfA)"),
             "GET /api/days": .aboutThemselves("/api/days"),
-            "POST /api/first-badge": .sameForEveryone("/api/first-badge", body: #"{"words": "Toast", "found": []}"#),
             "GET /api/chapters": .sameForEveryone("/api/chapters"),
             "GET /api/foods": .sameForEveryone("/api/foods"),
             "GET /api/sections/{section}": .sameForEveryone("/api/sections/grain-foods"),
@@ -70,10 +69,10 @@ struct OnlyTheirOwnThingsTests {
             a.session = try await a.write(words, id: entry, start: Start(), in: client).session
             try await bring("the-route", to: entry, config: config)
             let diary = try #require(try await a.days(in: client))
-            #expect(diary.first?.entries.map(\.id) == [entry.uuidString])
+            #expect(diary.first?.entries.map(\.id) == [entry.uuidString.lowercased()])
 
             // Whoever has the link may see the name tag, but not the diary.
-            let diaryOfA = [words, "zebra", entry.uuidString]
+            let diaryOfA = [words, "zebra", entry.uuidString.lowercased()]
             let allOfA = diaryOfA + ["Ming", "You always get the noodles."]
 
             var friend = Browser(invite: try await newCode(["Lin"], config: config))

@@ -86,16 +86,6 @@ jobs:
           curl --fail --head "http://127.0.0.1:8081$script" | grep --ignore-case "^cache-control:.*immutable"
           curl --fail http://127.0.0.1:8081/settings --output settings.html
           grep --quiet "<title>Bowl &amp; Page</title>" settings.html
-      - name: The live site must not have the first badge
-        run: |
-          # Every address answers with the page, so look for this one among those the page knows.
-          curl --fail "http://127.0.0.1:8081$(grep --only-matching '/assets/index-[^"]*\.js' page.txt)" --output page.js
-          grep --quiet /health-data page.js
-          if grep --quiet /first-badge page.js; then exit 1; fi
-          entry=$(curl --silent --output /dev/null --write-out '%{http_code}' \
-            --header 'Origin: https://bowlandpage.com' \
-            --json '{"words": "Beef noodle soup", "found": []}' http://127.0.0.1:8081/api/first-badge)
-          test "$entry" = 404
       - name: Make an invite, and open its link the way a chat app does
         run: |
           docker exec site ./App invite 'Ming <3' --line "You always get the noodles." --foods noodles,eggs | tee invite.txt
@@ -130,17 +120,8 @@ jobs:
             -e ANTHROPIC_API_KEY=wrong bowl-and-page
           timeout 60 sh -c 'until docker logs wrong-key 2>&1 | grep "Claude answered"; do sleep 1; done' ||
             { docker logs wrong-key; exit 1; }
-      - name: Turn the first badge on, and write a meal
-        run: |
-          docker run -d --name first-badge --network host --env-file database.env -e HTTP_PORT=8082 \
-            -e FIRST_BADGE=true bowl-and-page
-          curl --fail --retry 15 --retry-delay 1 --retry-all-errors \
-            --header 'Origin: https://bowlandpage.com' \
-            --json '{"words": "Beef noodle soup", "found": []}' \
-            http://127.0.0.1:8082/api/first-badge | tee reply.json
-          jq --exit-status '.badge.id == "iron"' reply.json
           # The live server has 512 MB.
-          docker stats --no-stream --format '{{.Name}} uses {{.MemUsage}}' site first-badge wrong-key
+          docker stats --no-stream --format '{{.Name}} uses {{.MemUsage}}' site wrong-key
       - name: Take the database away. A running server says so, and a new one doesn't start
         run: |
           docker compose stop db
@@ -177,4 +158,4 @@ jobs:
           test "$(timeout 60 docker wait none)" -gt 0
           docker logs none 2>&1 | grep DATABASE_CA_CERT
       - if: failure()
-        run: for name in site wrong-key first-badge alone elsewhere ours other none; do docker logs $name || true; done
+        run: for name in site wrong-key alone elsewhere ours other none; do docker logs $name || true; done

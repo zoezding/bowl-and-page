@@ -48,7 +48,7 @@ A new one gets a line here in the pull request that adds it.
 | React Router and TanStack Query | Pages with their own address, and keeping what they show up to date |
 | openapi-typescript | TypeScript types from `openapi.yaml` |
 | `@fontsource-variable/literata` | Our own copy of the font, so Google doesn't learn who visits |
-| Playwright, for tests only | Walks the whole way in a real browser |
+| Playwright, for tests only. Not in use yet | [Walks the whole way](testing.md) in a real browser, once friends use the site |
 
 ## Held back on purpose
 

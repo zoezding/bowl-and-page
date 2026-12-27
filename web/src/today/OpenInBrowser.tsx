@@ -1,6 +1,6 @@
 import { useState } from "react";
-import styles from "./Diary.module.css";
 import { Top } from "../frame/Top";
+import styles from "./OpenInBrowser.module.css";
 
 /**
  * An invite link that was opened inside a chat app. Google doesn't let anyone sign in there, and
@@ -24,7 +24,7 @@ export function OpenInBrowser() {
       <main>
         <h1>Open this in Safari or Chrome</h1>
         <p>You can’t sign in with Google from inside a chat app, and what you write here would stay behind.</p>
-        <button className={styles.write} type="button" onClick={copy}>
+        <button className={styles.copy} type="button" onClick={copy}>
           {copied === "yes" ? "Copied" : "Copy the link"}
         </button>
         <p className={styles.small} role="status">

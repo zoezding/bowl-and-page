@@ -31,6 +31,10 @@
   text-decoration: none;
 }
 
+.tab + .tab {
+  margin-left: 14px;
+}
+
 .tab[aria-current="page"] {
   background: var(--wine);
   color: var(--paper);

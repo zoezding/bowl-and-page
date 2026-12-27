@@ -101,7 +101,9 @@ extension Handlers {
                 date: day.date,
                 entries: day.entries.map { entry in
                     .init(
-                        id: entry.id.uuidString, words: entry.words, state: entry.state, time: entry.time,
+                        // As the browser wrote it.
+                        id: entry.id.uuidString.lowercased(), words: entry.words, state: entry.state,
+                        time: entry.time,
                         help: entry.isFromToday
                             ? safety.message(for: safety.look(at: entry.words, after: entry.safety)) : nil,
                         badge: latest.areBadgesStopped ? nil : entry.badge.flatMap(inTheBook)
