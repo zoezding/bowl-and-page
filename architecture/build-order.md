@@ -233,7 +233,7 @@ It needs no account, no database and no AI, so it can go first. Every page says 
   - Done when: all 47 still fit in a window of 1000 by 636 without scrolling, any page of the open chapter is one tap away on a computer and two on a phone, all of it works from the keyboard and with motion turned off, and Zoe has found her way to three pages on her computer and on her phone.
 - [ ] **2.3d Answer again.** The question of a coloured badge can be answered again. The badge acts on a card with its words, without a Stop button.
   - Done when: in all 47 the words of the moving picture lie on their card and never touch the question, a second right answer keeps the first date, all of it works from the keyboard and with motion turned off, and Zoe has answered one again on her computer and on her phone.
-- [ ] **2.4 The cover.** Stickers to pick up and throw, and the page beside them that says where each came from.
+- [ ] **2.4 The cover.** Stickers to pick up and throw. The whole page is the cover, and a tapped sticker comes out of the pile with a slip that says what it is.
   - Done when: 100 stickers fit and still move well on Zoe's phone, and the drawing stops when nothing moves.
 - [ ] **2.5 Foods, A to Z.** The 36 foods, each with its small fact and the sections it turns up in. None has a colour yet, because that takes a diary.
   - Done when: `foods` has a matching page on the web and on a phone.
