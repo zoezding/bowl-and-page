@@ -208,6 +208,7 @@ Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges
 - [x] **S.2 Badges and answers are saved.** `UserBadge`, `Answer` and `POST /api/answers`. Picking a badge and saving it is [one transaction](entry-flow.md#rules).
   - Done when: two entries sent at the same moment never bring the same badge, and no question comes with its answer.
 - [ ] **S.3 A question about their own words.** Code fills the blanks. The answer is a word they tapped, or one of three buttons. Someone who left without the right one gets a spare question next time. A `HealthNote` keeps the question on the example.
+  - The first half is done: the server works out the question, by [these rules](../content/food-almanac/foods.md#asking-about-their-own-words). The second half waits for S.2 and S.4: tapping words on Today, and saving which question came.
   - Done when: each of the nine has a test for their own words, for three buttons, and for an entry that isn't in English.
 - [ ] **S.4 The moment, on Today.** What `/first-badge` does now, with everything saved, for someone on trial. The badge leads to its page in the book. Then `/first-badge` and its setting go. Don't change [the moment itself](../design/handoff.md#everywhere).
   - Done when: the pictures `trial-first`, `question`, `wrong`, `right`, `skipped`, `three-choices`, `feeling`, `claim` and `trial-full` have a matching page, and Playwright goes from an invite link to a right answer. Until signing in works, `trial-full` says “Sign-ups open later.” and until which day the entries are kept.

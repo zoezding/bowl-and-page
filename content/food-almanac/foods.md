@@ -2,12 +2,12 @@
 
 182 foods. Picking a badge, the line in the margin and asking a question all use this table. It joins the tables of Levels 0, 1, 3 and 4. Where a chapter says something else, this page is right.
 
-It is the source that `content/foods.json` is made from. Once the JSON file has every column, this page goes away.
+It is the source that `content/foods.json` is made from. The groups, the nutrients and the vitamins and minerals are in that file by now, with the fat and the colour from the notes. A test keeps the two the same. The food badges and the other notes follow with the tasks that need them, and then this page goes away.
 
 ## How to read it
 
 - **Bold means “a lot”, and plain means “some”.** The right answer to a question only uses “a lot”. Fibre is the one section where “some” is also right.
-- **A nutrient that isn’t listed is almost absent,** so the food can be a wrong answer for it. “Not used” means that neither the text nor a question uses it.
+- **A nutrient that isn’t listed is almost absent,** so the food can be a wrong answer for it. “Not used” means that neither the text nor a question uses it. “The rest isn’t known” means that only what is listed counts, because these are made in many ways.
 - **The vitamins and minerals column only lists the ones most worth talking about.** Not listed doesn’t mean not there, so never say that a food “has no” vitamin.
 - **There are three kinds of iron:** heme from meat and fish, nonheme from plants, and “added-back” in flour. Neither Iron nor Vitamin C helps iron counts the added-back kind.
 - **The table a food is in is its group.** If it counts in two, the note says so.
@@ -48,7 +48,7 @@ It is the source that `content/foods.json` is made from. Once the JSON file has 
 | Corn tortilla | taco shell | **starch**, fibre, protein, fat, water | Zinc, B vitamins | Tortillas | |
 | Flour tortilla | wrap, burrito wrap | **starch**, fibre, protein, fat, water | **Sodium**, **added-back B vitamins**, added-back iron, Calcium | Tortillas | |
 | Popcorn | | carbs, fibre, protein | Not used | | Whole grain |
-| Dumplings | gyoza, potstickers, wontons | **starch**, **water**, fibre, protein | Not used | | Only the wrapper. Don’t guess the filling |
+| Dumplings | gyoza, potstickers, wontons | **starch**, **water**, fibre, protein, the rest isn’t known | Not used | | Only the wrapper. Don’t guess the filling |
 | Pizza | pizza slice | **starch**, **protein**, **fat**, fibre, water | **B12**, **Sodium**, **Calcium**, **added-back iron**, Vitamin A, Vitamin E, Vitamin K, Potassium | | If they wrote frozen, on the label: sodium, saturated fat |
 
 ## Vegetables, 40
@@ -176,18 +176,18 @@ In Level 0, vegetables and fruits are one group. They have two tables here only 
 | --- | --- | --- | --- | --- | --- |
 | Water | tap water, sparkling water | **water**, nothing else | Not used | | |
 | Tea | black tea, green tea, iced tea | **water** | Not used | Tea | If they didn’t write sugar or milk, don’t mention it |
-| Matcha | matcha latte | **water**, nothing else | Not used | Tea | Often called a superfood |
+| Matcha | matcha latte | **water**, the rest isn’t known | Not used | Tea | Often called a superfood |
 | Coffee | | Not used | Not used | Coffee | Milk isn’t known, so it stays out of the text |
 | Black coffee | espresso, americano | **water** | Not used | Coffee | |
 | Latte | cappuccino, flat white | **protein**, **water**, carbs, fat | **Calcium**, **B12**, **Vitamin D**, Potassium, Iodine, Vitamin A | Coffee | Treated as milk, so also a protein food. If they wrote another milk, use that one |
 | Milk | whole milk, 2% milk | **protein**, **water**, carbs, fat | **Calcium**, **B12**, **Vitamin D**, Potassium, Iodine, Vitamin A | Milk | Also a protein food. On the label: calcium, vitamin D |
 | Chocolate milk | hot chocolate | **sugars**, **protein**, **water**, fibre, fat | **B12**, **Calcium**, **Vitamin A**, **Vitamin D**, Potassium, Zinc, Sodium, B vitamins | Milk | Also a protein food. On the label: calcium, vitamin D |
 | Soy milk | soymilk | **protein**, **water**, carbs, fibre, fat | Potassium | Milk | Only a protein food, and only with calcium, if they wrote fortified. On the label: calcium, vitamin D |
-| Almond milk | rice milk, coconut milk drink | **water**, nothing else | Not used | Milk | Not a protein food. Calcium depends on the package. On the label: calcium, vitamin D |
-| Oat milk | | **water**, nothing else | Not used | Milk | Not a protein food. Calcium depends on the package. On the label: calcium, vitamin D |
+| Almond milk | rice milk, coconut milk drink | **water**, the rest isn’t known | Not used | Milk | Not a protein food. Calcium depends on the package. On the label: calcium, vitamin D |
+| Oat milk | | **water**, the rest isn’t known | Not used | Milk | Not a protein food. Calcium depends on the package. On the label: calcium, vitamin D |
 | Juice | orange juice, apple juice | **sugars**, **water**, protein | Not used | Juice | Vitamin C only if they wrote orange juice. Not for Fibre |
-| Smoothie | protein shake | **water**, nothing else | Not used | Juice | Often called a superfood |
-| Bubble tea | milk tea | **water**, nothing else | Not used | Tea | |
+| Smoothie | protein shake | **water**, the rest isn’t known | Not used | Juice | Often called a superfood |
+| Bubble tea | milk tea | **water**, the rest isn’t known | Not used | Tea | |
 | Pop | soda, cola | **sugars**, **water** | Not used | Pop | |
 | Sports drink | electrolyte drink | **water**, nothing else | Not used | | |
 | Beer or wine | beer, wine, cocktail, sake | Not used | Not used | | Only recorded. Not used in any section |
@@ -280,6 +280,29 @@ In Levels 0 to 3, a food can lead to 28 sections. The conditions are all here, a
 - Level 5 uses claims people heard. Patterns over superfoods uses “Often called a superfood” in the notes, and Supplements uses the Supplement row.
 - By this table, beef noodle soup with an egg and bok choy fits exactly 21 badges, and brings them in the order the badge rules list.
 
+## Asking about their own words
+
+Today asks about the meal someone just wrote, when this table can answer it. For now that works for eight of the first nine badges. Whatever doesn’t fit gets the question from the book.
+
+- **The right answer has a lot of what the question asks for, and the wrong ones have almost none.** A food with some of it can’t be tapped. *The route* asks about fibre, and there “some” is right too.
+- **When a question asks for “the most”, only one food in the meal may have a lot.** And there may be nothing in it that we can’t judge, such as a frozen dinner or a food that is still to be decided.
+- **Fats asks for the one food with fat inside,** by its note, and Colours for an orange or dark green one with **vitamin A**.
+- **Water asks for a food, not a drink,** and its wrong answers are only nuts and oils.
+- **A word for a whole dish can’t be tapped,** such as soup, salad or sandwich. The other foods are in it.
+- **Cooking can add fat.** Fries, fried rice, mashed potatoes and coleslaw are never wrong answers for Fats.
+- **Link or cause needs no table.** It asks about the food in their claim, but not when the claim is about losing weight.
+- **Hunger has many causes asks about several days,** so it always takes the question from the book until someone has written more.
+
+These foods stay out of a question, whatever their row says:
+
+| Badge | Foods | Why |
+| --- | --- | --- |
+| Bones | Spinach, Tofu, Soy milk | The body uses little of the calcium in spinach. In the others it depends on the package |
+| Colours | Carrots, Bell pepper, Orange | Carrots and peppers come in many colours. The hint would point at an orange |
+| The route | Juice, Deli meat, Chocolate milk | Juice can have a little fibre. The hint says that fibre comes from plants |
+
+A latte, milk, yogurt or cheese made from something else, such as an oat latte, stays out of Bones too.
+
 ## How it was checked
 
 Every food that could be found was compared with the [SR28 data](https://www.npmjs.com/package/fda-nutrient-database) of the US Department of Agriculture (2015), by serving. For vitamins and minerals, 15% of the Daily Value or more is “a lot” and 5% to 15% is “some”, the same cut-offs that Level 4 teaches. Iodine isn’t in that data, so it follows the chapters and general knowledge.
@@ -290,6 +313,7 @@ Foods that a chapter already described follow the chapter, except in these place
 - **Fibre in peanut butter went from “a lot” to “some”.** A serving only has about 1.6 g.
 - **White fish and tuna have almost no fat.** Level 1 said “some”.
 - **Fibre in raspberries, pears, kiwis and persimmons is now “a lot”.** Level 1 only had one row for fruit, which said “some”.
+- **What is in a smoothie, a matcha, a bubble tea, oat milk, almond milk or dumplings isn’t known.** The table said “nothing else” or left out the fat. Then a question could have said that a smoothie has no fibre.
 - **Calcium in bok choy and kale is still “a lot”.** By the data, a serving is only about 5%. But Level 3 chose them because the body absorbs it well. A dietitian should look closely at this one.
 
 ## Still to do before it goes live
