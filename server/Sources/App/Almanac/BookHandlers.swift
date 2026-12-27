@@ -102,6 +102,7 @@ extension Components.Schemas.Figure {
             foods: figure.foods.map { .init(word: $0.word, picture: $0.picture) },
             places: figure.places,
             package: figure.package.map { .init($0) },
+            headline: figure.headline.map { .init($0) },
             asks: figure.asks.map { .init($0) }
         )
     }
@@ -114,6 +115,7 @@ extension Components.Schemas.Figure.KindPayload {
         case .hours: self = .hours
         case .glass: self = .glass
         case .package: self = .package
+        case .headline: self = .headline
         }
     }
 }
@@ -147,6 +149,16 @@ extension Components.Schemas.Package {
             rule: package.rule,
             ingredients: package.ingredients,
             allergens: package.allergens
+        )
+    }
+}
+
+extension Components.Schemas.Headline {
+    init(_ headline: Figure.Headline) {
+        self.init(
+            text: headline.text,
+            after: headline.after,
+            groups: headline.groups.map { .init(name: $0.name, count: $0.count, of: $0.of) }
         )
     }
 }

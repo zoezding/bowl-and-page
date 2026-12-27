@@ -297,25 +297,6 @@ components:
         shows:
           description: The words on the package that are tapped, or those that drop out of the headline.
           type: string
-    Headline:
-      description: A made-up headline about a made-up study.
-      type: object
-      required: [text, after, groups]
-      properties:
-        text: { type: string }
-        after:
-          description: The same news in a sentence that is accurate. It comes once every question was asked.
-          type: string
-        groups:
-          description: The people of the study, drawn as one dot each.
-          type: array
-          items:
-            type: object
-            required: [name, count, of]
-            properties:
-              name: { type: string }
-              count: { type: integer }
-              of: { type: integer }
     Package:
       description: The words on a made-up package.
       type: object
@@ -338,6 +319,26 @@ components:
         name: { type: string }
         amount: { type: string }
         percent: { type: string }
+    Headline:
+      description: A made-up headline about a made-up study.
+      type: object
+      required: [text, after, groups]
+      properties:
+        text: { type: string }
+        after:
+          description: The same news in a sentence that is accurate. It comes once every question was asked.
+          type: string
+        groups:
+          description: The people of the study, drawn as one dot each.
+          type: array
+          items: { $ref: "#/components/schemas/HeadlineGroup" }
+    HeadlineGroup:
+      type: object
+      required: [name, count, of]
+      properties:
+        name: { type: string }
+        count: { type: integer }
+        of: { type: integer }
     Section:
       type: object
       required: [id, chapter, name, summary, text, mats, words, question, choices, sources]
