@@ -134,7 +134,7 @@ struct LatestDays: Equatable, Sendable {
 struct Day: Equatable, Sendable {
     /// Such as "2026-12-24".
     var date: String
-    /// The earliest first.
+    /// From morning to evening. One about two days is on both.
     var entries: [Entry]
 }
 
@@ -144,7 +144,7 @@ struct Entry: Equatable, Sendable {
 
     var id: UUID
     var words: String
-    /// On the clock where they were, such as "9:05".
+    /// On the clock where they were, such as "9:05": its first meal or feeling of this day.
     var time: String
     var state: Components.Schemas.Entry.StatePayload
     /// What Claude and code made of it, once it's sorted.

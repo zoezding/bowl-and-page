@@ -47,7 +47,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 0.16 | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
 | Editing, from 1.8 | They undo an entry and write it again |
-| 1.9 | One plain line that says what Claude understood |
+| The rest of 1.9 | The right time and day of each entry. Until 1.8, nobody can change them |
 | 1.10 | The monthly limit at Claude |
 
 ## The steps at a glance
@@ -192,7 +192,7 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
   - Done when: each message is word for word the one in `product/`, in Today and on trial. Barely eating never leads to a question or to signing in. 911 can be tapped.
 - [ ] **1.8 Undo and edit.** `GET`, `PATCH` and `DELETE /api/entries/{id}`, and “Add what was in it”.
   - Done when: undoing an entry takes its meals and feelings with it, editing never changes the original words, and 0.13 covers the three addresses.
-- [ ] **1.9 Today shows what it understood.** The result with its time, one tap to undo or edit, and the eleven [pictures](../design/screens/README.md#today) from `vague` to `dizzy`.
+- [ ] **1.9 Today shows what it understood.** The result with its time, one tap to undo or edit, and the eleven [pictures](../design/screens/README.md#today) from `vague` to `dizzy`. The time and the day are there. What's left comes with 1.8: `vague`, and “Edit”.
   - Done when: each of the eleven has a matching page, on the web and on a phone.
 - [ ] **1.10 What it costs, and what it doesn't know.** `Usage`, the daily look at the cost, and a command that lists the undecided foods for Zoe, by word and how often.
   - Done when: with the month's money used up, entries are still saved, and sorted once there is money again. The list shows no whole entry and no name.

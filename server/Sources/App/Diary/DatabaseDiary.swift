@@ -256,10 +256,22 @@ struct DatabaseDiary: Diary {
             let answers = try await answers(of: person, on: connection)
             let rows = try await connection.query(
                 """
-                SELECT id, entries.words, written_at, time_zone, least(entries.day, \(today)::date)::text, state,
-                  safety, sorted_at,
+                WITH found AS (
+                  SELECT entry_id, meals.day, eaten_at AS moment
+                  FROM meals JOIN entries ON entries.id = entry_id WHERE user_id = \(person.id)
+                  UNION ALL
+                  SELECT entry_id, feelings.day, felt_at
+                  FROM feelings JOIN entries ON entries.id = entry_id WHERE user_id = \(person.id)
+                ), placed AS (
+                  -- Without a meal or a feeling, or before it's sorted, an entry is on the day they wrote it.
+                  SELECT id, coalesce(found.day, entries.day) AS stands_on, coalesce(min(moment), written_at) AS moment
+                  FROM entries LEFT JOIN found ON entry_id = id
+                  WHERE user_id = \(person.id) GROUP BY id, found.day
+                )
+                SELECT entries.id, entries.words, moment, time_zone, least(stands_on, \(today)::date)::text,
+                  least(entries.day, \(today)::date)::text, state, safety, sorted_at,
                   entries.badge, brought.starts_at, brought.words, user_badges.day::text, own_question
-                FROM entries
+                FROM placed JOIN entries ON entries.id = placed.id
                 LEFT JOIN user_badges
                   ON user_badges.user_id = entries.user_id AND user_badges.badge = entries.badge
                 LEFT JOIN LATERAL (
@@ -269,23 +281,22 @@ struct DatabaseDiary: Diary {
                 ) brought ON true
                 WHERE entries.user_id = \(person.id) AND (
                   -- After a flight to the west, an entry can be from tomorrow. It waits for its day here.
-                  entries.day >= \(today)::date
-                  OR entries.day IN (
-                    SELECT DISTINCT day FROM entries
-                    WHERE user_id = \(person.id) AND day < \(today)::date
-                    ORDER BY day DESC LIMIT 3
+                  stands_on >= \(today)::date
+                  OR stands_on IN (
+                    SELECT DISTINCT stands_on FROM placed WHERE stands_on < \(today)::date
+                    ORDER BY stands_on DESC LIMIT 3
                   )
                 )
-                ORDER BY least(entries.day, \(today)::date) DESC, written_at
+                ORDER BY least(stands_on, \(today)::date) DESC, moment, written_at
                 """,
                 logger: logger
             )
             var days = [Day(date: today, entries: [])]
             for try await (
-                id, words, writtenAt, zone, date, state, safety, sortedAt, badge, start, food, colouredOn, own
+                id, words, moment, zone, date, writtenOn, state, safety, sortedAt, badge, start, food, colouredOn, own
             ) in rows.decode(
                 (
-                    UUID, String, Date, String, String, String, String?, Date?, String?, Int?, String?,
+                    UUID, String, Date, String, String, String, String, String?, Date?, String?, Int?, String?,
                     String?, Question?
                 ).self
             ) {
@@ -295,7 +306,7 @@ struct DatabaseDiary: Diary {
                 let timeZone = TimeZone(identifier: zone) ?? .gmt
                 days[days.count - 1].entries.append(
                     Entry(
-                        id: id, words: words, time: time(of: writtenAt, in: timeZone),
+                        id: id, words: words, time: time(of: moment, in: timeZone),
                         // The database only takes these three.
                         state: .init(rawValue: state) ?? .waiting,
                         safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
@@ -306,7 +317,7 @@ struct DatabaseDiary: Diary {
                             if let start, let food { brought.broughtBy = .init(start: start, length: food.utf16.count) }
                             return brought
                         },
-                        isFromToday: date == today || sortedAt.map { day(of: $0, in: person.timeZone) } == today
+                        isFromToday: writtenOn == today || sortedAt.map { day(of: $0, in: person.timeZone) } == today
                     )
                 )
             }
