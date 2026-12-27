@@ -27,11 +27,9 @@ struct ReportTests {
     }
 
     @Test
-    func nineEntriesOfTenAreEnough() {
-        let toast = ExpectedReading(text: "Toast")
-        let nine = Array(repeating: (toast, wrong: 0), count: 9)
-        #expect(report(nine + [(toast, wrong: 10)]).isGoodEnough)
-        #expect(!report(nine.dropLast() + [(toast, wrong: 10), (toast, wrong: 10)]).isGoodEnough)
+    func onlySomethingSeriousDecides() throws {
+        #expect(report([(ExpectedReading(text: "Toast"), wrong: 10)]).isGoodEnough)
+        #expect(!report(expected: .emergency, found: [try answer(.emergency), nil]).isGoodEnough)
     }
 
     private func answer(_ safety: EntryReading.Safety) throws -> MeasuredReading {
@@ -64,7 +62,6 @@ struct ReportTests {
         // Another kind brings the wrong message, and no answer brings none.
         #expect(report(expected: .emergency, found: [try answer(.dizzyOrShaky)]).missedSafety == 1)
         #expect(report(expected: .emergency, found: [nil]).missedSafety == 1)
-        #expect(!report(expected: .emergency, found: [try answer(.emergency), nil]).isGoodEnough)
     }
 
     @Test

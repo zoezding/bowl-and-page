@@ -4,7 +4,7 @@
 
 ## Run the test
 
-Each run sends 570 requests. With Haiku 5.5 that costs about US$0.55. With Sonnet 5.6 it would be about US$11, more than the US$10 a month we allow.
+Each run sends 1,630 requests. With Haiku 5.5 that takes about 90 seconds and costs about US$0.29.
 
 **On GitHub.** Add a repository secret named `ANTHROPIC_API_KEY` under Settings, Secrets and variables, Actions. Then open Actions, choose "Reading test" and press "Run workflow". The report is on the page of that run.
 

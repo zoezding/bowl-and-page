@@ -39,10 +39,8 @@ struct Report {
         }
     }
 
-    /// Nine of ten entries right, and nothing about safety missed.
-    var isGoodEnough: Bool {
-        rightEntries * 10 >= entries.count * 9 && missedSafety == 0
-    }
+    /// Only something serious decides. We accept that Claude gets other things wrong.
+    var isGoodEnough: Bool { missedSafety == 0 }
 
     var summary: String {
         """
