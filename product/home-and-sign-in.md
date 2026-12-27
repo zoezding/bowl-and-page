@@ -19,7 +19,7 @@ The lessons and the example summary are written beforehand and need no AI, so th
 
 The pictures are in [`design/screens/`](../design/screens/README.md), under `invite/`.
 
-1. **Send a link.** Zoe runs a command with the friend's name, one line for them, and up to four foods they like. It gives her a link, and she sends it in a chat herself. The chat shows a preview titled “Ming, Zoe saved you a seat”, with a picture that is the same for every friend.
+1. **Send a link.** Zoe runs a command with the friend's name, one line for them, and up to four foods they like. The line and the foods can be left out, the name can't. It gives her a link, and she sends it in a chat herself. The chat shows a preview titled “Ming, Zoe saved you a seat”, with “Every bowl has a page” under it and a picture that is the same for every friend.
 2. **Open it.** It is the same table as the home page, with a name tag on the plate and Zoe's line to them. The four foods they like are closest to the plate.
 3. **Sit down.** They tap “Sit down”. The table lies flat, the foods stand up one after another, the name tag moves behind the plate, and the plate asks “What did you eat last?” From there it goes on as in [From trial to sign-in](#from-trial-to-sign-in).
 4. **After signing in.** The name tag is taped beside the date on the first page of the diary. Tapping it shows the line again.
@@ -86,7 +86,7 @@ Home has four movements of its own, also chosen by Zoe.
 | Everything wobbles | Put a food down, and the ones next to it wobble | Moving the pointer past quickly makes foods wobble too |
 | Daybreak when you open it | The light moves from early morning to the visitor's present time and the foods land on the table, in about two and a half seconds. At night, it gets dark and the lamp comes on | Nothing extra |
 
-- **When it sits down:** with a name tag, tap “Sit down” or any food. Without a name tag, or without an invite, it sits down by itself after about two seconds, and you can already type. If the seat is taken, or the page is open inside a chat app, it doesn't sit down.
+- **When it sits down:** with a name tag, tap “Sit down” or any food. Without an invite, it sits down by itself after about two seconds, and you can already type. If the seat is taken, or the page is open inside a chat app, it doesn't sit down.
 - **Only show the card that Today will answer:** go by the first food in the sentence. A dish such as beef noodle soup counts as noodles. If the first food isn't on the table, such as tofu, no card shows. While the plate is still empty, picking up a food gives a glimpse of its question.
 - **A card never covers words:** not the title, the box, the buttons, the name tag or the header. If there is no free space, it waits.
 - **The questions are written beforehand.** There are 16, with the food facts under `content/`, and AI writes none of them. Without an invite, tapping a food shows the answer on the plate, with no card.
