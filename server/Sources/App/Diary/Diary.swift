@@ -15,6 +15,12 @@ protocol Diary: Sendable {
     /// Deletes one of their own entries, with everything Claude found in it. False without such an entry.
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool
 
+    /// The question about their own words that an entry of theirs brought with this badge. Nil when the
+    /// badge came without one.
+    func ownQuestion(
+        for badge: String, of entry: UUID, in browser: SessionToken, at now: Date
+    ) async throws -> Question?
+
     /// Saves an answer to the question of a badge, and colours the badge in when it's right. False when
     /// no entry of theirs brought this badge.
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool
@@ -56,6 +62,8 @@ struct LatestDays: Equatable, Sendable {
     var days: [Day]
     /// Since they wrote about barely eating, nothing brings a badge or a question.
     var areBadgesStopped = false
+    /// Everything they mentioned in any entry they still have.
+    var healthNotes: Set<EntryReading.HealthNote> = []
 }
 
 struct Day: Equatable, Sendable {
@@ -89,6 +97,18 @@ struct EntryBadge: Equatable, Sendable {
     var broughtBy: Place?
     /// Such as "2026-12-24". Nil while it's in pencil.
     var colouredOn: String?
+    /// The one about their own words.
+    var ownQuestion: Question?
+    /// The earliest first.
+    var answers: [Given] = []
+
+    struct Given: Equatable, Sendable {
+        /// The id of the question.
+        var question: String
+        /// Nil when they skipped it.
+        var choice: String?
+        var isRight: Bool
+    }
 
     /// Where something stands in the entry, in UTF-16 code units.
     struct Place: Equatable, Sendable {
@@ -102,6 +122,9 @@ struct Answer: Sendable {
     /// The one that brought the badge.
     var entry: UUID
     var badge: String
-    var choice: String
+    /// The id of the question.
+    var question: String
+    /// Nil when they skipped it.
+    var choice: String?
     var isRight: Bool
 }

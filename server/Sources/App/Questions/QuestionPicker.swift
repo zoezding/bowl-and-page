@@ -3,19 +3,25 @@ import Foundation
 
 /// A question that comes with a badge. The page only gets its text and its choices. Which one is right
 /// stays on the server.
-struct Question: Equatable, Sendable {
+struct Question: Codable, Equatable, Sendable {
     /// Stays the same for good, so we can save which one someone left: `iron-own`, `iron-book`, `iron-1`.
     var id: String
     var text: String
     var choices: [Choice]
 
-    struct Choice: Equatable, Sendable {
+    struct Choice: Codable, Equatable, Sendable {
         var words: String
         /// Where the words begin in their entry, counted like in the browser. Nil for a button.
         var startsAt: Int?
         var isRight: Bool
-        /// What it says after this choice: a hint, or something to add when every choice is right.
+        /// What it says after this choice: a hint, or what takes the place of the lesson when every
+        /// choice is right.
         var says: String?
+    }
+
+    /// Nil when it has no such choice. When a food was written twice, both are right or both are wrong.
+    func choice(_ words: String) -> Choice? {
+        choices.first { $0.words == words }
     }
 }
 
@@ -36,29 +42,21 @@ struct QuestionPicker: Sendable {
         spare = Dictionary(grouping: file.spare, by: \.section)
     }
 
-    /// The question right after an entry brought this badge. Nil when there is no such badge.
+    /// The question about their own words, for an entry that brought this badge. Nil when only the one
+    /// from the book will do.
     ///
-    /// - Parameters:
-    ///   - food: the one that brought it.
-    ///   - healthNotes: everything they ever mentioned, not only in this entry.
-    func first(
-        for badge: String,
-        broughtBy food: String? = nil,
-        in entry: CheckedReading,
-        isInEnglish: Bool = true,
-        healthNotes: Set<EntryReading.HealthNote> = []
-    ) -> Question? {
-        guard let lesson = book.section(badge)?.lesson else { return nil }
-        let staysOnExample = healthNotes.union(entry.healthNotes)
-            .contains { lesson.exampleOnlyFor?.contains($0.rawValue) == true }
-        if isInEnglish, !staysOnExample, let own = lesson.question.own {
-            let question =
-                badge == "link-or-cause"
-                ? aboutClaim(own, in: entry)
-                : aboutMeal(own, for: badge, broughtBy: food, in: entry)
-            if let question { return question }
-        }
-        return fromBook(for: badge)
+    /// - Parameter food: the one that brought it.
+    func own(for badge: String, broughtBy food: String?, in entry: CheckedReading) -> Question? {
+        guard let own = book.section(badge)?.lesson.question.own else { return nil }
+        return badge == "link-or-cause"
+            ? aboutClaim(own, in: entry)
+            : aboutMeal(own, for: badge, broughtBy: food, in: entry)
+    }
+
+    /// Whether someone who ever mentioned one of these is only asked about the example.
+    func staysOnExample(_ badge: String, with healthNotes: Set<EntryReading.HealthNote>) -> Bool {
+        let notes = book.section(badge)?.lesson.exampleOnlyFor ?? []
+        return healthNotes.contains { notes.contains($0.rawValue) }
     }
 
     /// The question for someone who comes back to a badge that is still in pencil.
@@ -73,7 +71,16 @@ struct QuestionPicker: Sendable {
         }
     }
 
-    private func fromBook(for badge: String) -> Question? {
+    /// Any question of a badge.
+    ///
+    /// - Parameter own: the one about their own words, if their entry has one.
+    func question(_ id: String, for badge: String, own: Question? = nil) -> Question? {
+        if id == own?.id { return own }
+        if id == "\(badge)-book" { return fromBook(for: badge) }
+        return spare[badge]?.first { $0.id == id }?.question
+    }
+
+    func fromBook(for badge: String) -> Question? {
         guard let section = book.section(badge) else { return nil }
         let question = section.lesson.question.example
         return Question(

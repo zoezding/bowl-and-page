@@ -26,6 +26,7 @@ struct EntrySorter: Sendable {
     var safety: SafetyMessages
     /// The badge an entry brings, decided by the rules in `policy/`.
     var pickBadge: PickBadge
+    var questions: QuestionPicker
     var logger: Logger
     /// Tests have a clock of their own.
     var now: @Sendable () -> Date = { .now }
@@ -186,15 +187,16 @@ struct EntrySorter: Sendable {
             )
             try await save(found, for: entry, on: connection)
             if reading.safety == .allClear, !areBadgesStopped {
-                try await saveBadge(for: found, of: entry, on: connection)
+                try await saveBadge(for: found, of: entry, isInEnglish: reading.inEnglish, on: connection)
             }
             return true
         }
     }
 
-    /// The badge this entry brings, in pencil. Never one that they have, or that another entry brought.
+    /// The badge this entry brings, in pencil, with the question about their own words if it has one.
+    /// Never a badge that they have, or that another entry brought.
     private func saveBadge(
-        for found: CheckedReading, of entry: Claimed, on connection: PostgresConnection
+        for found: CheckedReading, of entry: Claimed, isInEnglish: Bool, on connection: PostgresConnection
     ) async throws {
         let before = try await connection.query(
             """
@@ -210,9 +212,11 @@ struct EntrySorter: Sendable {
             found: before
         )
         guard let brought = try await pickBadge(facts) else { return }
+        // Nobody can tap an English word in an entry that has none.
+        let own = isInEnglish ? questions.own(for: brought.badge, broughtBy: brought.food, in: found) : nil
         try await connection.query(
             """
-            UPDATE entries SET badge = \(brought.badge), badge_food = \(brought.food)
+            UPDATE entries SET badge = \(brought.badge), badge_food = \(brought.food), own_question = \(own)
             WHERE id = \(entry.id) AND user_id = \(entry.person)
             """,
             logger: logger

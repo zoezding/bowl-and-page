@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import type { Schemas } from "../api/server";
 import { drawingOf } from "../badges/drawings";
 import { timingOf } from "./motion";
@@ -6,6 +6,13 @@ import styles from "./Today.module.css";
 
 interface Props {
   entry: Schemas["Entry"];
+  /** Their own words are the answers right now, so they can be tapped here. */
+  tapping?: {
+    choices: Schemas["EntryChoice"][];
+    /** Wrong answers so far. */
+    crossedOut: string[];
+    onTap: (choice: string) => void;
+  };
   /** Its words are appearing one by one. */
   isArriving: boolean;
   isColouring: boolean;
@@ -17,14 +24,9 @@ interface Props {
 }
 
 /** An entry as it was written, with its badge behind it. */
-export function Sentence({ entry, isArriving, isColouring, isOpen, onOpen, onUndo, end }: Props) {
+export function Sentence({ entry, tapping, isArriving, isColouring, isOpen, onOpen, onUndo, end }: Props) {
   const { words, badge, time } = entry;
   const { firstWord, step } = timingOf(words);
-
-  // The food that brought the badge turns butter once its question is answered.
-  const learned = badge?.coloured && badge.broughtBy;
-  const from = learned?.start ?? words.length;
-  const to = from + (learned?.length ?? 0);
 
   let count = 0;
   const appearing = (text: string) =>
@@ -42,12 +44,31 @@ export function Sentence({ entry, isArriving, isColouring, isOpen, onOpen, onUnd
       ),
     );
 
+  // The food they tapped, or that brought the badge, turns butter once its question is answered.
+  const learned = badge?.coloured && (badge.coloured.learned ?? badge.broughtBy);
+  const marks: Mark[] = tapping
+    ? tapping.choices.flatMap(({ word, place }) =>
+        place
+          ? {
+              ...place,
+              piece: tapping.crossedOut.includes(word) ? (
+                <s className={styles.crossedOut}>{word}</s>
+              ) : (
+                <button type="button" className={styles.tappable} onClick={() => tapping.onTap(word)}>
+                  {word}
+                </button>
+              ),
+            }
+          : [],
+      )
+    : learned
+      ? [{ ...learned, piece: <mark className={styles.learned}>{appearing(textAt(words, learned))}</mark> }]
+      : [];
+
   return (
     <span className={styles.entry}>
       <time className={styles.time}>{time}</time>
-      {appearing(words.slice(0, from))}
-      {learned && <mark className={styles.learned}>{appearing(words.slice(from, to))}</mark>}
-      {appearing(words.slice(to))}
+      {withMarks(words, marks, appearing)}
       <span ref={end} />
       {/* While its badge is on the right page, wait until the pencil is done. */}
       {badge && !isArriving && (!isOpen || (badge.coloured && !isColouring)) && (
@@ -67,4 +88,22 @@ export function Sentence({ entry, isArriving, isColouring, isOpen, onOpen, onUnd
       )}{" "}
     </span>
   );
+}
+
+/** Something else in the place of some words. */
+type Mark = Schemas["Place"] & { piece: ReactNode };
+
+const textAt = (words: string, { start, length }: Schemas["Place"]) => words.slice(start, start + length);
+
+function withMarks(words: string, marks: Mark[], plain: (text: string) => ReactNode) {
+  const pieces: ReactNode[] = [];
+  let next = 0;
+  for (const { start, length, piece } of marks.sort((one, other) => one.start - other.start)) {
+    pieces.push(
+      <span key={next}>{plain(words.slice(next, start))}</span>,
+      <span key={`at ${start}`}>{piece}</span>,
+    );
+    next = start + length;
+  }
+  return [...pieces, <span key={next}>{plain(words.slice(next))}</span>];
 }

@@ -5,6 +5,7 @@ import Foundation
 /// compile. The answers of the book and the diary are in their own folders.
 struct Handlers: APIProtocol {
     var book: Book
+    var questions: QuestionPicker
     /// Takes the database check as a closure, so tests can run without a database.
     var isDatabaseUp: @Sendable () async -> Bool
     var findInvite: FindInvite
