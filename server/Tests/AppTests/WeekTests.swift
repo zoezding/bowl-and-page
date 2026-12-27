@@ -538,6 +538,102 @@ struct WeekTests {
         }
     }
 
+    // MARK: The question in Today
+
+    /// Until their Sunday is over, and only from last week.
+    @Test
+    func theQuestionStaysUntilSunday() async throws {
+        try await withMing { ming in
+            for date in ["2026-01-05", "2026-01-06", "2026-01-11"] {
+                try await ming.write("beans at noon, still full at 2:30", date, "20:00")
+            }
+            func weekInToday(_ date: String, _ clock: String) async throws -> String? {
+                try await ming.diary.days(in: ming.browser, at: Ming.now(date, clock))?.weekInToday
+            }
+            func keep(from monday: String?) async throws {
+                try await ming.diary.keepQuestion(from: monday, in: ming.browser, at: Ming.now("2026-01-12", "08:00"))
+            }
+            #expect(try await ming.week("2026-01-12")?.isInToday == nil, "It goes on")
+            #expect(try await ming.week("2025-12-31")?.isInToday == nil, "What it asked about is over")
+            #expect(try await ming.week()?.isInToday == false)
+            #expect(try await weekInToday("2026-01-12", "08:00") == nil)
+
+            try await keep(from: "2026-01-05")
+            #expect(try await ming.week()?.isInToday == true)
+            #expect(try await weekInToday("2026-01-12", "00:00") == "2026-01-05")
+            #expect(try await weekInToday("2026-01-18", "23:59") == "2026-01-05")
+            #expect(try await weekInToday("2026-01-19", "00:00") == nil)
+            #expect(try await ming.week("2026-01-05", now: ("2026-01-19", "00:00"))?.isInToday == nil)
+
+            try await keep(from: nil)
+            #expect(try await ming.week()?.isInToday == false)
+            #expect(try await weekInToday("2026-01-12", "08:00") == nil)
+        }
+    }
+
+    @Test
+    func theQuestionOnThePage() async throws {
+        try await withSite(reader: Self.reader) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let entries = (0..<3).map { _ in UUID() }
+            for (place, entry) in entries.enumerated() {
+                let words = "bean soup with beans, still full at 11:59"
+                let reply = try await ming.write(words, id: entry, start: place == 0 ? Start() : nil, in: client)
+                if place == 0 { ming.session = reply.session }
+            }
+            try await run("UPDATE users SET google_id = '1001', expires_at = NULL", config: config)
+            let week = try await moveToLastWeek(entries, config: config)
+            struct Today: Decodable {
+                struct Kept: Decodable, Equatable { var question, week: String }
+                var kept: Kept?
+            }
+            struct Answer: Decodable { var notice: Components.Schemas.WeekNotice? }
+            func inToday() async throws -> Today.Kept? {
+                let reply = try await ming.ask(.get, "/api/days", in: client)
+                let days = try JSONDecoder().decode([Today].self, from: Data(reply.text.utf8))
+                #expect(days.count > 1 && days.dropFirst().allSatisfy { $0.kept == nil })
+                return days[0].kept
+            }
+            func keep(_ isInToday: Bool, _ date: String) async throws -> HTTPResponse.Status {
+                let change = "{\"inToday\": \(isInToday)}"
+                let reply = try await ming.ask(.patch, "/api/weeks/\(date)", body: change, in: client)
+                return reply.status
+            }
+            func notice() async throws -> Components.Schemas.WeekNotice? {
+                let reply = try await ming.ask(.get, "/api/weeks/latest", in: client)
+                let answer = try JSONDecoder().decode(Answer.self, from: Data(reply.text.utf8))
+                return answer.notice
+            }
+            let question = "You stayed full after three meals with beans or lentils. Does it happen again?"
+            #expect(try await notice()?.question == question)
+            #expect(try await notice()?.inToday == false)
+            #expect(try await inToday() == nil)
+
+            // There is nothing to keep from this week, or from one without an entry.
+            let toronto = try #require(TimeZone(identifier: "America/Toronto"))
+            #expect(try await keep(true, day(of: .now, in: toronto)) == .notFound)
+            #expect(try await keep(true, "2020-01-01") == .notFound)
+            #expect(try await inToday() == nil)
+            #expect(try await keep(true, week[3]) == .noContent)
+            #expect(try await notice()?.inToday == true)
+            #expect(try await inToday() == .init(question: question, week: week[0]))
+            #expect(try await keep(false, week[0]) == .noContent)
+            #expect(try await inToday() == nil)
+            #expect(try await keep(true, week[0]) == .noContent)
+
+            // In a hard time nothing is asked.
+            try await run("UPDATE users SET badges_stopped_at = now()", config: config)
+            #expect(try await inToday() == nil)
+            #expect(try await keep(true, week[0]) == .notFound)
+            try await run("UPDATE users SET badges_stopped_at = NULL", config: config)
+            #expect(try await inToday()?.question == question)
+
+            // Two meals are no pattern.
+            #expect(try await ming.ask(.delete, "/api/entries/\(entries[1])", in: client).status == .noContent)
+            #expect(try await inToday() == nil)
+        }
+    }
+
     // MARK: Someone else
 
     @Test
@@ -563,6 +659,10 @@ struct WeekTests {
             #expect(try await ming.week()?.days.flatMap(\.entries).map(\.words) == ["rice, slept badly"])
             #expect(try await lin.week()?.weeks == ["2026-01-05"])
 
+            try await ming.diary.keepQuestion(from: "2026-01-05", in: lin.browser, at: now)
+            #expect(try await lin.week()?.isInToday == true)
+            #expect(try await ming.week()?.isInToday == false)
+
             _ = try await ming.diary.colour("water", in: lin.browser, from: .gmt, at: Ming.now("2026-01-07", "12:00"))
             #expect(try await lin.week()?.days[2].badges == ["water"])
             #expect(try await ming.week()?.days[2].badges == [])
@@ -570,6 +670,27 @@ struct WeekTests {
     }
 
     // MARK: The answer
+
+    /// To three days of the week before, at noon. They were full until the evening.
+    ///
+    /// - Returns: all seven days of that week.
+    private func moveToLastWeek(_ entries: [UUID], config: ConfigReader) async throws -> [String] {
+        let toronto = try #require(TimeZone(identifier: "America/Toronto"))
+        let week = try #require(daysOfWeek(with: day(of: .now.addingTimeInterval(-7 * 24 * 60 * 60), in: toronto)))
+        for (place, entry) in entries.enumerated() {
+            let date = week[place * 2]
+            let noon = try #require(moment(on: date, at: 12 * 60, in: toronto))
+            let evening = noon.addingTimeInterval(5 * 60 * 60)
+            try await run(
+                "UPDATE entries SET day = \(date)::date, written_at = \(noon) WHERE id = \(entry)", config: config)
+            try await run(
+                "UPDATE meals SET day = \(date)::date, eaten_at = \(noon) WHERE entry_id = \(entry)", config: config)
+            try await run(
+                "UPDATE feelings SET day = \(date)::date, felt_at = \(evening) WHERE entry_id = \(entry)",
+                config: config)
+        }
+        return week
+    }
 
     @Test
     func theAnswerForThePage() async throws {
@@ -609,21 +730,7 @@ struct WeekTests {
             // At 11:59 they were full yesterday, which can be in this week too.
             #expect(running.tooFew?.contains(" on this page so far. ") == true)
 
-            // Three days of the week before, at noon, and full until the evening.
-            let toronto = try #require(TimeZone(identifier: "America/Toronto"))
-            let week = try #require(daysOfWeek(with: day(of: .now.addingTimeInterval(-7 * 24 * 60 * 60), in: toronto)))
-            for (place, entry) in entries.enumerated() {
-                let date = week[place * 2]
-                let noon = try #require(moment(on: date, at: 12 * 60, in: toronto))
-                let evening = noon.addingTimeInterval(5 * 60 * 60)
-                try await run(
-                    "UPDATE entries SET day = \(date)::date, written_at = \(noon) WHERE id = \(entry)", config: config)
-                try await run(
-                    "UPDATE meals SET day = \(date)::date, eaten_at = \(noon) WHERE entry_id = \(entry)", config: config)
-                try await run(
-                    "UPDATE feelings SET day = \(date)::date, felt_at = \(evening) WHERE entry_id = \(entry)",
-                    config: config)
-            }
+            let week = try await moveToLastWeek(entries, config: config)
             try await run(
                 """
                 INSERT INTO user_badges (user_id, badge, kind, day, coloured_at)

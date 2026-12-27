@@ -300,6 +300,13 @@ let tableChanges = [
             """
         ]
     ),
+    TableChange(
+        name: "the question that stays in Today",
+        statements: [
+            // The Monday of the week that asks it.
+            "ALTER TABLE users ADD COLUMN question_kept_from date"
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

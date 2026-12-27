@@ -996,6 +996,12 @@ a.write {
   .left {
     padding-bottom: 104px;
   }
+
+  /* The question from last week has no room beside the day, so the book grows with it */
+  .desk[data-kept="true"] .book {
+    height: auto;
+    min-height: var(--high);
+  }
 }
 
 @media (max-width: 860px) {

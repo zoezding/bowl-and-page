@@ -109,6 +109,9 @@ protocol Diary: Sendable {
     /// is still going. Nil when it is over and they wrote nothing in it, and unless they are signed in.
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week?
 
+    /// The question of this week stays in Today until the next Sunday. With nil, none does.
+    func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws
+
     /// The hidden badge for what they just did, unless they have it.
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws
 
@@ -201,6 +204,8 @@ struct LatestDays: Equatable, Sendable {
     var healthNotes: Set<EntryReading.HealthNote> = []
     /// The knowledge badges they have.
     var coloured: Set<String> = []
+    /// The Monday of last week, if they keep its question in Today.
+    var weekInToday: String?
 }
 
 struct Day: Equatable, Sendable {

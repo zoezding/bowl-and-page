@@ -25,6 +25,7 @@ import { EntryForm } from "./EntryForm";
 import { Folds } from "./Folds";
 import folds from "./Folds.module.css";
 import { Foods } from "./Foods";
+import { Kept } from "./Kept";
 import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
 import { NameTag } from "./NameTag";
@@ -214,14 +215,15 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
   const arriving = newest.find(({ id }) => id === arrivingId);
   const edited = newest.find(({ id }) => id === editedId);
   const askedOpen = open && asked[open.id];
-  /** The question that is open, when its answer is one of their words. */
-  const ownQuestion =
-    open?.badge &&
-    isAboutTheirWords(open.badge.question) &&
-    (!open.badge.coloured || askedOpen?.isAgain) &&
-    !askedOpen?.isSkipped
+  /** The question that is open. */
+  const question =
+    open?.badge && (!open.badge.coloured || askedOpen?.isAgain) && !askedOpen?.isSkipped
       ? open.badge.question
       : undefined;
+  /** Its answer is one of their words. */
+  const ownQuestion = question && isAboutTheirWords(question) ? question : undefined;
+  /** Only one thing is asked at a time. It comes back once the badge is coloured in. */
+  const kept = isPast || isHard || question || colouringId || news ? undefined : data?.[0]?.kept;
   const isTapping = ownQuestion !== undefined && !arriving;
   /** On its way to the right page. */
   const flying = arriving && badgesOf(arriving).at(-1);
@@ -422,8 +424,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
     } catch (error) {
       // Another tab may have been faster. Then it's gone, as they wanted.
       if (!(error instanceof Refused && error.status === 404)) {
-        setNote(`Not ${editingId ? "deleted" : "undone"}. ${error instanceof Refused ? "Try again in a moment." : "Check your connection and try again."}`);
-        return;
+        return setNote(whatWentWrong(error, editingId ? "Not deleted." : "Not undone."));
       }
     }
     setHelp("");
@@ -432,6 +433,20 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
     // The button they pressed goes away, and the keyboard needs a place to go on from.
     heading.current?.focus({ preventScroll: true });
     await Promise.all(["session", "days"].map((key) => queries.invalidateQueries({ queryKey: [key] })));
+  }
+
+  async function takeOut(week: string) {
+    setNote("");
+    try {
+      const change: Schemas["QuestionChange"] = { inToday: false };
+      await patch(`/api/weeks/${week}`, change, AbortSignal.timeout(15_000));
+    } catch (error) {
+      // Since midnight it's from the week before last, or it went with an entry. Then it's out already.
+      if (!(error instanceof Refused && error.status === 404)) return setNote(whatWentWrong(error, "Not taken out."));
+    }
+    queries.setQueryData<Day[]>(["days"], (days) => days?.map((day) => ({ ...day, kept: undefined })));
+    // As with “Undo”.
+    heading.current?.focus({ preventScroll: true });
   }
 
   function startEditing(entry: Entry) {
@@ -494,6 +509,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
       ref={desk}
       data-more={past.length > 0}
       data-flat={isHard}
+      data-kept={kept !== undefined}
       onPointerMove={({ pointerType, clientX, currentTarget }) => {
         if (pointerType !== "mouse") return;
         // From -1 on the left to 1 on the right. The foods shift with it.
@@ -636,6 +652,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
                   </p>
                 </>
               )}
+              {kept && <Kept question={kept.question} onTakeOut={() => takeOut(kept.week)} />}
               {askADoctor && !isHard && !arriving && wholeDay !== "form" && (
                 <p className={styles.advice}>{askADoctor}</p>
               )}

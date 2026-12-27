@@ -22,11 +22,38 @@ extension DatabaseDiary {
             guard let dates = daysOfWeek(with: date ?? weeks.first ?? today),
                 dates == running || weeks.contains(dates[0])
             else { return nil }
+            let last = try await lastWeek(of: person, at: now, on: connection)
             return Week(
                 days: try await days(dates, of: person, on: connection),
                 isOver: dates != running, weeks: weeks, areBadgesStopped: person.areBadgesStopped,
-                healthNotes: try await healthNotes(of: person, on: connection)
+                healthNotes: try await healthNotes(of: person, on: connection),
+                isInToday: dates[0] == last.monday ? last.isInToday : nil
             )
+        }
+    }
+
+    /// The Monday of last week, and whether they keep its question in Today. So the question goes by itself when
+    /// their Sunday is over.
+    func lastWeek(
+        of person: Person, at now: Date, on connection: PostgresConnection
+    ) async throws -> (monday: String, isInToday: Bool) {
+        try await connection.query(
+            """
+            SELECT monday::text, coalesce(question_kept_from = monday, false)
+            FROM users, (
+              SELECT date_trunc('week', \(day(of: now, in: person.timeZone))::date::timestamp)::date - 7 AS monday
+            ) AS last_week
+            WHERE id = \(person.id)
+            """,
+            logger: logger
+        ).collect()[0].decode((String, Bool).self)
+    }
+
+    func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws {
+        try await postgres.withTransaction(logger: logger) { connection in
+            guard let person = try await findPerson(in: browser, at: now, on: connection) else { return }
+            try await connection.query(
+                "UPDATE users SET question_kept_from = \(monday)::date WHERE id = \(person.id)", logger: logger)
         }
     }
 

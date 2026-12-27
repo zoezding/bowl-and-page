@@ -8,7 +8,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 
 | Table | What it holds | Step |
 | --- | --- | --- |
-| `User` | Google account ID, email, time zone, mealtimes, which reminders are on, and whether the Telegram suggestion was put away. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. The foods they marked “I don’t eat this”. Someone who isn't signed in also has a date to expire | 0 |
+| `User` | Google account ID, email, time zone, mealtimes, which reminders are on, and whether the Telegram suggestion was put away. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. The foods they marked “I don’t eat this”, and the week whose question they keep in Today. Someone who isn't signed in also has a date to expire | 0 |
 | `Session` | The hash of a sign-in cookie, and when it runs out | 0 |
 | `Invite` | The hash of the code, who it's for, the line for them, four foods, and the `User` it connected to | 0 |
 | `Entry` | The original words and their id. The knowledge badge it brought, if any, and every section it fits. Whether they came from the page or Telegram, and which question of the bot they answer. The language and the safety result. Its state, how often we tried, when to try next and when to give up. The day in their time zone, and which version of the prompt read it | 0, sorting from 1 |
@@ -21,7 +21,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | The small slice |
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
-| `WeeklySummary` | Which week, the text Claude wrote, whether it was read, and whether its question stays in Today. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5, with whichever of 5.3 and 5.4 comes first |
+| `WeeklySummary` | Which week, the text Claude wrote, and whether it was read. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5, with whichever of 5.3 and 5.4b comes first |
 | `TelegramLink` | The Telegram chat number, the hash of the one-time code and when it runs out, and how many days in a row they didn't answer | 4 |
 | `BotPrompt` | Which meal we asked about on which day, so each meal is asked about once | 4 |
 | `Usage` | How often we called the AI each day and what it cost. No content | 1 |
@@ -72,6 +72,7 @@ Step 1 makes these, for what Claude finds in an entry.
 - **`sorted_at`** says when Claude was done. When that is only the next day, a [safety message](../product/safety-messages.md) still shows on that day.
 - **`badges_stopped_at` in `users`** is when someone first wrote about barely eating. While it holds a time, nothing brings a badge or a question. Settings empties it, and "Undo" there puts the same time back.
 - **`breakfast`, `lunch` and `dinner` in `users`** are empty until someone changes them in Settings. Then ["lunch"](../product/entries.md) without a time is that time. Task 0.14c added them.
+- **`question_kept_from` in `users`** is the Monday of the week whose [question stays in Today](../product/week.md#the-question-in-today). It only counts while that is last week, so nobody has to empty it. Task 5.4a added it.
 - **A health detail is there once for each entry that mentions it.** It goes when the last of them goes.
 - **A `day` in `usage` ends at midnight in UTC,** like on Claude's bill. `microdollars` are millionths of a US dollar, worked out from the tokens of each answer. `looked_at` is when the server [looked at that day](jobs.md). Task 1.10 added it.
 - **`day` is the day it was eaten or felt.** The one in `entries` is the day it was written.

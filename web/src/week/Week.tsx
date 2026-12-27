@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import example from "../../../content/example-week.json";
-import { FAILED, get, post, Refused, type Schemas } from "../api/server";
+import { FAILED, get, patch, post, Refused, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
 import { usePageLight } from "../frame/PageLight";
@@ -10,6 +10,7 @@ import { Top } from "../frame/Top";
 import { PRINT } from "../paper/Paper";
 import { glide } from "../stillness";
 import { isDate, weekdayAndDate } from "../today/days";
+import { whatWentWrong } from "../today/writing";
 import { Badges, Days } from "./Days";
 import { daysWith, isTime, nameOfWeek, NO_TIME, SUN, timeAt, type Week as Shown } from "./looking";
 import { Sun } from "./Sun";
@@ -168,16 +169,7 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
         <Days week={week} about={about} onPick={counts && pick} />
       </div>
 
-      {notice && (
-        <section className={styles.notice} aria-label="To notice next week">
-          <h2>To notice next week</h2>
-          <p className={styles.question}>{notice.question}</p>
-          <p className={styles.from}>{notice.from}</p>
-          <button type="button" className={styles.link} onClick={() => lookAt(notice.about)}>
-            {isTime(notice.about) ? "See those mornings" : "See those meals"}
-          </button>
-        </section>
-      )}
+      {notice && <Notice notice={notice} date={days[0]!.date} onLook={() => lookAt(notice.about)} />}
       {badges.length > 0 && (
         <section className={styles.coloured} aria-label="Coloured in this week">
           <h2>Coloured in this week</h2>
@@ -195,6 +187,58 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
         <Menu name="Save as PDF" links={onPaper} />
       </div>
     </>
+  );
+}
+
+interface NoticeProps {
+  notice: Schemas["WeekNotice"];
+  date: string;
+  onLook: () => void;
+}
+
+/** One question, and all meals behind it. The one of last week can stay in Today. */
+function Notice({ notice, date, onLook }: NoticeProps) {
+  const [isInToday, setInToday] = useState(notice.inToday);
+  const [note, setNote] = useState("");
+  const queries = useQueryClient();
+
+  async function keep(wanted: boolean) {
+    setInToday(wanted);
+    setNote("");
+    try {
+      const change: Schemas["QuestionChange"] = { inToday: wanted };
+      await patch(`/api/weeks/${date}`, change, AbortSignal.timeout(15_000));
+    } catch (error) {
+      setInToday(!wanted);
+      setNote(whatWentWrong(error, wanted ? "Not kept." : "Not taken out."));
+      return;
+    }
+    // So it's there when they turn to Today.
+    queries.invalidateQueries({ queryKey: ["days"], refetchType: "all" });
+  }
+
+  return (
+    <section className={styles.notice} aria-label="To notice next week">
+      <h2>To notice next week</h2>
+      <p className={styles.question}>{notice.question}</p>
+      <p className={styles.from}>{notice.from}</p>
+      <div className={styles.keeping}>
+        {isInToday !== undefined && (
+          <p role="status">
+            {isInToday && "It’s in Today until Sunday. "}
+            <button type="button" className={isInToday ? styles.link : styles.keep} onClick={() => keep(!isInToday)}>
+              {isInToday ? "Take it out" : "Keep it in Today"}
+            </button>
+          </p>
+        )}
+        <button type="button" className={styles.link} onClick={onLook}>
+          {isTime(notice.about) ? "See those mornings" : "See those meals"}
+        </button>
+      </div>
+      <p className={styles.note} role="alert">
+        {note}
+      </p>
+    </section>
   );
 }
 

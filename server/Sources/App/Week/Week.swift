@@ -12,6 +12,8 @@ struct Week: Equatable, Sendable {
     var areBadgesStopped = false
     /// Everything they mentioned in any entry they still have.
     var healthNotes: Set<EntryReading.HealthNote> = []
+    /// They keep its question in Today. Nil unless it is last week, because the question is about the week after.
+    var isInToday: Bool?
 
     struct Day: Equatable, Sendable {
         /// Such as "2026-12-24".

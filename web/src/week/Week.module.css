@@ -554,6 +554,31 @@ button.food:hover img:not(.shadow) {
   text-wrap: pretty;
 }
 
+/* On a phone, the meals behind it come first */
+.keeping {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.keep {
+  height: 50px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--ink-wash);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.keep:hover {
+  background: var(--text);
+}
+
+.note {
+  color: var(--wine);
+}
+
 /* A headline, torn out of a newspaper */
 
 .clipping {
@@ -775,8 +800,15 @@ button.food:hover img:not(.shadow) {
     line-height: 23px;
   }
 
-  .notice button {
-    margin-top: 8px;
+  .keeping {
+    flex-flow: wrap;
+    align-items: center;
+    gap: 0 24px;
+    margin-top: 12px;
+  }
+
+  .keep {
+    height: 48px;
   }
 
   .coloured {

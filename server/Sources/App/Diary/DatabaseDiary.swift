@@ -731,9 +731,11 @@ struct DatabaseDiary: Diary {
             let coloured = try await connection.query(
                 "SELECT badge FROM user_badges WHERE user_id = \(person.id) AND kind = 'knowledge'", logger: logger
             ).collect().map { try $0.decode(String.self) }
+            let last = try await lastWeek(of: person, at: now, on: connection)
             return LatestDays(
                 days: days, isMember: person.isMember, areBadgesStopped: person.areBadgesStopped,
-                healthNotes: try await healthNotes(of: person, on: connection), coloured: Set(coloured)
+                healthNotes: try await healthNotes(of: person, on: connection), coloured: Set(coloured),
+                weekInToday: last.isInToday ? last.monday : nil
             )
         }
     }

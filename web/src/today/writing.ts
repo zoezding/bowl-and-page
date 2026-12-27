@@ -116,9 +116,9 @@ export function useWriting({ isNew, onWritten }: Options) {
 export const tooLong = (over: number) =>
   `That’s ${over} ${over === 1 ? "character" : "characters"} over. Try one meal at a time.`;
 
-export function whatWentWrong(error: unknown) {
-  if (!(error instanceof Refused)) return "Not saved. Check your connection and try again.";
+export function whatWentWrong(error: unknown, what = "Not saved.") {
+  if (!(error instanceof Refused)) return `${what} Check your connection and try again.`;
   // These two show what to do by themselves.
-  if (error.why === "trial_full" || error.why === "ticks_missing") return "Not saved.";
-  return "Not saved. Try again in a moment.";
+  if (error.why === "trial_full" || error.why === "ticks_missing") return what;
+  return `${what} Try again in a moment.`;
 }
