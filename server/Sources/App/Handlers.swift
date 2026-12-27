@@ -14,6 +14,8 @@ struct Handlers: APIProtocol {
     var newReaders = NewReaders()
     /// Nil until Zoe has set the two values from Google.
     var google: Google? = nil
+    /// Nil until Zoe has set its token.
+    var friendsBot: FriendsBot? = nil
     var safety: SafetyMessages
     var replies: Replies
     var headlines: Headlines
@@ -39,8 +41,11 @@ struct Handlers: APIProtocol {
         if let browser = Visitor.current.browser, let owner = try await diary.owner(in: browser, at: .now) {
             switch owner {
             case .onTrial(let trial): return .init(who: .trial, left: trial.left, keptUntil: trial.keptUntil)
-            case .member(let hasTicked, let invite):
-                return .init(who: .member, seat: invite.map(Components.Schemas.Seat.init), needsTicks: hasTicked ? nil : true)
+            case .member(let hasTicked, let invite, let suggestsTelegram):
+                return .init(
+                    who: .member, seat: invite.map(Components.Schemas.Seat.init), needsTicks: hasTicked ? nil : true,
+                    suggestsTelegram: suggestsTelegram && friendsBot?.name != nil ? true : nil
+                )
             }
         }
         guard let code = Visitor.current.invite, let invite = try await findInvite(code) else {

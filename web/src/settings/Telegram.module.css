@@ -1,0 +1,260 @@
+/*
+  After design/screens/settings/telegram. The folded paper is the one of Today. Here its two halves are empty and
+  the words lie on top of them: on a phone, `more` comes after `now`, below the crease.
+*/
+
+.paper {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1.28fr) minmax(0, 1fr);
+}
+
+.paper > :nth-child(-n + 2) {
+  grid-row-end: span 2;
+}
+
+.start,
+.now,
+.more {
+  position: relative;
+  min-width: 0;
+  padding: 0 34px;
+}
+
+.start {
+  grid-area: 1 / 1;
+  padding-top: 32px;
+}
+
+.start h1,
+.now > div > h2 {
+  font-size: 46px;
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  line-height: 1.06;
+  outline: none;
+}
+
+.back,
+.now > button {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.steps {
+  display: grid;
+  gap: 24px;
+  margin: 26px 0 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 20px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  font-size: 54px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.steps h2,
+.more h2 {
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.steps p {
+  grid-column: 2;
+  text-wrap: pretty;
+}
+
+.now {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 2 / span 2;
+  gap: 12px;
+  /* The code lies beside the first step. */
+  padding-block: 175px 32px;
+}
+
+.now[data-connected="true"] {
+  padding-top: 40px;
+}
+
+.now > * {
+  align-self: flex-start;
+}
+
+.now > div > h2 {
+  margin-bottom: 14px;
+  font-size: 42px;
+}
+
+/* Its line comes with the link, and nothing below it moves. */
+.now > div {
+  min-height: 1.6em;
+}
+
+.now strong {
+  font-weight: 600;
+}
+
+.code {
+  width: 240px;
+  height: 240px;
+  border: 2px solid var(--text);
+  background: var(--paper);
+  fill: var(--text);
+  shape-rendering: crispEdges;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  grid-area: 2 / 1;
+  justify-content: space-between;
+  gap: 26px;
+  padding-block: 26px 32px;
+}
+
+/* Alone, it lies at the foot of the page */
+.more > :last-child {
+  margin-top: auto;
+}
+
+.more h3 {
+  margin: 0 0 4px;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.more p {
+  text-wrap: pretty;
+}
+
+.more dl {
+  margin: 8px 0 0;
+}
+
+.more dl > div {
+  display: grid;
+  grid-template-columns: min(208px, 42%) minmax(0, 1fr);
+  gap: 20px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.more dt {
+  font-weight: 600;
+}
+
+.more dd {
+  margin: 0;
+}
+
+.steps .narrow,
+.now .open {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .paper {
+    display: grid;
+    grid-template: auto auto auto / minmax(0, 1fr);
+  }
+
+  /* The crease shows as a line. */
+  .paper > :nth-child(2) {
+    grid-area: 3 / 1;
+    min-height: 0;
+    margin-top: -5px;
+  }
+
+  .start,
+  .now,
+  .more {
+    padding-inline: 20px;
+  }
+
+  .start {
+    padding-top: 12px;
+  }
+
+  .start h1 {
+    font-size: 31px;
+  }
+
+  .steps {
+    gap: 18px;
+    margin-top: 16px;
+  }
+
+  .steps li {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+
+  .steps li::before {
+    font-size: 34px;
+  }
+
+  .steps h2,
+  .more h2 {
+    font-size: 19px;
+  }
+
+  .now,
+  .now[data-connected="true"] {
+    grid-area: 2 / 1;
+    padding-block: 18px 22px;
+  }
+
+  .now > div > h2 {
+    font-size: 28px;
+  }
+
+  .more {
+    grid-area: 3 / 1;
+    padding-block: 20px 24px;
+  }
+
+  .more dl > div {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .steps .wide,
+  .code {
+    display: none;
+  }
+
+  .steps .narrow {
+    display: grid;
+  }
+
+  .now .open {
+    display: grid;
+    align-self: stretch;
+    height: 54px;
+    justify-items: center;
+    font-size: 19px;
+  }
+
+  /* Until there is a link */
+  .now .open:not([href]) {
+    background: var(--fold-3);
+    color: var(--text-muted);
+  }
+}

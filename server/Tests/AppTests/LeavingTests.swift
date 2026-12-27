@@ -22,7 +22,7 @@ struct LeavingTests {
     private static let inTheFile = [
         "users": "account", "invites": "invite", "entries": "entries", "meals": "meals", "meal_foods": "foods",
         "feelings": "feelings", "claims": "claims", "health_notes": "health_notes", "user_badges": "badges",
-        "answers": "answers", "page_stamps": "challenges", "user_sections": "margins",
+        "answers": "answers", "page_stamps": "challenges", "user_sections": "margins", "telegram_links": "telegram",
     ]
 
     /// Columns that say nothing about them, so the file leaves them out.
@@ -32,7 +32,7 @@ struct LeavingTests {
         "meals": ["entry_id", "position"], "meal_foods": ["meal_id", "position"],
         "feelings": ["entry_id", "position"], "claims": ["entry_id", "position"], "health_notes": ["entry_id"],
         "user_badges": ["user_id"], "answers": ["id", "user_id"],
-        "page_stamps": ["user_id"], "user_sections": ["user_id"],
+        "page_stamps": ["user_id"], "user_sections": ["user_id"], "telegram_links": ["user_id", "code_hash"],
     ]
 
     @Test
@@ -100,17 +100,18 @@ struct LeavingTests {
                     browser.ask(.get, "/api/settings", in: client).status,
                     browser.ask(.patch, "/api/settings", body: "{}", in: client).status,
                     browser.ask(.patch, "/api/badges/fish", body: #"{"leftOut": true}"#, in: client).status,
+                    browser.ask(.delete, "/api/telegram", in: client).status,
                     browser.ask(.get, "/api/export", in: client).status,
                     browser.ask(.delete, "/api/account", in: client).status,
                 ]
             }
-            #expect(try await answers() == Array(repeating: .notFound, count: 5))
+            #expect(try await answers() == Array(repeating: .notFound, count: 6))
             #expect(try await count("entries", config: config) == 1)
             #expect(try await count("invites", config: config) == 1)
 
             _ = try await browser.signIn(as: ming, at: google, in: client)
             _ = try await browser.write("Tea", in: client)
-            #expect(try await answers() == [.ok, .ok, .noContent, .ok, .noContent])
+            #expect(try await answers() == [.ok, .ok, .noContent, .noContent, .ok, .noContent])
         }
     }
 
@@ -164,6 +165,8 @@ struct LeavingTests {
             INSERT INTO page_stamps (user_id, chapter, questions)
             SELECT user_id, 0, ARRAY[\("challenge of \(name)")] FROM entries WHERE id = \(entry)
             """,
+            // The number of a chat is another one for each of them.
+            "INSERT INTO telegram_links (user_id, chat) SELECT user_id, \(name.count) FROM entries WHERE id = \(entry)",
         ]
         for row in rows { try await run(row, config: config) }
     }

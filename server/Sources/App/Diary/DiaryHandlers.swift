@@ -16,16 +16,12 @@ extension Handlers {
             guard new.words.utf16.count <= Entry.longest else {
                 return refusal(.tooLong)
             }
-            var tickedIn: TimeZone?
-            if let start = new.start, start.adult, start.ai {
-                tickedIn = timeZone(ofBrowser: start.timeZone)
-            }
             let writing = Writing(
                 id: id,
                 words: new.words,
                 browser: Visitor.current.browser,
                 invite: Visitor.current.invite,
-                tickedIn: tickedIn,
+                tickedIn: tickedIn(new.start),
                 saveAs: new.saveAs
             )
             switch try await diary.save(writing, at: .now) {
@@ -66,6 +62,12 @@ extension Handlers {
         if let result = await answer(within: limit, from: work) { return result }
         // If it is just being deleted, the result is only a moment away.
         return fate.keep() ? .waits : await work.value
+    }
+
+    /// Where they are, once both boxes are ticked.
+    func tickedIn(_ start: Components.Schemas.Start?) -> TimeZone? {
+        guard let start, start.adult, start.ai else { return nil }
+        return timeZone(ofBrowser: start.timeZone)
     }
 
     private func refusal(_ why: Components.Schemas.RefusalReason) -> Operations.WriteEntry.Output {

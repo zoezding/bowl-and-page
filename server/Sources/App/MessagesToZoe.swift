@@ -1,4 +1,3 @@
-import AsyncHTTPClient
 import Foundation
 import Logging
 import ServiceLifecycle
@@ -30,8 +29,7 @@ struct MessagesToZoe: Service {
                 do {
                     try await bot.send(text)
                 } catch {
-                    // Only the kind of error: the address has the token in it.
-                    let why = (error as? TelegramProblem).map { "\($0)" } ?? "\(type(of: error))"
+                    let why = TelegramProblem.reason(for: error)
                     logger.warning("Could not write to Zoe", metadata: ["why": "\(why)"])
                 }
             }
@@ -52,20 +50,9 @@ struct TestBot: Sendable {
     var patience: Duration = .seconds(10)
 
     func send(_ text: String) async throws {
-        var request = HTTPClientRequest(url: "\(address)/bot\(token)/sendMessage")
-        request.method = .POST
-        request.headers.add(name: "content-type", value: "application/json")
-        request.body = .bytes(try JSONEncoder().encode(["chat_id": chat, "text": text]))
-        let response = try await HTTPClient.shared.execute(request, timeout: .init(patience))
-        guard response.status == .ok else {
-            throw TelegramProblem.refused(status: Int(response.status.code))
-        }
+        let bot = TelegramBot(token: token, address: address, patience: patience)
+        try await bot.ask("sendMessage", ["chat_id": chat, "text": text])
     }
-}
-
-enum TelegramProblem: Error {
-    /// 401 and 404 are a wrong token. 400 is a wrong chat, and 403 one that Zoe hasn't started.
-    case refused(status: Int)
 }
 
 /// Listens to the log, and tells Zoe about an error, at most once an hour about the same one.

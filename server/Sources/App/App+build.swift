@@ -10,9 +10,10 @@ typealias AppRequestContext = BasicRequestContext
 
 /// Puts the server together: database, badge rules, routes, and how they start and stop.
 /// Without a reader, entries are saved and wait for one. Without Google, nobody can sign in. Without the
-/// bot, Zoe hears nothing.
+/// bot, Zoe hears nothing. Without the one for friends, nothing on the site mentions it.
 func buildApplication(
-    config: ConfigReader, reader: (any EntryReader)?, google: Google? = nil, bot: TestBot? = nil
+    config: ConfigReader, reader: (any EntryReader)?, google: Google? = nil, bot: TestBot? = nil,
+    friendsBot: TelegramBot? = nil
 ) async throws -> some ApplicationProtocol {
     let (logger, zoe) = {
         var logger = Logger(label: "bowl-and-page")
@@ -47,6 +48,7 @@ func buildApplication(
             questions: questions, hidden: hidden, logger: quietLogger
         )
     }
+    let friendsBot = friendsBot.map { FriendsBot($0, siteAddress: siteAddress(from: config), logger: logger) }
     let newReaders = NewReaders(perAddress: config.int(forKey: "readers.per.address", default: 20))
     let handlers = Handlers(
         book: book,
@@ -63,6 +65,7 @@ func buildApplication(
         ),
         newReaders: newReaders,
         google: google,
+        friendsBot: friendsBot,
         safety: safety,
         replies: try Replies(folder: content, book: book),
         headlines: try Headlines(folder: content, book: book),
@@ -85,6 +88,11 @@ func buildApplication(
         app.addServices(zoe)
     } else {
         logger.warning("Without TEST_BOT_TOKEN and TEST_BOT_CHAT, Zoe doesn't hear about errors")
+    }
+    if let friendsBot {
+        app.addServices(friendsBot)
+    } else {
+        logger.warning("Without FRIENDS_BOT_TOKEN, nobody can connect Telegram")
     }
     let everyHour: @Sendable () async -> Void = {
         await deleteWhatRanOut(in: postgres, logger: quietLogger)
@@ -137,6 +145,11 @@ func testBot(from config: ConfigReader) -> TestBot? {
     return TestBot(token: token, chat: chat)
 }
 
+/// The bot that friends write to, or nil without its token.
+func friendsBot(from config: ConfigReader) -> TelegramBot? {
+    copied("friends.bot.token", from: config).map { TelegramBot(token: $0) }
+}
+
 /// A value from another website, or nil without one. Copying it easily takes a space or a new line along.
 private func copied(_ key: ConfigKey, from config: ConfigReader) -> String? {
     let value = config.string(forKey: key, isSecret: true, default: "")
@@ -165,6 +178,9 @@ func buildRouter(
         .add(middleware: ReadCookies(siteAddress: siteAddress))
     try handlers.addRoutes(to: api)
     addSignIn(to: api, google: handlers.google, diary: handlers.diary, siteAddress: siteAddress)
+    if let friendsBot = handlers.friendsBot {
+        addTelegram(to: router.group().add(middleware: BodyLimit()), bot: friendsBot, handlers: handlers)
+    }
     addInvites(to: router, find: handlers.findInvite, siteAddress: siteAddress, pageFolder: pageFolder)
     addPages(to: router, pageFolder: pageFolder)
     return router

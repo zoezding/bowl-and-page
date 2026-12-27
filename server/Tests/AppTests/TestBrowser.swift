@@ -35,6 +35,7 @@ struct Session: Decodable, Equatable {
     var keptUntil: String?
     var needsTicks: Bool?
     var canSignIn: Bool?
+    var suggestsTelegram: Bool?
 }
 
 struct Written: Decodable {

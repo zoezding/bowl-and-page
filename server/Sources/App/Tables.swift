@@ -307,6 +307,23 @@ let tableChanges = [
             "ALTER TABLE users ADD COLUMN question_kept_from date"
         ]
     ),
+    TableChange(
+        name: "our bot in Telegram",
+        statements: [
+            // First the code of a link, and once they pressed Start, the number of their chat.
+            """
+            CREATE TABLE telegram_links (
+              user_id uuid PRIMARY KEY REFERENCES users ON DELETE CASCADE,
+              code_hash bytea UNIQUE,
+              code_expires_at timestamptz,
+              chat bigint UNIQUE,
+              CONSTRAINT code_or_chat CHECK (num_nonnulls(code_hash, chat) = 1)
+            )
+            """,
+            // When they pressed “Not now” under the line in Today that suggests it.
+            "ALTER TABLE users ADD COLUMN telegram_line_closed_at timestamptz",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

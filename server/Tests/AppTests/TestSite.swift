@@ -17,6 +17,7 @@ func withSite(
     reader: (any EntryReader)? = StandIn(),
     google: Google? = nil,
     bot: TestBot? = nil,
+    friendsBot: TelegramBot? = nil,
     over setup: TestingSetup = .router,
     _ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void
 ) async throws {
@@ -28,7 +29,7 @@ func withSite(
             "site.address": ConfigValue(.string("https://bowlandpage.test"), isSecret: false),
         ])
         try await buildApplication(
-            config: config, reader: reader, google: google, bot: bot
+            config: config, reader: reader, google: google, bot: bot, friendsBot: friendsBot
         ).test(setup) { client in
             try await test(client, config)
         }

@@ -22,7 +22,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
 | `WeeklySummary` | Which week, the text Claude wrote, and whether it was read. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5, with whichever of 5.3 and 5.4b comes first |
-| `TelegramLink` | The Telegram chat number, the hash of the one-time code and when it runs out, and how many days in a row they didn't answer | 4 |
+| `TelegramLink` | The hash of the one-time code and when it runs out, and once they pressed Start, the number of their chat instead. From 4.6 on, how many days in a row they didn't answer | 4 |
 | `BotPrompt` | Which meal we asked about on which day, so each meal is asked about once | 4 |
 | `Usage` | How often we called the AI each day and what it cost. No content | 1 |
 
@@ -113,6 +113,14 @@ Task 2.13 makes `user_sections`, with a row for each section they wrote somethin
 - **`fits` in `entries`** holds every badge that fits the entry, each with the food that does, such as `{"iron": "beef", "the-route": null}`. The [rules](badge-engine.md#what-goes-in-and-out) say so once, when the entry is sorted, so nobody has to ask them about a whole diary when a page opens. A later change to the list doesn't reach the entries from before.
 - **It is empty** while an entry waits, when the entry sounds serious, and while badges are stopped. So those never stand in a margin.
 - **The line leads to a day,** and that isn't always the date it names. “Slept badly after last night's dinner” was written today, and Today shows it with the dinner, on yesterday.
+
+## The bot in Telegram
+
+Task 4.2 makes `telegram_links`, with a row for each person who has a link or a connected chat: `user_id`, `code_hash`, `code_expires_at`, `chat`.
+
+- **A row has a code or a chat, never both.** Pressing Start puts the number of the chat in the place of the hash, so a code works once.
+- **A chat is there once,** so what someone writes always belongs to one diary. Disconnecting deletes the row.
+- **`telegram_line_closed_at` in `users`** is when the line in Today went away, with “Not now” or because they connected.
 
 ## Changing the tables
 

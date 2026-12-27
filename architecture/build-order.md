@@ -301,7 +301,7 @@ Each is done when the picture works from the keyboard and says the same in words
 
 - [x] **4.1 Pictures for a chat.** PNG copies of the 47 outlines and the 100 coloured badges, made by one command. They were meant to lie in the repo. Now the image makes them each time, as it compiles the badge rules, so none can be older than its SVG.
   - Done when: the image has every one of them, and doesn't build when a drawing is missing.
-- [ ] **4.2 Connecting.** The bot for friends, its webhook, `TelegramLink`, the small page in Settings with its QR code, the line in Today that suggests it, and `/stop`.
+- [x] **4.2 Connecting.** The bot for friends, its webhook, `TelegramLink`, the small page in Settings with its QR code, the line in Today that suggests it, and `/stop`.
   - Done when: a code that was used or is older than ten minutes doesn't connect, a message without our secret is refused, and someone who isn't connected gets the one reply.
 - [ ] **4.3 Logging by text.** The bot goes through the same `processEntry(id)` as the page, and says what it saved. A late result comes as a second message. The hidden badge Hello, bot.
   - Done when: a message that Telegram sends twice is saved once. The cases of 1.6 and 1.7 get the same answers as on the page, and a photo gets “Words only for now.” The first entry from the chat brings the badge.

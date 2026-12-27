@@ -46,6 +46,8 @@ struct OnlyTheirOwnThingsTests {
             "POST /api/challenges/{chapter}/answers": .aboutThemselves("/api/challenges/0/answers"),
             "GET /api/settings": .aboutThemselves("/api/settings"),
             "PATCH /api/settings": .aboutThemselves("/api/settings"),
+            "POST /api/telegram": .aboutThemselves("/api/telegram"),
+            "DELETE /api/telegram": .aboutThemselves("/api/telegram"),
             "GET /api/export": .aboutThemselves("/api/export"),
             "DELETE /api/account": .aboutThemselves("/api/account"),
             "GET /api/chapters": .sameForEveryone("/api/chapters"),

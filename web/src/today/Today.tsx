@@ -34,6 +34,7 @@ import { isAboutTheirWords, OwnQuestion } from "./OwnQuestion";
 import { passingDay } from "./passing";
 import { messageFor } from "./safety";
 import { Sentence, sizeFor } from "./Sentence";
+import { TelegramLine } from "./TelegramLine";
 import styles from "./Today.module.css";
 import { TwoTicks } from "./TwoTicks";
 import { LONGEST, tooLong, useWriting, whatWentWrong } from "./writing";
@@ -68,7 +69,9 @@ export function Today() {
     case "member":
       // They just signed in, and came from the Food Almanac.
       if (page) return <Navigate to={page} replace />;
-      return <Book isNew={session.needsTicks ?? false} seat={session.seat} />;
+      return (
+        <Book isNew={session.needsTicks ?? false} seat={session.seat} suggestsTelegram={session.suggestsTelegram} />
+      );
     default:
       return <Navigate to="/" replace />;
   }
@@ -83,10 +86,11 @@ interface Props {
   canSignIn?: boolean;
   /** Whose name is on the first page. On trial it's still nobody's diary. */
   seat?: Schemas["Seat"];
+  suggestsTelegram?: boolean;
 }
 
 /** On the left what they wrote that day, on the right the badge it brought. Earlier days are folds below. */
-function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
+function Book({ isNew, left, keptUntil, canSignIn, seat, suggestsTelegram }: Props) {
   const queries = useQueryClient();
   const desk = useRef<HTMLDivElement>(null);
   const bird = useRef<HTMLImageElement>(null);
@@ -650,6 +654,9 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
                     {howMuchIsLeft(over, isNew, left)}
                     {over <= 0 && keptUntil && ` Kept until ${dayAndMonth(keptUntil)}.`}
                   </p>
+                  {suggestsTelegram && !isHard && !kept && (
+                    <TelegramLine onPutAway={() => heading.current?.focus({ preventScroll: true })} />
+                  )}
                 </>
               )}
               {kept && <Kept question={kept.question} onTakeOut={() => takeOut(kept.week)} />}

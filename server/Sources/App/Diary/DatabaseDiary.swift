@@ -24,12 +24,19 @@ struct DatabaseDiary: Diary {
             guard let person = try await findPerson(in: browser, at: now, on: connection), person.hasDiary
             else { return nil }
             let later = now.addingTimeInterval(SessionToken.secondsWithoutAVisit)
-            try await connection.query(
-                "UPDATE sessions SET expires_at = \(later) WHERE token_hash = \(browser.hash)",
+            let suggestsTelegram = try await connection.query(
+                """
+                UPDATE sessions SET expires_at = \(later) FROM users
+                WHERE token_hash = \(browser.hash) AND users.id = user_id
+                RETURNING telegram_line_closed_at IS NULL
+                """,
                 logger: logger
-            )
+            ).collect().first?.decode(Bool.self)
             guard !person.isMember else {
-                return .member(hasTicked: person.hasTicked, invite: try await invite(of: person, on: connection))
+                return .member(
+                    hasTicked: person.hasTicked, invite: try await invite(of: person, on: connection),
+                    suggestsTelegram: suggestsTelegram ?? false
+                )
             }
             var left = 0
             if let invite = person.invite {
@@ -187,16 +194,7 @@ struct DatabaseDiary: Diary {
         if !member.hasTicked {
             guard let timeZone = writing.tickedIn else { return .refused(.ticksMissing) }
             member.timeZone = timeZone
-            try await connection.query(
-                """
-                UPDATE users SET time_zone = \(timeZone.identifier), adult_at = \(now), ai_consent_at = \(now)
-                WHERE id = \(member.id)
-                """,
-                logger: logger
-            )
-            if let invite = member.invite {
-                satDown = try await name(on: invite, on: connection)
-            }
+            satDown = try await tick(for: member, in: timeZone, at: now, on: connection)
         }
         let isSorted = try await add(writing, of: member, at: now, on: connection)
         return .written(nil, newBrowser: nil, isSorted: isSorted, satDown: satDown)
@@ -759,20 +757,22 @@ struct DatabaseDiary: Diary {
                     WHERE user_id = users.id
                   ),
                   CASE WHEN adult_at IS NOT NULL THEN time_zone END,
-                  \(unescaped: Mealtimes.columns), badges_stopped_at
+                  \(unescaped: Mealtimes.columns), badges_stopped_at,
+                  EXISTS (SELECT FROM telegram_links WHERE user_id = users.id AND chat IS NOT NULL)
                 FROM users WHERE id = \(person.id)
                 """,
                 logger: logger
             ).collect()[0]
-            let (email, entries, begunOn, timeZone, breakfast, lunch, dinner, badgesStoppedAt) = try row.decode(
-                (String?, Int, String?, String?, Int?, Int?, Int?, Date?).self
-            )
+            let (
+                email, entries, begunOn, timeZone, breakfast, lunch, dinner, badgesStoppedAt, isTelegramConnected
+            ) = try row.decode((String?, Int, String?, String?, Int?, Int?, Int?, Date?, Bool).self)
             return DiarySettings(
                 email: email, entries: entries, begunOn: begunOn,
                 timeZone: timeZone.map { TimeZone(identifier: $0) ?? .gmt },
                 mealtimes: Mealtimes(breakfast: breakfast, lunch: lunch, dinner: dinner),
                 healthNotes: try await healthNotes(of: person, on: connection),
-                badgesStoppedAt: badgesStoppedAt
+                badgesStoppedAt: badgesStoppedAt,
+                isTelegramConnected: isTelegramConnected
             )
         }
     }
@@ -802,6 +802,9 @@ struct DatabaseDiary: Diary {
                 DELETE FROM health_notes USING entries
                 WHERE entries.id = entry_id AND user_id = \(person.id) AND kind = \(note.rawValue)
                 """)
+        }
+        if change.closesTelegramLine {
+            try await update("UPDATE users SET telegram_line_closed_at = \(now) WHERE id = \(person.id)")
         }
         switch change.badges {
         case .turnOn:
@@ -881,6 +884,10 @@ struct DatabaseDiary: Diary {
                   'challenges', (
                     SELECT coalesce(jsonb_agg(to_jsonb(page_stamps) - 'user_id' ORDER BY chapter), '[]')
                     FROM page_stamps WHERE user_id = users.id
+                  ),
+                  'telegram', (
+                    SELECT to_jsonb(telegram_links) - '{user_id,code_hash}'::text[]
+                    FROM telegram_links WHERE user_id = users.id
                   )
                 ))
                 FROM users WHERE id = \(person.id)
@@ -1183,6 +1190,21 @@ struct DatabaseDiary: Diary {
             return nil
         }
         return try await connection.query(query, logger: logger).collect().first?.decode(UUID.self)
+    }
+
+    /// Both boxes, for someone who signed in without a trial. Answers with the name on their invite.
+    func tick(
+        for member: Person, in timeZone: TimeZone, at now: Date, on connection: PostgresConnection
+    ) async throws -> String? {
+        try await connection.query(
+            """
+            UPDATE users SET time_zone = \(timeZone.identifier), adult_at = \(now), ai_consent_at = \(now)
+            WHERE id = \(member.id)
+            """,
+            logger: logger
+        )
+        guard let invite = member.invite else { return nil }
+        return try await name(on: invite, on: connection)
     }
 
     private func name(on invite: UUID, on connection: PostgresConnection) async throws -> String? {

@@ -12,7 +12,7 @@ How someone gets from a link in a chat to a diary of their own. What they see is
 - **Once an invite is connected to an account,** a browser that isn't signed in only sees that the seat is taken, with a link to sign in, and no name. Only the account it connected to still sees the name and the line.
 - **The server writes the preview.** Chat apps don't run the code of a page, so the HTML of `GET /invite/{code}` already holds the Open Graph title and picture. They stand between two comments in `web/index.html`. The picture is always the same, 1200 × 630. The address has `noindex`, so search engines leave it out.
 - **Opening a link doesn't use it up, and doesn't tell Zoe.** Chat apps open it first, to make the preview.
-- **"Ming sat down." goes out once their first entry is saved.** It is one `sendMessage` to Telegram, only to Zoe. It only sends, so it doesn't have to wait for the bot in step 4. If it fails, their entry is still saved.
+- **"Ming sat down." goes out once their first entry is saved,** or when they tick the two boxes to connect Telegram before that. It is one `sendMessage` to Telegram, only to Zoe. It only sends, so it doesn't have to wait for the bot in step 4. If it fails, their entry is still saved.
 
 ## The trial
 

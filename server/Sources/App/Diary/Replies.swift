@@ -4,6 +4,8 @@ import Foundation
 
 /// What to answer when an entry doesn't belong in the diary. The words are in `content/replies.json`.
 struct Replies: Sendable {
+    /// What our bot answers.
+    let telegram: Telegram
     private var notSaved: File.NotSaved
     private var book: Book
 
@@ -11,7 +13,8 @@ struct Replies: Sendable {
     ///
     /// - Parameter folder: the repo's `content/`.
     init(folder: URL, book: Book) throws {
-        notSaved = try readContent("replies.json", in: folder, as: File.self).notSaved
+        let file = try readContent("replies.json", in: folder, as: File.self)
+        (notSaved, telegram) = (file.notSaved, file.telegram)
         self.book = book
         for reply in [notSaved.whatToEat, notSaved.allergy, notSaved.isItTrue] where link(of: reply) == nil {
             throw LeadsNowhere(reply: reply.reply)
@@ -75,6 +78,18 @@ struct Replies: Sendable {
             var isItTrue: Reply
         }
         var notSaved: NotSaved
+        var telegram: Telegram
+    }
+
+    struct Telegram: Decodable, Sendable {
+        var connected: String
+        /// Their chat belongs to one diary, and they came with the link of another.
+        var toAnotherDiary: String
+        /// For everyone we don't know, whatever they write.
+        var notConnected: String
+        var stopped: String
+        /// Until task 4.3.
+        var notYet: String
     }
 
     struct LeadsNowhere: Error {

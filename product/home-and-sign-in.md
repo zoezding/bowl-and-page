@@ -23,7 +23,7 @@ The pictures are in [`design/screens/`](../design/screens/README.md), under `inv
 2. **Open it.** It is the same table as the home page, with a name tag on the plate and Zoe's line to them. The four foods they like are closest to the plate.
 3. **Sit down.** They tap “Sit down”. The table lies flat, the foods stand up one after another, the name tag moves behind the plate, and the plate asks “What did you eat last?” From there it goes on as in [From trial to sign-in](#from-trial-to-sign-in).
 4. **After signing in.** The name tag is taped beside the date on the first page of the diary. Tapping it shows the line again.
-5. **Zoe hears about it.** When the friend writes their first entry, Zoe gets “Ming sat down.” in Telegram. It doesn't say what they wrote.
+5. **Zoe hears about it.** When the friend writes their first entry, Zoe gets “Ming sat down.” in Telegram. It doesn't say what they wrote. If they connect Telegram before that, it comes once they have ticked the two boxes.
 
 Anyone who has the link can see the name and the line, so nothing private goes in it. In v0, friends can't invite others.
 
@@ -39,7 +39,8 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 **Suggesting Telegram**
 
 - Someone who is signed in but hasn't connected it sees one line under the box in Today, such as “You can also log by texting our Telegram bot. Set it up”. It leads to the small page in Settings.
-- “Not now” puts it away, and from then on it is only in Settings. It also goes away once Telegram is connected.
+- “Not now” puts it away, and from then on it is only in Settings. It also goes away once Telegram is connected, and doesn't come back when they disconnect it.
+- It isn't there while badges are stopped, on a day with something serious, or while Today keeps a question from Week.
 
 ### When something goes wrong
 

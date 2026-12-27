@@ -20,8 +20,9 @@ struct Job: Service {
     }
 }
 
-/// Deletes everyone whose seven days are over, with all that is theirs, and the sign-ins of browsers
-/// that haven't come back for 30 days. The invites stay, so their links start over.
+/// Deletes everyone whose seven days are over, with all that is theirs, the sign-ins of browsers that
+/// haven't come back for 30 days, and the links to our bot that nobody used. The invites stay, so their
+/// links start over.
 ///
 /// This is for everyone at once and shows nobody anything, so it names no user. The site goes on when
 /// it fails, and the next try comes an hour later.
@@ -33,9 +34,12 @@ func deleteWhatRanOut(in postgres: PostgresClient, at now: Date = .now, logger: 
         let sessions = try await postgres.query(
             "DELETE FROM sessions WHERE expires_at <= \(now) RETURNING 1", logger: logger
         ).collect()
+        let links = try await postgres.query(
+            "DELETE FROM telegram_links WHERE code_expires_at <= \(now) RETURNING 1", logger: logger
+        ).collect()
         logger.info(
             "Deleted what ran out",
-            metadata: ["users": "\(users.count)", "sessions": "\(sessions.count)"]
+            metadata: ["users": "\(users.count)", "sessions": "\(sessions.count)", "links": "\(links.count)"]
         )
     } catch {
         logger.error("Could not delete what ran out", metadata: ["code": "\(code(of: error))"])

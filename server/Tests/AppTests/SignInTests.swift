@@ -510,7 +510,8 @@ struct SignInTests {
             }
             let later = start.addingTimeInterval(30 * day)
             await deleteWhatRanOut(in: diary.postgres, at: later, logger: diary.logger)
-            let member = DiaryOwner.member(hasTicked: true, invite: Invite(name: "Ming", isTaken: true))
+            let member = DiaryOwner.member(
+                hasTicked: true, invite: Invite(name: "Ming", isTaken: true), suggestsTelegram: true)
             #expect(try await diary.owner(in: browser, at: later) == member)
             #expect(try await diary.days(in: browser, at: later)?.days.last?.entries.map(\.words) == ["Toast"])
         }

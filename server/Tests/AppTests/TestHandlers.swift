@@ -98,6 +98,13 @@ struct EmptyDiary: Diary {
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
     func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws {}
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws {}
+    func linkToTelegram(
+        in browser: SessionToken, tickedIn timeZone: TimeZone?, at now: Date
+    ) async throws -> LinkToTelegram? { nil }
+    func disconnectTelegram(in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func connect(_ chat: Int64, with code: TelegramCode?, at now: Date) async throws -> ChatConnection { .toNone }
+    func disconnect(_ chat: Int64) async throws -> Bool { false }
+    func isConnected(_ chat: Int64) async throws -> Bool { false }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
 }
@@ -154,6 +161,13 @@ struct AlwaysWritten: Diary {
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
     func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws {}
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws {}
+    func linkToTelegram(
+        in browser: SessionToken, tickedIn timeZone: TimeZone?, at now: Date
+    ) async throws -> LinkToTelegram? { nil }
+    func disconnectTelegram(in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func connect(_ chat: Int64, with code: TelegramCode?, at now: Date) async throws -> ChatConnection { .toNone }
+    func disconnect(_ chat: Int64) async throws -> Bool { false }
+    func isConnected(_ chat: Int64) async throws -> Bool { false }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {
