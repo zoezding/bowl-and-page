@@ -13,7 +13,8 @@ export default defineConfig({
       "/api": server,
       "/auth": server,
       "/invite": server,
-      "/health": server,
+      // Only this address. "/health" would take "/health-data" along.
+      "^/health$": server,
     },
   },
 });

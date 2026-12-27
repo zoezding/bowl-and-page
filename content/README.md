@@ -7,7 +7,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | File | What it holds | Comes with |
 | --- | --- | --- |
 | [`badges/`](badges/README.md) | The drawings and names of the badges | Here now: all 100 |
-| `pages/` | Privacy policy, and how we handle health data | Step 0 |
+| `pages/` | Privacy policy, and how we handle health data. [Which words go in](../product/privacy-policy.md) | Here now, and on the site |
 | `table.json` | The foods on the home page: `id`, name and picture | Here now: all 16 |
 | `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Step 0 |
 | `foods.json` | Every food we recognise, its group, nutrients and other names | Step 1 |
