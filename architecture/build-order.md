@@ -38,7 +38,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 1.8 and 1.9. Done | They can delete an entry, as the privacy page says, and correct one |
 | 0.14a. Done | The invite shows their name and Zoe's line, and they write their first entry right at the table |
 | 0.14b. Done | What they ate stands on the page, and the last few days open in the book |
-| 0.14d and 0.18 | Zoe has read the privacy pages and [the 12 headlines](../content/food-almanac/5-weigh-the-evidence.md#one-headline-a-week), and tried the whole way on a phone |
+| 0.14d and 0.18b | Zoe has read the privacy pages and [the 12 headlines](../content/food-almanac/5-weigh-the-evidence.md#one-headline-a-week), and tried the whole way on a phone |
 
 **After them, once signing in works:**
 
@@ -160,12 +160,12 @@ The seven days of the first friend are running, so nothing comes between.
 
 | Risk | How we find out early | If it happens |
 | --- | --- | --- |
-| Some chat apps hide that they are one | Zoe opens a link in each app her friends use, in 0.18 | Add that app's sign to the list. If Google refuses, the page still says to use Safari or Chrome |
+| Some chat apps hide that they are one | Zoe opens a link in each app her friends use, in 0.18b | Add that app's sign to the list. If Google refuses, the page still says to use Safari or Chrome |
 | The generated Swift code doesn't fit Hummingbird, or builds too slowly | 0.4 tries it with one address, before anything depends on it | Keep `openapi.yaml` and the TypeScript types, and write the Swift routes by hand |
 | The real Google behaves unlike our stand-in | 0.11 ends with a real sign-in | Fix the stand-in to match, then the code |
 | The emergency list misses something, or goes off by mistake | Both test suites read the examples in `emergency.json`. Zoe reads the list in 0.10 | Change the list. No code changes |
 | Old and new server run side by side during a deploy | Every table change only adds. The next release removes | Go back to the version before |
-| 512 MB of memory is too little | Look at the graph after 0.7 and again after 0.18 | Move to 1 GB, about US$5 more a month |
+| 512 MB of memory is too little | Look at the graph after 0.7 and again after 0.18b | Move to 1 GB, about US$5 more a month |
 | The database allows 22 connections | Each server takes at most 8 | Lower it to 5 |
 
 ## Step 1, logging
@@ -209,8 +209,10 @@ Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges
   - Done when: each of the nine has a test for their own words, for three buttons, and for an entry that isn't in English. The pictures `question`, `three-choices`, `feeling` and `claim` have a matching page. *Hunger has many causes* always asks the question of the book until someone has written more.
 - [x] **S.4 The moment, on Today.** What only Zoe could see at `/first-badge` before, with everything saved, for someone on trial. The badge leads to its page in the book. Don't change [the moment itself](../design/handoff.md#everywhere).
   - Done when: the pictures `trial-first`, `wrong`, `right`, `skipped` and `trial-full` have a matching page, and an invite link leads to a right answer in a real browser, on a phone and on a computer. The foods that stand up come with 0.14b. Until signing in works, `trial-full` says “Sign-ups open later.” and until which day the entries are kept.
-- [ ] **0.18 Walk through it.** Every row of [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong), on a real phone and a computer, and a link in each chat app Zoe's friends use. The rows about Google wait for 0.11.
+- [x] **0.18a Walk through it on a computer.** Every row of [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong), with a pretend Google.
   - Done when: a note in the pull request says how each one was checked.
+- [ ] **0.18b The same on a real phone,** and a link in each chat app Zoe's friends use. The rows about Google wait for 0.11.
+  - Done when: a note in a pull request says how each one was checked.
 
 ## Step 2, the whole Food Almanac and the food badges
 

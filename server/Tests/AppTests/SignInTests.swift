@@ -303,6 +303,21 @@ struct SignInTests {
     }
 
     @Test
+    func aSeatThatWasDeletedIsTakenToo() async throws {
+        try await withGoogle { client, config, google in
+            var (computer, phone) = try await twoTrials(in: client, config: config)
+            _ = try await computer.signIn(as: ming, at: google, in: client)
+            #expect(try await computer.ask(.delete, "/api/account", in: client).status == .noContent)
+
+            let page = try await phone.signIn(as: lin, at: google, in: client)
+            #expect(page == "/today?google=taken")
+            #expect(try await phone.session(in: client).who == "trial")
+            #expect(try await phone.days(in: client)?.first?.entries.map(\.words) == ["Toast", "Tea"])
+            #expect(try await count("users WHERE google_id IS NOT NULL", config: config) == 0)
+        }
+    }
+
+    @Test
     func twoAtTheSameMomentTakeOneSeat() async throws {
         try await withGoogle { client, config, google in
             let invite = try await newCode(["Ming"], config: config)

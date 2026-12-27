@@ -57,7 +57,7 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 | They open the same link on a second phone before signing in | Both share the three entries, and each only shows its own. Once all three are written, the second one only says “Sign-ups open later.” |
 | An invite link is already connected to a Google account, and someone opens it again | It says “This seat is taken. Ask Zoe for one of your own.” Below is “Is it yours? Sign in”, for the same person on another phone or browser. The name doesn't show |
 | A second Google account tries to use a connected invite | “This seat is taken.” The entries of that browser's trial stay until their date |
-| The link is wrong, or its account was deleted | The page for people without an invite |
+| The link is wrong, or its account was deleted | The page for people without an invite. If they had also written on another phone, those entries stay there until their date, and signing in there says “This seat is taken.” |
 | A new Google account signs in without an invite | The page for people without an invite. We keep nothing about that account |
 
 ## Accounts
