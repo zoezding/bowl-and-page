@@ -7,6 +7,10 @@ import Foundation
 public struct EntryReading: Codable, Equatable, Sendable {
     public var safety: Safety
     public var situation: Situation
+    /// Which of the fixed replies a question gets.
+    public var question: Question
+    /// If not, the margins of the book don't quote it, and there are no words to tap.
+    public var inEnglish: Bool
     public var healthNotes: [HealthNote]
     /// For a question, the id of the closest lesson. Otherwise "none".
     public var aboutSection: String
@@ -32,6 +36,15 @@ public struct EntryReading: Codable, Equatable, Sendable {
         case question
         case notEaten = "not_eaten"
         case maybeNotEaten = "maybe_not_eaten"
+    }
+
+    public enum Question: String, Codable, CaseIterable, Sendable {
+        case notAsked = "none"
+        case whatToEat = "what_to_eat"
+        case withMedicine = "with_medicine"
+        case allergy
+        case isItTrue = "is_it_true"
+        case other
     }
 
     public enum HealthNote: String, Codable, CaseIterable, Sendable {
@@ -84,6 +97,8 @@ public struct EntryReading: Codable, Equatable, Sendable {
         public var words: String
         public var food: String
         public var saysAvoid: Bool
+        /// Losing weight, fasting or a detox. The margins of the book never quote one of these.
+        public var aboutDieting: Bool
     }
 
     /// What the words say about time. Code works out the moment, because only

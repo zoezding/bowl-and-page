@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { Link, Navigate, useLocation, useMatch, useNavigationType } from "react-router";
+import { Navigate, useLocation, useMatch, useNavigationType } from "react-router";
+import { Top } from "../frame/Top";
 import styles from "./Almanac.module.css";
 import { readAhead, readBackAhead, useChapters, type Chapter } from "./book";
 import { ChapterPage } from "./ChapterPage";
@@ -24,16 +25,7 @@ export function Almanac() {
 
   return (
     <div className={styles.desk}>
-      <header className={styles.site}>
-        <Link className={styles.name} to="/">
-          Bowl &amp; Page
-        </Link>
-        <nav aria-label="Pages">
-          <Link className={styles.tab} to="/almanac" aria-current="page">
-            Almanac
-          </Link>
-        </nav>
-      </header>
+      <Top />
 
       {chapters ? (
         <Book chapters={chapters} />

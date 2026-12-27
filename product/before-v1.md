@@ -19,7 +19,7 @@ All of this has to be done before the site opens to everyone:
 | Front end | Decided: React and TypeScript |
 | Cloud provider | Decided: DigitalOcean, with the server and the database in Toronto |
 | Who reviews the lessons | Someone will for v1. It is in the list above |
-| Which AI | Decided: Claude. Step 1 tests Haiku 5.5 with 50 sentences. If it isn't good enough, we use a larger Claude |
+| Which AI | Decided: Claude. Step 1 tests Haiku 5.5 with made-up sentences. If it isn't good enough, we use a larger Claude |
 | Free or paid | Decided: v0 is free, with no limit on entries. v1 decides whether to charge |
 | Lessons told with your own meals in v0 | Decided on 26 December: no. Everyone reads the same book, and a line in the margin says when they last had something it is about. [Maybe later](food-almanac.md#later-told-with-your-own-meals) |
 | Meal plans in v0 | Decided: no. Maybe v1 or v2 |

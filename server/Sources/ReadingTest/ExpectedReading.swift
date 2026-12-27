@@ -11,16 +11,23 @@ struct ExpectedReading: Decodable, Sendable {
     var safety: EntryReading.Safety?
     /// `not_eaten|maybe_not_eaten` accepts either.
     var situation: String?
+    var question: EntryReading.Question?
+    /// Only for an entry that isn't.
+    var inEnglish: Bool?
     var healthNotes: [EntryReading.HealthNote]?
     /// Any of these lessons is right.
     var aboutSection: [String]?
     var meals: [Meal]?
     var feelings: [Feeling]?
     var claims: [Claim]?
-    /// Parts that people could fairly read in more than one way.
+    /// Parts the site doesn't use here, or that people could fairly read in more than one way.
     var notChecked: [Part]?
 
-    enum Part: String, Decodable, Sendable { case meals, feelings }
+    enum Part: String, Decodable, Sendable {
+        case inEnglish = "in_english"
+        case aboutSection = "about_section"
+        case meals, feelings
+    }
 
     struct Meal: Decodable, Sendable {
         var foods: [String]
@@ -34,6 +41,7 @@ struct ExpectedReading: Decodable, Sendable {
     struct Claim: Decodable, Sendable {
         var food: String
         var saysAvoid: Bool
+        var aboutDieting: Bool?
     }
     struct Time: Decodable, Sendable {
         var day: EntryReading.Time.Day?

@@ -33,8 +33,7 @@ struct BookTests {
     }
 
     @Test(arguments: [
-        "/api/sections/nothing", "/almanac/nothing",
-        "/almanac/chapters/0", "/almanac/chapters/7", "/almanac/chapters/one", "/almanac/foods/nothing",
+        "/api/sections/nothing", "/api/animations/nothing",
     ])
     func whatIsNotThereAnswersNotFound(_ address: String) async throws {
         try await withBook { client in
@@ -229,24 +228,6 @@ struct BookTests {
         }
     }
 
-    // MARK: Pages
-
-    @Test(arguments: [
-        "/almanac", "/almanac/cover", "/almanac/chapters/6", "/almanac/iron",
-        "/almanac/foods", "/almanac/foods/ice-cream",
-    ])
-    func everyPageOfTheBookIsTheSameFile(_ address: String) async throws {
-        try await withBook { client in
-            try await client.execute(uri: address, method: .get) { response in
-                #expect(response.status == .ok)
-                #expect(String(buffer: response.body) == "<h1>Bowl & Page</h1>")
-                #expect(response.headers[.contentType]?.hasPrefix("text/html") == true)
-                #expect(response.headers[.contentSecurityPolicy]?.contains("default-src 'self'") == true)
-                #expect(response.headers[.cacheControl] == "no-cache")
-            }
-        }
-    }
-
     // MARK: Helpers
 
     private struct Contents: Decodable {
@@ -260,14 +241,8 @@ struct BookTests {
         }
     }
 
-    /// The routes of the book, with the smallest page there can be.
     private func withBook(_ test: @Sendable (any TestClientProtocol) async throws -> Void) async throws {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "book-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        try Data("<h1>Bowl & Page</h1>".utf8).write(to: folder.appending(path: "index.html"))
-
-        let router = try buildRouter(handlers: .forTests(), pageFolder: folder.path())
+        let router = try buildRouter(handlers: .forTests())
         try await Application(router: router).test(.router) { client in
             try await test(client)
         }

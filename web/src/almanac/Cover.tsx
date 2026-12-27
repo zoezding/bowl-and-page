@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Badge } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
+import { useHeading } from "../frame/heading";
 import styles from "./Almanac.module.css";
 import { addressOfSection, useSection, type Chapter } from "./book";
-import { useHeading } from "./Paper";
 import { Pile } from "./pile";
 import { dateOf, useStickers } from "./stickers";
 

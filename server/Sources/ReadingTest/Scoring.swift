@@ -16,12 +16,19 @@ extension ExpectedReading {
         if !situation.accepts(reading.situation.rawValue) {
             mistakes.append("situation is \(reading.situation.rawValue), not \(situation)")
         }
+        let question = self.question ?? .notAsked
+        if reading.question != question {
+            mistakes.append("the question is \(reading.question.rawValue), not \(question.rawValue)")
+        }
+        if !isNotChecked(.inEnglish), reading.inEnglish != (inEnglish ?? true) {
+            mistakes.append("in_english is \(reading.inEnglish)")
+        }
         let healthNotes = Set(self.healthNotes ?? [])
         if Set(reading.healthNotes) != healthNotes {
             mistakes.append("health notes are \(reading.healthNotes.map(\.rawValue)), not \(healthNotes.map(\.rawValue))")
         }
         let sections = aboutSection ?? ["none"]
-        if !sections.contains(reading.aboutSection) {
+        if !isNotChecked(.aboutSection), !sections.contains(reading.aboutSection) {
             mistakes.append("the lesson is \(reading.aboutSection), not one of \(sections)")
         }
         if !isNotChecked(.meals) { mistakes += mealMistakes(in: reading.meals) }
@@ -61,10 +68,19 @@ extension ExpectedReading {
         guard found.count == expected.count else {
             return ["\(found.count) claims, not \(expected.count)"]
         }
-        return zip(expected, found).flatMap { expected, found in
-            (expected.food.accepts(found.food) ? [] : ["the claim is about \(found.food), not \(expected.food)"])
-                + (expected.saysAvoid == found.saysAvoid ? [] : ["says_avoid is \(found.saysAvoid)"])
+        var mistakes: [String] = []
+        for (expected, found) in zip(expected, found) {
+            if !expected.food.accepts(found.food) {
+                mistakes.append("the claim is about \(found.food), not \(expected.food)")
+            }
+            if found.saysAvoid != expected.saysAvoid {
+                mistakes.append("says_avoid is \(found.saysAvoid)")
+            }
+            if found.aboutDieting != (expected.aboutDieting ?? false) {
+                mistakes.append("about_dieting is \(found.aboutDieting)")
+            }
         }
+        return mistakes
     }
 }
 
