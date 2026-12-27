@@ -583,6 +583,19 @@ struct DatabaseDiary: Diary {
     }
 
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {
+        try await days(in: browser, only: nil, at: now)
+    }
+
+    func oneDay(_ date: String, in browser: SessionToken, at now: Date) async throws -> LatestDays? {
+        let found = try await days(in: browser, only: date, at: now)
+        return found?.days.isEmpty == false ? found : nil
+    }
+
+    /// - Parameter wanted: one day, which isn't there when they wrote nothing on it. Nil for the latest ones, and
+    ///   then today is always there.
+    private func days(
+        in browser: SessionToken, only wanted: String?, at now: Date
+    ) async throws -> LatestDays? {
         try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
             guard let person = try await findPerson(in: browser, at: now, on: connection), person.hasDiary
             else { return nil }
@@ -627,19 +640,21 @@ struct DatabaseDiary: Diary {
                   WHERE entry_id = entries.id AND food = badge_food AND starts_at IS NOT NULL
                   ORDER BY meals.position, meal_foods.position LIMIT 1
                 ) brought ON true
-                WHERE entries.user_id = \(person.id) AND (
+                WHERE entries.user_id = \(person.id) AND CASE
+                  WHEN \(wanted)::text IS NOT NULL
+                    THEN least(stands_on, \(today)::date) = \(wanted)::date
                   -- After a flight to the west, an entry can be from tomorrow. It waits for its day here.
-                  stands_on >= \(today)::date
-                  OR stands_on IN (
-                    SELECT DISTINCT stands_on FROM placed WHERE stands_on < \(today)::date
-                    ORDER BY stands_on DESC LIMIT 3
-                  )
-                )
+                  ELSE stands_on >= \(today)::date
+                    OR stands_on IN (
+                      SELECT DISTINCT stands_on FROM placed WHERE stands_on < \(today)::date
+                      ORDER BY stands_on DESC LIMIT 3
+                    )
+                END
                 ORDER BY least(stands_on, \(today)::date) DESC, moment, written_at
                 """,
                 logger: logger
             )
-            var days = [Day(date: today, entries: [])]
+            var days = wanted == nil ? [Day(date: today, entries: [])] : []
             for try await (
                 id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, foods, badge, start, food,
                 colouredOn, own, isOnFirstDay, newFood, moreToLearn
@@ -649,7 +664,7 @@ struct DatabaseDiary: Diary {
                     String?, String?, Question?, Bool, String?, Int?
                 ).self
             ) {
-                if days[days.count - 1].date != date {
+                if days.last?.date != date {
                     days.append(Day(date: date, entries: []))
                 }
                 if isOnFirstDay { days[days.count - 1].isFirst = true }
@@ -678,7 +693,7 @@ struct DatabaseDiary: Diary {
                 )
             }
             // Any entry would be here, so there is none.
-            if days.count == 1, days[0].entries.isEmpty { days[0].isFirst = true }
+            if let day = days.first, days.count == 1, day.entries.isEmpty { days[0].isFirst = true }
             let coloured = try await connection.query(
                 "SELECT badge FROM user_badges WHERE user_id = \(person.id) AND kind = 'knowledge'", logger: logger
             ).collect().map { try $0.decode(String.self) }

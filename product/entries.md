@@ -11,7 +11,7 @@ You write one sentence. AI sorts it and it's saved. You fix it only if it's wron
 | “Read that green tea helps you live longer” | Now, a claim they heard |
 
 - The result shows as soon as it's saved, with one tap to undo or edit. Don't ask “Are you sure?” first. Undoing an entry also takes away the question and the food badge it just brought. A badge that is already coloured in stays. During the trial, an undone entry doesn't count as one of the three.
-- “Undo” is there for the entry they just wrote. “Edit” is behind every entry, and opens its time, its words, and “Delete”.
+- “Undo” is there for the entry they just wrote. “Edit” is behind every entry of today, and opens its time, its words, and “Delete”. An earlier day has one “Edit this day” for all of them, and nothing changes there before “Save”.
 - A new time is for the first thing the entry says about that day, and it stays when they change the words later. If it isn't over yet, it was the day before: at noon, 23:30 is last night.
 - New words are sorted like a new entry. A badge it already brought stays, and one that brought none gets one more chance.
 - After many entries in a day, every one can still be seen, and the text doesn't shrink. With more than eight, the last six show and the earlier ones fold up. “Show 8 earlier” opens them all.

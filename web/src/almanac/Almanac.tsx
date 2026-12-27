@@ -14,6 +14,7 @@ import { UnderTheCover } from "./Keeping";
 import { Failed, Paper } from "./Paper";
 import { SectionPage } from "./SectionPage";
 import { useBadges, useStickers } from "./stickers";
+import { passingChapter } from "./passing";
 import { TurningPage } from "./TurningPage";
 
 /** Someone without a single sticker starts at the first chapter, and everyone else at the cover. */
@@ -90,7 +91,11 @@ function Book({ chapters, foods }: { chapters: Chapter[]; foods: Food[] }) {
   return (
     <>
       <ContentsBar chapters={chapters} foods={foods} open={open} section={id} />
-      <TurningPage part={part} chapters={chapters} stickers={stickers}>
+      <TurningPage
+        className={styles.turning}
+        part={part}
+        passing={(part) => passingChapter(chapters[part - 1]!, stickers)}
+      >
         {open === "cover" ? (
           <Cover chapters={chapters} foods={foods} />
         ) : open === "foods" ? (
