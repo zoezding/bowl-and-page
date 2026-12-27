@@ -27,8 +27,9 @@ export function Almanac() {
   // Every page needs them, because the contents show the first two they wrote.
   const foods = useFoods();
   const tryAgain = () => [chapters, foods].forEach((part) => part.hasFailed && part.tryAgain());
-  // Whether it opens at the cover, and which pages are still in pencil, depends on them.
-  const { isPending } = useBadges();
+  // Whether it opens at the cover, and which pages are still in pencil, depends on them. Without an answer
+  // it opens all the same. `isPending` would be true again with each new try, and close it.
+  const { isFetched } = useBadges();
   const { pathname } = useLocation();
   const howWeCame = useNavigationType();
 
@@ -44,7 +45,7 @@ export function Almanac() {
     <div className={styles.desk}>
       <Top />
 
-      {chapters.page && foods.page && !isPending ? (
+      {chapters.page && foods.page && isFetched ? (
         <Book chapters={chapters.page} foods={foods.page} />
       ) : (
         <main className={styles.book}>

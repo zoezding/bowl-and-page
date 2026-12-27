@@ -47,9 +47,9 @@ export const writtenAtTheTable = ["written at the table"];
 
 /** The diary of whoever has an invite or an account. Everyone else goes home. */
 export function Today() {
-  const { data: session, isPending } = useSession();
+  const { data: session, isFetched } = useSession();
   const page = rememberedPage();
-  if (isPending) return null;
+  if (!isFetched) return null;
   switch (session?.who) {
     case "guest":
     case "trial": {

@@ -22,14 +22,14 @@ import { rememberedPage, rememberPage } from "./wayBack";
 /** Signing in with Google, while that is open. */
 export function SignIn() {
   const { ending } = useFromGoogle();
-  const { data: session, isPending } = useSession();
+  const { data: session, isFetched } = useSession();
   const { data: days = [], isLoading } = useQuery({
     queryKey: ["days"],
     queryFn: () => get<Day[]>("/api/days"),
     enabled: session?.who === "trial",
   });
-  const { data: badges, isPending: isCounting } = useBadges();
-  if (isPending || isLoading || isCounting) return null;
+  const { data: badges, isFetched: areCounted } = useBadges();
+  if (!isFetched || isLoading || !areCounted) return null;
   if (session?.who === "member") return <Navigate to="/today" replace />;
   if (session?.canSignIn) return <OpenBook {...session} days={days} kept={badges} ending={ending} />;
   return (

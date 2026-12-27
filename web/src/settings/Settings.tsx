@@ -28,8 +28,8 @@ const NOTES: Record<Schemas["HealthNote"], string> = {
 
 /** Only for someone who is signed in. */
 export function Settings() {
-  const { data: session, isPending } = useSession();
-  if (isPending) return null;
+  const { data: session, isFetched } = useSession();
+  if (!isFetched) return null;
   return session?.who === "member" ? <FoldedPaper /> : <Navigate to="/" replace />;
 }
 
