@@ -64,9 +64,9 @@ Someone without an invite may have a diary already, so they get the button too. 
 
 **A day with many entries**
 
-- Text never gets smaller than 26 px on a computer and 19 px on a phone. The page grows downwards instead.
+- The longer the day, the smaller its words, but never smaller than 26 px on a computer and 19 px on a phone. The page grows downwards instead.
 - With more than eight entries, the last six show. "Show 8 earlier" opens the rest, and "Fold up the earlier ones" closes them again. The one they just wrote is never folded away.
-- Standing foods shrink to 56% at the least. If they still don't fit, the earliest meals stop standing. The meal they are looking at always stays.
+- Standing foods shrink to 56% at the least, which leaves room for eight. If there are more, the earliest meals stop standing. The meal they are looking at always stays.
 
 **The question from last week**
 

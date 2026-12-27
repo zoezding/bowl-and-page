@@ -37,13 +37,14 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | S.2, S.3 and S.4. Done | The badge that their meal brings, a question about their own words, and colouring it in |
 | 1.8 and 1.9. Done | They can delete an entry, as the privacy page says, and correct one |
 | 0.14a. Done | The invite shows their name and Zoe's line, and they write their first entry right at the table |
+| 0.14b. Done | What they ate stands on the page, and the last few days open in the book |
 | 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
 
 **After them, once signing in works:**
 
 | Task | What there is until then |
 | --- | --- |
-| 0.14b, and the pictures of 0.14c | Plain pages that work |
+| The pictures of 0.14c | Plain pages that work |
 | The bot of 0.16, which only Zoe can make | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
 
@@ -128,9 +129,9 @@ They follow the pictures, on the web and on a phone. The pictures show the finis
 - [x] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`.
   - Done when: every Home and Invites picture has a matching page, and each food works from the keyboard.
   - Four things in those pictures come later: the card that stays under a food with 2.12, because Today can't answer it before. The name tag on the first page with 0.14c. A table where anyone can write, and the one for people outside Canada and the United States, with v1.
-- [ ] **0.14b The diary page.** Today, as someone on trial sees it, the three closed days, and the foods that stand up.
+- [x] **0.14b The diary page.** Today, as someone on trial sees it, the three closed days, and the foods that stand up.
   - Done when: an entry written on Monday is found and opened on Wednesday, in the same browser, and the foods of both days stand on their pages.
-  - The closed days came first, as folds under the book. The paper turns to them with 2.14. Until then, the page changes at once.
+  - The paper turns to a closed day with 2.14. Until then, the page changes at once.
 - [ ] **0.14d The two privacy pages.** They say what the site does now, not what we plan. Zoe reads both.
   - Done when: Home links to both, and Zoe's list under [Before the first invite](../product/privacy-policy.md#before-the-first-invite) is done.
 
@@ -260,7 +261,7 @@ After signing in works.
   - Done when: `food-badge` and `next-page` have a matching page, a fourth new food in a day brings no badge, and undoing the entry takes its food badge back.
 - [ ] **2.13 The margin.** The line about their own meal, the question to think about, and room to write. `UserSection`. [What is never quoted](../product/food-almanac.md#the-margin) isn't quoted.
   - Done when: a test for each of those cases finds no quote, and a note is still there on another device.
-- [ ] **2.14 Past days.** Paper that turns to a closed day, older days one at a time, and editing a whole day.
+- [ ] **2.14 Past days.** Paper that turns to a closed day, older days one at a time, editing a whole day, and foods that shift a little with the pointer.
   - Done when: `past-day` and `past-day-edit` have a matching page, and paper turns with the component of 2.6.
 - [ ] **2.15 One long sheet, in the light of the meal.** Turning from tab to tab, swiping on a phone, “Step back” on a computer, and the light on every page, written once.
   - Done when: all of it runs well on Zoe's phone, small text keeps a contrast of 4.5 to 1 at any hour, and without WebGL everything else still works.

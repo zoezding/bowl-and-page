@@ -12,11 +12,15 @@ struct FoodTableTests {
         let foods = try readContent("foods.json", in: contentFolder, as: [FoodFacts].self)
         #expect(rows.count == foods.count)
 
+        let badges = try readContent("badges/badges.json", in: contentFolder, as: [Drawing].self)
+        let names = Dictionary(uniqueKeysWithValues: badges.filter { $0.kind == "food" }.map { ($0.id, $0.name) })
+
         let facts = Dictionary(uniqueKeysWithValues: foods.map { ($0.name, $0) })
         for row in rows {
             let food = try #require(facts[row.name], "\(row.name)")
             #expect(food.group.rawValue == row.group.lowercased(), "\(row.name)")
             #expect(food.also ?? [] == row.also, "\(row.name)")
+            #expect(food.badge.map { names[$0] ?? "no such badge" } ?? "" == row.badge, "\(row.name)")
 
             let nutrients = cell(.nutrients, of: food)
             let page = row.nutrients
@@ -36,6 +40,22 @@ struct FoodTableTests {
             #expect((food.colour == .darkGreen) == notes.contains("Dark green"), "\(row.name)")
             #expect((food.colour == .orange) == notes.contains("Orange"), "\(row.name)")
         }
+    }
+
+    @Test
+    func aSentenceHasAtMostFourDrawingsAndEachOnce() throws {
+        let table = try FoodTable(folder: contentFolder)
+        #expect(table.drawings(of: ["noodles", "beef", "pasta", "egg", "bok-choy"]) == ["noodles", "meat", "eggs", "leafy-greens"])
+        #expect(table.drawings(of: ["rice", "tofu", "spinach", "egg", "chicken"]) == ["rice", "tofu", "leafy-greens", "eggs"])
+        // Pizza has no drawing, and nobody knows the other one.
+        #expect(table.drawings(of: ["pizza", "a-food-we-dont-know", "tea"]) == ["tea"])
+        #expect(table.drawings(of: []).isEmpty)
+    }
+
+    private struct Drawing: Decodable {
+        var id: String
+        var name: String
+        var kind: String
     }
 
     /// Writes a cell the way the page does: what it brings a lot of in bold, then the rest.
@@ -62,6 +82,7 @@ struct FoodTableTests {
         var also: [String]
         var nutrients: String
         var vitamins: String
+        var badge: String
         var notes: String
 
         static func all() throws -> [Row] {
@@ -81,7 +102,7 @@ struct FoodTableTests {
                     Row(
                         group: group, name: cells[0],
                         also: cells[1].isEmpty ? [] : cells[1].components(separatedBy: ", "),
-                        nutrients: cells[2], vitamins: cells[3], notes: cells[5]
+                        nutrients: cells[2], vitamins: cells[3], badge: cells[4], notes: cells[5]
                     )
                 )
             }

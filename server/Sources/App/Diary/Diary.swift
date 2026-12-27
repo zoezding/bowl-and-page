@@ -156,6 +156,8 @@ struct Entry: Equatable, Sendable {
     var safety = EntryReading.Safety.allClear
     /// A meal without a word about what was in it.
     var isVague = false
+    /// Of its meals on this day, in the order they stand in it: ids from `content/foods.json`. Without undecided ones.
+    var foods: [String] = []
     /// The one it brought, in pencil or coloured in.
     var badge: EntryBadge?
     /// Written today, or only sorted today. From the next day on, its message doesn't show any more.

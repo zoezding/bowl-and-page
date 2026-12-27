@@ -14,7 +14,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `GET /api/export` | Downloads every record as JSON | 0 |
 | `DELETE /api/account` | Deletes the account and every record | 0 |
 | `POST /api/entries` | Writes an entry. `200` when it's sorted, or when it isn't saved and why. `202` while it's still being sorted | 0, sorted from 1 |
-| `GET /api/days`, `GET /api/days/{date}` | Today and the last three days with entries. For each entry: whether it still waits to be sorted, the badge it brought with its question, and the message when it sounds serious. Older ones come one at a time, when someone taps them | 0, older days in 2 |
+| `GET /api/days`, `GET /api/days/{date}` | Today and the last three days with entries. For each entry: whether it still waits to be sorted, the badge it brought with its question, the drawings of its foods, and the message when it sounds serious. Older ones come one at a time, when someone taps them | 0, older days in 2 |
 | `PATCH`, `DELETE /api/entries/{id}` | Edits or undoes one entry. The page reads it from `GET /api/days` | 1 |
 | `POST /api/answers` | Answers a question, from Today or from the book, and says whether it was right, with a hint. When it names the entry that brought the badge, the answer is saved. After a wrong answer they can choose again right away. Only someone who left after a wrong answer, or skipped the question, gets a different one the next time they ask for their days | The small slice, from the book in 2 |
 | `GET /api/badges` | Which badges are coloured in, with their dates, and the latest question a meal brought that is still open. The cover, the contents of each chapter and the back of the book all use it | 2 |

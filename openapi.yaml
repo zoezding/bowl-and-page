@@ -456,6 +456,12 @@ components:
         isVague:
           description: Only for a meal without a word about what was in it, such as "Leftovers".
           type: boolean
+        foods:
+          description: |
+            What stands up on the page for it, as ids of food badges in the order of the sentence: each once, at most
+            four, and only from its meals of this day.
+          type: array
+          items: { type: string }
         badge: { $ref: "#/components/schemas/EntryBadge" }
     EntryBadge:
       description: The badge that an entry brought. While badges are stopped, no entry has one.

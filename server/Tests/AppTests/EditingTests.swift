@@ -43,7 +43,9 @@ struct EditingTests {
 
             let edit = try await ming.ask(.patch, "/api/entries/\(toast)", body: #"{"words": "Pita"}"#, in: client)
             #expect(edit.status == .noContent)
-            #expect(try await ming.days(in: client)?.first?.entries.map(\.words) == ["Pita", "Bagel"])
+            let entries = try await ming.days(in: client)?.first?.entries
+            #expect(entries?.map(\.words) == ["Pita", "Bagel"])
+            #expect(entries?.map(\.foods) == [["bread"], ["bread"]])
             #expect(try await words() == ["Toast Pita sorted", "Bagel sorted"])
             #expect(try await all("SELECT dish FROM meals ORDER BY dish", config) == ["Bagel", "Pita"])
             for table in ["meal_foods", "feelings", "claims", "health_notes"] {

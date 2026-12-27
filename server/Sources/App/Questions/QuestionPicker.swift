@@ -29,7 +29,7 @@ struct Question: Codable, Equatable, Sendable {
 /// the blanks, and adds nothing that isn't in `content/`.
 struct QuestionPicker: Sendable {
     private let book: Book
-    private let table: FoodTable
+    let table: FoodTable
     private let spare: [String: [Spare]]
 
     /// Fails if a file is missing or wrong, so a bad build stops when the server starts.

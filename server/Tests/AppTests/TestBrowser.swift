@@ -53,6 +53,7 @@ struct DiaryDay: Decodable, Equatable {
         var time: String
         var state: String
         var help: String?
+        var foods: [String]?
         var badge: Badge?
     }
     struct Badge: Decodable, Equatable {

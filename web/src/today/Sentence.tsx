@@ -24,6 +24,7 @@ interface Props {
   onOpen: () => void;
   onUndo: () => void;
   onEdit: () => void;
+  onPoint: () => void;
   end?: Ref<HTMLSpanElement>;
 }
 
@@ -75,7 +76,8 @@ export function Sentence({ entry, tapping, isArriving, hasSticker, isNew, wasEdi
 
   const pieces = withMarks(words, marks, appearing);
   return (
-    <span className={styles.entry}>
+    // A finger only passes by, and is gone again at once.
+    <span className={styles.entry} onPointerEnter={({ pointerType }) => pointerType === "mouse" && events.onPoint()}>
       <time className={styles.time}>{time}</time>
       {pieces.slice(0, -1)}
       {/* What comes after the last word stays with it. */}

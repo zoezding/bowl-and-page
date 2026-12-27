@@ -113,12 +113,14 @@ extension Handlers {
             Components.Schemas.Day(
                 date: day.date,
                 entries: day.entries.map { entry in
-                    .init(
+                    let drawings = questions.table.drawings(of: entry.foods)
+                    return .init(
                         // As the browser wrote it.
                         id: entry.id.uuidString.lowercased(), words: entry.words, state: entry.state,
                         time: entry.time,
                         help: help(for: entry, in: latest),
                         isVague: entry.isVague ? true : nil,
+                        foods: drawings.isEmpty ? nil : drawings,
                         badge: latest.areBadgesStopped
                             ? nil : entry.badge.flatMap { asked($0, healthNotes: latest.healthNotes) }
                     )
