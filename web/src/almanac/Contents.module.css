@@ -29,7 +29,7 @@
 .fold {
   --top-left: 0px;
   --top-right: var(--slant);
-  --paper: #faf9f6;
+  --ring: var(--text);
   position: relative;
   color: var(--text);
 }
@@ -44,6 +44,7 @@
 }
 
 .fold:nth-child(n + 7) {
+  --ring: var(--paper);
   color: var(--paper);
 }
 
@@ -136,6 +137,16 @@
 .fold:last-child .face[aria-current] > span:not(.stickers) {
   background: var(--paper);
   color: var(--wine);
+}
+
+/* The fold is cut to its shape, and a ring around it would be cut off too */
+.face:focus-visible {
+  outline: 0;
+}
+
+.face:focus-visible > span:not(.stickers) {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
 
 .stickers {
@@ -321,6 +332,11 @@
 
 .bar[data-dark="true"] {
   color: var(--paper);
+}
+
+.bar:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -5px;
 }
 
 .bar b {
