@@ -20,11 +20,13 @@ public struct ClaudeEntryReader: EntryReader {
         self.model = model
         self.http = http
 
-        // Written as text to keep the schema's fields in order.
+        // Written as text to keep the schema's fields in order. Claude remembers the
+        // instructions for an hour after each entry, and then they cost a tenth.
         self.requestStart = """
             {"model":\(quoted(model)),"max_tokens":2000,"thinking":{"type":"disabled"},\
             "output_config":{"format":{"type":"json_schema","schema":\(answerShape(foods: foods, sections: sections))}},\
-            "system":\(quoted(prompt(foods: foods))),
+            "system":[{"type":"text","text":\(quoted(prompt(foods: foods))),\
+            "cache_control":{"type":"ephemeral","ttl":"1h"}}],
             """
     }
 
@@ -56,7 +58,10 @@ public struct ClaudeEntryReader: EntryReader {
 
 public struct MeasuredReading: Sendable {
     public var reading: EntryReading
+    /// Everything we sent, also what Claude remembered.
     public var tokensIn: Int
+    /// The part of `tokensIn` that Claude remembered.
+    public var tokensFromCache: Int
     public var tokensOut: Int
     public var time: Duration
 
@@ -84,7 +89,9 @@ public struct MeasuredReading: Sendable {
             // The decoder's own message can quote the entry, so leave it out.
             throw ReadingError.wrongShape
         }
-        tokensIn = answer.usage.inputTokens
+        // `inputTokens` leaves out what went into the cache or came from it.
+        tokensFromCache = answer.usage.cacheReadInputTokens ?? 0
+        tokensIn = answer.usage.inputTokens + (answer.usage.cacheCreationInputTokens ?? 0) + tokensFromCache
         tokensOut = answer.usage.outputTokens
         self.time = time
     }
@@ -119,6 +126,8 @@ private struct AnswerBody: Decodable {
     }
     struct Usage: Decodable {
         let inputTokens: Int
+        let cacheCreationInputTokens: Int?
+        let cacheReadInputTokens: Int?
         let outputTokens: Int
     }
     let content: [Block]

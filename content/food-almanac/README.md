@@ -13,7 +13,7 @@ These pages hold the text as it was written, with the reasons behind it. They ar
 | [Level 4](4-shop-and-cook.md) | Shop and cook | 8 |
 | [Level 5](5-weigh-the-evidence.md) | Weigh the evidence | 8 |
 | [Spare questions](spare-questions.md) | 94 questions for the next time, when someone left without the right answer | |
-| [Food table](foods.md) | The group and nutrients of 181 foods. Where a chapter differs, the table is right | |
+| [Food table](foods.md) | The group and nutrients of 182 foods. Where a chapter differs, the table is right | |
 | [What each blank takes](blanks.md) | For later: which of their meals can be dragged into which blank | 22 so far |
 
 All six chapters are settled. A dietitian hasn’t reviewed them yet.

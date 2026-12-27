@@ -1,12 +1,12 @@
 # Limits and costs
 
-About US$23 a month, before tax.
+About US$21 a month, before tax.
 
 | What | A month | How we got there |
 | --- | --- | --- |
 | Server, 512 MB of memory | [US$5](https://docs.digitalocean.com/products/app-platform/details/pricing/) | If that's too little, 1 GB is US$10 |
 | Managed PostgreSQL, 1 GB of memory | [US$15.15](https://www.digitalocean.com/pricing/managed-databases) | The smallest one |
-| AI | About US$3 | An estimate: 20 friends with 5 entries a day each, at US$0.001 an entry, and the weekly summaries |
+| AI | About US$1 | An estimate: 20 friends with 5 entries a day each, and the weekly summaries. Claude [remembers the instructions for an hour](ai.md#choosing-the-model), so most entries cost US$0.0002 |
 | GitHub | 0 | The free plan is enough |
 
 ## Limits
