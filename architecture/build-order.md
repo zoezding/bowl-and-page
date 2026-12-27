@@ -69,7 +69,7 @@ Someone opens an invite, writes three entries and finds them on Today. Entries a
 
 What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
-- [ ] DigitalOcean. Needed for 0.7
+- [x] DigitalOcean. Needed for 0.7
 - [ ] Cloudflare, with an address privacy@bowlandpage.com that reaches her. Needed for 0.7
 - [ ] Telegram, a test bot. Needed for 0.16
 - [ ] Claude API, with its monthly cap. Needed for 1.1
@@ -83,7 +83,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
   - Done when: `localhost:8080` shows Home, and reloading `/settings` still works.
 - [x] **0.6 Checks before merging.** The image builds and three checks run already. Add PostgreSQL to the server check, so tests can use a real one. Zoe turns on protection for `main`.
   - Done when: a pull request with a failing test can't be merged.
-- [ ] **0.7 The live site.** The [settings](deployment.md#going-live) in `.do/app.yaml`, the managed database over TLS with its own certificate, and bowlandpage.com. The home page for people without an invite can go online before the database is there.
+- [ ] **0.7 The live site.** The [settings](deployment.md#going-live) in `.do/app.yaml`, the managed database over TLS with its own certificate, and bowlandpage.com. The home page for people without an invite can go online before the database is there, and it has. The database costs money every month, so Zoe creates it once 0.8 is ready, and 0.8 ticks this box.
   - Done when: merging to `main` changes https://bowlandpage.com without anyone doing anything else.
 
 ### Data and invites

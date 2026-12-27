@@ -106,5 +106,34 @@ jobs:
             -e DATABASE_PASSWORD=local-only -e DATABASE_NAME=bowl_and_page \
             bowl-and-page
           curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health
+      - name: Reach a database elsewhere, as the live site does, and only the right one
+        run: |
+          mkdir tls && cd tls
+          for name in ours other; do
+            openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=$name" \
+              -addext subjectAltName=DNS:database.test -keyout $name.key -out $name.crt
+          done
+          # It refuses whoever comes without encryption, like the one at DigitalOcean.
+          printf 'local all all trust\nhostssl all all all scram-sha-256\n' > pg_hba.conf
+          sudo chown 999 ours.key
+          docker run -d --name elsewhere --publish 127.0.0.1:5433:5432 --volume "$PWD:/tls:ro" \
+            -e POSTGRES_USER=bowl -e POSTGRES_PASSWORD=local-only -e POSTGRES_DB=bowl_and_page \
+            postgres:17 -c ssl=on -c ssl_cert_file=/tls/ours.crt -c ssl_key_file=/tls/ours.key \
+            -c hba_file=/tls/pg_hba.conf
+          server() {
+            docker run --name "$1" --network host --add-host database.test:127.0.0.1 \
+              -e DATABASE_HOST=database.test -e DATABASE_PORT=5433 -e DATABASE_USER=bowl \
+              -e DATABASE_PASSWORD=local-only -e DATABASE_NAME=bowl_and_page "${@:2}" bowl-and-page
+          }
+          server ours -d -e HTTP_PORT=8083 -e DATABASE_CA_CERT="$(cat ours.crt)"
+          server other -d -e HTTP_PORT=8084 -e DATABASE_CA_CERT="$(cat other.crt)"
+          curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8083/health
+          curl --fail --retry 15 --retry-connrefused http://127.0.0.1:8084/ --output /dev/null
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8084/health)" = 503
+          # Without a certificate it doesn't start, and says which setting is missing.
+          if timeout 30 docker run --rm -e DATABASE_HOST=database.test -e DATABASE_USER=bowl \
+            -e DATABASE_PASSWORD=local-only -e DATABASE_NAME=bowl_and_page bowl-and-page > none.txt 2>&1
+          then exit 1; fi
+          grep DATABASE_CA_CERT none.txt
       - if: failure()
-        run: docker logs site; docker logs first-badge; docker logs app
+        run: for name in site first-badge app elsewhere ours other; do docker logs $name || true; done
