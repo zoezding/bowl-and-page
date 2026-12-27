@@ -1,5 +1,5 @@
 {
-  "originHash" : "be55cb5bf9837faa7e9f814b1b365158046bb17b36f96f2ac5a9a7c867bbd17f",
+  "originHash" : "0776f78e007b1c28d781af7f4d378a67211de392f9a0bf9c745380d5237abbb2",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -26,6 +26,15 @@
       "state" : {
         "revision" : "5b72eb9a6b23b1fec439d9a0bf38f115400421f9",
         "version" : "6.4.0"
+      }
+    },
+    {
+      "identity" : "postgres-migrations",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hummingbird-project/postgres-migrations.git",
+      "state" : {
+        "revision" : "90d8fd9e365c26c0a0f4cbe498fdf10532704419",
+        "version" : "1.2.0"
       }
     },
     {

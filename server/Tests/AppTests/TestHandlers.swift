@@ -5,17 +5,18 @@ import Foundation
 extension Handlers {
     /// What the tests ask: the real `content/`, and no database.
     static func forTests(firstBadge: Bool = false, isDatabaseUp: Bool = true) throws -> Handlers {
-        let content = URL(filePath: #filePath)
-            .deletingLastPathComponent()  // AppTests
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // server
-            .deletingLastPathComponent()
-            .appending(path: "content")
-        let book = try Book(folder: content)
+        let book = try Book(folder: contentFolder)
         return Handlers(
             book: book,
-            firstBadge: try firstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
+            firstBadge: try firstBadge ? FirstBadgeContent(folder: contentFolder, book: book) : nil,
             isDatabaseUp: { isDatabaseUp }
         )
     }
 }
+
+let contentFolder = URL(filePath: #filePath)
+    .deletingLastPathComponent()  // AppTests
+    .deletingLastPathComponent()  // Tests
+    .deletingLastPathComponent()  // server
+    .deletingLastPathComponent()
+    .appending(path: "content")
