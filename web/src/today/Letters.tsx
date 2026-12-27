@@ -50,7 +50,7 @@ export function Letters({ letters, stopped, isMember, follows }: Props) {
   );
 }
 
-function Letter({ words }: { words: string }) {
+export function Letter({ words }: { words: string }) {
   const [first = "", ...rest] = words.split("\n\n");
   return (
     <>

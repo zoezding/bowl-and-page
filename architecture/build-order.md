@@ -36,14 +36,14 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 1.6 and 1.7. Done | An answer to the unexpected, and to something serious |
 | S.2, S.3 and S.4. Done | The badge that their meal brings, a question about their own words, and colouring it in |
 | 1.8 and 1.9. Done | They can delete an entry, as the privacy page says, and correct one |
-| 0.14a, only the way in. Done | The invite shows their name and Zoe's line, and “Sit down” leads to the diary |
+| 0.14a. Done | The invite shows their name and Zoe's line, and they write their first entry right at the table |
 | 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
 
 **After them, once signing in works:**
 
 | Task | What there is until then |
 | --- | --- |
-| The rest of 0.14a, 0.14b, and the pictures of 0.14c | Plain pages that work |
+| 0.14b, and the pictures of 0.14c | Plain pages that work |
 | The bot of 0.16, which only Zoe can make | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
 
@@ -123,10 +123,11 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 ### The pages
 
-They follow the pictures, on the web and on a phone. The pictures show the finished site, so leave out what belongs to a later step and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to the Food Almanac and Week. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light wait for step 2, and so does putting foods on the plate by hand. Until then the box says "What did you eat?".
+They follow the pictures, on the web and on a phone. The pictures show the finished site, so leave out what belongs to a later step and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to the Food Almanac and Week. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light on Home came early, with the first look at the table. So did putting foods on the plate by hand, with 0.14a: the foods are buttons, and a friend who taps one expects it on their plate.
 
-- [ ] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`. The name tag is there already, with the four foods, and “Sit down” leads to the plain diary page. What's left is everything after sitting down, and a taken seat.
+- [x] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`.
   - Done when: every Home and Invites picture has a matching page, and each food works from the keyboard.
+  - Four things in those pictures come later: the card that stays under a food with 2.12, because Today can't answer it before. The name tag on the first page with 0.14c. A table where anyone can write, and the one for people outside Canada and the United States, with v1.
 - [ ] **0.14b The diary page.** Today, as someone on trial sees it, and the three closed days.
   - Done when: an entry written on Monday is found and opened on Wednesday, in the same browser.
 - [ ] **0.14d The two privacy pages.** They say what the site does now, not what we plan. Zoe reads both.

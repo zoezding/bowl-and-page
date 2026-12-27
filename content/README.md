@@ -8,7 +8,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | --- | --- | --- |
 | [`badges/`](badges/README.md) | The drawings and names of the badges | Here now: all 100 |
 | `pages/` | Privacy policy, and how we handle health data. [Which words go in](../product/privacy-policy.md) | Here now, and on the site |
-| `table.json` | The foods on the home page: `id`, name and picture | Here now: all 16 |
+| `table.json` | The foods on the home page: `id`, name, picture, and the words that put it on the plate. One of each is enough, such as `egg`: an s or es at the end counts too | Here now: all 16 |
 | `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Here now, and on the site |
 | `crisis.json` | The same for someone who doesn't want to live | Here now, and on the site |
 | `foods.json` | Every food we recognise, its group, nutrients and other names | Here now, and on the site. What the food badges need follows in step 2 |
