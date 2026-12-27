@@ -298,10 +298,10 @@ components:
           description: Without one, it is a card with the word on it.
           type: string
         says:
-          description: The words in the text that make it stand up, when they aren't `word`.
+          description: The words in the text that talk about it, when they aren't `word`.
           type: string
         practice:
-          description: Only there to be put on a mat. It doesn't stand up while someone reads.
+          description: Only there to be put on a mat. It isn't there while someone reads.
           type: boolean
     Crowd:
       type: object

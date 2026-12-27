@@ -18,7 +18,7 @@ The [pictures](screens/README.md) show the layout, and the [boards](canvas/READM
 
 The colours and what they mean are in the [design guide](README.md#colours), and their values in [`palette.css`](palette.css).
 
-- **Butter only comes with a right answer.** The whole page turns butter, and the word they just learned gets butter pencil strokes in the sentence. An open question doesn't get it, and neither does a new food badge. The only other butter is one fold in the contents.
+- **Butter only comes with a right answer.** The page with the badge turns butter, and the word they just learned gets butter pencil strokes in the sentence. An open question doesn't get it, and neither does a new food badge. The only other butter is one fold in the contents.
 - **Ink wash is only for main buttons.** Covers are light paper, for the diary and the Food Almanac alike, and body text is near-black.
 - **While a question is open,** the hint is wine, and words that can't be tapped turn grey.
 - **On the folds of past days,** badges are grey until you touch them. The stickers in the contents of the Food Almanac are always in colour.
@@ -97,24 +97,35 @@ It looks like a pop-up book: what the text talks about stands on a few mats, and
 
 The paper turns fold by fold, and the chapters in between pass by with their colours and badges. A badge without a right answer goes by as a pencil outline. One chapter takes 0.64 seconds, and each one more adds 0.13.
 
-### A section in three steps
+### A section: the lesson and its badge
 
-| Step | What they do | Also |
+Two pages side by side, folded at three fifths of the width, like Today. On a phone the right page is a second sheet right under the first.
+
+| Page | What is on it | What you can do |
 | --- | --- | --- |
-| Read | A few sentences at a time, with "Next". When the text reaches something, it stands up on its mat | Point at a sentence, and what it talks about stays up while the rest fades. Point at a thing, and its sentence lights up |
-| Put it back | The mats are empty, and on a phone they are lower until something stands on them. The things wait in a row below. Drag one to its mat, or tap it and then the mat | At most eight things at a time. On the wrong mat it goes back to the row, and the sentence that talks about it is quoted below. "Skip to the question" leaves this step |
-| One question | The blank of the section. The answers stand there as foods or cards. Tap one, or drag it into the blank | Foods only when all three answers have a drawing. Otherwise all three are cards |
+| Left | The name, the one line under it, everything the text talks about on its mats, and the whole text. All of it is there when the page opens, and the things stand up one after another | Point at a sentence, and what it talks about stays up while the rest fades. Point at a thing, and its sentence lights up |
+| Right | The badge as a pencil outline, the question with its blank, and the answers | Tap an answer, or drag it into the blank |
 
-- **A section opens at the first part of its text,** signed in or not. The three steps are always listed beside it, so one tap goes straight to the question.
-- **Its badge is in the corner from the start,** as a pencil outline. Tapping the outline goes to the question. Once coloured in, tapping it plays the animation.
-- **Every section has its own mats,** with their names on them. A word without a drawing is a small card with the word on it.
-- ***Carbs become glucose* and *Insulin* are about an order.** Their mats say 1, 2 and 3, and putting things back means putting them in order.
-- ***Big or small risk* has no foods.** It shows ten thousand people. Its second step is "Try it": light up one more person next to the two, and see how much fifty percent more is.
-- **These steps have words of their own.** The names of the mats, the short words on cards, and the 2%, 4%, 18% and 30% to practise with in *% Daily Value* are in [each lesson](../content/sections/README.md#what-a-lesson-holds), because a dietitian has to read them too. Buttons and hints that every section shares are in the code of the page.
-- **Putting back is practice.** Nothing is recorded, and it doesn't change the badge. Someone who leaves halfway through reading starts again at the first part.
-- **After a right answer,** the page turns butter, the badge is coloured in, and then it acts by itself.
-- **A finished section** keeps its whole text, its foods, the question in the margin, their own notes and the sources. "Put it back again" is only for fun, with no question after it.
-- **The line about their own meal** is one quiet line under the text, in every section that has one, before and after the question. It isn't there while they put things back or answer. The light on the page is the hour of that meal.
+- **The left page never changes because of an answer.** Only "Put them back yourself" and the green in *Colours* change it, and both are up to the reader.
+- **A wrong answer** gets a wine line through it, and the hint takes the place of "Tap the answer, or drag it into the line."
+- **A right answer** fills the blank, and the other answers go. The pencil colours the badge in right where it stood, and butter spreads over the right page only. After the date, the badge opens into its moving picture. The words under it move down to make room.
+- **The answers are foods only when all of them have a drawing.** Otherwise all of them are cards.
+- **On a phone** the big badge only comes in after a right answer, above the question, so that the question stays right under the text. Until then the outline is in the corner of the lesson, and tapping it goes down to the question.
+- **The pages of the chapter** are small badges beside the chapter's name, and on a phone they are at the end.
+- **Every section has its own mats,** with their names on them. A word without a drawing is a small card with the word on it. When there is a lot on the mats, everything gets smaller until it fits above the text, in one row or two.
+- **A finished section** keeps the whole lesson on the left. On the right are the badge with its date, the question to think about, their own notes and "Next page". Tapping the badge plays its picture again.
+- **The line about their own meal** is one quiet line under the text, in every section that has one, before and after the answer. It isn't there while they put things back. The light on the page is the hour of that meal.
+
+### Put them back yourself
+
+- It is one line under the text, beside "Sources". The mats empty, and on a phone they get lower until something stands on them. The things wait where the text was. The question stays where it is.
+- Drag one to its mat, or tap it and then the mat. At most eight things at a time.
+- On the wrong mat it goes back to the row, and the sentence that talks about it is quoted.
+- "Back to the text" is there the whole time, and turns into the main button once everything is back.
+- ***Carbs become glucose* and *Insulin* are about an order.** Their mats say 1, 2 and 3, and the line says "Put them in order yourself".
+- ***Big or small risk* has no foods.** It shows ten thousand people, two of them large. "Try it yourself": light up one more next to the two, and see how much fifty percent more is. Pointing at the sentence with 3 in 10,000 shows the three as well.
+- **Putting back is practice.** Nothing is recorded, and it doesn't change the badge.
+- **Some words are in the lesson files.** The names of the mats, the short words on cards, and the 2%, 4%, 18% and 30% to practise with in *% Daily Value* are in [each lesson](../content/sections/README.md#what-a-lesson-holds), because a dietitian has to read them too. Buttons and hints that every section shares are in the code of the page.
 
 ### How the text moves
 
@@ -126,7 +137,7 @@ Two more come with Level 5. They are in [Movement](../architecture/movement.md).
 
 - **The green stays off once it's rubbed off.** Remembering that in the browser is enough. After 60% the rest fades by itself, and "Colour it again" brings it back.
 - **Scrolling comes first on a phone.** The green only covers that one sentence, and moving up or down still scrolls.
-- **None of this happens while a question is open,** and none of it uses butter.
+- **None of it uses butter,** and none of it touches the question on the right.
 
 ### Foods, A to Z
 
@@ -168,6 +179,7 @@ A food they wrote lists every section it turns up in, coloured ones first. The f
 
 | Idea for the text | Why not |
 | --- | --- |
+| A section in three steps, Read, Put it back and One question, with the text a few sentences at a time and a Next | Too much to press, and the text was gone when the question came. It was built and tried on the site, and changed on 26 December 2026 |
 | The sentence rises and falls with blood glucose | The two slopes in *Glycemic index* and the snail in *Eating foods together* already show it, and the words get cramped on a phone |
 | A drop of oil makes the paper see-through | *Two kinds of vitamins* already has letters to drag into water or oil. The colour of oil is also close to butter |
 | The text is laid out as a plate | *The plate picture* already has a plate to tap, and its three parts go back together after a right answer |

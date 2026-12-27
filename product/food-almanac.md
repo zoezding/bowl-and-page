@@ -5,7 +5,8 @@ The cover says Food Almanac, the navigation says Almanac, and a sentence says th
 It is a small nutrition textbook, and all of it is open from the first day. Everyone reads the same pages, signed in or not. What you write in your diary never changes the book. It does two things: a meal brings you to a page, and a right answer colours in that page's badge.
 
 - Its six chapters are the six levels. A section teaches one thing in about 80 English words.
-- A section has three steps: **Read**, **Put it back** and **One question**. As you read about a food, it stands up on its mat. Putting it back means placing the foods on their mats again. That is practice, and you can skip it. The question comes last, and a right answer colours the badge in. Big or small risk has no foods, so its second step is called **Try it**.
+- A section lies open like Today, with two pages side by side. **The left page is the lesson:** the whole text, and everything it talks about standing on its mats, all of it there from the start. **The right page is the badge:** its pencil outline, and one question under it. There are no steps and there is no Next.
+- People read and answer at the same time. Whatever they answer, the lesson stays where it is.
 - Words come first. Some words in the text can be tapped, and open an explanation, a small picture or another section. A word whose picture isn’t drawn yet can’t be tapped. Each chapter has only one picture to play with.
 - A badge's drawing is also the picture of its section. Badges and lessons are in one book: the cover shows what you collected, the six chapters show what there is to learn, and Foods, A to Z at the back shows what you ate.
 - The lessons are written and checked beforehand, and told with everyday meals. Telling them with your own meals [comes later](#later-told-with-your-own-meals).
@@ -45,15 +46,30 @@ A section is a short text with words to tap, one question, a margin and a pictur
 | --- | --- |
 | Title | The same as the badge |
 | One line | Under the title, and under the badge when a meal brings it. At most 10 words |
-| Text | At most 80 words, told with an everyday meal. The same for everyone |
+| Text | At most 80 words, told with an everyday meal. The same for everyone. All of it shows at once |
 | Words to tap | They open an explanation, a small picture or another section |
-| Question | One question about the example, with its answers standing on the page |
+| Question | One question about the example, beside the text from the start, with its answers as cards or foods |
 | Margin | The latest meal of theirs that has to do with this section. Once the badge is coloured in, also a question to think about, and room to write |
 | Picture | The badge of this section, in pencil. After a right answer it’s in colour, and becomes a moving picture to play with |
 | Animation | Only after a right answer. Its words are kept with the lesson, in the order they appear, and a dietitian reads them with the text. If they change here, they change in the design too |
 | Sources | Every fact has one, and a tap shows it |
 
 Each chapter also has an opening text, a picture to play with, and a closing line.
+
+### Reading and answering
+
+| | On the right page | On the left page |
+| --- | --- | --- |
+| A page opens | The badge in pencil, the question, and its answers. Tap one, or drag it into the blank | The whole text and all its foods |
+| A wrong answer | That answer is crossed out, and a hint shows under the rest. They can choose again right away | Stays as it is, so they can look it up |
+| The right answer | The page turns butter, and the pencil colours the badge in where it stands. The date comes down, and the badge acts by itself. Then “Next page” | Stays as it is |
+| Later | The badge in colour with its date, and from then on the [margin question and room to write](#the-margin). Tap the badge to play with it again | Stays as it is |
+
+On a phone the right page comes right under the left one, and the small badge at the top of the lesson leads down to it.
+
+### Put it back
+
+A game on the left page, for anyone who feels like it. “Put them back yourself”, under the text, empties the mats, and they place everything on its mat again. The question stays open beside it. It’s practice: nothing is recorded, and it doesn’t change the badge. *Carbs become glucose* and *Insulin* are about an order, so there it says “Put them in order yourself”. *Big or small risk* has no foods, so there it’s “Try it yourself”.
 
 ## Two states, and no more
 
@@ -64,7 +80,7 @@ Each chapter also has an opening text, a picture to play with, and a closing lin
 
 - Nothing is locked, folded up or left blank. Someone who doesn’t eat a certain food can still read the whole book and colour all of it in.
 - Colour, the date and the animation are the only things that have to be earned.
-- From any step you can go straight to the question.
+- The question is open from the start too. Nobody has to read or play first.
 
 ## The margin
 

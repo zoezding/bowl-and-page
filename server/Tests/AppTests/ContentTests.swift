@@ -74,13 +74,13 @@ struct ContentTests {
         }
     }
 
-    /// Something stands up when the text reaches it, so its words have to be in the text.
+    /// Each thing on a mat belongs to one sentence, so its words have to be in the text.
     @Test(arguments: try LessonFile.all())
     func whatStandsUpIsInTheText(_ file: LessonFile) {
         let lesson = file.lesson
         let things = (lesson.mats ?? []).flatMap(\.holds)
         let crowd = lesson.crowd ?? []
-        // The second step is to put them back, or to try something with the crowd.
+        // There is something to put back, or something to try with the crowd.
         #expect(!things.isEmpty || (!crowd.isEmpty && lesson.tryIt != nil))
 
         let sentences = lesson.example.map { $0.lowercased() }

@@ -8,6 +8,8 @@
   /* How tall something is that stands on a mat */
   --tall: clamp(50px, 8.6svh, 68px);
   --side: 18px;
+  /* Where the paper is folded */
+  --middle: 50%;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -131,7 +133,7 @@
 
 .butter {
   position: absolute;
-  inset: 270px 0 0;
+  inset: 0;
   background: var(--butter);
   clip-path: circle(0% at 50% 0%);
 }
@@ -178,7 +180,7 @@
   line-height: 1.4;
 }
 
-/* A phone has no room for this one while someone reads */
+/* A phone has no room for this one, because the text and the question come first */
 .head[data-opening="false"] .summary {
   display: none;
 }
@@ -214,10 +216,6 @@
   order: 3;
   justify-content: space-between;
   padding: 14px var(--side) 18px;
-}
-
-.contents .quiet {
-  display: none;
 }
 
 .contents a[aria-label] {
@@ -402,11 +400,11 @@
 }
 
 /* On a phone a mat grows when something is put on it, so the empty ones leave room for the rest */
-.book[data-step="practise"] .thing[data-standing="false"] {
+.section[data-practising="true"] .thing[data-standing="false"] {
   display: none;
 }
 
-.book[data-step="practise"] .holds {
+.section[data-practising="true"] .holds {
   min-height: 34px;
 }
 
@@ -517,31 +515,93 @@
 
 /* The answers */
 
+/* The right page of a section: its badge, and the question. On a phone it is one more sheet,
+   right under the text, and the badge only comes in after the answer */
+
+.badgePage {
+  position: relative;
+  order: 2;
+  margin-top: 26px;
+  padding: 26px var(--side) 22px;
+  outline: none;
+  scroll-margin-top: 8px;
+}
+
+.ground {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--fold-3), var(--fold-2) 40px, rgb(255 255 255 / 0) 130px);
+}
+
+.spot {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.badgePage[data-coloured="true"] .spot {
+  display: block;
+  position: relative;
+  margin: 0 auto 18px;
+  pointer-events: auto;
+}
+
+/* Not `visibility`, because the strokes of the drawing set their own */
+.badgePage[data-coloured="true"]:not([data-acting="true"]) .spot {
+  opacity: 1;
+}
+
+.spot > div {
+  transition: transform 0.28s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.spot:enabled:hover > div {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.badgePage[data-acting="true"] .spot {
+  position: absolute;
+  pointer-events: none;
+}
+
+.asking {
+  outline: none;
+}
+
+.asking .then {
+  padding: 14px 0 0;
+}
+
 .choices {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: center;
-  gap: 18px 14px;
-  min-height: 170px;
-  padding: 30px 10px 14px;
+  gap: 14px 12px;
+  padding: 22px 0 10px;
 }
 
 .choice .card {
   margin: 0;
-  padding: 14px 18px 17px;
-  font-size: 21px;
-  line-height: 26px;
+  padding: 11px 18px 14px;
+  font-size: 20px;
+  line-height: 25px;
 }
 
 .choice .word {
   margin-top: 6px;
-  font-size: 19px;
+  font-size: 18px;
   line-height: 24px;
 }
 
 .choice img {
-  --tall: 92px;
+  --tall: 84px;
 }
 
 .choice .card,
@@ -566,28 +626,12 @@
   text-decoration: line-through var(--wine) 3px;
 }
 
-/* The badge after a right answer */
-
-.won {
-  position: relative;
-  width: 190px;
-  height: 190px;
-  margin: 6px auto 16px;
-}
-
-/* Not `visibility`, because the strokes of the drawing set their own */
-.won[data-acting="true"] {
-  opacity: 0;
-}
-
 /* The badge that acts. On a phone it lies where the badge was */
 
 .act {
-  position: absolute;
+  position: relative;
   z-index: 5;
-  top: 0;
-  right: 14px;
-  left: 14px;
+  margin: -12px -4px 14px;
 }
 
 .act canvas {
@@ -599,7 +643,7 @@
 
 .saying {
   display: flow-root;
-  min-height: 72px;
+  min-height: 98px;
   padding-top: 9px;
 }
 
@@ -628,19 +672,6 @@
   line-height: 1;
 }
 
-.stage {
-  position: relative;
-}
-
-/* Room for it, because it is higher than the badge */
-.book:is([data-step="right"], [data-acting="true"]) .stage {
-  min-height: calc((min(100vw, 680px) - 52px) * 0.7 + 84px);
-}
-
-.book[data-step="right"] .won {
-  margin-top: calc((min(100vw, 680px) - 52px) * 0.35 - 95px);
-}
-
 /* The words */
 
 .said {
@@ -655,20 +686,9 @@
   text-wrap: pretty;
 }
 
-.text span {
-  scroll-margin: 12px 0 88px; /* On a phone, Next lies over the bottom of the page */
-  color: var(--text-muted);
-  transition: color 0.3s;
-}
-
-.text span[data-now="true"] {
-  color: var(--text);
-}
-
 .text span[data-pointed="true"] {
   background: #efece4;
   box-shadow: 0 0 0 3px #efece4;
-  color: var(--text);
 }
 
 .more {
@@ -710,7 +730,7 @@
 }
 
 .question {
-  font-size: 26px;
+  font-size: 24px;
   letter-spacing: -0.014em;
   line-height: 1.42;
   text-wrap: pretty;
@@ -740,58 +760,16 @@
 }
 
 .hint {
-  scroll-margin-bottom: 88px;
-  min-height: 1.55em;
+  scroll-margin-bottom: 16px;
   margin-top: 4px;
   color: var(--wine);
   font-size: 18px;
 }
 
-/* What to do next. On a phone the steps lie above the words, and Next at the bottom */
+/* What to do next */
 
 .side {
   display: contents;
-}
-
-.steps {
-  display: flex;
-  order: 1;
-  gap: 18px;
-  margin: 0;
-  padding: 16px var(--side) 0;
-  list-style: none;
-}
-
-.steps button {
-  margin: -8px -5px;
-  padding: 8px 5px;
-  border: 0;
-  background: none;
-}
-
-.steps button:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.steps button[aria-current] {
-  background: linear-gradient(var(--wine) 0 0) 50% / 100% 25px no-repeat;
-  color: var(--paper);
-}
-
-.bar {
-  position: sticky;
-  z-index: 3;
-  bottom: 0;
-  display: flex;
-  order: 4;
-  align-items: center;
-  gap: 20px;
-  min-height: 68px;
-  margin: auto -12px 0;
-  padding: 8px calc(var(--side) + 12px) calc(8px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--rule);
-  background: var(--paper);
 }
 
 .main {
@@ -818,11 +796,6 @@
   background: none;
   text-decoration: underline;
   text-underline-offset: 5px;
-}
-
-.count {
-  margin-left: auto;
-  color: var(--text-muted);
 }
 
 .then {
@@ -876,7 +849,7 @@
   position: fixed;
   z-index: 6;
   right: 14px;
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  bottom: calc(14px + env(safe-area-inset-bottom));
   left: 14px;
   max-width: 560px;
   max-height: 62dvh;
@@ -964,12 +937,6 @@
   background: var(--paper);
   font-weight: 600;
   white-space: nowrap;
-}
-
-/* A phone has no room for all of them */
-.outlined ~ .count,
-.steps .count {
-  display: none;
 }
 
 /* Ten thousand people */
@@ -1384,31 +1351,31 @@
   .paper {
     clip-path: polygon(
       0 14px,
-      50% 0,
+      var(--middle) 0,
       100% 14px,
       100% calc(100% - 14px),
-      50% 100%,
+      var(--middle) 100%,
       0 calc(100% - 14px)
     );
   }
 
-  /* The fold in the middle */
+  /* The fold between the two pages */
   .paper::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent 38%, rgb(38 36 33 / 0.05) 50%, transparent 50%);
+    background: linear-gradient(
+      90deg,
+      transparent calc(var(--middle) - 12%),
+      rgb(38 36 33 / 0.05) var(--middle),
+      transparent var(--middle)
+    );
   }
 
   .wall {
     height: auto;
     inset: 0 0 calc(var(--words) + 148 * var(--u));
     background: linear-gradient(var(--fold-2), var(--fold-3));
-  }
-
-  .butter {
-    inset: auto 0 0;
-    height: calc(var(--words) + 148 * var(--u));
   }
 
   .head,
@@ -1433,37 +1400,6 @@
 
   .chapter {
     width: max-content;
-  }
-
-  .corner {
-    top: calc(40 * var(--u));
-    right: 46px;
-    width: calc(116 * var(--u));
-    height: calc(116 * var(--u));
-  }
-
-  .contents {
-    position: absolute;
-    top: calc(46 * var(--u));
-    right: calc(66px + 128 * var(--u));
-    align-items: center;
-    gap: 10px;
-    padding: 0;
-  }
-
-  .contents .quiet {
-    display: block;
-    min-height: 0;
-    margin-right: 8px;
-    text-decoration: none;
-  }
-
-  .contents .quiet:hover {
-    text-decoration: underline;
-  }
-
-  .contents a[aria-label] {
-    padding: 5px 0;
   }
 
   .stage {
@@ -1508,47 +1444,6 @@
     text-wrap: balance;
   }
 
-  .choices {
-    flex-wrap: nowrap;
-    gap: 64px;
-    min-height: 0;
-    padding: 0 0 calc(24 * var(--u));
-  }
-
-  .choice .card {
-    margin-bottom: calc(28 * var(--u));
-    padding: calc(20 * var(--u)) 30px calc(24 * var(--u));
-    font-size: calc(28 * var(--u));
-    line-height: 1.2;
-  }
-
-  .choice img {
-    --tall: calc(170 * var(--u));
-  }
-
-  .choice .word {
-    max-width: none;
-    font-size: 21px;
-  }
-
-  .won {
-    /* In the middle of the stage that it will open */
-    position: absolute;
-    top: calc(24 * var(--u) + (274 - 226) / 2 * var(--u));
-    right: calc(40px + (392 - 226) / 2 * var(--u));
-    width: calc(226 * var(--u));
-    height: calc(226 * var(--u));
-    margin: 0 !important;
-  }
-
-  /* At the top right, where the contents were */
-  .act {
-    top: calc(24 * var(--u));
-    right: 40px;
-    left: auto;
-    width: calc(392 * var(--u));
-  }
-
   .saying {
     min-height: 0;
     padding-top: 6px;
@@ -1569,31 +1464,11 @@
     font-size: 15px;
   }
 
-  .book .stage,
-  .book:is([data-step="right"], [data-acting="true"]) .stage {
-    position: static;
-    min-height: 0;
-  }
-
-  .book[data-acting="true"] :is(.contents, .corner),
-  .book[data-step="right"] .contents {
-    visibility: hidden;
-  }
-
   .said {
     grid-area: 3 / 1;
     padding: 4px 44px 0 var(--side);
     margin-bottom: 20px;
     overflow-y: auto;
-  }
-
-  .book[data-step="practise"] .thing[data-standing="false"] {
-    display: list-item;
-  }
-
-  /* What is dragged out of here must not be cut off */
-  .book[data-step="practise"] .said {
-    overflow: visible;
   }
 
   .text {
@@ -1603,10 +1478,6 @@
 
   .more {
     margin-top: 4px;
-  }
-
-  .question {
-    font-size: calc(33 * var(--u));
   }
 
   .side {
@@ -1620,40 +1491,9 @@
     overflow-y: auto;
   }
 
-  .steps {
-    flex-direction: column;
-    gap: 4px;
-    padding: 0 5px;
-  }
-
-  .steps button {
-    margin: 0 -5px;
-    padding: 1px 5px;
-  }
-
-  .bar {
-    position: static;
-    flex-wrap: wrap;
-    gap: 0 18px;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-
   .main {
     height: 44px;
     padding: 0 16px;
-  }
-
-  .steps .count {
-    display: inline;
-    margin-left: 12px;
-  }
-
-  .bar .count {
-    display: none;
   }
 
   .then {
@@ -1681,6 +1521,225 @@
     margin-top: 2px;
   }
 
+  /* A small window can't hold a whole section, so there the page scrolls a little */
+  .desk:has(.section) {
+    height: max(100dvh, 690px);
+  }
+
+  /* A section lies open like Today: the lesson on the left page, its badge on the right */
+  .section {
+    --middle: 60%;
+    --words: calc(298 * var(--u));
+    /* The part of a page that lies flat */
+    --flat: calc(var(--words) + 126 * var(--u));
+    --tallest: calc(100 * var(--u));
+    grid-template: auto minmax(0, 1fr) minmax(var(--words), auto) / var(--middle) minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .section .head {
+    grid-area: 1 / 1;
+    padding: calc(30 * var(--u)) 32px 0 var(--side);
+  }
+
+  .section .head h1 {
+    margin-top: 2px;
+    font-size: calc(45 * var(--u));
+  }
+
+  .section .wall {
+    bottom: var(--flat);
+  }
+
+  .corner {
+    display: none;
+  }
+
+  /* Beside the name of the chapter */
+  .contents {
+    position: absolute;
+    top: calc(24 * var(--u) - 7px);
+    right: calc(100% - var(--middle) + 32px);
+    align-items: center;
+    gap: 9px;
+    padding: 0;
+  }
+
+  .contents a[aria-label] {
+    padding: 3px 0;
+    border-width: 3px;
+    border-top: 0;
+  }
+
+  .contents img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .section .stage {
+    grid-area: 2 / 1;
+    align-content: end;
+    padding: 0 28px calc(12 * var(--u)) 36px;
+  }
+
+  .section .stage:has(.crowd) {
+    align-content: stretch;
+  }
+
+  .section .mats {
+    /* `makeRoom` makes everything smaller until it fits above the words */
+    --tall: calc(var(--tallest) * var(--room, 1));
+    gap: 12px;
+  }
+
+  .section .mats:not(:has(img)) {
+    --tallest: 44px;
+  }
+
+  .section .mat {
+    min-width: 0;
+  }
+
+  .section .mat:not([data-beside="true"])::before {
+    /* The things on it can stand in two rows */
+    inset: min(calc(var(--tall) * 0.72), 100% - 70px) 0 0;
+    height: auto;
+  }
+
+  .section .holds {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    padding: 0 10px;
+  }
+
+  .section .said {
+    /* What is dragged out of here must not be cut off */
+    overflow: visible;
+    position: relative;
+    margin: 0;
+    padding: 4px 32px 18px var(--side);
+  }
+
+  /* The mats stay where they are, however many things still wait */
+  .section[data-practising="true"] .said {
+    height: var(--words);
+  }
+
+  .section .text {
+    font-size: max(17px, calc(20 * var(--u)));
+    line-height: 1.5;
+  }
+
+  .section[data-practising="true"] .thing[data-standing="false"] {
+    display: list-item;
+  }
+
+  .section .task {
+    /* Beside it is the way back to the text */
+    padding-right: 170px;
+    font-size: calc(27 * var(--u));
+  }
+
+  .section .tray {
+    --tall: calc(58 * var(--u));
+    gap: 4px 14px;
+    padding-top: calc(8 * var(--u));
+  }
+
+  /* Beside what to do, so the things have room for two rows */
+  .section[data-practising="true"] .more {
+    position: absolute;
+    top: calc(4px + 6 * var(--u));
+    right: 32px;
+    margin: 0;
+  }
+
+  .badgePage {
+    display: grid;
+    grid-area: 1 / 2 / span 3 / auto;
+    grid-template: calc(100% - var(--flat)) minmax(0, 1fr) / minmax(0, 1fr);
+    order: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ground {
+    top: auto;
+    height: var(--flat);
+    background: none;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%);
+  }
+
+  /* It stands where the wall and the table meet, before the answer and after it */
+  .spot,
+  .badgePage[data-coloured="true"] .spot {
+    position: relative;
+    align-self: end;
+    justify-self: center;
+    width: calc(208 * var(--u));
+    height: calc(208 * var(--u));
+    margin: 0 0 calc(-14 * var(--u));
+  }
+
+  .badgePage:not([data-acting="true"]) .spot {
+    opacity: 1;
+  }
+
+  .act {
+    position: absolute;
+    top: calc(20 * var(--u));
+    right: 40px;
+    left: 34px;
+    margin: 0;
+  }
+
+  /* It opens around the badge */
+  .act canvas {
+    width: min(calc(364 * var(--u)), 100%);
+    margin: 0 auto;
+    translate: 3px;
+  }
+
+  .asking {
+    grid-row: 2;
+    padding: calc(30 * var(--u)) 40px 0 34px;
+    transition: padding 0.5s cubic-bezier(0.3, 1, 0.4, 1);
+  }
+
+  /* The stage opens up, and pushes the words down */
+  .badgePage[data-acting="true"] .asking {
+    padding-top: calc(100 * var(--u) + 48px);
+  }
+
+  .question {
+    font-size: max(20px, calc(25 * var(--u)));
+    line-height: 1.4;
+  }
+
+  .choices {
+    gap: calc(14 * var(--u)) 14px;
+    padding: calc(22 * var(--u)) 0 calc(12 * var(--u));
+  }
+
+  .choice .card {
+    padding: calc(12 * var(--u)) 18px calc(15 * var(--u));
+    font-size: max(18px, calc(21 * var(--u)));
+    line-height: 1.2;
+  }
+
+  .choice img {
+    --tall: min(calc(104 * var(--u)), 6.2vw);
+  }
+
+  .choice .word {
+    max-width: none;
+    font-size: 17px;
+  }
+
+  .asking .then {
+    padding-top: calc(14 * var(--u));
+  }
+
   .bowl {
     grid-area: 2 / 1 / auto / span 2;
     align-self: end;
@@ -1699,7 +1758,7 @@
   }
 
   .crowd {
-    height: calc(100% - 6px);
+    height: calc(100% - 16px);
     margin: 0;
   }
 
@@ -1923,21 +1982,23 @@
     font-size: calc(38 * var(--u));
   }
 
-  .contents .quiet {
-    display: none;
-  }
-
   .contents {
-    gap: 4px;
+    gap: 3px;
   }
 
   .contents img {
-    width: 34px;
-    height: 34px;
+    width: 27px;
+    height: 27px;
   }
 }
 
-/* Straight to the end of every movement */
+/* Narrower pages are longer */
+@media (min-width: 861px) and (max-width: 1100px) and (min-height: 540px) {
+  .desk:has(.section) {
+    height: max(100dvh, 850px);
+  }
+}
+
 /* In a small window on a computer the picture needs the room of the title. A screen reader still finds it */
 
 @media (min-width: 861px) and (min-height: 540px) and (max-width: 1100px),
@@ -1950,6 +2011,7 @@
   }
 }
 
+/* Straight to the end of every movement */
 @media (prefers-reduced-motion: reduce) {
   .desk *,
   .desk *::before {

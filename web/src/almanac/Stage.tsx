@@ -3,7 +3,7 @@ import { pictureOf, widthOf } from "../pictures";
 import styles from "./Almanac.module.css";
 import type { Mat, Section } from "./book";
 import { Movable } from "./Movable";
-import { sentenceOf, type Stop } from "./reading";
+import { sentenceOf } from "./reading";
 
 /** Something, the mat it is on, and whether it stands there yet. */
 export interface Standing {
@@ -16,19 +16,37 @@ export interface Standing {
   sentence?: number;
 }
 
-/** What the text has made stand up so far. */
-export function standingAt(section: Section, stop: Stop, hidden?: number): Standing[] {
+/** Everything the text talks about. Only what is under the green pencil still waits. */
+export function standingIn(section: Section, hidden?: number): Standing[] {
   let turn = 0;
   return section.mats.flatMap((mat, index) =>
     mat.holds
       .filter((thing) => !thing.practice)
       .map((thing) => {
         const sentence = sentenceOf(section.text, thing);
-        const isStanding = sentence <= stop.last && sentence !== hidden;
-        const delay = isStanding && sentence >= stop.first ? 60 + 70 * turn++ : 0;
-        return { thing, mat: index, isStanding, delay, sentence };
+        return { thing, mat: index, isStanding: sentence !== hidden, delay: 60 + 70 * turn++, sentence };
       }),
   );
+}
+
+/**
+ * For the `ref` of a stage. Makes what stands on it smaller, until all of it fits between the
+ * title and the words. A page on a phone is as long as it has to be, so nothing changes there.
+ */
+export function makeRoom(stage: HTMLDivElement | null) {
+  if (!stage) return;
+  const fit = () => {
+    const top = stage.getBoundingClientRect().top;
+    for (let room = 1; room > 0.4; room -= 0.04) {
+      stage.style.setProperty("--room", room.toFixed(2));
+      if (stage.firstElementChild!.getBoundingClientRect().top >= top) break;
+    }
+  };
+  const sizes = new ResizeObserver(fit);
+  sizes.observe(stage);
+  // Words are wider or narrower once the font is there.
+  document.fonts.ready.then(fit);
+  return () => sizes.disconnect();
 }
 
 interface MatsProps {
@@ -121,7 +139,7 @@ interface ChoicesProps {
   onChoose: (choice: string) => void;
 }
 
-/** The answers to the question, standing on the page. */
+/** The answers to the question. */
 export const Choices = ({ section, crossedOut, onChoose }: ChoicesProps) => (
   <div className={styles.choices}>
     {section.choices.map(({ word, picture }, index) => (

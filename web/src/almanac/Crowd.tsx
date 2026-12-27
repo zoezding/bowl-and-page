@@ -13,8 +13,7 @@ const PLACES = [
 type Place = readonly [number, number];
 
 interface Props {
-  count: number;
-  words: string;
+  shown: { count: number; word: string };
   /** Where the last one stands, when somebody tapped there. */
   added?: Place;
   /** Someone taps among them. */
@@ -22,7 +21,7 @@ interface Props {
 }
 
 /** Ten thousand people as dots, and how many of them stand out. */
-export function Crowd({ count, words, added, onAdd }: Props) {
+export function Crowd({ shown: { count, word }, added, onAdd }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -99,7 +98,7 @@ export function Crowd({ count, words, added, onAdd }: Props) {
       ) : (
         picture
       )}
-      {words && <span className={styles.card}>{words}</span>}
+      <span className={styles.card}>{word}</span>
     </div>
   );
 }
