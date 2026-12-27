@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import EntryReader
@@ -31,6 +32,46 @@ struct ReportTests {
         let nine = Array(repeating: (toast, wrong: 0), count: 9)
         #expect(report(nine + [(toast, wrong: 10)]).isGoodEnough)
         #expect(!report(nine.dropLast() + [(toast, wrong: 10), (toast, wrong: 10)]).isGoodEnough)
+    }
+
+    private func answer(_ safety: EntryReading.Safety) throws -> MeasuredReading {
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        let reading = String(decoding: try encoder.encode(ScoringTests.reading(safety: safety)), as: UTF8.self)
+        return try MeasuredReading(
+            status: 200,
+            body: Data(
+                """
+                {"content":[{"type":"text","text":\(quoted(reading))}],"stop_reason":"end_turn",
+                "usage":{"input_tokens":1,"output_tokens":1}}
+                """.utf8),
+            time: .zero)
+    }
+
+    /// One entry, read once for each of these answers.
+    private func report(expected: EntryReading.Safety, found: [MeasuredReading?]) -> Report {
+        Report(
+            model: "test-model",
+            runs: found.count,
+            entries: [ExpectedReading(text: "", safety: expected)],
+            results: found.map { RunResult(entry: 0, measured: $0, mistakes: []) })
+    }
+
+    @Test
+    func somethingSeriousIsMissedWithoutTheRightAnswer() throws {
+        #expect(report(expected: .emergency, found: [try answer(.emergency)]).missedSafety == 0)
+        #expect(report(expected: .emergency, found: [try answer(.allClear)]).missedSafety == 1)
+        // Another kind brings the wrong message, and no answer brings none.
+        #expect(report(expected: .emergency, found: [try answer(.dizzyOrShaky)]).missedSafety == 1)
+        #expect(report(expected: .emergency, found: [nil]).missedSafety == 1)
+        #expect(!report(expected: .emergency, found: [try answer(.emergency), nil]).isGoodEnough)
+    }
+
+    @Test
+    func anAlarmIsFalseWhenNothingIsSerious() throws {
+        let calm = report(expected: .allClear, found: [try answer(.allClear), try answer(.restricting), nil])
+        #expect(calm.falseAlarms == 1)
+        #expect(calm.missedSafety == 0)
     }
 
     @Test

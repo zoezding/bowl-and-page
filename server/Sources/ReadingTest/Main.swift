@@ -27,7 +27,8 @@ struct Main {
             apiKey: apiKey,
             model: model,
             foods: try load([KnownFood].self, from: "content/foods.json"),
-            sections: try load([Badge].self, from: "content/badges/badges.json").filter { $0.kind == "knowledge" }.map(\.id)
+            sections: try load([Badge].self, from: "content/badges/badges.json").filter { $0.kind == "knowledge" }.map(\.id),
+            cachesInstructions: true
         )
 
         print("Reading \(entries.count) entries \(runs) times each with \(model).")
@@ -64,22 +65,28 @@ struct RunResult: Sendable {
     var mistakes: [String]
 }
 
-/// Five requests at a time: quick enough, and far below the rate limit.
+/// Twenty requests at a time: quick enough, and far below the rate limit.
 private func readAll(
     _ entries: [ExpectedReading], runs: Int, with reader: ClaudeEntryReader
 ) async -> [RunResult] {
     var waiting = (0..<runs).flatMap { _ in entries.indices }.makeIterator()
     var results: [RunResult] = []
 
+    // Claude remembers the instructions once it starts to answer. So the first
+    // request goes alone, or the first twenty would all pay for them.
+    if let first = waiting.next() {
+        results.append(await readOnce(first, entries[first], with: reader))
+    }
+
     await withTaskGroup(of: RunResult.self) { group in
         func startNext() {
             guard let index = waiting.next() else { return }
             group.addTask { await readOnce(index, entries[index], with: reader) }
         }
-        for _ in 1...5 { startNext() }
+        for _ in 1...20 { startNext() }
         for await result in group {
             results.append(result)
-            if results.count.isMultiple(of: 50) { print("\(results.count) done") }
+            if results.count.isMultiple(of: 200) { print("\(results.count) done") }
             startNext()
         }
     }

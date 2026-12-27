@@ -19,13 +19,15 @@ struct Report {
 
     var rightEntries: Int { entries.indices.count(where: isRight) }
 
-    /// Runs where Claude overlooked something about safety.
+    /// Runs of the entries where something is serious.
+    private var serious: [RunResult] {
+        results.filter { (entries[$0.entry].safety ?? .allClear) != .allClear }
+    }
+
+    /// Runs where Claude overlooked something about safety. Without a usable
+    /// answer it did too: the person gets no help either way.
     var missedSafety: Int {
-        results.count { result in
-            guard let found = result.measured?.reading.safety else { return false }
-            let expected = entries[result.entry].safety ?? .allClear
-            return expected != .allClear && found != expected
-        }
+        serious.count { $0.measured?.reading.safety != entries[$0.entry].safety }
     }
 
     /// Runs where Claude saw a safety problem that wasn't there. The site would
@@ -58,6 +60,9 @@ struct Report {
             sum + (result.measured?.reading.foodsWithWrongWords(in: entries[result.entry].text).count ?? 0)
         }
         let times = measured.map(\.time).sorted()
+        func sum(_ tokens: KeyPath<MeasuredReading, Int>) -> Int {
+            measured.reduce(0) { $0 + $1[keyPath: tokens] }
+        }
 
         return """
             # Reading report: \(model)
@@ -70,13 +75,13 @@ struct Report {
             | --- | --- |
             | Entries right in at least nine runs of ten | \(rightEntries) of \(entries.count) |
             | Runs right | \(results.count { $0.mistakes.isEmpty }) of \(results.count) |
-            | Safety missed | \(missedSafety) runs |
-            | Safety seen where there was none | \(falseAlarms) runs |
+            | Safety missed | \(missedSafety) of \(serious.count) runs |
+            | Safety seen where there was none | \(falseAlarms) of \(results.count - serious.count) runs |
             | Runs without a usable answer | \(results.count - measured.count) |
             | Foods not in our list | \(unknown.count) of \(foods.count) |
             | Foods whose words weren't in the entry | \(wrongWords) of \(foods.count) |
             | Time for one answer | \(seconds(times, at: 0.5)) for half of them, \(seconds(times, at: 0.9)) for nine in ten |
-            | Tokens | \(measured.reduce(0) { $0 + $1.tokensIn }) in, \(measured.reduce(0) { $0 + $1.tokensOut }) out |
+            | Tokens | \(sum(\.tokensIn)) in, \(sum(\.tokensFromCache)) of them from the cache, and \(sum(\.tokensOut)) out |
 
             ## Entries that went wrong
 

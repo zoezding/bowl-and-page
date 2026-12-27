@@ -75,4 +75,19 @@ struct RequestTests {
         // The key goes in a header, so it can't end up in anything we print.
         #expect(!body.contains("secret-key"))
     }
+
+    /// The first time costs more, so the live site doesn't ask for it.
+    @Test(arguments: [true, false])
+    func claudeRemembersTheInstructionsOnlyWhenAsked(cachesInstructions: Bool) throws {
+        let reader = ClaudeEntryReader(
+            apiKey: "", foods: foods, sections: ["iron"], cachesInstructions: cachesInstructions)
+        let body = Data(reader.requestBody(for: "Toast").utf8)
+        let request = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+
+        let system = try #require(request["system"] as? [[String: Any]])
+        #expect(system.count == 1)
+        #expect(system.first?["text"] as? String == prompt(foods: foods))
+        let cache = system.first?["cache_control"] as? [String: String]
+        #expect(cache == (cachesInstructions ? ["type": "ephemeral"] : nil))
+    }
 }
