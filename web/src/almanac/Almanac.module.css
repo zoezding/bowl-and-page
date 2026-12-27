@@ -99,6 +99,15 @@
   background-color: var(--calm);
 }
 
+/* After a challenge with four right, all of it lies flat */
+.paper[data-flat="true"] {
+  background: var(--butter);
+}
+
+.paper[data-flat="true"] .wall {
+  display: none;
+}
+
 .wall {
   position: absolute;
   inset: 0 0 auto;

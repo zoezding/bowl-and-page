@@ -1,0 +1,479 @@
+/*
+  The challenge of a chapter and its big stamp, after design/screens/chapter-challenge/. First a phone,
+  and a computer at the end, like the other pages of the book.
+*/
+
+/* The name of the chapter leads back to it */
+.over {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.over:hover {
+  text-decoration: underline;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The foods of a question stand on the floor, some of them further in front */
+
+.stage {
+  --scale: 0.6px;
+  position: relative;
+  order: 1;
+  height: 118px;
+}
+
+.stage > span {
+  position: absolute;
+  bottom: calc((26 - var(--front) * 0.6) * 1px);
+  /* They stand further apart here, because they are bigger next to the page */
+  left: calc(50% + (var(--across) - 50) * 1.08%);
+  height: calc(var(--height) * var(--scale));
+  transform-origin: 50% 100%;
+  translate: -50%;
+  animation: stand 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--i) * 70ms) backwards;
+}
+
+.stage img {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+.stage > span::before {
+  content: "";
+  position: absolute;
+  inset: auto -2% -9%;
+  height: 17%;
+  background: radial-gradient(closest-side, rgb(38 36 33 / 0.3), transparent);
+}
+
+@keyframes stand {
+  from {
+    opacity: 0;
+    transform: perspective(700px) rotateX(-88deg);
+  }
+}
+
+/* A circle where the stamp goes, for a question without foods and after fewer than four right */
+
+.empty {
+  display: block;
+  width: 220px;
+  margin: 26px auto;
+  rotate: -9deg;
+}
+
+.empty circle {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 3.5;
+  stroke-dasharray: 11 11;
+}
+
+.stage .empty {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 112px;
+  margin: 0;
+  translate: -50%;
+}
+
+/* The question and its choices */
+
+.question {
+  margin-bottom: 14px;
+  outline: none;
+  font-size: 25px;
+  letter-spacing: -0.016em;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choices button {
+  min-height: 52px;
+  padding: 6px 16px 8px;
+  border: 2px solid var(--text);
+  border-radius: 0;
+  background: var(--paper);
+  font-size: 19px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+/* A finger leaves no mark on the next question */
+@media (hover: hover) {
+  .choices button:not([aria-disabled="true"]):hover {
+    background: var(--calm);
+  }
+}
+
+.choices button[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* Once the server has decided, only the right one and theirs still count */
+.choices:has([data-right="true"]) button {
+  opacity: 0.55;
+}
+
+.choices:has([data-right="true"]) button:is([data-right="true"], [data-chosen="true"]) {
+  opacity: 1;
+}
+
+.choices button[data-right="true"] {
+  background: var(--butter-light);
+}
+
+.choices button[data-chosen="true"][data-right="false"] {
+  text-decoration: line-through;
+}
+
+.side {
+  order: 3;
+}
+
+.after {
+  display: flex;
+  order: 3;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0 var(--side);
+  scroll-margin-bottom: 16px;
+}
+
+.after:has(p) {
+  padding-top: 14px;
+}
+
+.after a {
+  text-underline-offset: 4px;
+}
+
+.dots {
+  display: flex;
+  order: 4;
+  gap: 10px;
+  padding: 18px var(--side) 24px;
+}
+
+.dots span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px dashed var(--text);
+  border-radius: 50%;
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.dots span[data-right] {
+  border-style: solid;
+}
+
+.dots span[data-right="true"] {
+  background: var(--text);
+}
+
+/* How it came out */
+
+.text {
+  font-size: 19px;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+
+.result .over {
+  color: inherit;
+}
+
+.stamping {
+  display: flex;
+  order: 3;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stamping .dots {
+  padding-block: 0;
+}
+
+.big,
+.small {
+  position: relative;
+  display: block;
+  outline: none;
+}
+
+.big {
+  width: 100%;
+  height: 336px;
+}
+
+.big canvas,
+.small canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.big button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  /* A finger can still scroll past it */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.big button:active {
+  cursor: grabbing;
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 16px;
+  min-height: 44px;
+}
+
+.ways {
+  display: flex;
+  order: 4;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 22px;
+  padding: 10px var(--side) 22px;
+}
+
+.ways a {
+  line-height: 44px;
+}
+
+/* On the opening of the chapter */
+
+.wayIn {
+  display: flex;
+  order: 3;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 0 var(--side) 20px;
+}
+
+.stamped {
+  display: flex;
+  order: 4;
+  align-items: center;
+  gap: 16px;
+  padding: 0 var(--side) 22px;
+}
+
+.stamped p,
+.stamped button {
+  text-align: inherit;
+  text-wrap: balance;
+}
+
+.small {
+  flex: none;
+  width: 132px;
+  height: 132px;
+}
+
+@media (min-width: 981px) and (min-height: 540px) {
+  .over {
+    font-size: 17px;
+  }
+
+  .asking {
+    --ground: calc(96 * var(--u));
+  }
+
+  .stage {
+    --scale: var(--u);
+    grid-area: 2 / 1 / auto / span 2;
+    height: auto;
+  }
+
+  .stage > span {
+    bottom: calc((92 - var(--front)) * var(--u));
+    left: calc(var(--across) * 1%);
+  }
+
+  .stage .empty {
+    bottom: calc(60 * var(--u));
+    left: 46%;
+    width: calc(192 * var(--u));
+  }
+
+  .question {
+    margin-bottom: calc(18 * var(--u));
+    font-size: max(24px, calc(31 * var(--u)));
+    line-height: 1.44;
+  }
+
+  .choices {
+    flex-flow: row wrap;
+    gap: 12px;
+  }
+
+  .choices button {
+    padding: 4px 20px 6px;
+    font-size: 20px;
+  }
+
+  .side {
+    gap: 12px;
+  }
+
+  .after {
+    padding: 0;
+    line-height: 1.4;
+  }
+
+  .after:has(p) {
+    padding-top: 0;
+  }
+
+  .dots {
+    order: 0;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .dots span {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* The words on the left page, and the stamp on the right one */
+  .result {
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) min(calc(464 * var(--u)), 50%);
+  }
+
+  .result > :nth-child(2) {
+    grid-area: 1 / 1;
+    padding-right: 20px;
+  }
+
+  .result > :nth-child(3) {
+    grid-area: 2 / 1;
+    margin: calc(26 * var(--u)) 0 0;
+    padding-top: 0;
+  }
+
+  .text {
+    max-width: 410px;
+    font-size: max(19px, calc(23 * var(--u)));
+    line-height: 1.5;
+  }
+
+  .stamping {
+    grid-area: 1 / 2 / auto / span 1;
+    grid-row: 1 / span 3;
+    gap: 4px;
+    padding: calc(40 * var(--u)) 44px 0 0;
+  }
+
+  .big {
+    height: calc(402 * var(--u));
+  }
+
+  .stamping .empty {
+    width: calc(286 * var(--u));
+    margin: calc(96 * var(--u)) auto calc(128 * var(--u));
+  }
+
+  .stamping .empty circle {
+    stroke-width: 3;
+    stroke-dasharray: 9 9;
+  }
+
+  .stamping .dots {
+    gap: 12px;
+  }
+
+  .stamping .dots span {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+
+  .ways {
+    grid-area: 3 / 1;
+    align-content: start;
+    gap: 0 24px;
+    padding-top: calc(12 * var(--u));
+  }
+
+  .wayIn {
+    gap: 2px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .wayIn button {
+    min-height: 32px;
+  }
+
+  .stamped {
+    position: absolute;
+    z-index: 1;
+    top: calc(18 * var(--u));
+    right: 40px;
+    flex-direction: row-reverse;
+    gap: 14px;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    text-align: right;
+  }
+
+  .stamped p {
+    color: var(--text-muted);
+  }
+
+  .stamped button {
+    min-height: 36px;
+  }
+
+  .small {
+    width: calc(150 * var(--u));
+    height: calc(150 * var(--u));
+  }
+}

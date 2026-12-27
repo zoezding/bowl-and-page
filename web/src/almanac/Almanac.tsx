@@ -4,6 +4,7 @@ import { Top } from "../frame/Top";
 import { forgetPage } from "../signIn/wayBack";
 import styles from "./Almanac.module.css";
 import { readAhead, readBackAhead, useChapters, type Chapter } from "./book";
+import { ChallengePage } from "./ChallengePage";
 import { ChapterPage } from "./ChapterPage";
 import { Contents, ContentsBar } from "./Contents";
 import { Cover } from "./Cover";
@@ -64,7 +65,10 @@ function Book({ chapters }: { chapters: Chapter[] }) {
   const isStart = useMatch("/almanac") !== null;
   const isCover = useIsCover();
   const isBack = useMatch("/almanac/foods/*") !== null;
-  const chapterMatch = useMatch("/almanac/chapters/:number");
+  const openingMatch = useMatch("/almanac/chapters/:number");
+  const challengeMatch = useMatch("/almanac/chapters/:number/challenge");
+  const stampMatch = useMatch("/almanac/chapters/:number/stamp");
+  const chapterMatch = openingMatch ?? challengeMatch ?? stampMatch;
   const id = useMatch("/almanac/:section")?.params.section;
   const chapter = id
     ? chapters.find(({ sections }) => sections.some((section) => section.id === id))
@@ -88,6 +92,8 @@ function Book({ chapters }: { chapters: Chapter[] }) {
           <Foods chapters={chapters} />
         ) : id ? (
           <SectionPage key={id} chapters={chapters} chapter={chapter!} id={id} />
+        ) : challengeMatch || stampMatch ? (
+          <ChallengePage key={chapterMatch!.pathname} chapter={chapter!} isWaiting={stampMatch !== null} />
         ) : (
           <ChapterPage
             key={open}
