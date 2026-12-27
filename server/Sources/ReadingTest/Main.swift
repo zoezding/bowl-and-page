@@ -27,8 +27,7 @@ struct Main {
             apiKey: apiKey,
             model: model,
             foods: try load([KnownFood].self, from: "content/foods.json"),
-            sections: try load([Badge].self, from: "content/badges/badges.json").filter { $0.kind == "knowledge" }.map(\.id),
-            cachesInstructions: true
+            sections: try load([Badge].self, from: "content/badges/badges.json").filter { $0.kind == "knowledge" }.map(\.id)
         )
 
         print("Reading \(entries.count) entries \(runs) times each with \(model).")

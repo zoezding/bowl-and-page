@@ -9,27 +9,24 @@ public struct ClaudeEntryReader: EntryReader {
     /// The request without the entry. It is the same every time.
     private let requestStart: String
 
-    /// `cachesInstructions` makes Claude remember them for five minutes. Reading them again then
-    /// costs a tenth, but the first time costs a quarter more. So it only pays off when the next
-    /// entry follows within five minutes, as in the reading test.
     public init(
         apiKey: String,
         model: String = "claude-haiku-5-5",
         foods: [KnownFood],
         sections: [String],
-        cachesInstructions: Bool = false,
         http: HTTPClient = .shared
     ) {
         self.apiKey = apiKey
         self.model = model
         self.http = http
 
-        let cache = cachesInstructions ? #","cache_control":{"type":"ephemeral"}"# : ""
-        // Written as text to keep the schema's fields in order.
+        // Written as text to keep the schema's fields in order. Claude remembers the
+        // instructions for an hour after each entry, and then they cost a tenth.
         self.requestStart = """
             {"model":\(quoted(model)),"max_tokens":2000,"thinking":{"type":"disabled"},\
             "output_config":{"format":{"type":"json_schema","schema":\(answerShape(foods: foods, sections: sections))}},\
-            "system":[{"type":"text","text":\(quoted(prompt(foods: foods)))\(cache)}],
+            "system":[{"type":"text","text":\(quoted(prompt(foods: foods))),\
+            "cache_control":{"type":"ephemeral","ttl":"1h"}}],
             """
     }
 

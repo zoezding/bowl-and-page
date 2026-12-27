@@ -76,18 +76,18 @@ struct RequestTests {
         #expect(!body.contains("secret-key"))
     }
 
-    /// The first time costs more, so the live site doesn't ask for it.
-    @Test(arguments: [true, false])
-    func claudeRemembersTheInstructionsOnlyWhenAsked(cachesInstructions: Bool) throws {
-        let reader = ClaudeEntryReader(
-            apiKey: "", foods: foods, sections: ["iron"], cachesInstructions: cachesInstructions)
+    /// Only the instructions. What someone wrote comes after them, and isn't remembered.
+    @Test
+    func claudeRemembersTheInstructionsForAnHour() throws {
+        let reader = ClaudeEntryReader(apiKey: "", foods: foods, sections: ["iron"])
         let body = Data(reader.requestBody(for: "Toast").utf8)
         let request = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
 
         let system = try #require(request["system"] as? [[String: Any]])
         #expect(system.count == 1)
         #expect(system.first?["text"] as? String == prompt(foods: foods))
-        let cache = system.first?["cache_control"] as? [String: String]
-        #expect(cache == (cachesInstructions ? ["type": "ephemeral"] : nil))
+        #expect(system.first?["cache_control"] as? [String: String] == ["type": "ephemeral", "ttl": "1h"])
+        let messages = try #require(request["messages"] as? [[String: String]])
+        #expect(messages == [["role": "user", "content": "Toast"]])
     }
 }
