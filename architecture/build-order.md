@@ -156,7 +156,7 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
   - Done when: a database that already has entries from step 0 keeps them all, and deleting a person empties the new tables too.
 - [ ] **1.4 Save first, sort second.** `processEntry(id)`, the loop that looks every 5 seconds, and [the retries](jobs.md). `POST /api/entries` answers `202` after 10 seconds.
   - Done when: with Claude out of reach, an entry is saved, and sorted by itself once Claude is back. Two servers at once sort it once. A restart in the middle loses nothing.
-- [ ] **1.5 Code checks what Claude says.** Words, their place in the sentence, times, undecided foods, and which meal a feeling belongs to, as in [How code checks it](ai.md#how-code-checks-it).
+- [x] **1.5 Code checks what Claude says.** Words, their place in the sentence, times, undecided foods, and which meal a feeling belongs to, as in [How code checks it](ai.md#how-code-checks-it).
   - Done when: “Dinner at 7”, written at noon, is 7 last night. An emoji before a food doesn't shift its place. Tests cross midnight and a change of time zone.
 - [ ] **1.6 A fixed answer for every case.** `content/replies.json`, with the words from [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Other fixed replies](../product/safety-messages.md#other-fixed-replies), “Save it anyway”, and “Did you eat this?”.
   - Done when: each case gives what the table says, and what the site calls “not saved” is in no table.
