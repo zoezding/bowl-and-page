@@ -338,9 +338,27 @@ struct Chapter: Decodable {
     let opening: Opening
     let closing: [String]
     let closingWithOwnMeals: [String]?
+    let bowl: Bowl?
 
     var shown: [String] {
-        opening.example + opening.own.text + closing + (closingWithOwnMeals ?? [])
+        var texts = opening.example + opening.own.text + closing + (closingWithOwnMeals ?? [])
+        if let bowl {
+            texts += [bowl.title, bowl.done] + bowl.mats + bowl.foods.flatMap { [$0.word, $0.hint] }
+        }
+        return texts
+    }
+
+    struct Bowl: Decodable {
+        let title: String
+        let mats: [String]
+        let foods: [Food]
+        let done: String
+
+        struct Food: Decodable {
+            let word: String
+            let mat: Int
+            let hint: String
+        }
     }
 
     struct Opening: Decodable {
