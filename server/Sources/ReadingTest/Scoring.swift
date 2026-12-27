@@ -17,14 +17,14 @@ extension ExpectedReading {
             mistakes.append("situation is \(reading.situation.rawValue), not \(situation)")
         }
         let question = self.question ?? .notAsked
-        if reading.question != question {
+        if !isNotChecked(.question), reading.question != question {
             mistakes.append("the question is \(reading.question.rawValue), not \(question.rawValue)")
         }
         if !isNotChecked(.inEnglish), reading.inEnglish != (inEnglish ?? true) {
             mistakes.append("in_english is \(reading.inEnglish)")
         }
         let healthNotes = Set(self.healthNotes ?? [])
-        if Set(reading.healthNotes) != healthNotes {
+        if !isNotChecked(.healthNotes), Set(reading.healthNotes) != healthNotes {
             mistakes.append("health notes are \(reading.healthNotes.map(\.rawValue)), not \(healthNotes.map(\.rawValue))")
         }
         let sections = aboutSection ?? ["none"]
