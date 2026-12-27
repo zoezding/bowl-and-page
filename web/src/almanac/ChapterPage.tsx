@@ -55,11 +55,14 @@ export function ChapterPage({ chapter, following, names }: Props) {
         <Figure drawn={figure} names={names} onClose={() => setPlaying(false)} />
       ) : (
         <>
-          <nav className={styles.shelf} aria-label="Contents">
-            {sections.map(({ id, name }) => {
+          <nav className={styles.shelf} aria-label="Pages of this chapter">
+            {sections.map(({ id, name }, index) => {
               const day = stickers[id];
               return (
                 <Link key={id} to={addressOfSection(id)}>
+                  <b>
+                    {chapter.number + 1}.{index + 1}
+                  </b>
                   <span className={styles.standing}>
                     <img src={drawingOf(id, day ? "colour" : "outline")} alt="" />
                     {day && <DateStamp date={dateOf(day)} />}
