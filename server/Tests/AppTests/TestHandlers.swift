@@ -47,6 +47,7 @@ struct EmptyDiary: Diary {
     func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }
+    func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
 }
 
@@ -54,6 +55,7 @@ struct EmptyDiary: Diary {
 struct AlwaysWritten: Diary {
     func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
+    func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {
         .written(Trial(left: 2, keptUntil: "2027-01-03"), newBrowser: nil, isSorted: false)

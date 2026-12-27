@@ -30,6 +30,7 @@ struct OnlyTheirOwnThingsTests {
             "GET /health": .sameForEveryone("/health"),
             "GET /api/session": .aboutThemselves("/api/session"),
             "POST /api/entries": .namesSomethingOfA("/api/entries", body: entry),
+            "DELETE /api/entries/{id}": .namesSomethingOfA("/api/entries/\(entryOfA)"),
             "GET /api/days": .aboutThemselves("/api/days"),
             "POST /api/first-badge": .sameForEveryone("/api/first-badge", body: #"{"words": "Toast", "found": []}"#),
             "GET /api/chapters": .sameForEveryone("/api/chapters"),

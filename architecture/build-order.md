@@ -35,7 +35,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 0.13 and 0.15a | Nobody sees anyone else's things, and seven days are seven days |
 | 1.6 and 1.7 | An answer to the unexpected, and to something serious |
 | S.2, S.3 and S.4 | The badge that their meal brings, its question, and colouring it in |
-| 1.8, only “Undo” | They can delete an entry, as the privacy page says |
+| 1.8, only “Undo”. Done | They can delete an entry, as the privacy page says |
 | 0.14a, only the way in. Done | The invite shows their name and Zoe's line, and “Sit down” leads to the diary |
 | 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
 

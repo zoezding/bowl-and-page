@@ -104,6 +104,19 @@ struct DatabaseDiary: Diary {
         return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser, isSorted: isSorted)
     }
 
+    func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool {
+        try await postgres.withTransaction(logger: logger) { connection -> Bool in
+            guard let person = try await findPerson(in: browser, at: now, on: connection) else {
+                return false
+            }
+            // The meals and everything else about the entry go with it.
+            return try await !connection.query(
+                "DELETE FROM entries WHERE id = \(entry) AND user_id = \(person.id) RETURNING 1",
+                logger: logger
+            ).collect().isEmpty
+        }
+    }
+
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {
         try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {

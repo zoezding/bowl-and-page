@@ -12,6 +12,8 @@ protocol Diary: Sendable {
 
     func save(_ writing: Writing, at now: Date) async throws -> Saved
 
+    /// Deletes one of their own entries, with everything Claude found in it. False without such an entry.
+    func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool
     /// Nil without a diary.
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays?
 }

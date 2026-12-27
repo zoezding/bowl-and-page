@@ -78,6 +78,15 @@ extension Handlers {
         }
     }
 
+    func undoEntry(_ input: Operations.UndoEntry.Input) async throws -> Operations.UndoEntry.Output {
+        guard let id = UUID(uuidString: input.path.id), let browser = Visitor.current.browser,
+            try await diary.undo(id, in: browser, at: .now)
+        else {
+            return .notFound
+        }
+        return .noContent
+    }
+
     func getDays(_ input: Operations.GetDays.Input) async throws -> Operations.GetDays.Output {
         guard let browser = Visitor.current.browser, let latest = try await diary.days(in: browser, at: .now)
         else {
