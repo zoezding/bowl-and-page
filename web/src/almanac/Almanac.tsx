@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Navigate, useLocation, useMatch, useNavigationType } from "react-router";
 import { useSession } from "../api/session";
+import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
 import { forgetPage } from "../signIn/wayBack";
 import styles from "./Almanac.module.css";
@@ -26,6 +27,7 @@ function useIsCover() {
 
 /** The Food Almanac: a cover, six chapters, Foods, A to Z at the back, and the contents beside every page. */
 export function Almanac() {
+  usePageLight();
   const chapters = useChapters();
   // Every page needs them, because the contents show the first two they wrote.
   const foods = useFoods();
@@ -61,7 +63,6 @@ export function Almanac() {
       <footer className={styles.note}>
         <p>General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.</p>
       </footer>
-      <div className={styles.light} aria-hidden="true" />
     </div>
   );
 }

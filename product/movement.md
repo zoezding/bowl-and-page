@@ -8,7 +8,7 @@ Four more, chosen by Zoe. A phone gets a simpler version and a computer a fancie
 | --- | --- | --- |
 | The whole site is one long sheet of paper | Changing tabs folds the paper across, one fold after another. When it stops it lies flat, and scrolls as usual. On a phone you can also swipe | “Step back” shows the whole sheet, and you tap the page you want |
 | What you ate that day stands up from the page | Turn to a past day and its foods stand up. At most four for each sentence, and in Week at most four a day | Moving the pointer left and right changes the angle |
-| The light on the paper is the time of the meal | It follows the time of the last meal you wrote: window light by day, a lamp at night. Tap a time and the light changes to that hour. With nothing written today, it uses the time now | The shadows of leaves sway, and the lamp follows the pointer |
+| The light on the paper is the time of the meal | It follows the time of the last meal you wrote: window light by day, a lamp at night. Tap a time and the light changes to that hour. On an earlier day it follows the last meal of that day. With nothing written, it uses the time now | The shadows of leaves sway, and the lamp follows the pointer |
 | After a right answer, the badge acts by itself | Once it's coloured in, the badge opens from a circle into a picture and acts out what it teaches. It plays by itself to the end, with nothing to press. Touch it and it waits for your hand, and “Show me” lets it go on. When you come back to this section, tap the badge to watch again | Nothing extra. Both show the same, and the picture is smaller on a phone |
 
 - The moment from writing a meal to its question doesn't change. None of these four interrupts it.

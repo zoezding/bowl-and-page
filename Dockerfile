@@ -5,9 +5,9 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY openapi.yaml /src/openapi.yaml
 COPY web/ ./
-# The page takes its colours, the window light, the chapter stamps, its facts, the badges and the privacy pages from here
+# The page takes its colours, the chapter stamps, its facts, the badges and the privacy pages from here
 COPY design/palette.css /src/design/palette.css
-COPY design/canvas/pictures/window-light-web.webp design/canvas/pictures/stamp-*.svg /src/design/canvas/pictures/
+COPY design/canvas/pictures/stamp-*.svg /src/design/canvas/pictures/
 COPY content/food-facts /src/content/food-facts
 COPY content/badges /src/content/badges
 COPY content/pages /src/content/pages

@@ -7,6 +7,8 @@ import { answerQuestion, get, patch, Refused, remove, type Schemas } from "../ap
 import { useSession } from "../api/session";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
+import { hourNow, hourOf, hourOfLastMeal } from "../frame/hours";
+import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
 import { useFromGoogle } from "../signIn/fromGoogle";
 import { rememberedPage } from "../signIn/wayBack";
@@ -115,6 +117,8 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
   const [wholeDay, setWholeDay] = useState<"form" | "saved" | "closed">();
   /** The sentence under their pointer. */
   const [pointedAt, setPointedAt] = useState<string>();
+  /** The hour they tapped. The light stays there until they write, or turn to another day. */
+  const [tappedHour, setTappedHour] = useState<number>();
   /** The entry they just wrote, or whose badge they tapped. */
   const [openId, setOpenId] = useState(fromTable);
   /** The entry that is being written on the page right now, word by word. */
@@ -132,6 +136,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
     isNew,
     onWritten(id) {
       setLast({ id, isNew: true });
+      setTappedHour(undefined);
       turnTo(id);
       setArrivingId(id);
       askUntil.current = Date.now() + ASK_FOR;
@@ -227,6 +232,8 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
     return badgesOf(entry !== open || isDone ? entry : { ...entry, badge: undefined });
   };
 
+  usePageLight(tappedHour ?? hourOfLastMeal(openDay) ?? hourNow());
+
   // On a phone, their sentence and the question under it come into view.
   useEffect(() => {
     if (isTapping && openId) under.current?.scrollIntoView({ block: "nearest", behavior: glide() });
@@ -274,6 +281,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
     setLast(undefined);
     setEditingId(undefined);
     setWholeDay(undefined);
+    setTappedHour(undefined);
     setOpenId(undefined);
     setArrivingId(undefined);
     setColouringId(undefined);
@@ -464,6 +472,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
       onUndo={() => undo(entry.id)}
       onEdit={isPast ? undefined : () => startEditing(entry)}
       onPoint={() => setPointedAt(entry.id)}
+      onLight={() => setTappedHour(hourOf(entry.time))}
       end={entry === arriving ? sentenceEnd : undefined}
     />
   ));
@@ -702,7 +711,6 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
           alt=""
         />
       )}
-      <div className={styles.light} aria-hidden="true" />
     </div>
   );
 }

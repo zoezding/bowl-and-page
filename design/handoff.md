@@ -29,7 +29,7 @@ The colours and what they mean are in the [design guide](README.md#colours), and
 
 - **After the first entry,** Home turns into the first page of the diary, as in `today/trial-first`.
 - **The edge of the plate holds up to five foods.** More than that only go into the sentence.
-- **Light and shadows follow the visitor's own time.** The boards are fixed at noon and at night.
+- **Light and shadows follow the last meal,** and the visitor's own time when there is none. The boards are fixed at noon and at night.
 - **Without an invite,** tapping a food puts one small fact on the plate.
 - **Words that have nothing to do with food:** the big words on the plate become "Not saved.", with "It is food. Save it anyway" below.
 - **An emergency:** the slip with the two ticks doesn't come. The foods fade, and the plate only has the line that asks them to call for help, with a way back to their words.
