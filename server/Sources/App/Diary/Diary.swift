@@ -38,6 +38,10 @@ protocol Diary: Sendable {
     /// The badges that are coloured in, in the book or in Today. Nil when we know nothing about this browser.
     func badges(in browser: SessionToken, at now: Date) async throws -> Badges?
 
+    /// What they wrote on the latest days with one of the 36 foods, the latest first. None without a diary, and
+    /// while badges are stopped.
+    func entries(with food: String, in browser: SessionToken, at now: Date) async throws -> [Badges.Quote]
+
     /// Colours a badge in after a right answer in the book. Nil when we know nothing about this browser. The
     /// time zone of the browser only counts for someone who hasn't written anything yet.
     func colour(
@@ -64,6 +68,9 @@ protocol Diary: Sendable {
     func settings(
         in browser: SessionToken, changing change: SettingsChange, at now: Date
     ) async throws -> DiarySettings?
+
+    /// Marks a food “I don’t eat this”, or takes that back.
+    func leaveOut(_ food: String, _ isLeftOut: Bool, in browser: SessionToken, at now: Date) async throws -> Bool
 
     /// Every record we have about them, as JSON.
     func everything(in browser: SessionToken, at now: Date) async throws -> String?
@@ -221,10 +228,12 @@ struct Badges: Equatable, Sendable {
         var food: String?
     }
 
-    /// The latest one last.
+    /// The latest one last. The foods they wrote are among them.
     var coloured: [Coloured] = []
     /// Those that an entry brought and that are still in pencil, the latest one first.
     var waiting: [Waiting] = []
+    /// The foods they marked “I don’t eat this” and never wrote.
+    var leftOut: [String] = []
     /// The day all of them are deleted, such as "2026-12-31". Nil for whoever is signed in.
     var keptUntil: String?
     /// Since they wrote about barely eating.

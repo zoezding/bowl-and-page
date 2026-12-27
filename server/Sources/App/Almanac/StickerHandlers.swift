@@ -15,10 +15,7 @@ extension Handlers {
         .init(
             coloured: badges.coloured.map { badge in
                 let quote = mayQuote(for: badge.id, in: badges) ? badge.broughtBy : nil
-                return .init(
-                    id: badge.id, date: badge.date,
-                    broughtBy: quote.map { .init(date: $0.date, words: $0.words) }
-                )
+                return .init(id: badge.id, date: badge.date, broughtBy: quote.map { .init($0) })
             },
             waiting: badges.waiting.map { badge in
                 let isNamed = questions.isAboutMeal(badge.id) && mayQuote(for: badge.id, in: badges)
@@ -30,9 +27,27 @@ extension Handlers {
                     meal: meal.flatMap { meal in name.map { .init(date: meal.date, name: $0) } }
                 )
             },
+            leftOut: badges.leftOut,
             keptUntil: badges.keptUntil,
             stopped: badges.areStopped ? true : nil
         )
+    }
+
+    func changeBadge(_ input: Operations.ChangeBadge.Input) async throws -> Operations.ChangeBadge.Output {
+        guard case .json(let change) = input.body, book.isFood(input.path.id), let browser = Visitor.current.browser,
+            try await diary.leaveOut(input.path.id, change.leftOut, in: browser, at: .now)
+        else { return .notFound }
+        return .noContent
+    }
+
+    /// For the back of the book.
+    func getFoodDays(_ input: Operations.GetFoodDays.Input) async throws -> Operations.GetFoodDays.Output {
+        guard book.isFood(input.path.id) else { return .notFound }
+        var quotes: [Badges.Quote] = []
+        if let browser = Visitor.current.browser {
+            quotes = try await diary.entries(with: input.path.id, in: browser, at: .now)
+        }
+        return .ok(.init(body: .json(quotes.map { .init($0) })))
     }
 
     /// Not when the section matters for something they mentioned, such as a pregnancy. Then it is only
@@ -69,6 +84,12 @@ extension Handlers {
         let (browser, kept) = try await diary.addReader(colouring: badge, from: timeZone, at: .now)
         visitor.newBrowser.token = browser
         return kept
+    }
+}
+
+extension Components.Schemas.Quote {
+    init(_ quote: Badges.Quote) {
+        self.init(date: quote.date, words: quote.words)
     }
 }
 

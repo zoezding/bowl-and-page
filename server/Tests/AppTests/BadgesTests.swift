@@ -248,7 +248,8 @@ struct BadgesTests {
             let after = try await ming.stickers(in: client)
             #expect(after.waiting.map(\.id) == ["the-route"])
             let words = isAnsweredInToday ? "Soup with beef" : "More soup"
-            #expect(after.coloured.map(\.broughtBy) == [.init(date: day, words: words)])
+            #expect(after.coloured.map(\.id) == ["meat", "fibre"])
+            #expect(after.coloured.last?.broughtBy == .init(date: day, words: words))
             // In colour it is the same badge everywhere.
             let entries = try await ming.days(in: client)?.first?.entries
             #expect(entries?.map { $0.badge?.coloured != nil } == [true, true, false])

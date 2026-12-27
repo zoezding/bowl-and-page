@@ -71,6 +71,11 @@ struct Book: Sendable {
         sections[id]
     }
 
+    /// Whether it's one of the 36 at the back.
+    func isFood(_ id: String) -> Bool {
+        foods.contains { $0.id == id }
+    }
+
     /// The first page that isn't one of these. Nil once they have all of them.
     func nextSection(without coloured: Set<String>) -> String? {
         chapters.flatMap(\.sections).first { !coloured.contains($0) }

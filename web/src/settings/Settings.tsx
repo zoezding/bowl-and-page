@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { forgetStickers, today } from "../almanac/stickers";
-import { get, patch, post, Refused, remove, type Schemas } from "../api/server";
+import { FAILED, get, patch, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
 import { Top } from "../frame/Top";
@@ -25,8 +25,6 @@ const NOTES: Record<Schemas["HealthNote"], string> = {
   blood_pressure_medicine: "Medicine for blood pressure",
   blood_thinner: "Medicine for blood clots",
 };
-
-const FAILED = "That didn’t work. Check your connection and try again.";
 
 /** Only for someone who is signed in. */
 export function Settings() {

@@ -52,7 +52,8 @@ struct ReadCookies: RouterMiddleware {
             "/api/session", "/api/days", "/api/entries", "/api/answers", "/api/badges", "/api/settings", "/api/export",
             "/api/account",
         ].contains(path)
-        if areTheirs || path.hasPrefix("/auth/") {
+        // The days with a food are theirs too, but not the 36 foods.
+        if areTheirs || ["/auth/", "/api/badges/", "/api/foods/"].contains(where: path.hasPrefix) {
             response.headers[.cacheControl] = "private, no-store"
         }
         if path == "/api/session" {

@@ -129,6 +129,7 @@ struct Stickers: Decodable, Equatable {
     }
     var coloured: [Coloured] = []
     var waiting: [Waiting] = []
+    var leftOut: [String] = []
     var keptUntil: String?
     var stopped: Bool?
 }
@@ -250,6 +251,13 @@ struct Browser: Sendable {
         let reply = try await ask(.get, "/api/badges", in: client)
         #expect(reply.status == .ok)
         return try JSONDecoder().decode(Stickers.self, from: Data(reply.text.utf8))
+    }
+
+    /// The days with one of the 36 foods, as the back of the book lists them.
+    func days(with food: String, in client: any TestClientProtocol) async throws -> [Stickers.Coloured.Quote] {
+        let reply = try await ask(.get, "/api/foods/\(food)", in: client)
+        #expect(reply.status == .ok)
+        return try JSONDecoder().decode([Stickers.Coloured.Quote].self, from: Data(reply.text.utf8))
     }
 
     /// Presses "Continue with Google". Answers with the address there.

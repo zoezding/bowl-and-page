@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useSyncExternalStore } from "react";
-import { get, type Schemas } from "../api/server";
+import { get, patch, type Schemas } from "../api/server";
 import { together, type Stickers } from "./together";
 
 // The server keeps the coloured badges. Before there were accounts, they stayed in this browser: the id
@@ -83,7 +83,31 @@ export const useBadges = () =>
     retry: false,
   });
 
-/** The day each badge was coloured in. */
+/** What they wrote on the latest days with a food. The server leaves out what we don't quote. */
+export const useDaysWith = (food: string) =>
+  useQuery({
+    queryKey: ["badges", food],
+    queryFn: () => get<Schemas["Quote"][]>(`/api/foods/${food}`),
+    staleTime: 60_000,
+    networkMode: "always",
+    retry: false,
+  });
+
+/** "I don't eat this", and taking that back. */
+export function useLeaveOut() {
+  const queries = useQueryClient();
+  return async (food: string, isLeftOut: boolean) => {
+    await patch(`/api/badges/${food}`, { leftOut: isLeftOut } satisfies Schemas["BadgeChange"]);
+    await queries.cancelQueries({ queryKey: ["badges"], exact: true });
+    queries.setQueryData<Badges>(["badges"], (badges) => {
+      if (!badges) return badges;
+      const others = badges.leftOut.filter((id) => id !== food);
+      return { ...badges, leftOut: isLeftOut ? [...others, food] : others };
+    });
+  };
+}
+
+/** The day each badge was coloured in. The foods they wrote are among them. */
 export function useStickers() {
   const here = useSyncExternalStore(listen, () => stickers);
   const { data } = useBadges();
@@ -108,6 +132,7 @@ export function useColourIn() {
     const coloured = before?.coloured ?? [];
     queries.setQueryData<Badges>(["badges"], {
       waiting: [],
+      leftOut: [],
       ...before,
       coloured: coloured.some((badge) => badge.id === id) ? coloured : [...coloured, { id, date: kept.date }],
       keptUntil: kept.until,
