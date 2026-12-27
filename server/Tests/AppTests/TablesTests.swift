@@ -291,6 +291,15 @@ struct TablesTests {
         #expect(day(of: try Date(moment, strategy: .iso8601), in: timeZone) == expected)
     }
 
+    /// British Columbia and Alberta stopped changing their clocks in 2026. On Linux, Swift brings time zone
+    /// data of its own, and that can be older. The image and `ci.yml` give it newer data.
+    @Test(arguments: [("America/Vancouver", "11:30"), ("America/Edmonton", "12:30")])
+    func timeZonesAreUpToDate(zone: String, expected: String) throws {
+        let moment = try Date("2026-12-24T18:30:00Z", strategy: .iso8601)
+        let timeZone = try #require(TimeZone(identifier: zone))
+        #expect(time(of: moment, in: timeZone) == expected, "Time zone data \(TimeZone.timeZoneDataVersion)")
+    }
+
     // MARK: Helpers
 
     private func database(_ name: String) throws -> PostgresClient.Configuration {
