@@ -35,7 +35,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 0.13 and 0.15a. Done | Nobody sees anyone else's things, and seven days are seven days |
 | 1.6 and 1.7. Done | An answer to the unexpected, and to something serious |
 | S.2, S.3 and S.4. Done | The badge that their meal brings, a question about their own words, and colouring it in |
-| 1.8, only “Undo”. Done | They can delete an entry, as the privacy page says |
+| 1.8 and 1.9. Done | They can delete an entry, as the privacy page says, and correct one |
 | 0.14a, only the way in. Done | The invite shows their name and Zoe's line, and “Sit down” leads to the diary |
 | 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
 
@@ -46,8 +46,6 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | The rest of 0.14a, 0.14b, and the pictures of 0.14c | Plain pages that work |
 | 0.16 | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
-| Editing, from 1.8 | They undo an entry and write it again |
-| The rest of 1.9 | The right time and day of each entry. Until 1.8, nobody can change them |
 | 1.10 | The monthly limit at Claude |
 
 ## The steps at a glance
@@ -190,9 +188,9 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
   - Done when: each case gives what the table says, and what the site calls “not saved” is in no table.
 - [x] **1.7 When an entry sounds serious.** The seven [safety messages](../product/safety-messages.md), stopping badges and questions, and what Today shows from the next day on. The row in Settings that turns them back on comes with 0.14c, and so do the words about it for someone signed in. Claude learns to notice [not wanting to live](../product/safety-messages.md#not-wanting-to-live), so that it works in every language, and the reading test gets sentences for it.
   - Done when: each message is word for word the one in `product/`, in Today and on trial. Barely eating never leads to a question or to signing in. 911 can be tapped.
-- [ ] **1.8 Undo and edit.** `GET`, `PATCH` and `DELETE /api/entries/{id}`, and “Add what was in it”.
-  - Done when: undoing an entry takes its meals and feelings with it, editing never changes the original words, and 0.13 covers the three addresses.
-- [ ] **1.9 Today shows what it understood.** The result with its time, one tap to undo or edit, and the eleven [pictures](../design/screens/README.md#today) from `vague` to `dizzy`. The time and the day are there. What's left comes with 1.8: `vague`, and “Edit”.
+- [x] **1.8 Undo and edit.** `PATCH` and `DELETE /api/entries/{id}`, and “Add what was in it”.
+  - Done when: undoing an entry takes its meals and feelings with it, editing never changes the original words, and 0.13 covers both addresses.
+- [x] **1.9 Today shows what it understood.** The result with its time, one tap to undo or edit, and the eleven [pictures](../design/screens/README.md#today) from `vague` to `dizzy`.
   - Done when: each of the eleven has a matching page, on the web and on a phone.
 - [ ] **1.10 What it costs, and what it doesn't know.** `Usage`, the daily look at the cost, and a command that lists the undecided foods for Zoe, by word and how often.
   - Done when: with the month's money used up, entries are still saved, and sorted once there is money again. The list shows no whole entry and no name.

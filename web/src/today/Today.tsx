@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router";
 import { keep, today as dayHere } from "../almanac/stickers";
-import { answerQuestion, get, post, Refused, remove, type Schemas } from "../api/server";
+import { answerQuestion, get, patch, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
@@ -12,6 +12,7 @@ import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
 import { type Day, dayAndMonth, inNumbers, inWords, weekdayAndDate } from "./days";
 import { useDraft } from "./draft";
+import { EntryForm } from "./EntryForm";
 import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
 import { NotSaved } from "./NotSaved";
@@ -62,7 +63,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const queries = useQueryClient();
   const desk = useRef<HTMLDivElement>(null);
   const bird = useRef<HTMLImageElement>(null);
-  const text = useRef<HTMLParagraphElement>(null);
+  const text = useRef<HTMLDivElement>(null);
   const sentenceEnd = useRef<HTMLSpanElement>(null);
   const badgeSpot = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLDivElement>(null);
@@ -75,8 +76,11 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const [notSaved, setNotSaved] = useState<Schemas["NotSaved"]>();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  /** The entry they wrote last, since they came. */
-  const [writtenId, setWrittenId] = useState<string>();
+  /** The entry they wrote or edited last, since they came. */
+  const [last, setLast] = useState<{ id: string; isNew: boolean }>();
+  /** The sentence that is a form right now. An entry can stand on two pages. */
+  const [editing, setEditing] = useState<{ id: string; page: string }>();
+  const [editedId, setEditedId] = useState<string>();
   /** The entry they just wrote, or whose badge they tapped. */
   const [openId, setOpenId] = useState<string>();
   /** The entry that is being written on the page right now, word by word. */
@@ -108,10 +112,11 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     return { ...entry, badge: { ...entry.badge, question: questions.get(entry.id)! } };
   };
   const [onToday, ...past] = data?.map((day) => ({ ...day, entries: day.entries.map(withBadge) })) ?? [];
-  const written = (day?: Day) => day?.entries.find(({ id }) => id === writtenId);
+  const written = (day?: Day) => day?.entries.find(({ id }) => id === last?.id);
   // Last night's dinner is on yesterday. Today shows it this once, because its question comes up here.
   const savedTo = written(onToday) ? undefined : past.find(written);
-  const today = onToday && savedTo ? { ...onToday, entries: [...onToday.entries, { ...written(savedTo)! }] } : onToday;
+  const visitor = savedTo && { ...written(savedTo)! };
+  const today = onToday && visitor ? { ...onToday, entries: [...onToday.entries, visitor] } : onToday;
   const date = today?.date ?? dayHere();
   // The same entry can be in here twice. The first one is the one they look at.
   const newest = (today ? [today, ...past] : []).flatMap((day) => [...day.entries].reverse());
@@ -122,6 +127,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     latest.find(({ badge, state }) => badge || state === "waiting") ??
     latest[0];
   const arriving = newest.find(({ id }) => id === arrivingId);
+  const edited = newest.find(({ id }) => id === editedId);
   const askedOpen = open && asked[open.id];
   /** The question that is open, when its answer is one of their words. */
   const ownQuestion =
@@ -202,7 +208,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
       // Without an entry, their words stay in the box.
       if (!written.notSaved) {
         setDraft({ words: "" });
-        setWrittenId(id);
+        setLast({ id, isNew: true });
         turnTo(id);
         setArrivingId(id);
         putKeyboardAway();
@@ -281,6 +287,36 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     answerQuestion({ badge: badge.id, question: badge.question.id, entry: id }).catch(() => {});
   }
 
+  async function edit(entry: Entry, day: string, { words, clock }: { words?: string; clock?: string }) {
+    if (busy) return;
+    if (!words && !clock) return closeForm();
+    // As when they write: before anything else, and without waiting for the server.
+    if (words) setHelp(messageFor(words) ?? "");
+    setNote("");
+    setBusy(true);
+    try {
+      const change: Schemas["EntryChange"] = { words, time: clock ? { day, clock } : undefined };
+      await patch(`/api/entries/${entry.id}`, change, AbortSignal.timeout(15_000));
+    } catch (error) {
+      // Another tab may have deleted it. Then there is nothing left to change.
+      if (!(error instanceof Refused && error.status === 404)) return setNote(whatWentWrong(error));
+    } finally {
+      setBusy(false);
+    }
+    askUntil.current = Date.now() + ASK_FOR;
+    turnTo(entry.id);
+    // A new time can take it to yesterday, and then Today says so.
+    if (today?.entries.includes(entry)) setLast({ id: entry.id, isNew: false });
+    await queries.invalidateQueries({ queryKey: ["days"] });
+    closeForm();
+  }
+
+  function closeForm() {
+    setNote("");
+    setEditedId(editing?.id);
+    setEditing(undefined);
+  }
+
   async function undo(id: string) {
     setNote("");
     try {
@@ -288,11 +324,12 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     } catch (error) {
       // Another tab may have been faster. Then it's gone, as they wanted.
       if (!(error instanceof Refused && error.status === 404)) {
-        setNote(`Not undone. ${error instanceof Refused ? "Try again in a moment." : "Check your connection and try again."}`);
+        setNote(`Not ${editing ? "deleted" : "undone"}. ${error instanceof Refused ? "Try again in a moment." : "Check your connection and try again."}`);
         return;
       }
     }
     setHelp("");
+    setEditing(undefined);
     setOpenId(undefined);
     // The button they pressed goes away, and the keyboard needs a place to go on from.
     heading.current?.focus({ preventScroll: true });
@@ -308,7 +345,17 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   }
 
   const sentencesOf = (day: Day) =>
-    day.entries.map((entry) => (
+    day.entries.map((entry) => editing?.id === entry.id && editing.page === day.date ? (
+      <EntryForm
+        key={entry.id}
+        entry={entry}
+        note={note}
+        busy={busy}
+        onSave={(change) => edit(entry, entry === visitor ? savedTo!.date : day.date, change)}
+        onDelete={() => undo(entry.id)}
+        onClose={closeForm}
+      />
+    ) : (
       <Sentence
         key={entry.id}
         entry={entry}
@@ -324,11 +371,19 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
         isArriving={entry.id === arriving?.id}
         isColouring={entry.id === colouringId}
         isOpen={entry.id === open?.id}
+        isNew={last?.isNew === true && entry.id === last.id}
+        wasEdited={entry === edited}
         onOpen={() => turnTo(entry.id)}
         onUndo={() => undo(entry.id)}
+        onEdit={() => startEditing(entry, day)}
         end={entry === arriving ? sentenceEnd : undefined}
       />
     ));
+  function startEditing(entry: Entry, day: Day) {
+    setNote("");
+    setEditedId(undefined);
+    setEditing({ id: entry.id, page: day.date });
+  }
   const isAskedAbout = (day: Day) => isTapping && day.entries.includes(open!);
   /** Only on a phone. It keeps its place while the badge is still flying. */
   const questionUnder = (day: Day) =>
@@ -342,13 +397,15 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const earlier = past.map((day) => (
     <section key={day.date}>
       <h2>{weekdayAndDate(day.date)}</h2>
-      <p data-asking={isAskedAbout(day)}>{sentencesOf(day)}</p>
+      <div className={styles.sentences} data-asking={isAskedAbout(day)}>
+        {sentencesOf(day)}
+      </div>
       {questionUnder(day)}
     </section>
   ));
 
   const theirs = inNumbers(data ?? []);
-  const news = writtenId ? undefined : newsFrom(fromGoogle);
+  const news = last ? undefined : newsFrom(fromGoogle);
   const letterCount = today?.entries.reduce((sum, { words }) => sum + words.length, 0) ?? 0;
   const placeholder = today?.entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
   /** They did something, so on a phone the right page comes into view. */
@@ -371,14 +428,14 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
             )}
 
             {today && today.entries.length > 0 && (
-              <p
+              <div
                 ref={text}
                 className={styles.entries}
                 data-long={letterCount > LONG_DAY}
                 data-asking={isAskedAbout(today)}
               >
                 {sentencesOf(today)}
-              </p>
+              </div>
             )}
             {today && questionUnder(today)}
             {savedTo && !arriving && (
@@ -462,8 +519,17 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
                 </p>
               </>
             )}
+            {open?.isVague && !isHard && !editing && !arriving && (
+              <button
+                type="button"
+                className={styles.addMore}
+                onClick={() => startEditing(open, [today!, ...past].find((day) => day.entries.includes(open))!)}
+              >
+                Add what was in it
+              </button>
+            )}
             <p className={styles.note} role="alert">
-              {note || (isError && "Your diary isn’t opening right now. Nothing is lost. Reload the page in a moment.")}
+              {(!editing && note) || (isError && "Your diary isn’t opening right now. Nothing is lost. Reload the page in a moment.")}
             </p>
           </section>
 

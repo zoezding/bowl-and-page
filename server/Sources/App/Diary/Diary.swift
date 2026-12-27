@@ -15,6 +15,11 @@ protocol Diary: Sendable {
     /// Deletes one of their own entries, with everything Claude found in it. False without such an entry.
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool
 
+    /// Whether it's still sorted after that. Nil when the diary of this browser has no such entry.
+    func edit(
+        _ entry: UUID, making change: EntryChange, in browser: SessionToken, at now: Date
+    ) async throws -> Bool?
+
     /// The question about their own words that an entry of theirs brought with this badge. Nil when the
     /// badge came without one.
     func ownQuestion(
@@ -149,10 +154,26 @@ struct Entry: Equatable, Sendable {
     var state: Components.Schemas.Entry.StatePayload
     /// What Claude and code made of it, once it's sorted.
     var safety = EntryReading.Safety.allClear
+    /// A meal without a word about what was in it.
+    var isVague = false
     /// The one it brought, in pencil or coloured in.
     var badge: EntryBadge?
     /// Written today, or only sorted today. From the next day on, its message doesn't show any more.
     var isFromToday = true
+}
+
+/// What isn't nil changes.
+struct EntryChange: Equatable, Sendable {
+    var words: String?
+    var time: Time?
+
+    /// The new time of the first thing it says about a day.
+    struct Time: Equatable, Sendable {
+        /// Such as "2026-12-24".
+        var day: String
+        /// After midnight.
+        var minutes: Int
+    }
 }
 
 struct EntryBadge: Equatable, Sendable {

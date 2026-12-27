@@ -204,6 +204,19 @@ let tableChanges = [
             "ALTER TABLE users ADD COLUMN breakfast time, ADD COLUMN lunch time, ADD COLUMN dinner time"
         ]
     ),
+    TableChange(
+        name: "what they change about an entry",
+        statements: [
+            // Empty until they do. `words` always stay as they were.
+            """
+            ALTER TABLE entries
+                ADD COLUMN edited_words text
+                    CONSTRAINT edited_at_most_500_characters CHECK (char_length(edited_words) <= 500),
+                ADD COLUMN chosen_at timestamptz,
+                ADD COLUMN chosen_day date
+            """
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.
