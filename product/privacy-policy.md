@@ -58,7 +58,7 @@ Some of these companies may handle data outside Canada, including in the US. We�
 
 **Cookies**
 
-We use cookies only to remember your invite, to sign you in and to keep your diary and your badges open for you. Your browser also holds a half-written entry so it isn’t lost, the page to go back to after you sign in, and badges we don’t keep for you. That’s all.
+We use cookies only to remember your invite, to sign you in and to keep your diary and your badges open for you. Your browser also holds a half-written entry so it isn’t lost, the page to go back to after you sign in, and badges we don’t keep for you. Cloudflare adds a cookie of its own, to tell people from robots. It ends 30 minutes after your last visit, and [doesn’t follow you](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/) to other sites. That’s all.
 
 **If something goes wrong or changes**
 
