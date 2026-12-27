@@ -61,6 +61,7 @@ struct EmptyDiary: Diary {
     ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
+    func oneDay(_ date: String, in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
     func badges(in browser: SessionToken, at now: Date) async throws -> Badges? { nil }
     func entries(with food: String, in browser: SessionToken, at now: Date) async throws -> [Badges.Quote] { [] }
     func colour(
@@ -107,6 +108,7 @@ struct AlwaysWritten: Diary {
     ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
+    func oneDay(_ date: String, in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
     func badges(in browser: SessionToken, at now: Date) async throws -> Badges? { nil }
     func entries(with food: String, in browser: SessionToken, at now: Date) async throws -> [Badges.Quote] { [] }
     func colour(

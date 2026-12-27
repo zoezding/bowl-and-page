@@ -42,7 +42,7 @@ export const App = () => (
         <Routes>
           <Route path="/almanac/*" element={<Almanac />} />
           <Route path="/sign-in" element={<SignIn />} />
-          <Route path="/today" element={<Today />} />
+          <Route path="/today/:date?" element={<Today />} />
           <Route path="/invite/:code" element={<Invited />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />

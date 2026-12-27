@@ -130,7 +130,6 @@ They follow the pictures, on the web and on a phone. The pictures show the finis
   - Two things in those pictures come with v1: a table where anyone can write, and the one for people outside Canada and the United States. The card that stays under a food came with 2.12a, because Today couldn't answer it before.
 - [x] **0.14b The diary page.** Today, as someone on trial sees it, the three closed days, and the foods that stand up.
   - Done when: an entry written on Monday is found and opened on Wednesday, in the same browser, and the foods of both days stand on their pages.
-  - The paper turns to a closed day with 2.14. Until then, the page changes at once.
 - [ ] **0.14d The two privacy pages.** They say what the site does now, not what we plan. Zoe reads both.
   - Done when: Home links to both, and Zoe's list under [Before the first invite](../product/privacy-policy.md#before-the-first-invite) is done.
 
@@ -264,7 +263,7 @@ After signing in works.
   - Done when: `foods` has a matching page for someone with a diary, every food badge they have is on the cover, and nothing from a day with something serious is quoted.
 - [ ] **2.13 The margin.** The line about their own meal, the question to think about, and room to write. `UserSection`. [What is never quoted](../product/food-almanac.md#the-margin) isn't quoted.
   - Done when: a test for each of those cases finds no quote, and a note is still there on another device.
-- [ ] **2.14 Past days.** Paper that turns to a closed day, older days one at a time, editing a whole day, and foods that shift a little with the pointer.
+- [x] **2.14 Past days.** Paper that turns to a closed day, older days one at a time, editing a whole day, and foods that shift a little with the pointer.
   - Done when: `past-day` and `past-day-edit` have a matching page, and paper turns with the component of 2.6.
 - [ ] **2.15a In the light of the meal.** The light of Home on every page, written once: a window by day, a lamp at night. It follows the last meal, and a time they tap.
   - Done when: small text keeps a contrast of 4.5 to 1 at any hour, and without WebGL everything else still works.

@@ -35,6 +35,9 @@ protocol Diary: Sendable {
     /// Nil without a diary.
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays?
 
+    /// Only this day, such as "2026-12-24". Nil also when they wrote nothing on it.
+    func oneDay(_ date: String, in browser: SessionToken, at now: Date) async throws -> LatestDays?
+
     /// The badges that are coloured in, in the book or in Today. Nil when we know nothing about this browser.
     func badges(in browser: SessionToken, at now: Date) async throws -> Badges?
 
