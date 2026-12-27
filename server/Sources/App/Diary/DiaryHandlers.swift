@@ -31,8 +31,9 @@ extension Handlers {
                 saveAs: new.saveAs
             )
             switch try await diary.save(writing, at: .now) {
-            case .written(let trial, let newBrowser, let isSorted):
+            case .written(let trial, let newBrowser, let isSorted, let satDown):
                 Visitor.current.newBrowser.token = newBrowser
+                if let satDown { tellZoe("\(satDown) sat down.") }
                 var written = Components.Schemas.WrittenEntry(left: trial?.left, keptUntil: trial?.keptUntil)
                 var result = EntrySorter.Result.saved
                 if !isSorted {

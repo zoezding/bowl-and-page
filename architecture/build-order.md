@@ -44,7 +44,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | Task | What there is until then |
 | --- | --- |
 | The rest of 0.14a, 0.14b, and the pictures of 0.14c | Plain pages that work |
-| 0.16 | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
+| The bot of 0.16, which only Zoe can make | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
 | 1.10 | The monthly limit at Claude |
 
@@ -137,7 +137,7 @@ They follow the pictures, on the web and on a phone. The pictures show the finis
 
 - [x] **0.15a Clean up.** The [hourly job](jobs.md) that deletes what ran out.
   - Done when: a trial set to end yesterday is gone after the clean-up, and its link works again.
-- [ ] **0.16 Messages to Zoe.** Errors, and "Ming sat down.", through the test bot. A free outside service watches `/health`.
+- [ ] **0.16 Messages to Zoe.** Errors, and "Ming sat down.", through the test bot. A free outside service watches `/health`. The messages are there, and stay off until the server has both values of the bot. What's left are [numbers 10 and 11](deployment.md#putting-it-online), which only Zoe can do.
   - Done when: a made-up error reaches her phone once, without a word of any entry. Stopping the server reaches her too. With Telegram out of reach, entries are still saved.
 - [ ] **0.17 Practise a restore.** Follow [Backups](deployment.md#backups-and-deleting).
   - Done when: the deleted entry was seen again, and the README has the steps and how long they took, without any database address.

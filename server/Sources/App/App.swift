@@ -20,7 +20,8 @@ struct App {
             }
         }
         let app = try await buildApplication(
-            config: config, reader: entryReader(from: config), google: google(from: config)
+            config: config, reader: entryReader(from: config), google: google(from: config),
+            bot: testBot(from: config)
         )
         try await app.runService()
     }

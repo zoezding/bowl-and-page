@@ -29,7 +29,17 @@ struct RequestLog<Context: RequestContext>: RouterMiddleware {
             write(response.status)
             return response
         } catch {
-            write((error as? any HTTPResponseError)?.status ?? .internalServerError)
+            let status = (error as? any HTTPResponseError)?.status ?? .internalServerError
+            write(status)
+            // Those of `openapi.yaml` never get here, see `QuietErrors`. Like there, only its type.
+            if status.kind == .serverError {
+                context.logger.error(
+                    "Failed to answer",
+                    metadata: [
+                        "address": "\(context.endpointPath ?? "unknown")", "error": "\(type(of: error))",
+                    ]
+                )
+            }
             throw error
         }
     }

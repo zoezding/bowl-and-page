@@ -118,8 +118,8 @@ struct Writing: Sendable {
 enum Saved: Equatable, Sendable {
     /// There is no trial once someone is signed in. `newBrowser` is there when this browser couldn't open
     /// the diary before. One that is sent again may be sorted by now, and "Save it anyway" needs no
-    /// sorting.
-    case written(Trial?, newBrowser: SessionToken?, isSorted: Bool)
+    /// sorting. `satDown` is the name on their invite, when this is the first entry they ever wrote.
+    case written(Trial?, newBrowser: SessionToken?, isSorted: Bool, satDown: String? = nil)
     case refused(Components.Schemas.RefusalReason)
     /// An entry of someone else has this id.
     case idIsTaken

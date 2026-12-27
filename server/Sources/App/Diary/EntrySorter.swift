@@ -335,7 +335,10 @@ struct EntrySorter: Sendable {
             """,
             logger: logger
         )
-        logger.error(
+        // An error reaches Zoe. The first minute isn't worth one, because Claude is often back by then.
+        let isNews = isOver || isOurs || entry.tries > 2
+        logger.log(
+            level: isNews ? .error : .warning,
             isOver ? "Gave up on sorting an entry" : "Could not sort an entry",
             metadata: ["why": "\(nameForLog(error))", "try": "\(entry.tries)"]
         )
