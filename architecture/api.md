@@ -13,8 +13,8 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `GET`, `PATCH /api/settings` | Reads and changes settings, turns stopped badges back on, and shows the `HealthNote` rows | 0 |
 | `GET /api/export` | Downloads every record as JSON | 0 |
 | `DELETE /api/account` | Deletes the account and every record | 0 |
-| `POST /api/entries` | Writes an entry. `200` when it's sorted, `202` while it still is | 0, which only saves the words |
-| `GET /api/days`, `GET /api/days/{date}` | Today and the last three days with entries. Older ones come one at a time, when someone taps them | 0, older days in 2 |
+| `POST /api/entries` | Writes an entry. `200` when it's sorted, `202` while it still is | 0, sorted from 1 |
+| `GET /api/days`, `GET /api/days/{date}` | Today and the last three days with entries, and which entries still wait to be sorted. Older ones come one at a time, when someone taps them | 0, older days in 2 |
 | `GET`, `PATCH`, `DELETE /api/entries/{id}` | Reads, edits or undoes one entry | 1 |
 | `POST /api/answers` | Answers a question or skips it, from Today or from the book, and says whether it was right, with a hint. After a wrong answer they can choose again right away. Only someone who left without the right one gets a different question next time | The small slice, from the book in 2 |
 | `GET /api/badges` | Which badges are coloured in, with their dates, and the latest question a meal brought that is still open. The cover, the contents of each chapter and the back of the book all use it | 2 |

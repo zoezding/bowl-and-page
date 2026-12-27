@@ -2,15 +2,21 @@ import Configuration
 import Foundation
 import Hummingbird
 import HummingbirdTesting
+import Logging
+import PostgresNIO
 import Testing
 
 @testable import App
+@testable import EntryReader
 
 /// What a browser sends along when a page of the site asks for something.
 let fromOurPage: HTTPFields = [.init("Sec-Fetch-Site")!: "same-origin"]
 
 /// The whole server, with an empty database and the page before Vite builds it.
-func withSite(_ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void) async throws {
+func withSite(
+    reader: (any EntryReader)? = StandIn(),
+    _ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void
+) async throws {
     try await withEmptyDatabase { name in
         let config = testConfig(overrides: [
             "database.name": ConfigValue(.string(name), isSecret: false),
@@ -18,7 +24,7 @@ func withSite(_ test: @Sendable (any TestClientProtocol, ConfigReader) async thr
             "page.folder": ConfigValue(.string(repository.appending(path: "web").path()), isSecret: false),
             "site.address": ConfigValue(.string("https://bowlandpage.test"), isSecret: false),
         ])
-        try await buildApplication(config: config).test(.router) { client in
+        try await buildApplication(config: config, reader: reader).test(.router) { client in
             try await test(client, config)
         }
     }
@@ -30,4 +36,45 @@ func newCode(_ arguments: [String], config: ConfigReader) async throws -> String
     let link = try #require(answer.split(separator: "\n").first)
     #expect(link.hasPrefix("https://bowlandpage.test/invite/"))
     return try #require(link.split(separator: "/").last.map(String.init))
+}
+
+/// The diary without the rest of the server, so a test can say what time it is.
+func withDiary(_ test: (DatabaseDiary, InviteCode) async throws -> Void) async throws {
+    let logger = Logger(label: "tests")
+    try await withEmptyDatabase { name in
+        var configuration = try testDatabase()
+        configuration.database = name
+        try await withClient(configuration) { postgres in
+            try await setUpTables(in: postgres, logger: logger)
+            let code = InviteCode()
+            try await postgres.save(Invite(name: "Ming"), under: code, logger: logger)
+            try await test(DatabaseDiary(postgres: postgres, logger: logger, entriesPerInvite: 20), code)
+        }
+    }
+}
+
+/// The key to the diary that a first entry opened.
+func newBrowser(_ saved: Saved) throws -> SessionToken {
+    guard case .written(_, let browser, _) = saved else { throw NotWritten() }
+    return try #require(browser)
+}
+
+private struct NotWritten: Error {}
+
+/// Takes the place of Claude. By default it finds nothing in an entry.
+struct StandIn: EntryReader {
+    let version = "stand-in"
+    var reads: @Sendable (String) async throws -> EntryReading = { _ in .nothing }
+
+    func read(_ entry: String) async throws -> EntryReading {
+        try await reads(entry)
+    }
+}
+
+extension EntryReading {
+    /// An ordinary entry, with nothing in it that we know.
+    static let nothing = EntryReading(
+        safety: .allClear, situation: .log, question: .notAsked, inEnglish: true,
+        healthNotes: [], aboutSection: "none", meals: [], feelings: [], claims: []
+    )
 }

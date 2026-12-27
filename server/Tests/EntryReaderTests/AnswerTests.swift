@@ -92,6 +92,23 @@ struct AnswerTests {
         #expect(!ReadingError.stoppedEarly(reason: "refusal").isWorthRetrying)
     }
 
+    /// A limit we set ourselves is a 400, and the one of the account a 429 with a code.
+    @Test(arguments: [
+        (400, "invalid_request_error", "null", true),
+        (401, "authentication_error", "null", true),
+        (429, "rate_limit_error", #"{"error_code":"enforced_spend_limit_reached"}"#, true),
+        (429, "rate_limit_error", #"{"error_code":"schema_compilation_rate_limit_exceeded"}"#, false),
+        (429, "rate_limit_error", "null", false),
+        (529, "overloaded_error", "null", false),
+    ])
+    func knowsWhenOnlyWeCanChangeSomething(status: Int, type: String, details: String, isOurs: Bool) {
+        let body = #"{"type":"error","error":{"type":"\#(type)","message":"No.","details":\#(details)}}"#
+        let error = #expect(throws: ReadingError.self) {
+            try MeasuredReading(status: status, body: Data(body.utf8), time: .zero)
+        }
+        #expect(error?.isOursToFix == isOurs)
+    }
+
     @Test
     func findsTheWordsThatAreNotInTheEntry() throws {
         var reading = try MeasuredReading(status: 200, body: body(text: reading), time: .zero).reading

@@ -12,6 +12,9 @@ import { messageFor } from "./safety";
 const LONGEST = 500;
 /** From here on, the box says how many characters are left. */
 const NEAR = 420;
+/** How often the page asks whether Claude is done, and for how long. After that, they see it next time. */
+const ASK_EVERY = 3_000;
+const ASK_FOR = 60_000;
 
 /** Today, as plain as it gets. The pages of the design replace it in 0.14a and 0.14b. */
 export function Diary() {
@@ -38,10 +41,12 @@ function Today({ isNew, left, keptUntil }: Props) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const askUntil = useRef(Date.now() + ASK_FOR);
   const { data: days } = useQuery({
     queryKey: ["days"],
     queryFn: () => get<Schemas["Day"][]>("/api/days"),
     enabled: !isNew,
+    refetchInterval: ({ state }) => isSorting(state.data) && Date.now() < askUntil.current && ASK_EVERY,
   });
 
   const over = draft.words.trim().length - LONGEST;
@@ -70,6 +75,7 @@ function Today({ isNew, left, keptUntil }: Props) {
       const saved = await post<Schemas["WrittenEntry"]>("/api/entries", entry, AbortSignal.timeout(15_000));
       setDraft({ words: "" });
       setAsking(false);
+      askUntil.current = Date.now() + ASK_FOR;
       const session: Schemas["Session"] = { who: "trial", left: saved.left, keptUntil: saved.keptUntil };
       queries.setQueryData(["session"], session);
       await queries.invalidateQueries({ queryKey: ["days"] });
@@ -135,6 +141,9 @@ function Today({ isNew, left, keptUntil }: Props) {
         <p className={styles.note} role="alert">
           {note}
         </p>
+        <p className={styles.sorting} role="status">
+          {!help && isSorting(days) && "Saved. Still sorting it out."}
+        </p>
         {!help && days?.map((day, i) => <OneDay key={day.date} day={day} isToday={i === 0} />)}
         {!isNew && left > 0 && keptUntil && (
           <p className={styles.small}>What you wrote is kept until {dayAndMonth(keptUntil)}.</p>
@@ -146,6 +155,10 @@ function Today({ isNew, left, keptUntil }: Props) {
     </div>
   );
 }
+
+/** Claude is slow, or didn't answer. The server goes on asking by itself. */
+const isSorting = (days?: Schemas["Day"][]) =>
+  days?.some((day) => day.entries.some((entry) => entry.state === "waiting")) ?? false;
 
 function howMuchIsLeft(over: number, isNew: boolean, left: number) {
   if (over > 0) return `That’s ${over} ${over === 1 ? "character" : "characters"} over. Try one meal at a time.`;

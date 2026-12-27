@@ -4,7 +4,7 @@ import Foundation
 /// Writing an entry, and the days it ends up on. Never log or answer with what someone wrote,
 /// except to the browser that opened the diary.
 extension Handlers {
-    /// Only saves the words. Claude, meals and badges come later.
+    /// Saves the words first and lets Claude sort them second. Badges come later.
     func writeEntry(_ input: Operations.WriteEntry.Input) async throws -> Operations.WriteEntry.Output {
         switch input.body {
         case .json(let new):
@@ -28,14 +28,18 @@ extension Handlers {
                 tickedIn: tickedIn
             )
             switch try await diary.save(writing, at: .now) {
-            case .written(let trial, let newBrowser):
+            case .written(let trial, let newBrowser, var isSorted):
                 Visitor.current.newBrowser.token = newBrowser
-                let answer = Components.Schemas.WrittenEntry(
-                    left: trial.left,
-                    keptUntil: trial.keptUntil,
-                    help: safety.message(for: new.words)
+                let help = safety.message(for: new.words)
+                if !isSorted {
+                    // Nobody who may be in danger waits for Claude.
+                    let limit = help == nil ? patience : .zero
+                    isSorted = await answer(within: limit) { [sortEntry] in await sortEntry(id) } ?? false
+                }
+                let written = Components.Schemas.WrittenEntry(
+                    left: trial.left, keptUntil: trial.keptUntil, help: help
                 )
-                return .ok(.init(body: .json(answer)))
+                return isSorted ? .ok(.init(body: .json(written))) : .accepted(.init(body: .json(written)))
             case .refused(let why):
                 return refusal(why)
             case .idIsTaken:
@@ -60,7 +64,9 @@ extension Handlers {
         let answer = days.map { day in
             Components.Schemas.Day(
                 date: day.date,
-                entries: day.entries.map { .init(id: $0.id.uuidString, words: $0.words, time: $0.time) }
+                entries: day.entries.map {
+                    .init(id: $0.id.uuidString, words: $0.words, state: $0.state, time: $0.time)
+                }
             )
         }
         return .ok(.init(body: .json(answer)))

@@ -1,5 +1,6 @@
 import API
 import BadgeRules
+import Foundation
 
 /// Answers every address in `openapi.yaml`. Without an answer for one of them, this doesn't
 /// compile. The answers of the book, the diary and the first badge are in their own folders.
@@ -14,6 +15,10 @@ struct Handlers: APIProtocol {
     var findInvite: FindInvite
     var diary: any Diary
     var safety: SafetyMessages
+    /// Lets Claude sort an entry that is saved. False when that has to wait.
+    var sortEntry: @Sendable (UUID) async -> Bool
+    /// After this, whoever wrote it hears that it's still being sorted.
+    var patience: Duration = .seconds(10)
 
     func getHealth(_ input: Operations.GetHealth.Input) async -> Operations.GetHealth.Output {
         await isDatabaseUp() ? .ok : .serviceUnavailable

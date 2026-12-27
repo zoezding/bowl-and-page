@@ -36,7 +36,12 @@ paths:
             schema: { $ref: "#/components/schemas/NewEntry" }
       responses:
         "200":
-          description: It is saved. The first entry brings a cookie along, and with it this browser opens the diary.
+          description: It is saved and sorted. The first entry brings a cookie along, and with it this browser opens the diary.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WrittenEntry" }
+        "202":
+          description: It is saved, with the same cookie. Claude took more than 10 seconds or failed, so it is sorted later.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/WrittenEntry" }
@@ -254,10 +259,14 @@ components:
           items: { $ref: "#/components/schemas/Entry" }
     Entry:
       type: object
-      required: [id, words, time]
+      required: [id, words, time, state]
       properties:
         id: { type: string }
         words: { type: string }
+        state:
+          description: Whether Claude has sorted it, or will be asked again. After 24 hours the server gives up, and the words stay.
+          type: string
+          enum: [waiting, sorted, given_up]
         time:
           description: When they wrote it, such as 9:05, where they were.
           type: string
