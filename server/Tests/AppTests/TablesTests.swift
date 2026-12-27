@@ -22,8 +22,8 @@ struct TablesTests {
                 try await client.execute(uri: "/health", method: .get) { #expect($0.status == .ok) }
                 let made = try await withClient(database(name)) { try await tables(in: $0) }
                 #expect(made == [
-                    "claims", "entries", "feelings", "health_notes", "invites", "meal_foods", "meals", "sessions",
-                    "usage", "users",
+                    "answers", "claims", "entries", "feelings", "health_notes", "invites", "meal_foods",
+                    "meals", "sessions", "usage", "user_badges", "users",
                 ])
             }
         }
@@ -237,11 +237,14 @@ struct TablesTests {
                 """
                 SELECT 'meal' FROM meals UNION ALL SELECT 'food' FROM meal_foods
                 UNION ALL SELECT 'claim' FROM claims UNION ALL SELECT 'note' FROM health_notes
+                UNION ALL SELECT 'answer' FROM answers
+                UNION ALL SELECT 'badge ' || badge || coalesce(' of ' || entry_id, '') FROM user_badges
                 UNION ALL SELECT words || ', ' || coalesce(meal_id::text, 'no meal') FROM feelings
                 """,
                 in: postgres
             )
-            #expect(left == ["So full, no meal"])
+            // A badge that is coloured in stays.
+            #expect(left == ["badge fats", "So full, no meal"])
         }
     }
 
@@ -363,6 +366,11 @@ struct TablesTests {
             "INSERT INTO claims VALUES (\(entry), 1, 'green-tea', 'green tea is good', false, false)",
             "INSERT INTO feelings VALUES (\(entry), 1, \(meal), 'full', 'Full', now(), 'America/Toronto', current_date)",
             "INSERT INTO health_notes VALUES (\(entry), 'pregnancy')",
+            "INSERT INTO user_badges VALUES (\(person), 'fats', current_date, \(entry))",
+            """
+            INSERT INTO answers (user_id, entry_id, badge, choice, is_right, answered_at)
+            VALUES (\(person), \(entry), 'fats', 'egg yolk', true, now())
+            """,
         ]
     }
 

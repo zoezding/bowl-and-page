@@ -74,6 +74,20 @@ Step 1 makes these, for what Claude finds in an entry.
 - **A health detail is there once for each entry that mentions it.** It goes when the last of them goes.
 - **`day` is the day it was eaten or felt.** The one in `entries` is the day it was written.
 
+## Badges and answers
+
+Task S.2 makes these.
+
+| Table | Columns |
+| --- | --- |
+| `user_badges` | `user_id`, `badge`, `day`, `entry_id` |
+| `answers` | `id`, `user_id`, `entry_id`, `badge`, `choice`, `is_right`, `answered_at` |
+
+- **`badge` in `entries`** is the one it brought, and `badge_food` the food that did. While a badge is in pencil, it only stands there.
+- **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it.
+- **`answers` holds every choice,** right or wrong. When there is none, they skipped the question or left.
+- **When an entry is undone,** its answers go with it. A coloured badge stays, without its entry.
+
 ## Changing the tables
 
 The changes are a list in `server/Sources/App/Tables.swift`. When the server starts, and before it takes requests, [postgres-migrations](https://github.com/hummingbird-project/postgres-migrations) makes the ones this database doesn't have yet.

@@ -51,6 +51,19 @@ struct DiaryDay: Decodable, Equatable {
         var time: String
         var state: String
         var help: String?
+        var badge: Badge?
+    }
+    struct Badge: Decodable, Equatable {
+        struct Coloured: Decodable, Equatable {
+            struct Source: Decodable, Equatable {
+                var name: String
+            }
+            var date: String
+            var lesson: [String]
+            var sources: [Source]
+        }
+        var id: String
+        var coloured: Coloured?
     }
     var date: String
     var entries: [Entry]
