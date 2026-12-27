@@ -81,7 +81,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
   - Done when: changing one field name in the YAML stops both sides from compiling.
 - [ ] **0.5 The page's frame.** React Router and TanStack Query, with empty pages for Home, Sign in, Today, Settings and the two privacy pages. Our own copy of the font, and the colours in `design/palette.css`. The server sends the built page, answers unknown addresses with `index.html` and unknown `/api` addresses with `404`, and adds the [security headers](deployment.md#what-the-browser-may-do).
   - Done when: `localhost:8080` shows Home, and reloading `/settings` still works.
-- [ ] **0.6 Checks before merging.** The image builds and three checks run already. Add PostgreSQL to the server check, so tests can use a real one. Zoe turns on protection for `main`.
+- [x] **0.6 Checks before merging.** The image builds and three checks run already. Add PostgreSQL to the server check, so tests can use a real one. Zoe turns on protection for `main`.
   - Done when: a pull request with a failing test can't be merged.
 - [ ] **0.7 The live site.** The [settings](deployment.md#going-live) in `.do/app.yaml`, the managed database over TLS with its own certificate, and bowlandpage.com. The home page for people without an invite can go online before the database is there.
   - Done when: merging to `main` changes https://bowlandpage.com without anyone doing anything else.

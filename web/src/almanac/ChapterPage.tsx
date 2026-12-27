@@ -14,12 +14,17 @@ export function ChapterPage({ chapter, following }: { chapter: Chapter; followin
   const heading = useHeading(chapter.name);
   /** They play with the picture of this chapter. */
   const [isPlaying, setPlaying] = useState<boolean>();
+  const play = () => {
+    setPlaying(true);
+    // On a phone the button is far below the picture.
+    window.scrollTo(0, 0);
+  };
   const { sections, bowl } = chapter;
   const count = sections.filter(({ id }) => stickers[id]).length;
   const next = sections.find(({ id }) => !stickers[id]);
 
   return (
-    <main className={styles.book}>
+    <main className={styles.book} data-playing={isPlaying}>
       <Paper />
       <div className={styles.head} data-opening="true">
         <h1 ref={heading} tabIndex={-1}>
@@ -61,7 +66,7 @@ export function ChapterPage({ chapter, following }: { chapter: Chapter; followin
                   type="button"
                   className={styles.quiet}
                   autoFocus={isPlaying === false}
-                  onClick={() => setPlaying(true)}
+                  onClick={play}
                 >
                   {bowl.title}
                 </button>
