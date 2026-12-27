@@ -23,6 +23,33 @@ The numbers are names, not the order. There are two lines, the book and the diar
 
 Changed on 26 December 2026. Before, the book waited for step 1, and signing in came before the first friend. That day the book became [the same for everyone](decisions.md#what-we-build-with), so it needs no account, no database and no AI. And two or three friends who write three entries each need no account either.
 
+### What the first friends need
+
+Changed on 27 December 2026: going live soon matters more than having everything. So the first friends don't wait for all of step 0 and step 1. Nothing is dropped.
+
+**Before them, in this order:**
+
+| Task | What it gives them |
+| --- | --- |
+| 1.4 | Claude sorts what they write |
+| 0.13 and 0.15a | Nobody sees anyone else's things, and seven days are seven days |
+| 1.6 and 1.7 | An answer to the unexpected, and to something serious |
+| S.2, S.3 and S.4 | The badge that their meal brings, its question, and colouring it in |
+| 1.8, only “Undo” | They can delete an entry, as the privacy page says |
+| 0.14a, only the way in | The invite shows their name and Zoe's line, and a button leads to the diary |
+| 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
+
+**After them, once signing in works:**
+
+| Task | What there is until then |
+| --- | --- |
+| The rest of 0.14a, and 0.14b | Plain pages that work |
+| 0.16 | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
+| 0.17 | Backups that nobody has tried out yet |
+| Editing, from 1.8 | They undo an entry and write it again |
+| 1.9 | One plain line that says what Claude understood |
+| 1.10 | The monthly limit at Claude |
+
 ## The steps at a glance
 
 Steps 0 to 6 are v0. Step 7 is v1, open to everyone.
