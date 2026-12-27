@@ -27,12 +27,12 @@ Badges and lessons are in one book, and the navigation has a single tab for it, 
 
 | Part | It shows | What is on it |
 | --- | --- | --- |
-| Cover | What I collected | Every coloured badge is a sticker you can pick up and throw. Tap one, and the page beside it says which meal brought it. Tap again to turn to its section, or to the back for a food |
+| Cover | What I collected | Every coloured badge is a sticker you can pick up and throw. The whole page is the cover. Tap a sticker, and it comes out of the pile, with a slip beside it that says what it is and which meal brought it. Tap it again to turn to its section, or to the back for a food. Tap anywhere else, and it falls back |
 | Six chapters | What there is to learn | A chapter opens with all of its badges, each with the number of its page. They are pencil outlines until they are coloured in. Beside them are the opening text, a picture to play with and the challenge. Tap a badge to turn to its section |
 | Foods, A to Z, at the back | What I ate | 36 foods in alphabetical order. Tap one for its small fact, the days you ate it, and the sections it turns up in, which are those where it stands on a mat |
 
-- Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter. They can open it from the contents too, and there it says “Stickers land here as you learn.”
-- A badge that is still a pencil outline isn’t on the cover. When a meal brought a question that is still open, one line beside the cover names the latest one, and tapping it opens that page.
+- Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter. They can open it from the contents too, and there it says “Stickers land here as you learn.” and names the first page to read.
+- A badge that is still a pencil outline isn’t on the cover. When a meal brought a question that is still open, one line under the title names the latest one, such as “Still waiting: Taking a dish apart”. Tapping it opens that page.
 - The opening of a chapter suggests one page to read. It’s the latest one a meal brought and that is still in pencil, such as “From today’s rice, Insulin.” Without one, it’s the next page in the chapter that is still in pencil.
 - A hidden badge has no outline anywhere. It appears on the cover once you have it, and opening it says what it was for.
 - The more stickers there are, the smaller they get. There is room for 100.
@@ -61,7 +61,7 @@ A section is a short text with words to tap, one question, a margin and a pictur
 | Words to tap | They open an explanation, a small picture or another section |
 | Question | One question about the example, beside the text from the start, with its answers as cards or foods |
 | Margin | The latest meal of theirs that has to do with this section. Once the badge is coloured in, also a question to think about, and room to write |
-| Picture | The badge of this section, in pencil. After a right answer it’s in colour, and becomes a moving picture to play with |
+| Picture | The badge of this section, in pencil. After a right answer it’s in colour, and becomes a moving picture to play with, on a card with its words |
 | Animation | Only after a right answer. Its words are kept with the lesson, in the order they appear, and a dietitian reads them with the text. If they change here, they change in the design too |
 | Sources | Every fact has one, and a tap shows it |
 
@@ -74,7 +74,9 @@ Each chapter also has an opening text, a picture to play with, and a closing lin
 | A page opens | The badge in pencil, the question, and its answers. Tap one, or drag it into the blank | The whole text and all its foods |
 | A wrong answer | That answer is crossed out, and a hint shows under the rest. They can choose again right away | Stays as it is, so they can look it up |
 | The right answer | The page turns butter, and the pencil colours the badge in where it stands. The date comes down, a copy of the badge flies to [the contents](#the-contents), and the badge acts by itself. Then “Next page” | Stays as it is |
-| Later | The badge in colour with its date, and from then on the [margin question and room to write](#the-margin). Tap the badge to play with it again | Stays as it is |
+| Later | The badge in colour with its date, and the question again. From when there is a diary, first the [margin question and room to write](#the-margin), and “Answer again” opens the question. Tap the badge to watch it again | Stays as it is |
+
+**Answer again, as often as they like.** A coloured badge doesn’t close its question. “Answer again” is beside “Next page” after a right answer. The first date stays on the badge, no second sticker comes, and a wrong answer takes nothing away. Right again, and the page turns butter and the badge acts, as the first time.
 
 On a phone the right page comes right under the left one, and the small badge at the top of the lesson leads down to it.
 
@@ -105,10 +107,10 @@ A game on the left page, for anyone who feels like it. “Put them back yourself
 
 Everyone can read all 47 sections, put the foods back and answer. Signing in is for keeping things: the stickers, the diary, the margins, and more than three entries.
 
-- **When to mention signing in:** in two places in the book only, as one line of text. After a right answer earns a sticker, and beside the cover. No pop-ups, and never in the middle of a question.
+- **When to mention signing in:** in two places in the book only, as one line of text. After a right answer earns a sticker, and under the cover. No pop-ups, and never in the middle of a question.
 - **Tell the truth:** say how many days the stickers stay. No countdowns, and no “only a few places left”.
 - **Nothing is stored until someone answers a question.** Only then is there an anonymous record, and it is deleted after seven days. It is the same with and without an invite.
-- **Until there are accounts,** the stickers stay in the browser, with the day each one was coloured in and no end date. We get no record of them. After a right answer the page says “It stays in this browser. Sign-ups open later.”, and beside the cover it says “Your stickers stay in this browser. Sign-ups open later.” Anyone can open the book from the link on Home.
+- **Until there are accounts,** the stickers stay in the browser, with the day each one was coloured in and no end date. We get no record of them. After a right answer the page says “It stays in this browser. Sign-ups open later.”, and under the cover it says “Your stickers stay in this browser. Sign-ups open later.” Anyone can open the book from the link on Home.
 
 ## Later: told with your own meals
 

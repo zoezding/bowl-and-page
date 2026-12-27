@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Stage, type SceneFile, type Telling } from "../acts/stage";
 import styles from "./Almanac.module.css";
-import { useAnimation } from "./book";
+import type { Animation } from "./book";
 
 // One small file for each section, only fetched when its badge acts.
 const scenes = import.meta.glob<SceneFile>("../acts/scenes/*.js");
@@ -9,17 +9,22 @@ const scenes = import.meta.glob<SceneFile>("../acts/scenes/*.js");
 interface Props {
   id: string;
   name: string;
+  /** What it says, once that has arrived. */
+  words: Animation | null;
   /** How large the coloured badge was, in pixels. The stage opens up from its circle. */
   round: number;
   onClose: () => void;
 }
 
-/** The badge acts out its lesson. It plays once by itself, and then waits for a hand. */
-export function ActingBadge({ id, name, round, onClose }: Props) {
+/**
+ * The badge acts out its lesson, on a card with its words under it. It plays once by itself,
+ * and then waits for a hand.
+ */
+export function ActingBadge({ id, name, words, round, onClose }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage>(null);
-  const { page: words } = useAnimation(id);
-  const [{ words: said = "", button = "Stop" }, setTold] = useState<Telling>({});
+  const [{ words: said = "", button = null }, setTold] = useState<Telling>({});
 
   useEffect(() => {
     if (!words) return;
@@ -43,19 +48,39 @@ export function ActingBadge({ id, name, round, onClose }: Props) {
     };
   }, [id, words, round]);
 
+  // The card is as high as its longest words from the start, so nothing under it moves.
+  const longest = words?.spoken.reduce((a, b) => (b.length > a.length ? b : a), "");
+
   return (
     <div className={styles.act}>
-      <canvas ref={canvas} role="img" aria-label={`Moving picture for ${name}`} />
-      <div className={styles.saying}>
-        <div className={styles.controls}>
-          <button type="button" className={styles.outlined} onClick={() => stage.current?.press()}>
-            {button}
-          </button>
-          <button type="button" aria-label="Close" onClick={onClose}>
-            ×
-          </button>
+      <div ref={card} className={styles.photo} tabIndex={-1}>
+        <div className={styles.picture}>
+          <canvas ref={canvas} role="img" aria-label={`Moving picture for ${name}`} />
         </div>
-        <p role="status">{said}</p>
+        <div className={styles.saying}>
+          <p className={styles.longest} aria-hidden="true">
+            {longest} <span className={styles.again}>Start over</span>
+          </p>
+          <p>
+            <span role="status">{said}</span>{" "}
+            {button && (
+              <button
+                type="button"
+                className={styles.again}
+                onClick={() => {
+                  stage.current?.press();
+                  // The button goes away, and the keyboard stays with the picture.
+                  card.current?.focus({ preventScroll: true });
+                }}
+              >
+                {button}
+              </button>
+            )}
+          </p>
+        </div>
+        <button type="button" className={styles.shut} aria-label="Close" onClick={onClose}>
+          ×
+        </button>
       </div>
     </div>
   );

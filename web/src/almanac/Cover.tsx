@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link, useNavigate } from "react-router";
-import { Badge } from "../badges/Badge";
+import { DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
 import styles from "./Almanac.module.css";
@@ -8,7 +8,7 @@ import { addressOfSection, useSection, type Chapter } from "./book";
 import { Pile } from "./pile";
 import { dateOf, useStickers } from "./stickers";
 
-/** The cover: every coloured badge is a sticker on it. */
+/** The cover: every coloured badge is a sticker on it. A tap lifts one out, and a slip says what it is. */
 export function Cover({ chapters }: { chapters: Chapter[] }) {
   const stickers = useStickers();
   const navigate = useNavigate();
@@ -20,7 +20,11 @@ export function Cover({ chapters }: { chapters: Chapter[] }) {
     [stickers, sections],
   );
   const [pickedId, setPicked] = useState<string>();
-  const picked = mine.find(({ id }) => id === pickedId) ?? mine.at(-1);
+  const picked = mine.find(({ id }) => id === pickedId);
+  const pile = useRef<Pile>(null);
+  const slot = useRef<HTMLDivElement>(null);
+  // Here and not in Stickers, because the slot has to be on the page first.
+  useLayoutEffect(() => pile.current?.lift(picked?.id, slot.current), [picked?.id, mine]);
 
   const tap = (id: string) => {
     // Tap it again to turn to its page.
@@ -30,7 +34,15 @@ export function Cover({ chapters }: { chapters: Chapter[] }) {
 
   return (
     <main className={styles.cover}>
-      <section className={styles.front} aria-label="Cover">
+      <section
+        className={styles.front}
+        aria-label="Cover"
+        // Anywhere else on the cover puts it back.
+        onPointerDown={({ target }) => {
+          if (!(target as Element).closest("button, [data-slip]")) setPicked(undefined);
+        }}
+        onKeyDown={({ key }) => key === "Escape" && setPicked(undefined)}
+      >
         <h1 ref={heading} tabIndex={-1}>
           Food Almanac
         </h1>
@@ -39,22 +51,23 @@ export function Cover({ chapters }: { chapters: Chapter[] }) {
             ? "Stickers land here as you learn."
             : `${mine.length} ${mine.length === 1 ? "sticker" : "stickers"} so far. Tap one, or throw it.`}
         </p>
-        <Stickers mine={mine} picked={picked?.id} onTap={tap} />
-      </section>
-
-      <section className={styles.beside} aria-label={picked?.name ?? "Next"}>
-        {picked ? (
-          <Picked key={picked.id} id={picked.id} name={picked.name} day={stickers[picked.id]!} />
-        ) : (
-          <div className={styles.then}>
-            <p>
-              <strong>Next, {sections[0]!.name}.</strong>
-            </p>
+        {mine.length === 0 && (
+          <div className={styles.first}>
+            <strong>Next, {sections[0]!.name}.</strong>
             <Link className={styles.main} to={addressOfSection(sections[0]!.id)}>
               Open that page
             </Link>
           </div>
         )}
+        <Stickers
+          mine={mine}
+          days={stickers}
+          picked={picked?.id}
+          pile={pile}
+          onTap={tap}
+          onPull={() => setPicked(undefined)}
+        />
+        {picked && <Slip key={picked.id} id={picked.id} name={picked.name} slot={slot} />}
       </section>
     </main>
   );
@@ -62,26 +75,34 @@ export function Cover({ chapters }: { chapters: Chapter[] }) {
 
 interface StickersProps {
   mine: Chapter["sections"];
+  days: Record<string, string>;
   picked?: string;
+  pile: RefObject<Pile | null>;
   onTap: (id: string) => void;
+  onPull: () => void;
 }
 
-function Stickers({ mine, picked, onTap }: StickersProps) {
-  const pile = useRef<HTMLDivElement>(null);
-  const tapped = useRef(onTap);
+function Stickers({ mine, days, picked, pile, onTap, onPull }: StickersProps) {
+  const room = useRef<HTMLDivElement>(null);
+  const hands = useRef({ onTap, onPull });
   useEffect(() => {
-    tapped.current = onTap;
+    hands.current = { onTap, onPull };
   });
 
   useLayoutEffect(() => {
-    const room = pile.current!;
-    const elements = [...room.children] as HTMLElement[];
-    const made = new Pile(room, elements, 14, (element) => tapped.current(element.dataset.id!));
-    return () => made.stop();
-  }, [mine]);
+    const elements = [...room.current!.children] as HTMLElement[];
+    pile.current = new Pile(
+      room.current!,
+      elements,
+      14,
+      (element) => hands.current.onTap(element.dataset.id!),
+      () => hands.current.onPull(),
+    );
+    return () => pile.current?.stop();
+  }, [mine, pile]);
 
   return (
-    <div ref={pile} className={styles.pile}>
+    <div ref={room} className={styles.pile}>
       {mine.map(({ id, name }) => (
         <button
           key={id}
@@ -93,32 +114,32 @@ function Stickers({ mine, picked, onTap }: StickersProps) {
           onClick={(event) => event.detail === 0 && onTap(id)}
         >
           <img src={drawingOf(id, "colour")} alt="" draggable={false} />
+          {id === picked && <DateStamp date={dateOf(days[id]!)} />}
         </button>
       ))}
     </div>
   );
 }
 
-/** The page beside the cover, about one sticker. */
-function Picked({ id, name, day }: { id: string; name: string; day: string }) {
+interface SlipProps {
+  id: string;
+  name: string;
+  slot: RefObject<HTMLDivElement | null>;
+}
+
+/** What the lifted sticker is about. The sticker itself goes to the slot, on its left edge. */
+function Slip({ id, name, slot }: SlipProps) {
   const { page: section } = useSection(id);
   return (
-    <>
-      <div className={styles.picked}>
-        <Badge id={id} name={name} coloured="stamped" date={dateOf(day)} onColoured={() => {}} />
-      </div>
+    <div className={styles.lifted} data-slip>
       <div className={styles.about} aria-live="polite">
         <h2>{name}</h2>
         <p>{section?.summary}</p>
         <Link className={styles.main} to={addressOfSection(id)}>
           Open its page
         </Link>
-        <p className={styles.stays}>
-          <strong>Your stickers stay in this browser</strong>
-          <br />
-          Sign-ups open later.
-        </p>
       </div>
-    </>
+      <div ref={slot} className={styles.slot} />
+    </div>
   );
 }

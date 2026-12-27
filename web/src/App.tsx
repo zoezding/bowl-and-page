@@ -19,12 +19,15 @@ const FirstBadge = import.meta.env.DEV
   ? lazy(() => import("./today/Today").then(({ Today }) => ({ default: Today })))
   : null;
 
-/** Someone with a diary goes on to Today. Everyone else sees Home, also when the server doesn't answer. */
+/**
+ * Someone with a diary goes on to Today. Everyone else sees Home, also when the server doesn't
+ * answer, and with an invite their name is on the table.
+ */
 function Start() {
   const { data: session, isPending } = useSession();
   if (isPending) return null;
   const hasDiary = session?.who === "trial" || session?.who === "member";
-  return hasDiary ? <Navigate to="/today" replace /> : <Home />;
+  return hasDiary ? <Navigate to="/today" replace /> : <Home seat={session?.seat} />;
 }
 
 /** An invite link. Inside a chat app, a friend who hasn't written yet is asked for a real browser. */

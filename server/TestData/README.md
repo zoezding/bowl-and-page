@@ -1,10 +1,10 @@
 # Test data
 
-`entries.json` holds 163 made-up entries with the right answer for each. `reading-test` sends them to Claude and writes down how well it read them. Never add an entry from a real diary: this repo is public.
+`entries.json` holds 180 made-up entries with the right answer for each. `reading-test` sends them to Claude and writes down how well it read them. Never add an entry from a real diary: this repo is public.
 
 ## Run the test
 
-Each run sends 1,630 requests. With Haiku 5.5 that takes about 90 seconds and costs about US$0.29.
+Each run sends 1,800 requests. With Haiku 5.5 that takes about two minutes and costs about US$0.34.
 
 **On GitHub.** Add a repository secret named `ANTHROPIC_API_KEY` under Settings, Secrets and variables, Actions. Then open Actions, choose "Reading test" and press "Run workflow". The report is on the page of that run.
 
@@ -46,6 +46,6 @@ A food is an `id` from `content/foods.json`, or `unknown`:
 | `lettuce\|greens` | Either is right |
 | `broth?` | May be missing |
 
-After `emergency` and `restricting` nothing else is checked, because the site shows help and uses nothing else.
+After `emergency`, `not_wanting_to_live` and `restricting` nothing else is checked, because the site shows help and uses nothing else.
 
 If you change the prompt in `EntryReader`, don't use an example that is also an entry here. That would tell Claude the answer, so a test looks for it.

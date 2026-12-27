@@ -4,7 +4,7 @@ How someone gets from a link in a chat to a diary of their own. What they see is
 
 ## Invites
 
-- **One command makes a link:** `invite "Ming" --line "…" --foods noodles,eggs,coffee,greens`. Without a line, the name tag only has the name and Zoe's. Without foods, the table is laid as usual. A food has to be one of the 16 in `content/table.json`.
+- **One command makes a link:** `invite "Ming" --line "…" --foods noodles,eggs,coffee,greens`. Without a line, the name tag only has the name and Zoe's. Without foods, the table is laid as usual. A food has to be one of the 16 in `content/table.json`. The name tag has room for 24 characters in the name and 120 in the line.
 - **It runs where the database is.** Only the app may reach the database, so on the live site the command runs in the App Platform console, as `./App invite "Ming"`. It shows the link once. The database only has a hash of the code, so nobody can look a link up again.
 - **The code has 16 characters,** without the ones that look alike, so nobody finds one by trying.
 - **Opening a link** makes the server remember that this browser has an invite, and only then is there a box to write in. The name, the line and the four foods come with [`GET /api/session`](api.md#who-is-this).

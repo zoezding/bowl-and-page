@@ -175,7 +175,7 @@ One sentence brings one knowledge badge at most. There is no limit for a day, be
 
 ![The cover of the Food Almanac, piled with a hundred stickers](screens/food-almanac/cover-full-web.webp)
 
-The lessons behind the badges make up a book. Its cover is your sticker collection, and you can pick the stickers up and throw them around. This one has all 100.
+The lessons behind the badges make up a book. Its cover is your sticker collection, and you can pick the stickers up and throw them around. Tap one, and it comes out of the pile to say which meal brought it. This one has all 100.
 
 Everything in it is open from the start, with or without an account, and it's the same book for everyone. Your meals only show you where to go next. The contents stay beside every page, and the open chapter unfolds its pages there.
 

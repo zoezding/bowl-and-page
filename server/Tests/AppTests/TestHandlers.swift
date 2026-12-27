@@ -1,5 +1,8 @@
 import BadgeRules
+import EntryReader
 import Foundation
+import Logging
+import PostgresNIO
 
 @testable import App
 
@@ -8,7 +11,8 @@ extension Handlers {
     static func forTests(
         firstBadge: Bool = false,
         isDatabaseUp: Bool = true,
-        findInvite: @escaping FindInvite = { _ in nil }
+        findInvite: @escaping FindInvite = { _ in nil },
+        diary: any Diary = EmptyDiary()
     ) throws -> Handlers {
         let book = try Book(folder: contentFolder)
         return Handlers(
@@ -17,18 +21,45 @@ extension Handlers {
             trialBadge: askTheRules,
             isDatabaseUp: { isDatabaseUp },
             findInvite: findInvite,
-            diary: EmptyDiary(),
-            safety: try SafetyMessages(folder: contentFolder)
+            diary: diary,
+            safety: try SafetyMessages(folder: contentFolder),
+            replies: try Replies(folder: contentFolder, book: book),
+            sortEntry: { _, _ in .saved }
+        )
+    }
+}
+
+extension EntrySorter {
+    /// With the messages of the real `content/`.
+    static func forTests(
+        _ postgres: PostgresClient, reader: any EntryReader, logger: Logger = Logger(label: "tests"),
+        now: @escaping @Sendable () -> Date = { .now }
+    ) throws -> EntrySorter {
+        EntrySorter(
+            postgres: postgres, reader: reader, safety: try SafetyMessages(folder: contentFolder),
+            logger: logger, now: now
         )
     }
 }
 
 /// Nobody has written anything, and nobody can.
-private struct EmptyDiary: Diary {
+struct EmptyDiary: Diary {
     func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }
-    func days(in browser: SessionToken, at now: Date) async throws -> [Day]? { nil }
+    func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
+}
+
+/// Says that everything is saved, without a database.
+struct AlwaysWritten: Diary {
+    func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
+    func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
+    func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
+    func save(_ writing: Writing, at now: Date) async throws -> Saved {
+        .written(Trial(left: 2, keptUntil: "2027-01-03"), newBrowser: nil, isSorted: false)
+    }
 }
 
 /// Asks the rules that `policy/build.sh` compiled. Loading them is slow, so all tests share them.

@@ -64,7 +64,7 @@ To make an invite, run this while the database is running. It answers with a lin
 swift run --package-path server App invite "Ming" --line "You always get the noodles." --foods noodles,eggs
 ```
 
-With the link open in your browser, http://localhost:5173/today has the box to write in. No page leads there yet.
+To change the page while you look at it, open the same link at `http://localhost:5173`.
 
 ## Check your work
 
