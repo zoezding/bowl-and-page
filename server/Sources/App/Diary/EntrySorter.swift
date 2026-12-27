@@ -1,0 +1,266 @@
+import EntryReader
+import Foundation
+import Logging
+import PostgresNIO
+
+/// Lets Claude sort an entry, and saves what code makes of its answer.
+///
+/// The table `entries` is the queue, so nothing gets lost when Claude or this server is down. Whoever
+/// works on an entry claims it first, so two servers never sort the same one. The whole way of an entry
+/// is in `architecture/entry-flow.md`, and when we try again in `architecture/jobs.md`.
+struct EntrySorter: Sendable {
+    var postgres: PostgresClient
+    var reader: any EntryReader
+    var logger: Logger
+    /// Tests have a clock of their own.
+    var now: @Sendable () -> Date = { .now }
+
+    /// How long an entry belongs to whoever claimed it. Claude gets 30 seconds, and a second chance when
+    /// its answer has the wrong shape. If the server stops in the middle, someone else goes on after this.
+    static let claimSeconds: Double = 90
+    static let secondsUntilGivingUp: Double = 24 * 60 * 60
+    /// A new entry is left to its own request first, so that whoever wrote it gets the result.
+    static let headStart: Double = 2
+    /// After the first try, the second and so on. Then every hour.
+    static let waits: [Double] = [15, 60, 5 * 60, 30 * 60]
+
+    /// Sorts one entry, unless someone is at it already. False when it has to wait for another try.
+    func processEntry(_ id: UUID) async -> Bool {
+        do {
+            guard let entry = try await claim(id) else { return false }
+            do {
+                let isSaved = try await save(try await ask(entry.words), for: entry)
+                if isSaved {
+                    logger.info("Sorted an entry", metadata: ["try": "\(entry.tries)"])
+                }
+                return isSaved
+            } catch {
+                try await tryLater(entry, after: error)
+                return false
+            }
+        } catch {
+            // The database doesn't answer, or this server is stopping. The claim runs out by itself.
+            if !Task.isCancelled {
+                logger.error("Could not reach an entry", metadata: ["why": "\(nameForLog(error))"])
+            }
+            return false
+        }
+    }
+
+    /// Every entry whose time has come, the oldest first and one after the other.
+    func sortWhatIsDue() async {
+        let now = now()
+        do {
+            let due = try await postgres.query(
+                """
+                SELECT id FROM entries WHERE state = 'waiting' AND next_try_at <= \(now)
+                  AND written_at <= \(now.addingTimeInterval(-Self.headStart))
+                ORDER BY written_at LIMIT 100
+                """,
+                logger: logger
+            ).collect().map { try $0.decode(UUID.self) }
+            for id in due where !Task.isCancelled {
+                _ = await processEntry(id)
+            }
+        } catch where !Task.isCancelled {
+            logger.error("Could not look for entries to sort", metadata: ["why": "\(nameForLog(error))"])
+        } catch {}
+    }
+
+    // MARK: Steps
+
+    private struct Claimed {
+        var id: UUID
+        var person: UUID
+        var words: String
+        var writtenAt: Date
+        var timeZone: TimeZone
+        /// This one included. Whoever claims the entry next has a higher number.
+        var tries: Int
+        var giveUpAt: Date
+    }
+
+    /// Nil when it isn't waiting, or not yet. PostgreSQL lets only one of two servers through here.
+    private func claim(_ id: UUID) async throws -> Claimed? {
+        let now = now()
+        let row = try await postgres.query(
+            """
+            UPDATE entries SET tries = tries + 1,
+              next_try_at = \(now.addingTimeInterval(Self.claimSeconds)),
+              give_up_at = coalesce(give_up_at, \(now.addingTimeInterval(Self.secondsUntilGivingUp)))
+            WHERE id = \(id) AND state = 'waiting' AND next_try_at <= \(now)
+            RETURNING user_id, words, written_at, time_zone, tries, give_up_at
+            """,
+            logger: logger
+        ).collect().first
+        guard let row else { return nil }
+        let (person, words, writtenAt, zone, tries, giveUpAt) = try row.decode(
+            (UUID, String, Date, String, Int, Date).self
+        )
+        return Claimed(
+            id: id, person: person, words: words, writtenAt: writtenAt,
+            timeZone: TimeZone(identifier: zone) ?? .gmt, tries: tries, giveUpAt: giveUpAt
+        )
+    }
+
+    private func ask(_ words: String) async throws -> EntryReading {
+        do {
+            return try await reader.read(words)
+        } catch ReadingError.wrongShape {
+            return try await reader.read(words)
+        }
+    }
+
+    /// All of it or nothing. When the entry is gone by now, or someone else has claimed it, this
+    /// changes nothing and is false.
+    private func save(_ reading: EntryReading, for entry: Claimed) async throws -> Bool {
+        try await postgres.withTransaction(logger: logger) { connection -> Bool in
+            let stillOurs = try await connection.query(
+                """
+                UPDATE entries SET state = 'sorted', in_english = \(reading.inEnglish),
+                  safety = \(reading.safety.rawValue), prompt_version = \(reader.version)
+                WHERE id = \(entry.id) AND user_id = \(entry.person)
+                  AND state = 'waiting' AND tries = \(entry.tries)
+                RETURNING 1
+                """,
+                logger: logger
+            ).collect()
+            guard !stillOurs.isEmpty else { return false }
+            // What isn't about their own food or body leaves nothing but the words.
+            guard reading.situation == .log else { return true }
+
+            let found = reading.checked(
+                against: entry.words,
+                writtenAt: entry.writtenAt,
+                in: entry.timeZone,
+                earlierMeals: try await mealsBefore(entry, on: connection)
+            )
+            try await save(found, for: entry, on: connection)
+            return true
+        }
+    }
+
+    private func save(
+        _ found: CheckedReading, for entry: Claimed, on connection: PostgresConnection
+    ) async throws {
+        let zone = entry.timeZone.identifier
+        func insert(_ query: PostgresQuery) async throws {
+            try await connection.query(query, logger: logger)
+        }
+
+        var mealIDs: [UUID] = []
+        for (index, meal) in found.meals.enumerated() {
+            let id = UUID()
+            mealIDs.append(id)
+            try await insert(
+                """
+                INSERT INTO meals (id, entry_id, position, dish, dish_is_plural, eaten_at, time_zone, day)
+                VALUES (\(id), \(entry.id), \(index + 1), \(meal.dish), \(meal.dishIsPlural), \(meal.eatenAt),
+                  \(zone), \(day(of: meal.eatenAt, in: entry.timeZone))::date)
+                """)
+            for (index, food) in meal.foods.enumerated() {
+                try await insert(
+                    """
+                    INSERT INTO meal_foods (meal_id, position, food, words, starts_at)
+                    VALUES (\(id), \(index + 1), \(food.food), \(food.words), \(food.startsAt))
+                    """)
+            }
+        }
+        for (index, feeling) in found.feelings.enumerated() {
+            let meal: UUID? =
+                switch feeling.meal {
+                case .inThisEntry(let place): mealIDs[place]
+                case .earlier(let meal): meal.id
+                case nil: nil
+                }
+            try await insert(
+                """
+                INSERT INTO feelings (entry_id, position, meal_id, kind, words, felt_at, time_zone, day)
+                VALUES (\(entry.id), \(index + 1), \(meal), \(feeling.kind.rawValue), \(feeling.words),
+                  \(feeling.feltAt), \(zone), \(day(of: feeling.feltAt, in: entry.timeZone))::date)
+                """)
+        }
+        for (index, claim) in found.claims.enumerated() {
+            try await insert(
+                """
+                INSERT INTO claims (entry_id, position, food, words, says_avoid, about_dieting)
+                VALUES (\(entry.id), \(index + 1), \(claim.food), \(claim.words), \(claim.saysAvoid),
+                  \(claim.aboutDieting))
+                """)
+        }
+        for note in found.healthNotes {
+            try await insert(
+                "INSERT INTO health_notes (entry_id, kind) VALUES (\(entry.id), \(note.rawValue))")
+        }
+    }
+
+    /// Their own meals that "so full" can be about. It may be about yesterday, so this goes back far enough.
+    private func mealsBefore(
+        _ entry: Claimed, on connection: PostgresConnection
+    ) async throws -> [EarlierMeal] {
+        let threeDays: Double = 3 * 24 * 60 * 60
+        return try await connection.query(
+            """
+            SELECT meals.id, eaten_at FROM meals JOIN entries ON entries.id = entry_id
+            WHERE user_id = \(entry.person) AND written_at < \(entry.writtenAt)
+              AND eaten_at > \(entry.writtenAt.addingTimeInterval(-threeDays))
+            """,
+            logger: logger
+        ).collect().map { row in
+            let (id, eatenAt) = try row.decode((UUID, Date).self)
+            return EarlierMeal(id: id, eatenAt: eatenAt)
+        }
+    }
+
+    /// After 24 hours it stops, and the words stay. While only we can change something, such as
+    /// when the money for the month is used up, those hours stand still.
+    private func tryLater(_ entry: Claimed, after error: any Error) async throws {
+        let now = now()
+        let wait = entry.tries <= Self.waits.count ? Self.waits[entry.tries - 1] : 60 * 60
+        let isOurs = (error as? ReadingError)?.isOursToFix ?? false
+        let giveUpAt = isOurs ? entry.giveUpAt.addingTimeInterval(wait) : entry.giveUpAt
+        let isOver = now >= giveUpAt
+        try await postgres.query(
+            """
+            UPDATE entries SET state = \(isOver ? "given_up" : "waiting"),
+              next_try_at = \(now.addingTimeInterval(wait)), give_up_at = \(giveUpAt)
+            WHERE id = \(entry.id) AND user_id = \(entry.person)
+              AND state = 'waiting' AND tries = \(entry.tries)
+            """,
+            logger: logger
+        )
+        logger.error(
+            isOver ? "Gave up on sorting an entry" : "Could not sort an entry",
+            metadata: ["why": "\(nameForLog(error))", "try": "\(entry.tries)"]
+        )
+    }
+
+    /// Never more than the kind of error. The message of Claude or PostgreSQL can quote the entry.
+    private func nameForLog(_ error: any Error) -> String {
+        switch error {
+        case ReadingError.refusedRequest(let status, _, let code):
+            "Claude answered \(status)" + (code.map { ", \($0)" } ?? "")
+        case let error as ReadingError: error.description
+        case let error as PostgresTransactionError: error.closureError.map(nameForLog) ?? "PostgresTransactionError"
+        case let error as PSQLError: "PostgreSQL error \(error.serverInfo?[.sqlState] ?? "without a code")"
+        default: "\(type(of: error))"
+        }
+    }
+}
+
+/// Waits for some work, but not longer than `limit`. Then this is nil, and the work goes on by itself.
+func answer<Value: Sendable>(
+    within limit: Duration, from work: @escaping @Sendable () async -> Value
+) async -> Value? {
+    let (answers, answer) = AsyncStream.makeStream(of: Value.self)
+    Task { answer.yield(await work()) }
+    return await withTaskGroup(of: Value?.self) { group in
+        group.addTask { await answers.first { _ in true } }
+        group.addTask {
+            try? await Task.sleep(for: limit)
+            return nil
+        }
+        defer { group.cancelAll() }
+        return await group.next() ?? nil
+    }
+}

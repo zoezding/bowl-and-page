@@ -40,6 +40,7 @@ struct DiaryDay: Decodable, Equatable {
         var id: String
         var words: String
         var time: String
+        var state: String
     }
     var date: String
     var entries: [Entry]
