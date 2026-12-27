@@ -1,3 +1,4 @@
+import API
 import Foundation
 import Hummingbird
 import HummingbirdTesting
@@ -175,6 +176,22 @@ struct BookTests {
         }
     }
 
+    /// The handlers copy it field by field, so a forgotten one would go missing without an error.
+    @Test
+    func theApiSendsTheWholePicture() throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        for chapter in book.chapters {
+            let sent = Components.Schemas.Chapter(chapter, in: book)
+            let sentFigure = try encoder.encode(sent.figure)
+            let ownFigure = try encoder.encode(chapter.figure)
+            #expect(sentFigure == ownFigure, "\(chapter.name)")
+            let sentBowl = try encoder.encode(sent.bowl)
+            let ownBowl = try encoder.encode(chapter.bowl)
+            #expect(sentBowl == ownBowl, "\(chapter.name)")
+        }
+    }
+
     // MARK: Badges that act
 
     /// Each scene asks for its words by their number, so it has to find as many as it asks for.
@@ -228,9 +245,7 @@ struct BookTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         try Data("<h1>Bowl & Page</h1>".utf8).write(to: folder.appending(path: "index.html"))
 
-        let router = buildRouter(pageFolder: folder.path()) { true }
-        addBookRoutes(to: router, book: book)
-        addBookPages(to: router, book: book, pageFolder: folder.path())
+        let router = try buildRouter(handlers: .forTests(), pageFolder: folder.path())
         try await Application(router: router).test(.router) { client in
             try await test(client)
         }

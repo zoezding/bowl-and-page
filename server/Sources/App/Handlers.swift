@@ -1,0 +1,20 @@
+import API
+
+/// Answers every address in `openapi.yaml`. Without an answer for one of them, this doesn't
+/// compile. The answers of the book and of the first badge are in their own folders.
+struct Handlers: APIProtocol {
+    var book: Book
+    /// Nil on the live site, because it can't recognise signs of a hard time yet.
+    var firstBadge: FirstBadgeContent?
+    /// Takes the database check as a closure, so tests can run without a database.
+    var isDatabaseUp: @Sendable () async -> Bool
+
+    func getHealth(_ input: Operations.GetHealth.Input) async -> Operations.GetHealth.Output {
+        await isDatabaseUp() ? .ok : .serviceUnavailable
+    }
+
+    /// Invites, the trial and signing in bring the other answers.
+    func getSession(_ input: Operations.GetSession.Input) -> Operations.GetSession.Output {
+        .ok(.init(body: .json(.init(who: .stranger))))
+    }
+}

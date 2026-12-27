@@ -1,6 +1,6 @@
 # Bowl & Page
 
-A food diary that teaches you nutrition. Write what you ate in one sentence, get a badge, answer one question, and the badge fills with colour.
+Every bowl has a page. Bowl & Page is a food diary that explains what’s on your plate. Write what you ate in one sentence, get a badge, answer one question, and the badge fills with colour.
 
 It is an early build, used by a few friends. It gives general knowledge, not medical advice.
 
@@ -41,7 +41,7 @@ docker compose up -d --wait db
 swift run --package-path server App
 ```
 
-The first build takes about five minutes. Then `curl -i http://127.0.0.1:8080/health` in another terminal should answer `200`. A `503` means the server runs but can't reach the database.
+The first build takes five to eight minutes, because it also builds the tool that makes Swift from `openapi.yaml`. Then `curl -i http://127.0.0.1:8080/health` in another terminal should answer `200`. A `503` means the server runs but can't reach the database.
 
 To see the page, start it in a second terminal and open http://localhost:5173:
 
@@ -59,13 +59,14 @@ To find a first badge, open http://localhost:5173/first-badge and write “Beef 
 The badge rules need [OPA](https://www.openpolicyagent.org/docs/#1-download-opa), which `brew install opa` installs. GitHub uses version 1.23.0.
 
 ```sh
+docker compose up -d --wait db
 opa test policy
 policy/build.sh
 swift test --package-path server
 npm --prefix web run build
 ```
 
-`policy/build.sh` compiles the badge rules for the Swift tests, so run it again whenever a rule changes.
+Some Swift tests talk to the database, and fail without it. `policy/build.sh` compiles the badge rules for the Swift tests, so run it again whenever a rule changes.
 
 GitHub runs all of these on every pull request, then builds the image and checks `/health` against a real database.
 
