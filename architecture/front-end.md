@@ -31,3 +31,7 @@ Someone without an invite can tap a food and read one small fact. Those facts ar
 ## On paper
 
 A PDF is the browser's own "Save as PDF" of one page that prints well. That page gets its data from the same API as the others.
+
+- **Its addresses** are `/paper/week/2026-12-14`, `/paper/day/2026-12-17` and `/paper/everything`. The last one asks the server for one week after another.
+- **The browser's window for printing opens by itself,** once, for whoever comes from Week or Settings. After that there is a button.
+- **Chrome turns the paper on its side for a week.** Safari doesn't, so the table has to fit on upright paper as well.

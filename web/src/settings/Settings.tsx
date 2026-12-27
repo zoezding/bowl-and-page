@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { forgetStickers, today } from "../almanac/stickers";
 import { FAILED, get, patch, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
 import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
+import { PRINT } from "../paper/Paper";
 import { dayAndMonth } from "../today/days";
 import { forgetDraft } from "../today/draft";
 import book from "../today/Today.module.css";
@@ -192,7 +193,12 @@ function FoldedPaper() {
               )}
               <Row
                 name="Export"
-                text="If you lose your Google account, we can’t find your diary for you. Save a copy now and then."
+                text={
+                  <>
+                    If you lose your Google account, we can’t find your diary for you. Save a copy now and then. To read
+                    or print it, <Link to="/paper/everything" state={PRINT}>save it as a PDF</Link>.
+                  </>
+                }
               >
                 <a className={styles.button} href="/api/export" download={`bowl-and-page-${today()}.json`}>
                   Export everything
@@ -264,7 +270,7 @@ function TimeZone({ zone, onChange }: { zone: string; onChange: (zone: string) =
 
 interface RowProps {
   name: string;
-  text?: string;
+  text?: ReactNode;
   children: ReactNode;
 }
 

@@ -91,10 +91,12 @@ export function daysWith({ days, counts }: Week, about: string) {
   return `${capital(name ?? "")} on ${on}.`;
 }
 
-/** "January 4 to 10", and "December 28 to January 3". */
-export function nameOfWeek(monday: string) {
+/** "January 4 to 10", and "December 28 to January 3". On paper it has the year, too. */
+export function nameOfWeek(monday: string, hasYear = false) {
   const sunday = new Date(+new Date(monday) + 6 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const isOneMonth = monday.slice(5, 7) === sunday.slice(5, 7);
   const end = inWords(sunday, isOneMonth ? { day: "numeric" } : { month: "long", day: "numeric" });
-  return `${inWords(monday, { month: "long", day: "numeric" })} to ${end}`;
+  const [first, last] = [monday, sunday].map((date) => (hasYear ? `, ${date.slice(0, 4)}` : ""));
+  // Only the week of New Year has two.
+  return `${inWords(monday, { month: "long", day: "numeric" })}${first === last ? "" : first} to ${end}${last}`;
 }

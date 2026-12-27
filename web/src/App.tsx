@@ -7,6 +7,7 @@ import { LongSheet } from "./frame/LongSheet";
 import { PageLight } from "./frame/PageLight";
 import { tabAt } from "./frame/tabs";
 import { Home } from "./home/Home";
+import { Paper } from "./paper/Paper";
 import { HealthData, PrivacyPolicy } from "./privacy/Privacy";
 import { Settings } from "./settings/Settings";
 import { SignIn } from "./signIn/SignIn";
@@ -63,6 +64,9 @@ export const App = () => (
             <Route path="/sign-in" element={<SignIn />} />
             <Route path="/today/:date?" element={<Today />} />
             <Route path="/week/:date?" element={<Week />} />
+            <Route path="/paper/week/:date" element={<Paper kind="week" />} />
+            <Route path="/paper/day/:date" element={<Paper kind="day" />} />
+            <Route path="/paper/everything" element={<Paper kind="everything" />} />
             <Route path="/invite/:code" element={<Invited />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
