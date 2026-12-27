@@ -1,12 +1,11 @@
 import { Link } from "react-router";
-import type { Schemas } from "../api/server";
 import { BadgeRow } from "./BadgePicture";
 import { BackToToday } from "./DayBadges";
-import { count } from "./days";
+import { type Brought, count } from "./days";
 import styles from "./Today.module.css";
 
 interface Props {
-  badges: Schemas["EntryBadge"][];
+  badges: Brought[];
   /** Only when the book is open at an earlier day. */
   onBack?: () => void;
 }

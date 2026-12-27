@@ -71,6 +71,11 @@ struct Book: Sendable {
         sections[id]
     }
 
+    /// The first page that isn't one of these. Nil once they have all of them.
+    func nextSection(without coloured: Set<String>) -> String? {
+        chapters.flatMap(\.sections).first { !coloured.contains($0) }
+    }
+
     struct MissingChapter: Error {
         var number: Int
     }

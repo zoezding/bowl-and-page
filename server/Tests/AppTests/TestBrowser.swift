@@ -61,6 +61,19 @@ struct DiaryDay: Decodable, Equatable {
         var help: String?
         var foods: [String]?
         var badge: Badge?
+        var newFood: NewFood?
+        var more: Int?
+        var next: NextPage?
+    }
+    struct NewFood: Decodable, Equatable {
+        var id: String
+        var name: String
+        var fact: String
+    }
+    struct NextPage: Decodable, Equatable {
+        var id: String
+        var name: String
+        var summary: String
     }
     struct Badge: Decodable, Equatable {
         struct Coloured: Decodable, Equatable {

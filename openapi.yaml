@@ -483,6 +483,33 @@ components:
           type: array
           items: { type: string }
         badge: { $ref: "#/components/schemas/EntryBadge" }
+        newFood: { $ref: "#/components/schemas/NewFood" }
+        more:
+          description: How many other badges its meal could bring. Only the first entry has it, until there is a second one.
+          type: integer
+        next: { $ref: "#/components/schemas/NextPage" }
+    NewFood:
+      description: The food badge that an entry brought. While badges are stopped, no entry has one.
+      type: object
+      required: [id, name, fact]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        fact:
+          description: One sentence.
+          type: string
+    NextPage:
+      description: |
+        The next page of the book that is still in pencil, for an entry that brought nothing. It is missing once all
+        of them are coloured in.
+      type: object
+      required: [id, name, summary]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        summary:
+          description: The section in one sentence.
+          type: string
     EntryBadge:
       description: The badge that an entry brought. While badges are stopped, no entry has one.
       type: object

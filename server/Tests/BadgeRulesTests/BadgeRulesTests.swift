@@ -47,6 +47,9 @@ struct BadgeRulesTests {
         #expect(try await rules.badge(for: bowl)?.badge == "water")
         bowl.coloured = bowls.bring.map(\.badge)
         #expect(try await rules.badge(for: bowl) == nil)
+        // What fits stays the same: "20 more to learn from this bowl" after the first one.
+        #expect(try await rules.everyBadge(for: bowl) == Set(bowls.bring.map(\.badge)))
+        #expect(try await rules.everyBadge(for: EntryFacts(meals: [])) == [])
     }
 
     /// The outline of a badge flies to its page, and the question stands there.

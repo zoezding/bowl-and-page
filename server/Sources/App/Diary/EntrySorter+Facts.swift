@@ -14,7 +14,7 @@ extension EntrySorter {
             logger: logger
         ).collect().map { try $0.decode(String.self) }
         let coloured = try await connection.query(
-            "SELECT badge FROM user_badges WHERE user_id = \(person)", logger: logger
+            "SELECT badge FROM user_badges WHERE user_id = \(person) AND kind = 'knowledge'", logger: logger
         ).collect().map { try $0.decode(String.self) }
         let sameDay = try await connection.query(
             """

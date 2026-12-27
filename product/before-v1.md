@@ -35,7 +35,6 @@ Zoe hasn't accepted these suggestions yet. The product pages keep the current wo
 | Where | Now | Suggested |
 | --- | --- | --- |
 | Third time lucky | The third try, without saying what counts as a try | Every choice counts as a try, so two wrong choices and then the right one find it. People can choose again right away, so hardly anyone would come back to one question three times |
-| “20 more to learn from this bowl” | Doesn't say which badges count | Count only badges that an entry can already bring. During the small slice, that is 2 for this bowl. Once the whole badge list is in, it’s 20 |
 | Deleting an account | Backups and the provider's records are deleted too | It leaves the site at once, the backups within seven days, and usually the AI provider within 30 days. The [privacy policy](privacy-policy.md) already says this |
 | Food that was out all night, and they already ate it | The [message](safety-messages.md#cooked-food-left-out-overnight-not-eaten-yet) only says “Please don’t eat it” | A second message for when they did: what to look out for, and when to see a doctor. Also in 1.7 |
 

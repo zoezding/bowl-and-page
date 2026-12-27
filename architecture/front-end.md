@@ -25,7 +25,7 @@ The boards in [`design/canvas/`](../design/canvas/README.md) were already writte
 
 Someone without an invite can tap a food and read one small fact. Those facts are built into the page, 16 on a computer and 10 on a phone, and need no API. So are the questions on the small cards under the foods.
 
-When a card showed a question, the page sends along which food it was about with the first entry, and the server gives that food's badge first. Otherwise the word list in the page and the AI could disagree about the food, and the question would never get its answer.
+**The card that stays is about the food Today will tell about.** The page doesn't send along which one that was, so nothing more about them is sent or kept. Both sides go by [the same rule](entry-flow.md#rules) instead, and a test asks the page about every name in `content/foods.json`. Claude can still read a sentence differently, and then the question gets no answer in Today. The page did send it along in the first plan. Changed in task 2.12a.
 
 ## On paper
 

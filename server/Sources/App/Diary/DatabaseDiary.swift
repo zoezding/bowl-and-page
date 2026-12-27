@@ -203,11 +203,28 @@ struct DatabaseDiary: Diary {
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {
                 return false
             }
-            // The meals and everything else about the entry go with it.
-            return try await !connection.query(
-                "DELETE FROM entries WHERE id = \(entry) AND user_id = \(person.id) RETURNING 1",
-                logger: logger
+            // If it is just being sorted, this waits, and then knows what it brought.
+            let isThere = try await !connection.query(
+                "SELECT 1 FROM entries WHERE id = \(entry) AND user_id = \(person.id) FOR UPDATE", logger: logger
             ).collect().isEmpty
+            guard isThere else { return false }
+            // The food badge it just brought goes too. One from before their latest entry is theirs for good.
+            try await connection.query(
+                """
+                DELETE FROM user_badges USING entries
+                WHERE entry_id = entries.id AND kind = 'food'
+                  AND entries.id = \(entry) AND entries.user_id = \(person.id) AND NOT EXISTS (
+                    SELECT FROM entries AS later
+                    WHERE later.user_id = \(person.id) AND later.written_at > entries.written_at
+                  )
+                """,
+                logger: logger
+            )
+            // The meals and everything else about the entry go with it.
+            try await connection.query(
+                "DELETE FROM entries WHERE id = \(entry) AND user_id = \(person.id)", logger: logger
+            )
+            return true
         }
     }
 
@@ -361,8 +378,8 @@ struct DatabaseDiary: Diary {
             let brought = person.areBadgesStopped ? [] : try await brought(to: person, on: connection)
             badges.coloured = try await connection.query(
                 """
-                SELECT badge, day::text, entry_id FROM user_badges WHERE user_id = \(person.id)
-                ORDER BY coloured_at, day, badge
+                SELECT badge, day::text, entry_id FROM user_badges
+                WHERE user_id = \(person.id) AND kind = 'knowledge' ORDER BY coloured_at, day, badge
                 """,
                 logger: logger
             ).collect().map { row in
@@ -462,11 +479,13 @@ struct DatabaseDiary: Diary {
                     WHERE entry_id = entries.id AND meals.day = stands_on AND food IS NOT NULL
                     ORDER BY meals.position, meal_foods.position
                   ),
-                  entries.badge, brought.starts_at, brought.words, user_badges.day::text, own_question,
-                  stands_on = (SELECT min(stands_on) FROM placed)
+                  entries.badge, brought.starts_at, brought.words, coloured.day::text, own_question,
+                  stands_on = (SELECT min(stands_on) FROM placed), new_food.badge,
+                  CASE WHEN (SELECT count(DISTINCT id) FROM placed) = 1 THEN more_to_learn END
                 FROM placed JOIN entries ON entries.id = placed.id
-                LEFT JOIN user_badges
-                  ON user_badges.user_id = entries.user_id AND user_badges.badge = entries.badge
+                LEFT JOIN user_badges AS coloured
+                  ON coloured.user_id = entries.user_id AND coloured.badge = entries.badge
+                LEFT JOIN user_badges AS new_food ON new_food.entry_id = entries.id AND new_food.kind = 'food'
                 LEFT JOIN LATERAL (
                   SELECT starts_at, meal_foods.words FROM meals JOIN meal_foods ON meal_id = meals.id
                   WHERE entry_id = entries.id AND food = badge_food AND starts_at IS NOT NULL
@@ -487,11 +506,11 @@ struct DatabaseDiary: Diary {
             var days = [Day(date: today, entries: [])]
             for try await (
                 id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, foods, badge, start, food,
-                colouredOn, own, isOnFirstDay
+                colouredOn, own, isOnFirstDay, newFood, moreToLearn
             ) in rows.decode(
                 (
                     UUID, String, Date, String, String, String, String, String?, Date?, Bool, [String], String?, Int?,
-                    String?, String?, Question?, Bool
+                    String?, String?, Question?, Bool, String?, Int?
                 ).self
             ) {
                 if days[days.count - 1].date != date {
@@ -516,15 +535,20 @@ struct DatabaseDiary: Diary {
                             if let start, let food { brought.broughtBy = .init(start: start, length: food.utf16.count) }
                             return brought
                         },
+                        newFood: newFood,
+                        moreToLearn: moreToLearn,
                         isFromToday: writtenOn == today || sortedAt.map { day(of: $0, in: person.timeZone) } == today
                     )
                 )
             }
             // Any entry would be here, so there is none.
             if days.count == 1, days[0].entries.isEmpty { days[0].isFirst = true }
+            let coloured = try await connection.query(
+                "SELECT badge FROM user_badges WHERE user_id = \(person.id) AND kind = 'knowledge'", logger: logger
+            ).collect().map { try $0.decode(String.self) }
             return LatestDays(
                 days: days, isMember: person.isMember, areBadgesStopped: person.areBadgesStopped,
-                healthNotes: try await healthNotes(of: person, on: connection)
+                healthNotes: try await healthNotes(of: person, on: connection), coloured: Set(coloured)
             )
         }
     }
@@ -882,8 +906,8 @@ struct DatabaseDiary: Diary {
         // A badge that is coloured in on both sides keeps the earlier day.
         try await connection.query(
             """
-            INSERT INTO user_badges (user_id, badge, day, entry_id, coloured_at)
-            SELECT \(member.id), badge, day, entry_id, coloured_at FROM user_badges WHERE user_id = \(trial.id)
+            INSERT INTO user_badges (user_id, badge, kind, day, entry_id, coloured_at)
+            SELECT \(member.id), badge, kind, day, entry_id, coloured_at FROM user_badges WHERE user_id = \(trial.id)
             ON CONFLICT (user_id, badge) DO UPDATE SET day = excluded.day, coloured_at = excluded.coloured_at,
               entry_id = coalesce(excluded.entry_id, user_badges.entry_id)
               WHERE excluded.day < user_badges.day

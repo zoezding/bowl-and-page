@@ -82,11 +82,13 @@ Task S.2 makes these.
 
 | Table | Columns |
 | --- | --- |
-| `user_badges` | `user_id`, `badge`, `day`, `entry_id`, `coloured_at` |
+| `user_badges` | `user_id`, `badge`, `kind`, `day`, `entry_id`, `coloured_at` |
 | `answers` | `id`, `user_id`, `entry_id`, `badge`, `question`, `choice`, `is_right`, `answered_at` |
 
 - **`badge` in `entries`** is the one it brought, and `badge_food` the food that did. While a badge is in pencil, it only stands there.
 - **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it. `coloured_at` is only for their order, and task 2.9a added it. `entry_id` is the entry with the question they answered, or for an answer in the book the latest one that brought the badge. It is empty when none did.
+- **`kind` in `user_badges`** is `knowledge` or `food`. A food badge has no question, so it is in colour from the start. Its `entry_id` is the entry that brought it, and its `day` the one they wrote that entry on, which is what [three a day](../product/badges.md#how-to-earn-a-knowledge-badge) counts. Task 2.12a added it.
+- **`more_to_learn` in `entries`** is the number in “20 more to learn from this bowl”. Only the first entry of a diary gets one, and the page shows it until there is a second. Task 2.12a added it.
 - **What still waits isn't saved anywhere.** It is every `badge` in `entries` that isn't in `user_badges`. A badge in pencil [can come back](../product/badge-rules.md#one-list-from-top-to-bottom), so several entries can have the same one, and then the latest counts.
 - **`own_question` in `entries`** is the question about their own words, as it was asked, with its choices as JSON. It quotes the entry, so it goes when the entry goes. Without one, the badge asks the question of the book. Task S.3 added it.
 - **`answers` holds every choice in Today,** right or wrong. One in the book isn't saved, only the badge it colours in. Without a `choice`, they skipped the question. `question` is its id, such as `iron-own`, `iron-book` or `iron-1`, and older answers have none.
@@ -115,7 +117,7 @@ The changes are a list in `server/Sources/App/Tables.swift`. When the server sta
 
 ## Rules
 
-- **Undoing an entry** deletes the `Entry`. Its meals, its feelings and the food badge it brought go with it. A coloured badge stays. If a weekly summary used the entry, that summary is made again.
+- **Undoing an entry** deletes the `Entry`. Its meals and its feelings go with it, and so does the food badge it brought, unless they have written something since. A coloured badge stays. If a weekly summary used the entry, that summary is made again.
 - **"In pencil" is not a row.** A knowledge badge without a row in `UserBadge` is in pencil. Which badges have come up is read from `Entry`.
 - **Editing an entry** never changes the original words. The new ones are in `edited_words`, and everything we sorted out of the old ones goes. `chosen_at` and `chosen_day` are the time they chose. Badges they already have aren't taken back or picked again. If the entry brought no knowledge badge the first time, such as "Lunch", we pick once more after they fill it in. Task 1.8 added the three columns.
 - **A time is saved twice:** the real moment, and the time zone at that moment. After someone moves to another time zone, an old breakfast is still a breakfast. After a flight to the west, an entry can be from tomorrow, and Today shows it until that day has come.

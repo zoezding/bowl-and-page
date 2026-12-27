@@ -13,7 +13,8 @@ protocol Diary: Sendable {
 
     func save(_ writing: Writing, at now: Date) async throws -> Saved
 
-    /// Deletes one of their own entries, with everything Claude found in it. False without such an entry.
+    /// Deletes one of their own entries, with everything Claude found in it, and the food badge if it is their
+    /// latest. False without such an entry.
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool
 
     /// Whether it's still sorted after that. Nil when the diary of this browser has no such entry.
@@ -151,6 +152,8 @@ struct LatestDays: Equatable, Sendable {
     var areBadgesStopped = false
     /// Everything they mentioned in any entry they still have.
     var healthNotes: Set<EntryReading.HealthNote> = []
+    /// The knowledge badges they have.
+    var coloured: Set<String> = []
 }
 
 struct Day: Equatable, Sendable {
@@ -179,6 +182,10 @@ struct Entry: Equatable, Sendable {
     var foods: [String] = []
     /// The one it brought, in pencil or coloured in.
     var badge: EntryBadge?
+    /// The food badge it brought.
+    var newFood: String?
+    /// How many other badges its meal could bring. Only for the only entry they have.
+    var moreToLearn: Int?
     /// Written today, or only sorted today. From the next day on, its message doesn't show any more.
     var isFromToday = true
 }

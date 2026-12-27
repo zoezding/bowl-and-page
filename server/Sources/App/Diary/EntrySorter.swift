@@ -5,6 +5,7 @@ import Logging
 import PostgresNIO
 
 typealias PickBadge = @Sendable (EntryFacts) async throws -> BroughtBadge?
+typealias FindBadges = @Sendable (EntryFacts) async throws -> Set<String>
 
 /// Lets Claude sort an entry, and saves what code makes of its answer.
 ///
@@ -26,6 +27,8 @@ struct EntrySorter: Sendable {
     var safety: SafetyMessages
     /// The badge an entry brings, decided by the rules in `policy/`.
     var pickBadge: PickBadge
+    /// Every badge that fits an entry, by the same rules.
+    var everyBadge: FindBadges
     var questions: QuestionPicker
     var logger: Logger
     /// Tests have a clock of their own.
@@ -37,6 +40,7 @@ struct EntrySorter: Sendable {
     static let secondsUntilGivingUp: Double = 24 * 60 * 60
     /// A new entry is left to its own request first, so that whoever wrote it gets the result.
     static let headStart: Double = 2
+    static let foodBadgesADay = 3
     /// After the first try, the second and so on. Then every hour.
     static let waits: [Double] = [15, 60, 5 * 60, 30 * 60]
 
@@ -186,12 +190,13 @@ struct EntrySorter: Sendable {
                   safety = \(reading.safety.rawValue), prompt_version = \(reader.version)
                 WHERE id = \(entry.id) AND user_id = \(entry.person)
                   AND state = 'waiting' AND tries = \(entry.tries)
-                RETURNING badge IS NOT NULL, chosen_at, chosen_day::text
+                RETURNING badge, chosen_at, chosen_day::text,
+                  NOT EXISTS (SELECT FROM entries AS other WHERE user_id = \(entry.person) AND id <> \(entry.id))
                 """,
                 logger: logger
             ).collect().first
             guard let stillOurs else { return false }
-            let (hasBadge, chosenAt, chosenDay) = try stillOurs.decode((Bool, Date?, String?).self)
+            let (badge, chosenAt, chosenDay, isFirst) = try stillOurs.decode((String?, Date?, String?, Bool).self)
             // They changed the words, so what the old ones said goes.
             for table in ["meals", "feelings", "claims", "health_notes"] {
                 try await connection.query(
@@ -227,9 +232,20 @@ struct EntrySorter: Sendable {
                     of: entry.id, on: chosenDay, of: entry.person, to: chosenAt, on: chosenDay, logger: logger
                 )
             }
-            if reading.safety == .allClear, !areBadgesStopped, !hasBadge {
-                try await saveBadge(for: found, of: entry, isInEnglish: reading.inEnglish, on: connection)
+            guard reading.safety == .allClear, !areBadgesStopped else { return true }
+
+            let facts = try await facts(
+                about: found, in: entry.id, of: entry.person, words: entry.words, isInEnglish: reading.inEnglish,
+                on: connection
+            )
+            // When they changed the words, it may have brought one before.
+            var brought = badge
+            if brought == nil {
+                brought = try await saveBadge(
+                    for: found, of: entry, isInEnglish: reading.inEnglish, knowing: facts, on: connection)
             }
+            try await saveFoodBadge(for: found, of: entry, on: connection)
+            if isFirst { try await saveWhatIsLeft(for: entry, after: brought, knowing: facts, on: connection) }
             return true
         }
     }
@@ -237,13 +253,10 @@ struct EntrySorter: Sendable {
     /// The badge this entry brings, in pencil, with the question about their own words if it has one.
     /// Never a badge that they have.
     private func saveBadge(
-        for found: CheckedReading, of entry: Claimed, isInEnglish: Bool, on connection: PostgresConnection
-    ) async throws {
-        let facts = try await facts(
-            about: found, in: entry.id, of: entry.person, words: entry.words, isInEnglish: isInEnglish,
-            on: connection
-        )
-        guard let brought = try await pickBadge(facts) else { return }
+        for found: CheckedReading, of entry: Claimed, isInEnglish: Bool, knowing facts: EntryFacts,
+        on connection: PostgresConnection
+    ) async throws -> String? {
+        guard let brought = try await pickBadge(facts) else { return nil }
         // Nobody can tap an English word in an entry that has none.
         let own = isInEnglish ? questions.own(for: brought.badge, broughtBy: brought.food, in: found) : nil
         try await connection.query(
@@ -251,6 +264,44 @@ struct EntrySorter: Sendable {
             UPDATE entries SET badge = \(brought.badge), badge_food = \(brought.food), own_question = \(own)
             WHERE id = \(entry.id) AND user_id = \(entry.person)
             """,
+            logger: logger
+        )
+        return brought.badge
+    }
+
+    /// The first food in the sentence that they never wrote before: one for each entry, and three for each day.
+    private func saveFoodBadge(
+        for found: CheckedReading, of entry: Claimed, on connection: PostgresConnection
+    ) async throws {
+        let foods = questions.table.badges(of: found.meals.flatMap(\.foods), in: entry.words)
+        try await connection.query(
+            """
+            INSERT INTO user_badges (user_id, badge, kind, day, entry_id, coloured_at)
+            SELECT user_id, food, 'food', day, id, \(now())
+            FROM entries, unnest(\(foods)) WITH ORDINALITY AS written (food, place)
+            WHERE id = \(entry.id) AND user_id = \(entry.person)
+              AND food NOT IN (SELECT badge FROM user_badges WHERE user_id = \(entry.person))
+              -- When they changed the words, it may have brought one before.
+              AND NOT EXISTS (SELECT FROM user_badges WHERE entry_id = \(entry.id) AND kind = 'food')
+              -- Of the day they wrote it, and not the one they ate it.
+              AND \(Self.foodBadgesADay) > (
+                SELECT count(*) FROM user_badges AS theirs
+                WHERE user_id = \(entry.person) AND kind = 'food' AND theirs.day = entries.day
+              )
+            ORDER BY place LIMIT 1
+            """,
+            logger: logger
+        )
+    }
+
+    /// How many other badges this meal could bring. The page says it after the first entry of a diary.
+    private func saveWhatIsLeft(
+        for entry: Claimed, after badge: String?, knowing facts: EntryFacts, on connection: PostgresConnection
+    ) async throws {
+        let isMeal = !facts.meals.isEmpty
+        let left = isMeal ? try await everyBadge(facts).subtracting(facts.coloured + [badge ?? ""]).count : 0
+        try await connection.query(
+            "UPDATE entries SET more_to_learn = \(left) WHERE id = \(entry.id) AND user_id = \(entry.person)",
             logger: logger
         )
     }

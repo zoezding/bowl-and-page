@@ -18,6 +18,8 @@ They are written in Rego, live in [`policy/`](../policy/README.md), and run insi
 
 Swift hands over the foods, feelings and claims of this entry, which badges have come up, and which are coloured in. The rules hand back the `id` of one badge, or nothing. With it comes the food that brought it, if one did, because the outline flies out of that word. It is the same rule on trial and after signing in.
 
+The rules answer one more question, with the same facts: every badge that fits this entry. Swift takes away the ones they have and the one that just came up, and the rest is [“20 more to learn from this bowl”](../product/badge-rules.md#one-list-from-top-to-bottom).
+
 The rule is one list, read [from top to bottom](../product/badge-rules.md#one-list-from-top-to-bottom). It keeps no turns, no days and no badges that wait for others, so nothing else about the past goes in.
 
 **A few more things go in.** The table [Which section uses which column](../content/food-almanac/foods.md#which-section-uses-which-column) needs them:

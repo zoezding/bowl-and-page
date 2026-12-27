@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { badgesIn, colourIn, inNumbers, opensAt } from "../src/today/days.ts";
+import {
+  badgesIn, badgesOf, colourIn, inNumbers, moreToLearn, opensAt, withoutBadges,
+} from "../src/today/days.ts";
 
 const day = (date, ...ids) => ({ date, entries: ids.map((id) => ({ id })) });
 const empty = day("2026-12-24");
@@ -28,6 +30,28 @@ test("what they have is counted once, and the first badge comes first", () => {
   assert.deepEqual(badgesIn(days).map(({ id }) => id), ["soup-badge", "tea-badge"]);
   assert.equal(inNumbers([{ date: "2026-12-24", entries: [badge("tea")] }]), "1 entry and 1 badge");
   assert.equal(inNumbers([empty]), "");
+});
+
+test("a new food counts as a badge, comes first, and is in colour from the start", () => {
+  const [noodles, iron] = [{ id: "noodles", name: "Noodles", fact: "Old." }, { id: "iron", name: "Iron" }];
+  const soup = { id: "soup", newFood: noodles, badge: iron };
+  assert.deepEqual(badgesOf(soup).map(({ id, coloured }) => [id, Boolean(coloured)]), [["noodles", true], ["iron", false]]);
+  assert.deepEqual(badgesOf({ id: "melon", newFood: noodles }).map(({ id }) => id), ["noodles"]);
+  assert.deepEqual(badgesOf({ id: "nap" }), []);
+
+  const days = [{ date: "2026-12-24", entries: [{ id: "stew", badge: iron }] }, { date: "2026-12-23", entries: [soup] }];
+  assert.equal(inNumbers(days), "2 entries and 2 badges");
+  assert.deepEqual(badgesIn(days).map(({ id }) => id), ["noodles", "iron"]);
+  assert.deepEqual(badgesOf(withoutBadges(soup)), []);
+});
+
+test("how much more there is to learn, and from what", () => {
+  const more = (words) => moreToLearn({ words, more: 20 });
+  assert.equal(more("Beef noodle soup with an egg"), "20 more to learn from this bowl");
+  assert.equal(more("Oatmeal"), "20 more to learn from this bowl");
+  assert.equal(more("Toast with butter"), "20 more to learn from this one");
+  assert.equal(more("Superbowl snacks"), "20 more to learn from this one");
+  assert.equal(moreToLearn({ words: "Soup" }), undefined);
 });
 
 test("a right answer colours the badge beside every entry that brought it", () => {

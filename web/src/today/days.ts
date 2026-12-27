@@ -1,6 +1,14 @@
 import type { Schemas } from "../api/server";
 
 export type Day = Schemas["Day"];
+type Entry = Schemas["Entry"];
+
+/** A badge as they have it: in colour, or still in pencil. */
+export interface Brought {
+  id: string;
+  name: string;
+  coloured?: unknown;
+}
 
 /** For a day of the server, such as "2027-01-03". */
 export const inWords = (date: string, format: Intl.DateTimeFormatOptions) =>
@@ -28,10 +36,21 @@ export const isHard = (days: Day[]) =>
 /** How many entries there are. One about two days is on both. */
 export const entriesIn = (days: Day[]) => new Set(days.flatMap(({ entries }) => entries.map(({ id }) => id))).size;
 
+/** What an entry brought: the food they wrote for the first time, which has no question, and then its badge. */
+export const badgesOf = ({ newFood, badge }: Entry): Brought[] => [
+  ...(newFood ? [{ ...newFood, coloured: true }] : []),
+  ...(badge ? [badge] : []),
+];
+
+/** When something is hard, nothing stands on the paper, and nobody asks a question. */
+export const withoutBadges = (entry: Entry): Entry => ({
+  ...entry, badge: undefined, newFood: undefined, more: undefined, next: undefined,
+});
+
 /** Every badge these days brought, the first one first. */
 export function badgesIn(days: Day[]) {
   if (isHard(days)) return [];
-  const all = days.toReversed().flatMap(({ entries }) => entries.flatMap(({ badge }) => badge ?? []));
+  const all = days.toReversed().flatMap(({ entries }) => entries.flatMap((entry) => badgesOf(entry)));
   return [...new Map(all.map((badge) => [badge.id, badge])).values()];
 }
 
@@ -53,6 +72,12 @@ export const colourIn = (
         : entry,
     ),
   }));
+
+const inABowl = /\b(bowls?|soups?|stews?|noodles?|ramen|pho|udon|soba|laksa|congee|oatmeal|porridge|cereal)\b/i;
+
+/** "20 more to learn from this bowl", after the first entry. */
+export const moreToLearn = ({ words, more }: Entry) =>
+  more && `${more} more to learn from this ${inABowl.test(words) ? "bowl" : "one"}`;
 
 /** What someone on trial has, such as "3 entries and 2 badges". Empty without an entry. */
 export const inNumbers = (days: Day[]) =>

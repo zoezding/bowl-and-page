@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef } from "react";
 import type { Schemas } from "../api/server";
 import { BadgePicture } from "./BadgePicture";
+import { badgesOf, type Brought } from "./days";
 import { timingOf } from "./motion";
 import styles from "./Today.module.css";
 
@@ -15,8 +16,8 @@ interface Props {
   };
   /** Its words are appearing one by one. */
   isArriving?: boolean;
-  /** Its badge stands behind it, and not on the right page. */
-  hasSticker?: boolean;
+  /** The badges that stand behind it, and not on the right page. */
+  stickers?: Brought[];
   /** They just wrote it. */
   isNew?: boolean;
   /** Its form was here until now, so the keyboard goes on from here. */
@@ -32,9 +33,9 @@ interface Props {
 export const sizeFor = (entries: Schemas["Entry"][]) =>
   ({ "--letters": entries.reduce((sum, { words }) => sum + words.length, 0) }) as CSSProperties;
 
-/** An entry as it was written, with its badge behind it. The page for signing in only shows it. */
+/** An entry as it was written, with what it brought behind it. The page for signing in only shows it. */
 export function Sentence({
-  entry, tapping, isArriving = false, hasSticker = true, isNew = false, wasEdited = false, end, ...events
+  entry, tapping, isArriving = false, stickers = badgesOf(entry), isNew = false, wasEdited = false, end, ...events
 }: Props) {
   const { words, badge, time } = entry;
   const edit = useRef<HTMLButtonElement>(null);
@@ -90,7 +91,7 @@ export function Sentence({
       <span className={styles.tail}>
         {pieces.at(-1)}
         <span ref={end} />
-        {badge && !isArriving && hasSticker && <Sticker badge={badge} onOpen={events.onOpen} />}{" "}
+        {!isArriving && stickers.map((badge) => <Sticker key={badge.id} badge={badge} onOpen={events.onOpen} />)}{" "}
         {!isArriving && isNew && (
           <button type="button" className={styles.change} aria-label={`Undo “${words}”`} onClick={events.onUndo}>
             Undo
@@ -112,7 +113,7 @@ export function Sentence({
   );
 }
 
-function Sticker({ badge, onOpen }: { badge: Schemas["EntryBadge"] } & Pick<Props, "onOpen">) {
+function Sticker({ badge, onOpen }: { badge: Brought } & Pick<Props, "onOpen">) {
   const picture = <BadgePicture {...badge} />;
   return onOpen ? (
     <button type="button" className={styles.sticker} onClick={onOpen}>

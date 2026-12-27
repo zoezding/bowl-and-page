@@ -14,7 +14,8 @@ import { type Asked, BadgePage } from "./BadgePage";
 import { CameAlong } from "./CameAlong";
 import { DayBadges } from "./DayBadges";
 import {
-  badgesIn, colourIn, type Day, dayAndMonth, entriesIn, inNumbers, inWords, opensAt, weekdayAndDate,
+  badgesIn, badgesOf, colourIn, type Day, dayAndMonth, entriesIn, inNumbers, inWords, opensAt, weekdayAndDate,
+  withoutBadges,
 } from "./days";
 import { EntryForm } from "./EntryForm";
 import { Folds } from "./Folds";
@@ -148,8 +149,8 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
   // After a wrong answer the server has another question, but it only comes the next time.
   const questions = useRef(new Map<string, Schemas["EntryQuestion"]>()).current;
   const withBadge = (entry: Entry): Entry => {
-    // When something is hard, nothing stands on the paper, and nobody asks a question.
-    if (!entry.badge || isHard) return { ...entry, badge: undefined };
+    if (isHard) return withoutBadges(entry);
+    if (!entry.badge) return entry;
     if (!questions.has(entry.id)) questions.set(entry.id, entry.badge.question);
     return { ...entry, badge: { ...entry.badge, question: questions.get(entry.id)! } };
   };
@@ -168,7 +169,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
   const day = openDay && visitor ? { ...openDay, entries: [...openDay.entries, visitor] } : openDay;
   const date = day?.date ?? dayHere();
   const newest = [...(day?.entries ?? [])].reverse();
-  const latest = newest.find(({ badge, state }) => badge || state === "waiting") ?? newest[0];
+  const latest = newest.find((entry) => badgesOf(entry).length > 0 || entry.state === "waiting") ?? newest[0];
   const news = last || turnedTo ? undefined : newsFrom(fromGoogle);
   // Right after the first time they sign in, everything in the book is from the trial.
   const isFirstTime = news !== undefined && fromGoogle.ending === "welcome" && entriesIn(days) === fromGoogle.entries;
@@ -188,6 +189,14 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
       ? open.badge.question
       : undefined;
   const isTapping = ownQuestion !== undefined && !arriving;
+  /** On its way to the right page. */
+  const flying = arriving && badgesOf(arriving).at(-1);
+  /** The badge on the right page stands behind its sentence once the pencil is done. */
+  const behind = (entry: Entry) => {
+    if (isShelf) return [];
+    const isDone = entry.badge?.coloured !== undefined && entry.id !== colouringId;
+    return badgesOf(entry !== open || isDone ? entry : { ...entry, badge: undefined });
+  };
 
   // On a phone, their sentence and the question under it come into view.
   useEffect(() => {
@@ -206,7 +215,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
     }
 
     const timing = timingOf(arriving.words);
-    if (!arriving.badge) {
+    if (!flying) {
       const timer = setTimeout(arrived, timing.fly);
       return () => clearTimeout(timer);
     }
@@ -375,8 +384,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
           : undefined
       }
       isArriving={entry.id === arriving?.id}
-      // While its badge is on the right page, wait until the pencil is done.
-      hasSticker={!isShelf && (entry !== open || (entry.badge?.coloured !== undefined && entry.id !== colouringId))}
+      stickers={behind(entry)}
       isNew={last?.isNew === true && entry.id === last.id}
       wasEdited={entry === edited}
       onOpen={() => turnTo(entry.id)}
@@ -573,11 +581,11 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
           ))}
       </main>
 
-      {arriving?.badge && (
+      {flying && (
         <img
           ref={bird}
           className={styles.bird}
-          src={drawingOf(arriving.badge.id, "outline")}
+          src={drawingOf(flying.id, flying.coloured ? "colour" : "outline")}
           style={{ width: badgeSpot.current?.offsetWidth }}
           alt=""
         />

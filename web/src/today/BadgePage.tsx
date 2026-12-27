@@ -5,7 +5,9 @@ import { dateOf } from "../almanac/stickers";
 import type { Schemas } from "../api/server";
 import { Badge } from "../badges/Badge";
 import { glide } from "../stillness";
+import { BadgePicture } from "./BadgePicture";
 import { BackToToday } from "./DayBadges";
+import { moreToLearn } from "./days";
 import { isAboutTheirWords, OwnQuestion, WithGap } from "./OwnQuestion";
 import styles from "./Today.module.css";
 
@@ -46,10 +48,13 @@ export function BadgePage({
   entry, asked, canWrite, isArriving, isColouring, follows, wasPressed, spot, onBack, ...events
 }: Props) {
   const page = useRef<HTMLElement>(null);
-  const badge = entry?.badge;
+  const { badge, newFood } = entry ?? {};
+  const { isSkipped = false } = asked ?? {};
+  const next = isSkipped ? undefined : entry?.next;
+  const picture = badge ?? newFood ?? next;
   const isAnswered = badge?.coloured !== undefined && !asked?.isAgain;
   // Then a phone has to show the sentence, and the question under it.
-  const isLeft = badge !== undefined && isAboutTheirWords(badge.question) && !isAnswered && !asked?.isSkipped;
+  const isLeft = badge !== undefined && isAboutTheirWords(badge.question) && !isAnswered && !isSkipped;
 
   useEffect(() => {
     if (follows && !isLeft) page.current?.scrollIntoView({ block: "nearest", behavior: glide() });
@@ -59,46 +64,75 @@ export function BadgePage({
     <section ref={page} className={styles.right} aria-label="Badge">
       <div className={styles.wall}>
         <div ref={spot} className={styles.spot}>
-          {badge && !isArriving ? (
+          {picture && !isArriving ? (
             <Badge
-              key={entry.id}
-              id={badge.id}
-              name={badge.name}
-              coloured={!badge.coloured ? "no" : isColouring ? "now" : "already"}
-              date={dateOf(badge.coloured?.date ?? "")}
+              key={`${entry?.id} ${picture.id}`}
+              id={picture.id}
+              name={picture.name}
+              coloured={picture !== newFood && !badge?.coloured ? "no" : isColouring ? "now" : "already"}
+              date={badge?.coloured && dateOf(badge.coloured.date)}
               onColoured={events.onColoured}
             />
           ) : (
-            !isArriving && <div className={styles.ring} />
+            !isArriving && entry?.state !== "sorted" && <div className={styles.ring} />
           )}
         </div>
       </div>
       <div className={styles.butter} data-on={isAnswered} data-slowly={isColouring} />
       <div className={styles.words} aria-live="polite">
         {isArriving ? null : badge ? (
-          <Words key={entry.id} badge={badge} {...{ asked, isAnswered, isColouring, wasPressed }} {...events} />
+          <Words key={entry?.id} badge={badge} {...{ asked, isAnswered, isColouring, wasPressed }} {...events} />
+        ) : newFood ? (
+          <>
+            <h2>{newFood.name}</h2>
+            <p className={styles.lesson}>New food. {newFood.fact}</p>
+          </>
         ) : (
-          <NoBadge state={entry?.state} canWrite={canWrite} />
+          <NoBadge key={entry?.id} state={entry?.state} {...{ next, isSkipped, canWrite }} onSkip={events.onSkip} />
         )}
         {onBack && (
           <p className={styles.back}>
             <BackToToday onBack={onBack} />
           </p>
         )}
+        {entry && badge && !isArriving && (newFood || entry.more) && (
+          <div className={styles.newFood}>
+            {newFood && <BadgePicture {...newFood} coloured />}
+            <p>
+              <strong>{moreToLearn(entry) || newFood?.name}</strong>
+              {newFood && ` New food. ${newFood.fact}`}
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-function NoBadge({ state, canWrite }: { state?: Schemas["Entry"]["state"]; canWrite: boolean }) {
-  const almanac = <Link to="/almanac">Food Almanac</Link>;
+/** What they pressed can be gone after it. Then the keyboard goes on from the heading of this page. */
+function useNewPlace(now: string) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const before = useRef(now);
+  useEffect(() => {
+    if (before.current !== now) heading.current?.focus({ preventScroll: true });
+    before.current = now;
+  }, [now]);
+  return heading;
+}
+
+function NoBadge({ state, next, isSkipped, canWrite, onSkip }: {
+  state?: Schemas["Entry"]["state"];
+  next?: Schemas["NextPage"];
+  isSkipped: boolean;
+} & Pick<Props, "canWrite" | "onSkip">) {
+  const heading = useNewPlace(`${isSkipped}`);
   if (!state) {
     return (
       <>
         <h2>Nothing here yet</h2>
         <p>
           {canWrite ? "Write a meal or a feeling, and see what it touches. Or read" : "You can read"} a page in the{" "}
-          {almanac}.
+          <Link to="/almanac">Food Almanac</Link>.
         </p>
       </>
     );
@@ -111,10 +145,30 @@ function NoBadge({ state, canWrite }: { state?: Schemas["Entry"]["state"]; canWr
       </>
     );
   }
+  if (next) {
+    return (
+      <>
+        <h2>Nothing new in this one</h2>
+        <p className={styles.next}>
+          Next in the book: <strong>{next.name}.</strong> {next.summary}
+        </p>
+        <p className={styles.ways}>
+          <Link className={styles.write} to={addressOfSection(next.id)}>
+            Open that page
+          </Link>
+          <button type="button" className={styles.skip} onClick={onSkip}>
+            Not now
+          </button>
+        </p>
+      </>
+    );
+  }
   return (
     <>
-      <h2>Nothing new in this one</h2>
-      <p>It’s saved. The {almanac} has more to read.</p>
+      <h2 ref={heading} tabIndex={-1}>
+        Saved
+      </h2>
+      <p>Nothing new from this one. It’s on your page.</p>
     </>
   );
 }
@@ -123,16 +177,8 @@ function Words({ badge, asked, isAnswered, isColouring, wasPressed, onAnswer, on
   badge: Schemas["EntryBadge"];
   isAnswered: boolean;
 } & Pick<Props, "asked" | "isColouring" | "wasPressed" | "onAnswer" | "onSkip" | "onAsk">) {
-  const name = useRef<HTMLHeadingElement>(null);
   const { crossedOut = [], hint, isSkipped = false } = asked ?? {};
-
-  // What they pressed is gone then, so the keyboard needs a new place.
-  const now = `${isAnswered} ${isSkipped}`;
-  const before = useRef(now);
-  useEffect(() => {
-    if (before.current !== now) name.current?.focus({ preventScroll: true });
-    before.current = now;
-  }, [now]);
+  const name = useNewPlace(`${isAnswered} ${isSkipped}`);
   useEffect(() => {
     if (wasPressed) name.current?.focus({ preventScroll: true });
   }, []);
