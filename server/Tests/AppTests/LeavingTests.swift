@@ -97,19 +97,18 @@ struct LeavingTests {
             func answers() async throws -> [HTTPResponse.Status] {
                 try await [
                     browser.ask(.get, "/api/settings", in: client).status,
+                    browser.ask(.patch, "/api/settings", body: "{}", in: client).status,
                     browser.ask(.get, "/api/export", in: client).status,
                     browser.ask(.delete, "/api/account", in: client).status,
                 ]
             }
-            #expect(try await answers() == [.notFound, .notFound, .notFound])
+            #expect(try await answers() == [.notFound, .notFound, .notFound, .notFound])
             #expect(try await count("entries", config: config) == 1)
             #expect(try await count("invites", config: config) == 1)
 
             _ = try await browser.signIn(as: ming, at: google, in: client)
             _ = try await browser.write("Tea", in: client)
-            let settings = try await browser.ask(.get, "/api/settings", in: client)
-            #expect(settings.text == #"{"email":"ming@example.com","entries":2}"#)
-            #expect(try await answers() == [.ok, .ok, .noContent])
+            #expect(try await answers() == [.ok, .ok, .ok, .noContent])
         }
     }
 

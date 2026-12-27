@@ -151,10 +151,16 @@ struct EntrySorter: Sendable {
             // Only one entry of a person at a time, or two could bring the same badge. "NO KEY" still
             // lets another browser of theirs in, which may be waiting for the entry itself.
             let person = try await connection.query(
-                "SELECT badges_stopped_at IS NOT NULL FROM users WHERE id = \(entry.person) FOR NO KEY UPDATE",
+                """
+                SELECT badges_stopped_at IS NOT NULL, \(unescaped: Mealtimes.columns)
+                FROM users WHERE id = \(entry.person) FOR NO KEY UPDATE
+                """,
                 logger: logger
             ).collect().first
-            guard let areBadgesStopped = try person?.decode(Bool.self) else { return false }
+            guard let person else { return false }
+            let (areBadgesStopped, breakfast, lunch, dinner) = try person.decode(
+                (Bool, Int?, Int?, Int?).self
+            )
 
             let stillOurs = try await connection.query(
                 """
@@ -183,6 +189,7 @@ struct EntrySorter: Sendable {
                 against: entry.words,
                 writtenAt: entry.writtenAt,
                 in: entry.timeZone,
+                mealtimes: Mealtimes(breakfast: breakfast, lunch: lunch, dinner: dinner),
                 earlierMeals: try await mealsBefore(entry, on: connection)
             )
             try await save(found, for: entry, on: connection)

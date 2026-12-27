@@ -575,6 +575,11 @@
   margin-top: 30px;
 }
 
+.paused {
+  max-width: 30em;
+  margin-bottom: 14px;
+}
+
 .letter h2 {
   font-size: clamp(24px, 3.4dvh, 30px);
   font-weight: 500;

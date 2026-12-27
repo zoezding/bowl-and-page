@@ -1,14 +1,31 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { forgetStickers, today } from "../almanac/stickers";
-import { get, post, Refused, remove, type Schemas } from "../api/server";
+import { get, patch, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { PlainPage } from "../frame/PlainPage";
 import { forgetDraft } from "../today/draft";
 import styles from "./Settings.module.css";
+import { zoneHere, zones } from "./zones";
 
-/** The account, and the two ways to leave. The other rows, and the folded paper, come with task 0.14c. */
+type Change = Schemas["SettingsChange"];
+
+const MEALS = ["breakfast", "lunch", "dinner"] as const;
+
+const NOTES: Record<Schemas["HealthNote"], string> = {
+  pregnancy: "Pregnancy",
+  allergy: "An allergy",
+  diabetes: "Diabetes",
+  kidney_disease: "Kidney disease",
+  blood_sugar_medicine: "Medicine for blood sugar",
+  blood_pressure_medicine: "Medicine for blood pressure",
+  blood_thinner: "Medicine for blood clots",
+};
+
+const FAILED = "That didn’t work. Check your connection and try again.";
+
+/** The account, what the diary goes by, and the two ways to leave. Telegram comes with step 4. */
 export function Settings() {
   const { data: session, isPending } = useSession();
   const isMember = session?.who === "member";
@@ -20,12 +37,30 @@ export function Settings() {
   const queries = useQueryClient();
   const navigate = useNavigate();
   const [note, setNote] = useState("");
+  /** What is on its way to the server. */
+  const [changing, setChanging] = useState<Change>();
+  /** Until when badges were stopped, before they turned them on just now. */
+  const [pausedBefore, setPausedBefore] = useState<string>();
   /** Before the first press on Delete it is undefined, so nothing takes the focus. */
   const [isAsking, setAsking] = useState<boolean>();
-  const [busy, setBusy] = useState(false);
+  const [isLeaving, setLeaving] = useState(false);
 
   if (isPending) return null;
   if (!isMember) return <Navigate to="/" replace />;
+
+  async function change(what: Change) {
+    setNote("");
+    setChanging(what);
+    try {
+      const now = await patch<Schemas["Settings"]>("/api/settings", what, AbortSignal.timeout(15_000));
+      queries.setQueryData(["settings"], now);
+      // Today looks different after most of these.
+      queries.removeQueries({ queryKey: ["days"] });
+    } catch {
+      setNote(FAILED);
+    }
+    setChanging(undefined);
+  }
 
   /** Whoever uses this computer next finds nothing of the diary, also not by going back. */
   function leaveTo(page: string) {
@@ -46,14 +81,14 @@ export function Settings() {
 
   async function deleteEverything() {
     setNote("");
-    setBusy(true);
+    setLeaving(true);
     try {
       await remove("/api/account", AbortSignal.timeout(15_000));
     } catch (error) {
       // Our answer may have been lost before. Then it's gone, as they wanted.
       if (!(error instanceof Refused && error.status === 404)) {
-        setNote("That didn’t work. Check your connection and try again.");
-        setBusy(false);
+        setNote(FAILED);
+        setLeaving(false);
         return;
       }
     }
@@ -63,12 +98,82 @@ export function Settings() {
 
   return (
     <PlainPage name="Settings">
+      {settings?.pausedSince ? (
+        <Row stacks="phone" name="Badges, questions and reminders" text={`Paused since ${dayOf(settings.pausedSince)}.`}>
+          <button
+            className={styles.button}
+            type="button"
+            onClick={() => {
+              setPausedBefore(settings.pausedSince);
+              change({ badgesOn: true });
+            }}
+          >
+            Turn back on
+          </button>
+        </Row>
+      ) : (
+        pausedBefore && (
+          <Row stacks="phone" name="Badges, questions and reminders" text="Back on from your next entry.">
+            <button className={styles.button} type="button" onClick={() => change({ pausedSince: pausedBefore })}>
+              Undo
+            </button>
+          </Row>
+        )
+      )}
       <Row name="Google account" text={settings?.email}>
         <button className={styles.button} type="button" onClick={signOut}>
           Sign out
         </button>
       </Row>
+      {settings?.timeZone && (
+        <TimeZone zone={changing?.timeZone ?? settings.timeZone} onChange={(timeZone) => change({ timeZone })} />
+      )}
+      {settings && (
+        <Row stacks="always" name="Mealtimes" text="If you only write “lunch”, this is when it was.">
+          {/* All three at once, so two quick changes can't undo each other. */}
+          <form
+            className={styles.times}
+            onBlur={({ currentTarget }) => {
+              const mealtimes = Object.fromEntries(new FormData(currentTarget)) as Schemas["Mealtimes"];
+              const isWhole = MEALS.every((meal) => mealtimes[meal]);
+              const isNew = MEALS.some((meal) => mealtimes[meal] !== settings.mealtimes[meal]);
+              if (isWhole && isNew) change({ mealtimes });
+            }}
+          >
+            {MEALS.map((meal) => (
+              <label key={meal}>
+                {meal}
+                <input type="time" name={meal} defaultValue={settings.mealtimes[meal]} />
+              </label>
+            ))}
+          </form>
+        </Row>
+      )}
+      {settings && settings.remembered.length > 0 && (
+        <Row
+          stacks="always"
+          name="What we remember"
+          text="You mentioned this, so some questions stick to general examples."
+        >
+          <ul className={styles.remembered}>
+            {settings.remembered.map((about) => (
+              <li key={about}>
+                {NOTES[about]}
+                <button
+                  className={styles.button}
+                  type="button"
+                  aria-label={`Forget: ${NOTES[about]}`}
+                  onClick={() => change({ forget: about })}
+                >
+                  Forget
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Row>
+      )}
       <Row
+        stacks="phone"
         name="Export"
         text="If you lose your Google account, we can’t find your diary for you. Save a copy now and then."
       >
@@ -77,12 +182,12 @@ export function Settings() {
         </a>
       </Row>
       {isAsking ? (
-        <div className={styles.row} role="group" aria-labelledby="sure">
+        <div className={styles.row} role="group" aria-labelledby="sure" data-stacks="phone">
           <p id="sure">
             <strong>{sure(settings?.entries)}</strong> This can’t be undone.
           </p>
           <div className={styles.answers}>
-            <button className={styles.button} type="button" disabled={busy} onClick={deleteEverything}>
+            <button className={styles.button} type="button" disabled={isLeaving} onClick={deleteEverything}>
               Delete everything
             </button>
             <button className={styles.button} type="button" autoFocus onClick={() => setAsking(false)}>
@@ -109,8 +214,41 @@ export function Settings() {
   );
 }
 
-const Row = ({ name, text, children }: { name: string; text?: string; children: ReactNode }) => (
-  <div className={styles.row}>
+function TimeZone({ zone, onChange }: { zone: string; onChange: (zone: string) => void }) {
+  const all = useMemo(() => zones(zone), [zone]);
+  const here = all.find(({ id }) => id === zoneHere)?.name;
+  return (
+    <Row
+      stacks="phone"
+      name="Time zone"
+      text={zone === zoneHere || !here ? "Set from your browser." : `Your browser is in ${here}.`}
+    >
+      <select
+        className={styles.button}
+        aria-label="Time zone"
+        value={zone}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        {all.map(({ id, name }) => (
+          <option key={id} value={id}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </Row>
+  );
+}
+
+interface RowProps {
+  name: string;
+  text?: string;
+  /** Where what they press goes below the text, because it doesn't fit beside it. */
+  stacks?: "phone" | "always";
+  children: ReactNode;
+}
+
+const Row = ({ name, text, stacks, children }: RowProps) => (
+  <div className={styles.row} data-stacks={stacks}>
     <div>
       <h2>{name}</h2>
       <p>{text}</p>
@@ -118,6 +256,10 @@ const Row = ({ name, text, children }: { name: string; text?: string; children: 
     {children}
   </div>
 );
+
+/** A moment, such as "January 7" where this browser is. */
+const dayOf = (moment: string) =>
+  new Date(moment).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
 /** The words are in `product/home-and-sign-in.md`. */
 function sure(entries?: number) {

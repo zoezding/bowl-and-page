@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef } from "react";
+import { Link } from "react-router";
 import { glide } from "../stillness";
 import { isEmergency, piecesOf } from "./safety";
 import styles from "./Today.module.css";
@@ -8,12 +9,14 @@ interface Props {
   letters: string[];
   /** The one that stopped their badges, today or earlier. */
   stopped?: string;
+  /** They are signed in, so they have Settings. */
+  isMember: boolean;
   /** On a phone this page is below the sentence, so bring it into view when a message comes. */
   follows: boolean;
 }
 
 /** The right page when something sounds serious. The paper lies flat, and nothing stands on it. */
-export function Letters({ letters, stopped, follows }: Props) {
+export function Letters({ letters, stopped, isMember, follows }: Props) {
   const page = useRef<HTMLElement>(null);
   const first = letters[0];
   useEffect(() => {
@@ -28,12 +31,20 @@ export function Letters({ letters, stopped, follows }: Props) {
         </div>
       ))}
       {stopped && !letters.includes(stopped) && (
-        <details>
-          <summary>See the phone numbers again</summary>
-          <div className={styles.letter}>
-            <Letter words={stopped} />
-          </div>
-        </details>
+        <>
+          {isMember && (
+            <p className={styles.paused}>
+              Badges, questions and reminders are paused. You can turn them back on in{" "}
+              <Link to="/settings">Settings</Link>.
+            </p>
+          )}
+          <details>
+            <summary>See the phone numbers again</summary>
+            <div className={styles.letter}>
+              <Letter words={stopped} />
+            </div>
+          </details>
+        </>
       )}
     </section>
   );

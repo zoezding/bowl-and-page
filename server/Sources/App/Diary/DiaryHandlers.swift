@@ -100,8 +100,7 @@ extension Handlers {
                         // As the browser wrote it.
                         id: entry.id.uuidString.lowercased(), words: entry.words, state: entry.state,
                         time: entry.time,
-                        help: entry.isFromToday
-                            ? safety.message(for: safety.look(at: entry.words, after: entry.safety)) : nil,
+                        help: help(for: entry, in: latest),
                         badge: latest.areBadgesStopped
                             ? nil : entry.badge.flatMap { asked($0, healthNotes: latest.healthNotes) }
                     )
@@ -109,9 +108,17 @@ extension Handlers {
             )
         }
         if latest.areBadgesStopped {
-            answer[0].stopped = safety.message(for: .restricting)
+            answer[0].stopped = safety.message(for: .restricting, isMember: latest.isMember)
         }
         return .ok(.init(body: .json(answer)))
+    }
+
+    /// The message for something serious, on the day it came.
+    private func help(for entry: Entry, in latest: LatestDays) -> String? {
+        let found = safety.look(at: entry.words, after: entry.safety)
+        // They turned badges back on since, so the message that stopped them is over.
+        let isOver = found == .restricting && !latest.areBadgesStopped
+        return entry.isFromToday && !isOver ? safety.message(for: found, isMember: latest.isMember) : nil
     }
 }
 

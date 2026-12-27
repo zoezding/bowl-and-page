@@ -1,12 +1,17 @@
 import Foundation
 
 /// When someone usually eats, in minutes after midnight.
-public struct Mealtimes: Sendable {
+public struct Mealtimes: Equatable, Sendable {
     public var breakfast = 8 * 60
     public var lunch = 12 * 60
     public var dinner = 18 * 60
 
-    public init() {}
+    /// One that they never set is as usual.
+    public init(breakfast: Int? = nil, lunch: Int? = nil, dinner: Int? = nil) {
+        self.breakfast = breakfast ?? self.breakfast
+        self.lunch = lunch ?? self.lunch
+        self.dinner = dinner ?? self.dinner
+    }
 }
 
 /// Turns "at 8" or "last night" into a moment, and never into one in the future.

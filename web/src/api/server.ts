@@ -25,13 +25,16 @@ async function send<Reply>(address: string, options?: RequestInit): Promise<Repl
 export const get = <Reply>(address: string, signal?: AbortSignal) =>
   send<Reply>(address, { signal });
 
-export const post = <Reply>(address: string, body: unknown, signal?: AbortSignal) =>
+const sendBody = (method: string) => <Reply>(address: string, body: unknown, signal?: AbortSignal) =>
   send<Reply>(address, {
     signal,
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+
+export const post = sendBody("POST");
+export const patch = sendBody("PATCH");
 
 export const remove = (address: string, signal?: AbortSignal) =>
   send<void>(address, { signal, method: "DELETE" });

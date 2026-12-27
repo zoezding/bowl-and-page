@@ -460,7 +460,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
           </section>
 
           {isHard ? (
-            <Letters letters={letters} stopped={stopped} follows={follows} />
+            <Letters letters={letters} stopped={stopped} isMember={left === undefined} follows={follows} />
           ) : (
             <BadgePage
               entry={open}

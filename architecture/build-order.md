@@ -43,7 +43,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 
 | Task | What there is until then |
 | --- | --- |
-| The rest of 0.14a, and 0.14b | Plain pages that work |
+| The rest of 0.14a, 0.14b, and the pictures of 0.14c | Plain pages that work |
 | 0.16 | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
 | Editing, from 1.8 | They undo an entry and write it again |
@@ -150,10 +150,10 @@ The seven days of the first friend are running, so nothing comes between.
 
 - [ ] **0.11 Signing in with Google.** Sign in, cancel and sign out. A middleware tells every `/api` route who is asking.
   - Done when: three trial entries are still there after signing in. A Google account without an invite, or a second one on the same invite, can't get in. Cancelling brings back the words in the box. A real Google account works on localhost.
-  - Only that last point is open. It needs Zoe's project at Google. Until 0.12 and 0.15b are merged, [signing in stays closed](deployment.md#putting-it-online).
+  - Only that last point is open. It needs Zoe's project at Google. Until then, [signing in stays closed](deployment.md#putting-it-online).
 - [x] **0.12 Joining a diary that exists.** Move the trial's entries into it and remove the trial, in one transaction.
   - Done when: old and new entries are all there, each one once, even if signing in is tried twice at the same moment.
-- [ ] **0.14c Sign in and Settings.** Sign in with its four states. The name tag on page one, and the ticks for someone who signed in without a trial. Settings with the account, time zone, mealtimes, download, sign out and delete, what we remember from [Safety](../product/privacy-and-safety.md#safety), and the row that turns stopped badges back on.
+- [ ] **0.14c Sign in and Settings.** Sign in with its four states. The name tag on page one, and the ticks for someone who signed in without a trial. Settings with the account, time zone, mealtimes, download, sign out and delete, what we remember from [Safety](../product/privacy-and-safety.md#safety), and the row that turns stopped badges back on. Settings has every row that works without Telegram. What's left are the pictures: the sign-in page, the name tag, and the folded paper of Settings.
   - Done when: someone can go from an invite link to Today on a phone, change the time zone, and sign out.
 - [x] **0.15b Download and delete.**
   - Done when: after deleting an account, no table knows that person. A new table without a line in this test fails it.

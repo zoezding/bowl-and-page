@@ -104,6 +104,24 @@ paths:
               schema: { $ref: "#/components/schemas/Settings" }
         "404":
           description: Nobody is signed in here.
+    patch:
+      operationId: changeSettings
+      summary: Changes what is in the body, and nothing else.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SettingsChange" }
+      responses:
+        "200":
+          description: The settings as they are now.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+        "400":
+          description: There is no such time zone, or no such time.
+        "404":
+          description: Nobody is signed in here.
   /api/export:
     get:
       operationId: exportEverything
@@ -228,7 +246,7 @@ components:
           type: boolean
     Settings:
       type: object
-      required: [entries]
+      required: [entries, mealtimes, remembered]
       properties:
         email:
           description: The address of their Google account, if Google told us.
@@ -236,6 +254,49 @@ components:
         entries:
           description: All they ever wrote, not only the last few days.
           type: integer
+        timeZone:
+          description: Such as America/Vancouver. It comes with their first entry, and is missing until then.
+          type: string
+        mealtimes: { $ref: "#/components/schemas/Mealtimes" }
+        remembered:
+          description: What they mentioned in any entry they still have.
+          type: array
+          items: { $ref: "#/components/schemas/HealthNote" }
+        pausedSince:
+          description: Since they wrote about barely eating, nothing brings a badge or a question.
+          type: string
+          format: date-time
+    SettingsChange:
+      type: object
+      properties:
+        timeZone: { type: string }
+        mealtimes: { $ref: "#/components/schemas/Mealtimes" }
+        forget: { $ref: "#/components/schemas/HealthNote" }
+        badgesOn:
+          description: Only ever true. Their next entry brings a badge again.
+          type: boolean
+        pausedSince:
+          description: Takes `badgesOn` back. It is the one that Settings had before.
+          type: string
+          format: date-time
+    Mealtimes:
+      description: When they usually eat, on a clock with 24 hours. Until they change it, 08:00, 12:00 and 18:00.
+      type: object
+      required: [breakfast, lunch, dinner]
+      properties:
+        breakfast: { type: string }
+        lunch: { type: string }
+        dinner: { type: string }
+    HealthNote:
+      type: string
+      enum:
+        - pregnancy
+        - allergy
+        - diabetes
+        - kidney_disease
+        - blood_sugar_medicine
+        - blood_pressure_medicine
+        - blood_thinner
     Seat:
       description: What the name tag on the table says. Only a guest gets it, never whoever finds the seat taken.
       type: object

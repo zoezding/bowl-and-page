@@ -70,7 +70,8 @@ Step 1 makes these, for what Claude finds in an entry.
 - **`prompt_version` is the model and the start of a hash** over everything we send with each entry. So it changes by itself when the instructions or the food table do.
 - **`ate_it`** is true after “Yes, save it”. A later change added it.
 - **`sorted_at`** says when Claude was done. When that is only the next day, a [safety message](../product/safety-messages.md) still shows on that day.
-- **`badges_stopped_at` in `users`** is when someone first wrote about barely eating. While it holds a time, nothing brings a badge or a question.
+- **`badges_stopped_at` in `users`** is when someone first wrote about barely eating. While it holds a time, nothing brings a badge or a question. Settings empties it, and "Undo" there puts the same time back.
+- **`breakfast`, `lunch` and `dinner` in `users`** are empty until someone changes them in Settings. Then ["lunch"](../product/entries.md) without a time is that time. Task 0.14c added them.
 - **A health detail is there once for each entry that mentions it.** It goes when the last of them goes.
 - **`day` is the day it was eaten or felt.** The one in `entries` is the day it was written.
 
@@ -115,7 +116,7 @@ The changes are a list in `server/Sources/App/Tables.swift`. When the server sta
 - **Undoing an entry** deletes the `Entry`. Its meals, its feelings and the food badge it brought go with it. A coloured badge stays. If a weekly summary used the entry, that summary is made again.
 - **"In pencil" is not a row.** A knowledge badge without a row in `UserBadge` is in pencil. Which badges have come up is read from `Entry`.
 - **Editing an entry** only changes what we sorted out of it, never the original words. Badges they already have aren't taken back or picked again. If the entry brought no knowledge badge the first time, such as "Leftovers", we pick once more after they fill it in.
-- **A time is saved twice:** the real moment, and the time zone at that moment. After someone moves to another time zone, an old breakfast is still a breakfast.
+- **A time is saved twice:** the real moment, and the time zone at that moment. After someone moves to another time zone, an old breakfast is still a breakfast. After a flight to the west, an entry can be from tomorrow, and Today shows it until that day has come.
 - **Never hand PostgreSQL a Swift `Date` for a calendar day.** PostgresNIO sends it as a moment, and that can be a day off. Send text such as `2026-12-24`, let the database turn it into a date, and keep a test that crosses midnight.
 - **The export has whole rows,** so a new column is in it by itself. A new table needs a place in `DatabaseDiary.everything`, and a line in `LeavingTests`. Only what says nothing about them is left out: the hash of their invite, their sign-ins, and when we try to sort an entry again.
 - **Every query names its person.** Someone else's id answers `404`.

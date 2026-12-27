@@ -207,6 +207,7 @@ On a computer, all 36 stand in three rows and never cover the title. In a low wi
 - The edge of the diary's cover shows on the right, with the day it was begun.
 - **While badges are stopped,** one more row comes first: "Badges, questions and reminders", then "Paused since January 7." and the button "Turn back on". It never says why they stopped.
 - After they press it, the row says "Back on from your next entry.", and the button becomes "Undo".
+- **Two rows aren't in the pictures.** "What we remember" is only there when we do, with "Forget" behind each. "Mealtimes" has three times, and moves to the Telegram page once there is one.
 
 ## Tried, and not used
 

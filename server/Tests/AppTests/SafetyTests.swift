@@ -27,8 +27,10 @@ struct SafetyTests {
                 #expect(page.contains("the last paragraph becomes “\(end)”"))
                 message = String(message.dropLast(end.count))
             }
-            let quoted = "> " + message.replacing("\n\n", with: "\n>\n> ")
-            #expect(page.contains(quoted), "\(message)")
+            for words in [message, try #require(safety.message(for: kind, isMember: true))] {
+                let quoted = "> " + words.replacing("\n\n", with: "\n>\n> ")
+                #expect(page.contains(quoted), "\(words)")
+            }
         }
     }
 
