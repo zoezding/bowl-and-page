@@ -21,14 +21,14 @@ paths:
       summary: Who is this browser? The site asks this first, and then decides which page to show.
       responses:
         "200":
-          description: Who it is, and for a guest the seat that Zoe saved.
+          description: Who it is, and what their first page needs.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Session" }
   /api/entries:
     post:
       operationId: writeEntry
-      summary: Which foods are in these words, and which badge do they bring? Saves nothing yet.
+      summary: Saves what someone wrote. Sending the same entry again gives the same answer and saves nothing new.
       requestBody:
         required: true
         content:
@@ -36,10 +36,60 @@ paths:
             schema: { $ref: "#/components/schemas/NewEntry" }
       responses:
         "200":
+          description: It is saved.
+          headers:
+            Set-Cookie:
+              description: With the first entry. From then on, this browser can open the diary.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WrittenEntry" }
+        "400":
+          description: There are no words, or the id isn't a new UUID.
+        "403":
+          description: This browser can't write, or not yet.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Refusal" }
+        "409":
+          description: Every entry of the trial is written.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Refusal" }
+        "422":
+          description: More than 500 characters.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Refusal" }
+  /api/days:
+    get:
+      operationId: getDays
+      summary: Today, even without an entry, and the last three days with entries before it. The latest first.
+      responses:
+        "200":
+          description: The days.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Day" }
+        "404":
+          description: This browser has no diary.
+  /api/first-badge:
+    post:
+      operationId: findFirstBadge
+      summary: Which foods are in these words, and which badge do they bring? Saves nothing, and goes in task S.4.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FirstBadgeEntry" }
+      responses:
+        "200":
           description: The foods and the badge, or the reply to an emergency.
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/EntryReply" }
+              schema: { $ref: "#/components/schemas/FirstBadgeReply" }
         "404":
           description: The first badge is off, as on the live site.
         "422":
@@ -133,6 +183,12 @@ components:
           type: string
           enum: [stranger, guest, taken, trial, member]
         seat: { $ref: "#/components/schemas/Seat" }
+        left:
+          description: How many entries can still be written with this invite. For a guest and on trial.
+          type: integer
+        keptUntil:
+          description: The day a trial runs out, such as 2027-01-03, where they are.
+          type: string
     Seat:
       description: What the name tag on the table says. Only a guest gets it, never whoever finds the seat taken.
       type: object
@@ -148,6 +204,69 @@ components:
           items: { type: string }
     NewEntry:
       type: object
+      required: [id, words]
+      properties:
+        id:
+          description: A UUID that the browser makes.
+          type: string
+        words:
+          description: At most 500 UTF-16 code units, as JavaScript counts.
+          type: string
+        start: { $ref: "#/components/schemas/Start" }
+    Start:
+      description: What the first entry carries. Without both ticks, nothing is saved.
+      type: object
+      required: [adult, ai, timeZone]
+      properties:
+        adult:
+          description: They ticked that they are 18 or older.
+          type: boolean
+        ai:
+          description: They ticked that what they write may go to the AI provider.
+          type: boolean
+        timeZone:
+          description: Where the browser is, such as America/Toronto.
+          type: string
+    WrittenEntry:
+      type: object
+      required: [left, keptUntil]
+      properties:
+        left: { type: integer }
+        keptUntil: { type: string }
+        help:
+          description: The fixed message when they may be in danger. The page has the same words, and doesn't wait for this.
+          type: string
+    Refusal:
+      type: object
+      required: [why]
+      properties:
+        why: { $ref: "#/components/schemas/RefusalReason" }
+    RefusalReason:
+      description: The page has the words for each.
+      type: string
+      enum: [no_invite, seat_taken, ticks_missing, trial_full, too_long]
+    Day:
+      type: object
+      required: [date, entries]
+      properties:
+        date:
+          description: Such as 2026-12-24, where they are.
+          type: string
+        entries:
+          description: The earliest first.
+          type: array
+          items: { $ref: "#/components/schemas/Entry" }
+    Entry:
+      type: object
+      required: [id, words, time]
+      properties:
+        id: { type: string }
+        words: { type: string }
+        time:
+          description: When they wrote it, such as 9:05, where they were.
+          type: string
+    FirstBadgeEntry:
+      type: object
       required: [words, found]
       properties:
         words: { type: string, maxLength: 500 }
@@ -155,7 +274,7 @@ components:
           description: The badges this browser already has.
           type: array
           items: { type: string }
-    EntryReply:
+    FirstBadgeReply:
       type: object
       required: [foods]
       properties:

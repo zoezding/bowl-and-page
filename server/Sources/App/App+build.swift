@@ -14,9 +14,10 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
         return logger
     }()
 
+    let quietLogger = databaseLogger(logger)
     let postgres = PostgresClient(
         configuration: try databaseConfiguration(from: config.scoped(to: "database")),
-        backgroundLogger: logger
+        backgroundLogger: quietLogger
     )
 
     // Run from the top folder of the repo, "content" and "web/dist" are where they should be.
@@ -25,14 +26,20 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     // Off on the live site, because it can't recognise signs of a hard time yet.
     let hasFirstBadge = config.bool(forKey: "first.badge", default: false)
     let handlers = Handlers(
+        siteAddress: siteAddress(from: config),
         book: book,
         firstBadge: try hasFirstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
-        isDatabaseUp: { await canReach(postgres, logger: logger) },
-        findInvite: { try await postgres.invite(under: $0, logger: logger) }
+        isDatabaseUp: { await canReach(postgres, logger: quietLogger) },
+        findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
+        diary: DatabaseDiary(
+            postgres: postgres,
+            logger: quietLogger,
+            entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
+        ),
+        safety: try SafetyMessages(folder: content)
     )
     let router = try buildRouter(
         handlers: handlers,
-        siteAddress: siteAddress(from: config),
         pageFolder: config.string(forKey: "page.folder", default: "web/dist")
     )
 
@@ -44,21 +51,17 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     app.addServices(postgres)
     app.beforeServerStarts {
         // Without this check it would wait a whole minute before it says that something is wrong.
-        guard await canReach(postgres, logger: logger) else {
+        guard await canReach(postgres, logger: quietLogger) else {
             throw DatabaseNotThere()
         }
-        try await setUpTables(in: postgres, logger: logger)
+        try await setUpTables(in: postgres, logger: quietLogger)
     }
     return app
 }
 
 /// The addresses of `openapi.yaml`, the invite links, and the page.
 /// `pageFolder` holds the built page. Until `npm run build` there is none, and only Vite sends it.
-func buildRouter(
-    handlers: Handlers,
-    siteAddress: String = "http://localhost:8080",
-    pageFolder: String = "web/dist"
-) throws -> Router<AppRequestContext> {
+func buildRouter(handlers: Handlers, pageFolder: String = "web/dist") throws -> Router<AppRequestContext> {
     let router = Router(context: AppRequestContext.self)
     router.addMiddleware {
         RequestLog()
@@ -67,10 +70,13 @@ func buildRouter(
         FileMiddleware(pageFolder, searchForIndexHtml: true)
     }
     let api = router.group()
+        .add(middleware: OwnPagesOnly(siteAddress: handlers.siteAddress))
         .add(middleware: BodyLimit())
-        .add(middleware: ReadInviteCookie(siteAddress: siteAddress))
+        .add(middleware: ReadCookies(siteAddress: handlers.siteAddress))
     try handlers.addRoutes(to: api)
-    addInvites(to: router, find: handlers.findInvite, siteAddress: siteAddress, pageFolder: pageFolder)
+    addInvites(
+        to: router, find: handlers.findInvite, siteAddress: handlers.siteAddress, pageFolder: pageFolder
+    )
     addPages(to: router, pageFolder: pageFolder)
     return router
 }

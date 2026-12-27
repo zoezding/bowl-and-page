@@ -4,30 +4,26 @@ import API
 /// and logs nothing that someone wrote. The question is answered at `/api/answers`, like
 /// every question of the book.
 extension Handlers {
-    func writeEntry(_ input: Operations.WriteEntry.Input) -> Operations.WriteEntry.Output {
+    func findFirstBadge(_ input: Operations.FindFirstBadge.Input) -> Operations.FindFirstBadge.Output {
         guard let firstBadge else { return .notFound }
         switch input.body {
         case .json(let entry):
-            guard entry.words.utf16.count <= NewEntry.longest else { return .unprocessableContent }
+            guard entry.words.utf16.count <= Entry.longest else { return .unprocessableContent }
             return .ok(.init(body: .json(firstBadge.reply(to: entry))))
         }
     }
 }
 
-typealias NewEntry = Components.Schemas.NewEntry
-typealias EntryReply = Components.Schemas.EntryReply
+typealias FirstBadgeEntry = Components.Schemas.FirstBadgeEntry
+typealias FirstBadgeReply = Components.Schemas.FirstBadgeReply
 typealias FoundFood = Components.Schemas.FoundFood
 typealias FoundBadge = Components.Schemas.FoundBadge
 
-extension NewEntry {
-    static let longest = 500
-}
-
 extension FirstBadgeContent {
-    func reply(to entry: NewEntry) -> EntryReply {
+    func reply(to entry: FirstBadgeEntry) -> FirstBadgeReply {
         // Before anything else.
         if emergency.isIn(entry.words) {
-            return EntryReply(emergency: emergency.reply, foods: [])
+            return FirstBadgeReply(emergency: emergency.reply, foods: [])
         }
 
         let foods = self.foods.foods(in: entry.words).map {
@@ -37,9 +33,9 @@ extension FirstBadgeContent {
             let pick = TrialBadge.pick(foods: foods.map(\.id), found: entry.found),
             let badge = book.section(pick.badge)
         else {
-            return EntryReply(foods: foods)
+            return FirstBadgeReply(foods: foods)
         }
-        return EntryReply(
+        return FirstBadgeReply(
             foods: foods,
             badge: FoundBadge(
                 id: pick.badge,
