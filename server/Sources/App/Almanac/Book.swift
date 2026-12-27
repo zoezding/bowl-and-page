@@ -256,6 +256,8 @@ struct Lesson: Decodable, Sendable {
     /// The sentence in *Colours* that lies under green pencil until someone rubs it off.
     var rubOff: Int?
     var question: Asked
+    /// Whoever mentioned one of these is only asked about the example.
+    var exampleOnlyFor: [String]?
     var words: [Word]?
     var card: Card?
     var animation: Animation
@@ -338,6 +340,8 @@ struct Lesson: Decodable, Sendable {
 
     struct Asked: Decodable, Sendable {
         var example: Question
+        /// About a meal of theirs. It has blanks, and `QuestionPicker` fills them in.
+        var own: Question?
     }
 
     struct Question: Decodable, Sendable {
@@ -347,6 +351,9 @@ struct Lesson: Decodable, Sendable {
         var hint: String?
         /// A picture for each choice. Only there when all of them have one.
         var pictures: [String: String]?
+        /// In place of an answer, when every choice is right, and what it says after any of them.
+        var choices: [String]?
+        var says: String?
     }
 
     struct Source: Codable, Sendable {
