@@ -60,4 +60,4 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `409 trial_full` | Three entries are written |
 | `422 too_long` | More than 500 characters, counted the way the browser counts them |
 
-An entry without words, or with an `id` that belongs to someone else, gets a bare `400`. The page never sends one.
+An entry without words, or with an `id` that is taken by someone else or by other words, gets a bare `400`. The page never sends one.

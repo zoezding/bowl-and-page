@@ -135,6 +135,9 @@ struct DiaryTests {
             #expect(third.written?.left == 2)
             #expect(third.cookie == nil)
 
+            // Other words with the same id would be lost without a sign, so they are refused.
+            #expect(try await ming.write("Toast", id: id, in: client).status == .badRequest)
+
             let days = try #require(try await ming.days(in: client))
             #expect(days.flatMap(\.entries).map(\.words) == ["Oatmeal"])
             #expect(try await count("users", config: config) == 1)

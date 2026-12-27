@@ -107,6 +107,21 @@ struct Browser: Sendable {
         }
     }
 
+    /// Any address, with a body in JSON.
+    func ask(
+        _ method: HTTPRequest.Method, _ uri: String, body: String? = nil, in client: any TestClientProtocol
+    ) async throws -> Reply {
+        try await client.execute(
+            uri: uri, method: method, headers: headers(fromOurPage), body: body.map { ByteBuffer(string: $0) }
+        ) { response in
+            Reply(
+                status: response.status,
+                text: String(buffer: response.body),
+                cookie: response.headers[.setCookie]
+            )
+        }
+    }
+
     func session(in client: any TestClientProtocol) async throws -> Session {
         try await client.execute(uri: "/api/session", method: .get, headers: headers()) { response in
             #expect(response.headers[.cacheControl] == "private, no-store")
