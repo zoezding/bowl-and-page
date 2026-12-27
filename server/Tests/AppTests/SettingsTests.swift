@@ -173,6 +173,45 @@ struct SettingsTests {
 
     // MARK: Through the API
 
+    /// The name tag is on that page, and the day is on the edge of the cover.
+    @Test
+    func aDiaryBeginsOnItsFirstPage() async throws {
+        try await withDiary { diary, code in
+            let browser = try await signIn(ming, with: code, in: diary)
+            let noon = try Date("2026-12-22T12:00:00Z", strategy: .iso8601)
+            func begunOn() async throws -> String? {
+                let settings = try await diary.settings(in: browser, changing: .init(), at: noon)
+                let days = try await diary.days(in: browser, at: noon)?.days
+                // Without an entry, today is the first page.
+                #expect(days?.filter(\.isFirst).map(\.date) == [settings?.begunOn ?? "2026-12-22"])
+                return settings?.begunOn
+            }
+            #expect(try await begunOn() == nil)
+
+            let pizza = Writing(words: "Pizza last night", browser: browser, tickedIn: .gmt)
+            let toast = Writing(words: "Toast", browser: browser)
+            for writing in [pizza, toast] { _ = try await diary.save(writing, at: noon) }
+            #expect(try await begunOn() == "2026-12-22")
+
+            let reader = StandIn { _ in
+                var reading = EntryReading.nothing
+                let time = EntryReading.Time(day: .yesterday, clock: "21:00", half: .notSaid, part: .notSaid)
+                reading.meals = [.init(dish: "pizza", dishIsPlural: false, time: time, foods: [])]
+                return reading
+            }
+            let sorter = try EntrySorter.forTests(diary.postgres, reader: reader)
+            #expect(await sorter.processEntry(pizza.id) == .saved)
+            #expect(try await begunOn() == "2026-12-21")
+            #expect(try await diary.undo(pizza.id, in: browser, at: noon))
+            #expect(try await begunOn() == "2026-12-22")
+
+            // It isn't 23:30 yet, so that was last night too.
+            let atNight = EntryChange(time: .init(day: "2026-12-22", minutes: 23 * 60 + 30))
+            #expect(try await diary.edit(toast.id, making: atNight, in: browser, at: noon) != nil)
+            #expect(try await begunOn() == "2026-12-21")
+        }
+    }
+
     @Test
     func onlyWhatIsInTheBodyChanges() async throws {
         try await withGoogle { client, config, google in
@@ -183,6 +222,9 @@ struct SettingsTests {
             var expected = SettingsAnswer(email: "ming@example.com", entries: 0, mealtimes: usual, remembered: [])
             #expect(try await settings(of: browser, in: client) == expected)
             _ = try await browser.write("Toast", start: Start(), in: client)
+            let today = try await browser.days(in: client)?.first
+            #expect(today?.isFirst == true)
+            expected.begunOn = today?.date
             expected.entries = 1
             expected.timeZone = "America/Toronto"
             #expect(try await settings(of: browser, in: client) == expected)
@@ -218,7 +260,16 @@ struct SettingsTests {
             }
             try await run("INSERT INTO health_notes SELECT id, 'pregnancy' FROM entries", config: config)
             try await run("UPDATE users SET badges_stopped_at = now()", config: config)
+            // Ming began long before Lin.
+            try await run(
+                """
+                UPDATE entries SET day = '2026-12-01'
+                WHERE user_id = (SELECT id FROM users WHERE google_id = \(ming.id))
+                """,
+                config: config)
             let before = try await settings(of: browsers[1], in: client)
+            #expect(try await settings(of: browsers[0], in: client)?.begunOn == "2026-12-01")
+            #expect(try await browsers[1].days(in: client)?.first?.date == before?.begunOn)
             let everything = """
                 {"timeZone": "Europe/London", "forget": "pregnancy", "badgesOn": true,
                  "mealtimes": {"breakfast": "09:05", "lunch": "13:30", "dinner": "21:00"}}
@@ -240,6 +291,7 @@ struct SettingsTests {
         }
         var email: String?
         var entries: Int
+        var begunOn: String?
         var timeZone: String?
         var mealtimes: Mealtimes
         var remembered: [String]

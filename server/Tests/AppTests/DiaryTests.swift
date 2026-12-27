@@ -271,6 +271,10 @@ struct DiaryTests {
             let empty = try #require(try await diary.days(in: browser, at: noon(5))?.days)
             #expect(empty.map(\.date) == ["2026-12-25", "2026-12-24", "2026-12-22", "2026-12-21"])
             #expect(empty[0].entries.isEmpty)
+            // Their first day isn't one of them any more, but it was the day before.
+            #expect(empty.map(\.isFirst) == [false, false, false, false])
+            let before = try #require(try await diary.days(in: browser, at: noon(4))?.days)
+            #expect(before.map(\.isFirst) == [false, false, false, true])
 
             _ = try await diary.save(Writing(words: "Day 5", browser: browser), at: noon(5))
             let full = try #require(try await diary.days(in: browser, at: noon(5))?.days)

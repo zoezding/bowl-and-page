@@ -19,6 +19,7 @@ import folds from "./Folds.module.css";
 import { Foods } from "./Foods";
 import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
+import { NameTag } from "./NameTag";
 import { NotSaved } from "./NotSaved";
 import { isAboutTheirWords, OwnQuestion } from "./OwnQuestion";
 import { messageFor } from "./safety";
@@ -46,10 +47,12 @@ export function Today() {
   if (isPending) return null;
   switch (session?.who) {
     case "guest":
-    case "trial":
-      return <Book {...session} isNew={session.who === "guest"} left={session.left ?? 0} />;
+    case "trial": {
+      const { who, left = 0, keptUntil, canSignIn } = session;
+      return <Book {...{ left, keptUntil, canSignIn }} isNew={who === "guest"} />;
+    }
     case "member":
-      return <Book isNew={session.needsTicks ?? false} />;
+      return <Book isNew={session.needsTicks ?? false} seat={session.seat} />;
     default:
       return <Navigate to="/" replace />;
   }
@@ -62,10 +65,12 @@ interface Props {
   left?: number;
   keptUntil?: string;
   canSignIn?: boolean;
+  /** Whose name is on the first page. On trial it's still nobody's diary. */
+  seat?: Schemas["Seat"];
 }
 
 /** On the left what they wrote that day, on the right the badge it brought. Earlier days are folds below. */
-function Book({ isNew, left, keptUntil, canSignIn }: Props) {
+function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
   const heading = useHeading("Today");
   const queries = useQueryClient();
   const desk = useRef<HTMLDivElement>(null);
@@ -383,7 +388,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const theirs = inNumbers(data ?? []);
   const placeholder = today?.entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
   /** Then the foods of that example stand there faintly, unless they have no entry left to write. */
-  const isEmpty = day?.entries.length === 0 && !isPast && left !== 0;
+  const isEmpty = (isNew || day?.entries.length === 0) && !isPast && left !== 0;
   /** They did something, so on a phone the right page comes into view. */
   const follows = openId !== undefined || help !== "";
 
@@ -398,14 +403,14 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
                 {inWords(date, { weekday: "long" })}
               </h1>
               <p className={styles.date}>{inWords(date, { dateStyle: "long" })}</p>
+              {seat && !isHard && (isNew || day?.isFirst) && <NameTag {...seat} />}
               {/* When something is hard, the paper lies flat and nothing stands on it. */}
-              {day && !isHard && (
-                <Foods
-                  entries={isEmpty ? EXAMPLE : day.entries}
-                  lookedAt={isEmpty ? undefined : (pointedAt ?? open?.id)}
-                  isFaint={isEmpty}
-                />
-              )}
+              {!isHard &&
+                (isEmpty ? (
+                  <Foods entries={EXAMPLE} isFaint />
+                ) : (
+                  day && <Foods entries={day.entries} lookedAt={pointedAt ?? open?.id} />
+                ))}
             </div>
             {news && !isLoading && (
               <p className={styles.news} data-good={fromGoogle.ending === "welcome"} role="status">

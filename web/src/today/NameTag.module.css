@@ -1,0 +1,130 @@
+/* After design/screens/today/first-page */
+.tag {
+  /* What the longest day leaves beside it, "Wednesday" */
+  --room: calc(100% - 5.3 * var(--day));
+  position: absolute;
+  z-index: 3;
+  top: clamp(-14px, 0.6dvh - 12px, -3px);
+  right: -6px;
+  box-sizing: border-box;
+  min-width: min(158px, var(--room));
+  max-width: var(--room);
+  background: url("../home/pictures/paper.webp") 0 0 / 320px 320px, #fffefb;
+  box-shadow: 0 1px 2px rgb(43 42 53 / 0.24), 0 6px 12px rgb(43 42 53 / 0.14);
+  text-align: center;
+  overflow-wrap: anywhere;
+  rotate: -2.5deg;
+  animation: stick 0.6s 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) backwards;
+}
+
+@keyframes stick {
+  from {
+    opacity: 0;
+    scale: 1.4;
+    rotate: 5deg;
+  }
+}
+
+/* The tape */
+.tag::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 31px);
+  width: 62px;
+  height: 20px;
+  background: rgb(214 210 200 / 0.82);
+  rotate: 1.5deg;
+}
+
+.tag button {
+  width: 100%;
+  min-height: 54px;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(24px, 2.6vw, 31px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.tag button[data-long="true"] {
+  font-size: clamp(15px, 1.85vw, 24px);
+}
+
+/* All of it takes the tap */
+.tag button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.tag[data-open="true"] {
+  width: 356px;
+  max-width: 100%;
+  min-height: 186px;
+  padding: 20px 24px;
+  font-size: 18px;
+  line-height: 25px;
+}
+
+.tag[data-open="true"] button {
+  padding: 0;
+  font-size: 58px;
+}
+
+.tag[data-open="true"] button[data-long="true"] {
+  font-size: 34px;
+}
+
+.tag p {
+  text-wrap: balance;
+}
+
+.zoe {
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .tag {
+    top: 4px;
+    right: -2px;
+    min-width: min(104px, var(--room));
+  }
+
+  .tag::before {
+    top: -9px;
+    left: calc(50% - 25px);
+    width: 50px;
+    height: 15px;
+  }
+
+  .tag button {
+    min-height: 35px;
+    padding: 2px 6px;
+    font-size: clamp(19px, 5.9vw, 21px);
+  }
+
+  .tag button[data-long="true"] {
+    font-size: clamp(13px, 3.9vw, 15px);
+  }
+
+  .tag[data-open="true"] {
+    width: 262px;
+    min-height: 158px;
+    padding: 14px 16px;
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  .tag[data-open="true"] button {
+    font-size: 38px;
+  }
+
+  .tag[data-open="true"] button[data-long="true"] {
+    font-size: 25px;
+  }
+}

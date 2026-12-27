@@ -4,8 +4,11 @@ import { Navigate, useNavigate } from "react-router";
 import { forgetStickers, today } from "../almanac/stickers";
 import { get, patch, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
-import { PlainPage } from "../frame/PlainPage";
+import { useHeading } from "../frame/heading";
+import { Top } from "../frame/Top";
+import { dayAndMonth } from "../today/days";
 import { forgetDraft } from "../today/draft";
+import book from "../today/Today.module.css";
 import styles from "./Settings.module.css";
 import { zoneHere, zones } from "./zones";
 
@@ -25,14 +28,19 @@ const NOTES: Record<Schemas["HealthNote"], string> = {
 
 const FAILED = "That didn’t work. Check your connection and try again.";
 
-/** The account, what the diary goes by, and the two ways to leave. Telegram comes with step 4. */
+/** Only for someone who is signed in. */
 export function Settings() {
   const { data: session, isPending } = useSession();
-  const isMember = session?.who === "member";
+  if (isPending) return null;
+  return session?.who === "member" ? <FoldedPaper /> : <Navigate to="/" replace />;
+}
+
+/** The account, what the diary goes by, and the two ways to leave. Telegram comes with step 4. */
+function FoldedPaper() {
+  const heading = useHeading("Settings");
   const { data: settings } = useQuery({
     queryKey: ["settings"],
     queryFn: () => get<Schemas["Settings"]>("/api/settings"),
-    enabled: isMember,
   });
   const queries = useQueryClient();
   const navigate = useNavigate();
@@ -44,9 +52,6 @@ export function Settings() {
   /** Before the first press on Delete it is undefined, so nothing takes the focus. */
   const [isAsking, setAsking] = useState<boolean>();
   const [isLeaving, setLeaving] = useState(false);
-
-  if (isPending) return null;
-  if (!isMember) return <Navigate to="/" replace />;
 
   async function change(what: Change) {
     setNote("");
@@ -97,120 +102,140 @@ export function Settings() {
   }
 
   return (
-    <PlainPage name="Settings">
-      {settings?.pausedSince ? (
-        <Row stacks="phone" name="Badges, questions and reminders" text={`Paused since ${dayOf(settings.pausedSince)}.`}>
-          <button
-            className={styles.button}
-            type="button"
-            onClick={() => {
-              setPausedBefore(settings.pausedSince);
-              change({ badgesOn: true });
-            }}
-          >
-            Turn back on
-          </button>
-        </Row>
-      ) : (
-        pausedBefore && (
-          <Row stacks="phone" name="Badges, questions and reminders" text="Back on from your next entry.">
-            <button className={styles.button} type="button" onClick={() => change({ pausedSince: pausedBefore })}>
-              Undo
-            </button>
-          </Row>
-        )
-      )}
-      <Row name="Google account" text={settings?.email}>
-        <button className={styles.button} type="button" onClick={signOut}>
-          Sign out
-        </button>
-      </Row>
-      {settings?.timeZone && (
-        <TimeZone zone={changing?.timeZone ?? settings.timeZone} onChange={(timeZone) => change({ timeZone })} />
-      )}
-      {settings && (
-        <Row stacks="always" name="Mealtimes" text="If you only write “lunch”, this is when it was.">
-          {/* All three at once, so two quick changes can't undo each other. */}
-          <form
-            className={styles.times}
-            onBlur={({ currentTarget }) => {
-              const mealtimes = Object.fromEntries(new FormData(currentTarget)) as Schemas["Mealtimes"];
-              const isWhole = MEALS.every((meal) => mealtimes[meal]);
-              const isNew = MEALS.some((meal) => mealtimes[meal] !== settings.mealtimes[meal]);
-              if (isWhole && isNew) change({ mealtimes });
-            }}
-          >
-            {MEALS.map((meal) => (
-              <label key={meal}>
-                {meal}
-                <input type="time" name={meal} defaultValue={settings.mealtimes[meal]} />
-              </label>
-            ))}
-          </form>
-        </Row>
-      )}
-      {settings && settings.remembered.length > 0 && (
-        <Row
-          stacks="always"
-          name="What we remember"
-          text="You mentioned this, so some questions stick to general examples."
-        >
-          <ul className={styles.remembered}>
-            {settings.remembered.map((about) => (
-              <li key={about}>
-                {NOTES[about]}
-                <button
-                  className={styles.button}
-                  type="button"
-                  aria-label={`Forget: ${NOTES[about]}`}
-                  onClick={() => change({ forget: about })}
-                >
-                  Forget
+    <>
+      <div className={book.desk} data-flat="true">
+        <Top />
+        <main>
+          <div className={`${book.book} ${styles.paper}`}>
+            <div className={`${book.left} ${styles.half}`}>
+              <h1 ref={heading} tabIndex={-1} className={book.day}>
+                Settings
+              </h1>
+              {settings?.pausedSince ? (
+                <Row name="Badges, questions and reminders" text={`Paused since ${dayOf(settings.pausedSince)}.`}>
+                  <button
+                    className={styles.button}
+                    type="button"
+                    onClick={() => {
+                      setPausedBefore(settings.pausedSince);
+                      change({ badgesOn: true });
+                    }}
+                  >
+                    Turn back on
+                  </button>
+                </Row>
+              ) : (
+                pausedBefore && (
+                  <Row name="Badges, questions and reminders" text="Back on from your next entry.">
+                    <button className={styles.button} type="button" onClick={() => change({ pausedSince: pausedBefore })}>
+                      Undo
+                    </button>
+                  </Row>
+                )
+              )}
+              <Row name="Google account" text={settings?.email}>
+                <button className={styles.button} type="button" onClick={signOut}>
+                  Sign out
                 </button>
-              </li>
-            ))}
-          </ul>
-        </Row>
-      )}
-      <Row
-        stacks="phone"
-        name="Export"
-        text="If you lose your Google account, we can’t find your diary for you. Save a copy now and then."
-      >
-        <a className={styles.button} href="/api/export" download={`bowl-and-page-${today()}.json`}>
-          Export everything
-        </a>
-      </Row>
-      {isAsking ? (
-        <div className={styles.row} role="group" aria-labelledby="sure" data-stacks="phone">
-          <p id="sure">
-            <strong>{sure(settings?.entries)}</strong> This can’t be undone.
-          </p>
-          <div className={styles.answers}>
-            <button className={styles.button} type="button" disabled={isLeaving} onClick={deleteEverything}>
-              Delete everything
-            </button>
-            <button className={styles.button} type="button" autoFocus onClick={() => setAsking(false)}>
-              Keep my diary
-            </button>
+              </Row>
+              {settings?.timeZone && (
+                <TimeZone
+                  zone={changing?.timeZone ?? settings.timeZone}
+                  onChange={(timeZone) => change({ timeZone })}
+                />
+              )}
+              {settings && (
+                <Row name="Mealtimes" text="If you only write “lunch”, this is when it was.">
+                  {/* All three at once, so two quick changes can't undo each other. */}
+                  <form
+                    className={styles.times}
+                    onBlur={({ currentTarget }) => {
+                      const mealtimes = Object.fromEntries(new FormData(currentTarget)) as Schemas["Mealtimes"];
+                      const isWhole = MEALS.every((meal) => mealtimes[meal]);
+                      const isNew = MEALS.some((meal) => mealtimes[meal] !== settings.mealtimes[meal]);
+                      if (isWhole && isNew) change({ mealtimes });
+                    }}
+                  >
+                    {MEALS.map((meal) => (
+                      <label key={meal}>
+                        {meal}
+                        <input type="time" name={meal} defaultValue={settings.mealtimes[meal]} />
+                      </label>
+                    ))}
+                  </form>
+                </Row>
+              )}
+            </div>
+
+            <div className={`${book.right} ${styles.half}`}>
+              {settings && settings.remembered.length > 0 && (
+                <Row
+                  name="What we remember"
+                  text="You mentioned this, so some questions stick to general examples."
+                >
+                  <ul className={styles.remembered}>
+                    {settings.remembered.map((about) => (
+                      <li key={about}>
+                        {NOTES[about]}
+                        <button
+                          className={styles.button}
+                          type="button"
+                          aria-label={`Forget: ${NOTES[about]}`}
+                          onClick={() => change({ forget: about })}
+                        >
+                          Forget
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </Row>
+              )}
+              <Row
+                name="Export"
+                text="If you lose your Google account, we can’t find your diary for you. Save a copy now and then."
+              >
+                <a className={styles.button} href="/api/export" download={`bowl-and-page-${today()}.json`}>
+                  Export everything
+                </a>
+              </Row>
+              {isAsking ? (
+                <div className={styles.row} role="group" aria-labelledby="sure">
+                  <p id="sure">
+                    <strong>{sure(settings?.entries)}</strong> This can’t be undone.
+                  </p>
+                  <div className={styles.answers}>
+                    <button className={styles.button} type="button" disabled={isLeaving} onClick={deleteEverything}>
+                      Delete everything
+                    </button>
+                    <button className={styles.button} type="button" autoFocus onClick={() => setAsking(false)}>
+                      Keep my diary
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <Row name="Delete account" text="Removes your account and every entry. It can’t be undone.">
+                  <button
+                    className={styles.button}
+                    type="button"
+                    autoFocus={isAsking === false}
+                    onClick={() => setAsking(true)}
+                  >
+                    Delete
+                  </button>
+                </Row>
+              )}
+            </div>
+
+            <p className={styles.edge}>{settings?.begunOn && `Begun ${dayAndMonth(settings.begunOn)}`}</p>
           </div>
-        </div>
-      ) : (
-        <Row name="Delete account" text="Removes your account and every entry. It can’t be undone.">
-          <button
-            className={styles.button}
-            type="button"
-            autoFocus={isAsking === false}
-            onClick={() => setAsking(true)}
-          >
-            Delete
-          </button>
-        </Row>
-      )}
+        </main>
+        <div className={book.light} aria-hidden="true" />
+      </div>
+      {/* It stays in view, wherever they pressed. */}
       <p className={styles.note} role="alert">
         {note}
       </p>
-    </PlainPage>
+    </>
   );
 }
 
@@ -219,7 +244,6 @@ function TimeZone({ zone, onChange }: { zone: string; onChange: (zone: string) =
   const here = all.find(({ id }) => id === zoneHere)?.name;
   return (
     <Row
-      stacks="phone"
       name="Time zone"
       text={zone === zoneHere || !here ? "Set from your browser." : `Your browser is in ${here}.`}
     >
@@ -242,13 +266,12 @@ function TimeZone({ zone, onChange }: { zone: string; onChange: (zone: string) =
 interface RowProps {
   name: string;
   text?: string;
-  /** Where what they press goes below the text, because it doesn't fit beside it. */
-  stacks?: "phone" | "always";
   children: ReactNode;
 }
 
-const Row = ({ name, text, stacks, children }: RowProps) => (
-  <div className={styles.row} data-stacks={stacks}>
+/** What they press goes below the words when it doesn't fit beside them. */
+const Row = ({ name, text, children }: RowProps) => (
+  <div className={styles.row}>
     <div>
       <h2>{name}</h2>
       <p>{text}</p>

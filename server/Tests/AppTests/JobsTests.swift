@@ -41,7 +41,7 @@ struct JobsTests {
                 #expect(days?.first?.entries.map(\.words) == ["Toast"])
 
                 let session = try await ming.session(in: client)
-                #expect(session == Session(who: "guest", left: 3))
+                #expect(session == Session(who: "guest", seat: .init(name: "Ming"), left: 3))
                 let again = try await ming.write("Ramen", start: Start(), in: client)
                 #expect(again.written?.left == 2)
             }

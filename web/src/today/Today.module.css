@@ -38,6 +38,8 @@
   /* How high the foods are that stand in front of it */
   --tall: min(var(--wall) * 0.58, var(--wall) - 80px);
   --top: clamp(18px, 3.3dvh, 30px);
+  /* How big the name of the day is */
+  --day: clamp(36px, 5.4dvh, 48px);
   padding: var(--top) 40px 84px 38px;
   clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
 }
@@ -90,7 +92,7 @@
 }
 
 .day {
-  font-size: clamp(36px, 5.4dvh, 48px);
+  font-size: var(--day);
   font-weight: 500;
   letter-spacing: -0.016em;
   line-height: 1.15;
@@ -871,6 +873,7 @@
 
   .left {
     --top: 14px;
+    --day: 28px;
     --tall: clamp(56px, 10.4dvh, 88px);
     --stage: calc(var(--tall) + 72px);
     padding: var(--top) 20px 18px;
@@ -891,7 +894,6 @@
   .day {
     display: inline;
     margin-right: 0.35em;
-    font-size: 28px;
   }
 
   .date {

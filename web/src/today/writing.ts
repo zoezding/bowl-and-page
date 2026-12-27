@@ -68,6 +68,7 @@ export function useWriting({ isNew, onWritten }: Options) {
       const { left, keptUntil } = written;
       queries.setQueryData<Schemas["Session"]>(["session"], (before) => ({
         who: keptUntil ? "trial" : "member",
+        seat: before?.seat,
         left,
         keptUntil,
         canSignIn: before?.canSignIn,

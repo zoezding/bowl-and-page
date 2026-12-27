@@ -58,6 +58,7 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 - **The right page is the badge this entry brought.** It stands up too, and the page turns butter after a right answer.
 - **No badge left to bring:** the new food badge stands there with its small fact. Without one, it's the pencil outline of the next page in the book, with "Open that page" and "Not now".
 - **Nothing written yet:** the foods of the example sentence stand there faintly.
+- **The name tag** is on the first day with an entry, once they are signed in. Without an entry, that is today. A tap opens it, another one closes it.
 - **The three trial entries** use this same page.
 - **“Undo” and “Edit”** are behind the entry they just wrote, and only “Edit” behind the others. It opens in the place of the sentence, like one line of “Edit this day” in the pictures.
 - **An entry about another day,** such as last night's dinner, stands here this once, below the others, with “Saved to Saturday, December 26.” under it. After that it's only on its own day.
@@ -78,7 +79,7 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 
 **When an entry sounds serious**
 
-- The paper lies flat and nothing stands on it, for an emergency, for the messages about getting help, and while badges are stopped.
+- The paper lies flat and nothing stands on it, the name tag included, for an emergency, for the messages about getting help, and while badges are stopped.
 - 911 can be tapped to call.
 - The messages about barely eating and about feeling dizzy have many words. They are set like a letter left in the book, not in the big type of an emergency.
 - The boards only react to a few words, such as "barely ate" and "dizzy". On the site, [the AI decides](../architecture/ai.md#what-claude-hands-back).
@@ -214,6 +215,7 @@ On a computer, all 36 stand in three rows and never cover the title. In a low wi
 - The edge of the diary's cover shows on the right, with the day it was begun.
 - **While badges are stopped,** one more row comes first: "Badges, questions and reminders", then "Paused since January 7." and the button "Turn back on". It never says why they stopped.
 - After they press it, the row says "Back on from your next entry.", and the button becomes "Undo".
+- **When a change doesn't work,** a line at the foot of the window says so, wherever on the page they are.
 - **Two rows aren't in the pictures.** "What we remember" is only there when we do, with "Forget" behind each. "Mealtimes" has three times, and moves to the Telegram page once there is one.
 
 ## Tried, and not used

@@ -36,7 +36,8 @@ struct Handlers: APIProtocol {
         if let browser = Visitor.current.browser, let owner = try await diary.owner(in: browser, at: .now) {
             switch owner {
             case .onTrial(let trial): return .init(who: .trial, left: trial.left, keptUntil: trial.keptUntil)
-            case .member(let hasTicked): return .init(who: .member, needsTicks: hasTicked ? nil : true)
+            case .member(let hasTicked, let invite):
+                return .init(who: .member, seat: invite.map(Components.Schemas.Seat.init), needsTicks: hasTicked ? nil : true)
             }
         }
         guard let code = Visitor.current.invite, let invite = try await findInvite(code) else {
@@ -44,7 +45,12 @@ struct Handlers: APIProtocol {
         }
         // Without the name: this may be someone else who has the link.
         guard !invite.isTaken else { return .init(who: .taken) }
-        let seat = Components.Schemas.Seat(name: invite.name, line: invite.line, foods: invite.foods)
-        return .init(who: .guest, seat: seat, left: try await diary.left(with: code, at: .now))
+        return .init(who: .guest, seat: .init(invite), left: try await diary.left(with: code, at: .now))
+    }
+}
+
+extension Components.Schemas.Seat {
+    init(_ invite: Invite) {
+        self.init(name: invite.name, line: invite.line, foods: invite.foods)
     }
 }

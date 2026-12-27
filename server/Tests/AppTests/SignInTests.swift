@@ -20,7 +20,8 @@ struct SignInTests {
     @Test
     func theTrialIsStillThereAfterSigningIn() async throws {
         try await withGoogle { client, config, google in
-            var browser = Browser(invite: try await newCode(["Ming"], config: config))
+            let invite = ["Ming", "--line", "I saved you a seat."]
+            var browser = Browser(invite: try await newCode(invite, config: config))
             let soup = UUID()
             browser.session = try await browser.write("Noodle soup", id: soup, start: Start(), in: client).session
             _ = try await browser.write("Toast", in: client)
@@ -37,7 +38,8 @@ struct SignInTests {
             let page = try await browser.signIn(as: ming, at: google, in: client)
             #expect(page == "/today?google=welcome&entries=3")
             #expect(browser.signIn == nil)
-            #expect(try await browser.session(in: client) == Session(who: "member", canSignIn: true))
+            let seat = Session.Seat(name: "Ming", line: "I saved you a seat.")
+            #expect(try await browser.session(in: client) == Session(who: "member", seat: seat, canSignIn: true))
             #expect(try await browser.days(in: client) == before)
 
             // Nothing runs out any more.
@@ -79,7 +81,8 @@ struct SignInTests {
             var browser = Browser(invite: try await newCode(["Ming"], config: config))
             let page = try await browser.signIn(as: ming, at: google, in: client)
             #expect(page == "/today")
-            let session = Session(who: "member", needsTicks: true, canSignIn: true)
+            let seat = Session.Seat(name: "Ming")
+            let session = Session(who: "member", seat: seat, needsTicks: true, canSignIn: true)
             #expect(try await browser.session(in: client) == session)
 
             // The two ticks are asked once, and nothing is saved before.
@@ -90,7 +93,7 @@ struct SignInTests {
             for word in ["Tea", "Rice", "Soup"] {
                 #expect(try await browser.write(word, in: client).status == .ok)
             }
-            #expect(try await browser.session(in: client) == Session(who: "member", canSignIn: true))
+            #expect(try await browser.session(in: client) == Session(who: "member", seat: seat, canSignIn: true))
             #expect(try await count("users WHERE time_zone = 'America/Toronto'", config: config) == 1)
         }
     }
@@ -167,7 +170,7 @@ struct SignInTests {
             #expect(try await computer.session(in: client).needsTicks == true)
 
             _ = try await phone.signIn(as: ming, at: google, in: client)
-            #expect(try await computer.session(in: client) == Session(who: "member", canSignIn: true))
+            #expect(try await computer.session(in: client).needsTicks == nil)
             #expect(try await count("users WHERE time_zone = 'America/Toronto'", config: config) == 1)
         }
     }
@@ -492,7 +495,8 @@ struct SignInTests {
             }
             let later = start.addingTimeInterval(30 * day)
             await deleteWhatRanOut(in: diary.postgres, at: later, logger: diary.logger)
-            #expect(try await diary.owner(in: browser, at: later) == .member(hasTicked: true))
+            let member = DiaryOwner.member(hasTicked: true, invite: Invite(name: "Ming", isTaken: true))
+            #expect(try await diary.owner(in: browser, at: later) == member)
             #expect(try await diary.days(in: browser, at: later)?.days.last?.entries.map(\.words) == ["Toast"])
         }
     }
