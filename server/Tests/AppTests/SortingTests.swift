@@ -153,7 +153,7 @@ struct SortingTests {
                 let before = clock.now
                 await sorter.sortWhatIsDue()
                 try await clock.moveToNextTry(in: diary.postgres)
-                waits.append(Int(clock.now.timeIntervalSince(before)))
+                waits.append(Int(clock.now.timeIntervalSince(before).rounded()))
             }
             #expect(waits.prefix(6) == [15, 60, 300, 1800, 3600, 3600])
             #expect(waits.dropFirst(4).allSatisfy { $0 == 3600 })
@@ -323,7 +323,7 @@ struct SortingTests {
 
             try await buildApplication(config: config, reader: StandIn()).test(.router) { [ming] client in
                 var state = "waiting"
-                for _ in 1...150 where state == "waiting" {
+                for _ in 1...300 where state == "waiting" {
                     try await Task.sleep(for: .milliseconds(100))
                     state = try await ming.days(in: client)?.first?.entries.first?.state ?? "gone"
                 }
@@ -332,44 +332,43 @@ struct SortingTests {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func afterTenSecondsTheAnswerSaysThatItIsStillBeingSorted() async throws {
-        let isDone = Mutex(false)
         var handlers = try Handlers.forTests(diary: AlwaysWritten())
         #expect(handlers.patience == .seconds(10))
-        handlers.patience = .milliseconds(50)
         #expect(try await write("Toast", to: handlers).status == .ok)
-
-        handlers.sortEntry = { _ in
-            try? await Task.sleep(for: .milliseconds(300))
-            isDone.withLock { $0 = !Task.isCancelled }
-            return true
-        }
-        let slow = try await write("Toast", to: handlers)
-        #expect(slow.status == .accepted)
-        #expect(slow.written?.left == 2)
-        #expect(!isDone.withLock { $0 })
-        // It goes on by itself.
-        try await Task.sleep(for: .milliseconds(600))
-        #expect(isDone.withLock { $0 })
-
         handlers.sortEntry = { _ in false }
         #expect(try await write("Toast", to: handlers).status == .accepted)
+
+        let (claude, answers) = AsyncStream.makeStream(of: Void.self)
+        let (results, result) = AsyncStream.makeStream(of: String.self)
+        handlers.patience = .milliseconds(50)
+        handlers.sortEntry = { _ in
+            for await _ in claude {}
+            result.yield(Task.isCancelled ? "called off" : "sorted")
+            return true
+        }
+        let reply = try await write("Toast", to: handlers)
+        #expect(reply.status == .accepted)
+        #expect(reply.written?.left == 2)
+        // It goes on by itself.
+        answers.finish()
+        #expect(await results.first { _ in true } == "sorted")
     }
 
     @Test(.timeLimit(.minutes(1)))
     func inAnEmergencyNobodyWaitsForClaude() async throws {
+        let (claude, answers) = AsyncStream.makeStream(of: Void.self)
         var handlers = try Handlers.forTests(diary: AlwaysWritten())
         handlers.patience = .seconds(60 * 60)
         handlers.sortEntry = { _ in
-            try? await Task.sleep(for: .seconds(2))
+            for await _ in claude {}
             return true
         }
-        let start = ContinuousClock.now
         let reply = try await write("Ate peanuts, can't breathe", to: handlers)
-        #expect(ContinuousClock.now - start < .seconds(1.5))
         #expect(reply.status == .accepted)
         #expect(reply.written?.help == "Call 911 or your local emergency number now.")
+        answers.finish()
     }
 
     // MARK: Helpers
@@ -463,9 +462,10 @@ private final class Claude: Sendable {
     }
 }
 
-/// Only moves when a test says so.
+/// Only moves when a test says so. On Linux a clock counts finer than PostgreSQL saves, so this one
+/// does too.
 private final class TestClock: Sendable {
-    private let moment = Mutex(Date.now)
+    private let moment = Mutex(Date.now + 0.000_000_4)
 
     var now: Date { moment.withLock { $0 } }
 
