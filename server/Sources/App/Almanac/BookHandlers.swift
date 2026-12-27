@@ -73,7 +73,8 @@ extension Components.Schemas.Chapter {
             sections: chapter.sections.compactMap { id in
                 book.section(id).map { .init(id: id, name: $0.name) }
             },
-            bowl: chapter.bowl.map { .init($0) }
+            bowl: chapter.bowl.map { .init($0) },
+            figure: chapter.figure.map { .init($0) }
         )
     }
 }
@@ -87,6 +88,38 @@ extension Components.Schemas.Bowl {
                 .init(word: $0.word, picture: $0.picture, mat: $0.mat, hint: $0.hint)
             },
             done: bowl.done
+        )
+    }
+}
+
+extension Components.Schemas.Figure {
+    init(_ figure: Figure) {
+        self.init(
+            kind: .init(figure.kind),
+            title: figure.title,
+            start: figure.start,
+            foods: figure.foods.map { .init(word: $0.word, picture: $0.picture) },
+            asks: figure.asks.map { .init($0) }
+        )
+    }
+}
+
+extension Components.Schemas.Figure.KindPayload {
+    init(_ kind: Figure.Kind) {
+        switch kind {
+        case .nutrients: self = .nutrients
+        }
+    }
+}
+
+extension Components.Schemas.Ask {
+    init(_ ask: Figure.Ask) {
+        self.init(
+            name: ask.name,
+            says: ask.says,
+            leadsTo: ask.leadsTo,
+            strong: ask.strong,
+            light: ask.light
         )
     }
 }

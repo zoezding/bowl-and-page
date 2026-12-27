@@ -99,6 +99,97 @@
         ]
       }
     },
+    "figure": {
+      "kind": "nutrients",
+      "title": "See what each part of the bowl brings",
+      "start": "Tap a nutrient. The foods that bring it get their colour.",
+      "foods": [
+        {
+          "word": "Noodles",
+          "picture": "noodles"
+        },
+        {
+          "word": "Beef",
+          "picture": "meat"
+        },
+        {
+          "word": "Egg",
+          "picture": "eggs"
+        },
+        {
+          "word": "Bok choy",
+          "picture": "leafy-greens"
+        }
+      ],
+      "asks": [
+        {
+          "name": "Carbohydrate",
+          "says": [
+            "Carbohydrate: mostly the noodles, as starch, and a little from the bok choy."
+          ],
+          "leadsTo": "carbohydrates",
+          "strong": [
+            "Noodles"
+          ],
+          "light": [
+            "Bok choy"
+          ]
+        },
+        {
+          "name": "Fibre",
+          "says": [
+            "Fibre: some from the bok choy and some from the noodles. Meat and eggs don’t bring any."
+          ],
+          "leadsTo": "fibre",
+          "strong": [],
+          "light": [
+            "Noodles",
+            "Bok choy"
+          ]
+        },
+        {
+          "name": "Protein",
+          "says": [
+            "Protein: mostly the beef and egg, and a little from the noodles."
+          ],
+          "leadsTo": "protein",
+          "strong": [
+            "Beef",
+            "Egg"
+          ],
+          "light": [
+            "Noodles"
+          ]
+        },
+        {
+          "name": "Fat",
+          "says": [
+            "Fat: mostly the beef and egg. In the egg, it’s tucked inside."
+          ],
+          "leadsTo": "fats",
+          "strong": [
+            "Beef",
+            "Egg"
+          ],
+          "light": []
+        },
+        {
+          "name": "Water",
+          "says": [
+            "Water: the bok choy most of all, and some from everything else. Food brings water too, not only drinks."
+          ],
+          "leadsTo": "water",
+          "strong": [
+            "Bok choy"
+          ],
+          "light": [
+            "Noodles",
+            "Beef",
+            "Egg"
+          ]
+        }
+      ]
+    },
     "closing": [
       "You now know what the parts of a meal bring.",
       "The next chapter follows them inside, and asks why some meals leave you full and others don’t."

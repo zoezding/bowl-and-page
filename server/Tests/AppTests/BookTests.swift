@@ -1,3 +1,4 @@
+import API
 import Foundation
 import Hummingbird
 import HummingbirdTesting
@@ -148,6 +149,41 @@ struct BookTests {
             #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(food.word)")
             // The hint names the mat, in lower case.
             #expect(food.hint.contains(bowl.mats[food.mat].lowercased()), "\(food.word)")
+        }
+    }
+
+    /// What a figure points at has to be there: its foods, their drawings and the section that tells more.
+    @Test
+    func everyFigureFindsWhatItNames() throws {
+        for figure in book.chapters.compactMap(\.figure) {
+            let words = Set(figure.foods.map(\.word))
+            for food in figure.foods {
+                let picture = repository.appending(path: "web/src/pictures/\(food.picture).webp")
+                #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(food.word)")
+            }
+            for ask in figure.asks {
+                #expect(!ask.says.isEmpty, "\(ask.name)")
+                #expect(words.isSuperset(of: (ask.strong ?? []) + (ask.light ?? [])), "\(ask.name)")
+                if let section = ask.leadsTo {
+                    #expect(book.section(section) != nil, "\(section)")
+                }
+            }
+        }
+    }
+
+    /// The handlers copy it field by field, so a forgotten one would go missing without an error.
+    @Test
+    func theApiSendsTheWholePicture() throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        for chapter in book.chapters {
+            let sent = Components.Schemas.Chapter(chapter, in: book)
+            let sentFigure = try encoder.encode(sent.figure)
+            let ownFigure = try encoder.encode(chapter.figure)
+            #expect(sentFigure == ownFigure, "\(chapter.name)")
+            let sentBowl = try encoder.encode(sent.bowl)
+            let ownBowl = try encoder.encode(chapter.bowl)
+            #expect(sentBowl == ownBowl, "\(chapter.name)")
         }
     }
 

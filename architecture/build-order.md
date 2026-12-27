@@ -208,8 +208,8 @@ It needs no account, no database and no AI, so it can go first. Every page says 
   - Done when: it runs well on Zoe's phone, and with motion turned off the page changes at once.
 - [ ] **2.7a The picture of the first chapter.** [Take a bowl apart](../content/food-almanac/0-whats-on-the-plate.md#opening-picture-take-a-bowl-apart). Its words are in `content/chapters.json`.
   - Done when: it works from the keyboard, and what the picture shows is also there in words.
-- [ ] **2.7b The picture of the second chapter.** [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). It isn't drawn, so design first. Its words move into `content/`.
-  - Done when: the same as 2.7a.
+- [ ] **2.7b The picture of the second chapter.** [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). It had no picture in the design, so its pull request is also the first look at one. Its words are in `content/chapters.json`.
+  - Done when: the same as 2.7a, and Zoe has said yes to how it looks.
 - [ ] **2.8 The badges act.** All 47, one file each, [loaded only with their section](movement.md#the-badge-that-acts-by-itself). The scenes of the last four chapters came over from the design together with the first 15, because they all stand on the same stage.
   - Done when: each has played on a real phone, and with motion turned off its last picture shows at once.
 
