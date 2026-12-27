@@ -282,6 +282,58 @@ struct DiaryTests {
         }
     }
 
+    /// Any day with entries has an address, also one that isn't among the last three.
+    @Test
+    func oneDayFurtherBack() async throws {
+        try await withDiary { diary, invite in
+            let start = try Date("2026-12-20T12:00:00Z", strategy: .iso8601)
+            func noon(_ day: Int) -> Date { start.addingTimeInterval(Double(day) * 24 * 60 * 60) }
+
+            let first = Writing(words: "Day 0", invite: invite, tickedIn: .gmt)
+            let browser = try newBrowser(await diary.save(first, at: noon(0)))
+            for day in [1, 2, 4] {
+                _ = try await diary.save(Writing(words: "Day \(day)", browser: browser), at: noon(day))
+            }
+            _ = try await diary.save(Writing(words: "And tea", browser: browser), at: noon(0).addingTimeInterval(60))
+
+            let latest = try #require(try await diary.days(in: browser, at: noon(5)))
+            for day in latest.days.dropFirst() {
+                #expect(try await diary.oneDay(day.date, in: browser, at: noon(5))?.days == [day])
+            }
+            #expect(!latest.days.map(\.date).contains("2026-12-20"))
+            let oldest = try #require(try await diary.oneDay("2026-12-20", in: browser, at: noon(5))?.days)
+            #expect(oldest.map(\.date) == ["2026-12-20"] && oldest[0].isFirst)
+            #expect(oldest[0].entries.map(\.words) == ["Day 0", "And tea"])
+
+            // Nothing was written on these, and today is still empty.
+            for date in ["2026-12-19", "2026-12-23", "2026-12-25", "2027-06-01"] {
+                #expect(try await diary.oneDay(date, in: browser, at: noon(5)) == nil)
+            }
+            // Someone else on the same invite.
+            let toast = Writing(words: "Toast", invite: invite, tickedIn: .gmt)
+            let friend = try newBrowser(await diary.save(toast, at: noon(5)))
+            #expect(try await diary.oneDay("2026-12-20", in: friend, at: noon(5)) == nil)
+        }
+    }
+
+    @Test
+    func anAddressWithoutADayFindsNothing() async throws {
+        try await withSite { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            ming.session = try await ming.write("Oatmeal", start: Start(), in: client).session
+            let today = try #require(try await ming.days(in: client)?.first)
+
+            let reply = try await ming.ask(.get, "/api/days/\(today.date)", in: client)
+            #expect(reply.status == .ok && reply.cacheControl == "private, no-store")
+            #expect(try JSONDecoder().decode(DiaryDay.self, from: Data(reply.text.utf8)) == today)
+            for date in ["2026-02-30", "2026-1-1", "yesterday", "2026-12-24'--"] {
+                let address = date.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+                #expect(try await ming.ask(.get, "/api/days/\(address)", in: client).status == .notFound, "\(date)")
+            }
+            #expect(try await Browser().ask(.get, "/api/days/\(today.date)", in: client).status == .notFound)
+        }
+    }
+
     /// Written at 13:00 in Toronto, in this order.
     @Test
     func anEntryIsOnTheDayOfItsMeals() async throws {

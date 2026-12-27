@@ -116,6 +116,24 @@ paths:
                 items: { $ref: "#/components/schemas/Day" }
         "404":
           description: This browser has no diary.
+  /api/days/{date}:
+    get:
+      operationId: getDay
+      summary: One day with entries, also one that is further back.
+      parameters:
+        - name: date
+          description: Such as 2026-12-24, where they are.
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The day.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Day" }
+        "404":
+          description: They wrote nothing that day, or this browser has no diary.
   /api/badges:
     get:
       operationId: getBadges

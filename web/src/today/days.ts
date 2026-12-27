@@ -14,6 +14,9 @@ export interface Brought {
 export const inWords = (date: string, format: Intl.DateTimeFormatOptions) =>
   new Date(date).toLocaleDateString("en-US", { ...format, timeZone: "UTC" });
 
+/** Whether an address names a day. */
+export const isDate = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text) && !isNaN(+new Date(text));
+
 /** "January 3" stays on one line. */
 export const dayAndMonth = (date: string) =>
   inWords(date, { month: "long", day: "numeric" }).replace(" ", "\u00a0");

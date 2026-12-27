@@ -36,6 +36,8 @@ struct OnlyTheirOwnThingsTests {
             "PATCH /api/entries/{id}": .namesSomethingOfA("/api/entries/\(entryOfA)", body: #"{"words": "Toast"}"#),
             "DELETE /api/entries/{id}": .namesSomethingOfA("/api/entries/\(entryOfA)"),
             "GET /api/days": .aboutThemselves("/api/days"),
+            // The day A wrote on, where A is.
+            "GET /api/days/{date}": .aboutThemselves("/api/days/\(day(of: .now, in: timeZone(ofBrowser: "America/Toronto")))"),
             "GET /api/badges": .aboutThemselves("/api/badges"),
             "PATCH /api/badges/{id}": .aboutThemselves("/api/badges/noodles"),
             "GET /api/settings": .aboutThemselves("/api/settings"),
