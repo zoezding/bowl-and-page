@@ -98,8 +98,9 @@ extension EntryFacts {
 extension EntryFacts.Word {
     fileprivate var pattern: Regex<Substring> {
         switch self {
-        // Only with a list after it.
-        case .ingredients: /\bingredients\b[^.!?]*,[^.!?]*,/
+        // Only with a list after it. "Granola bar: oats, sugars (honey, cane sugar), almonds" is one too, because
+        // nobody writes sugars like that about anything but a package.
+        case .ingredients: /\bingredients\b[^.!?]*,[^.!?]*,|:[^.!?]*,[^.!?]*\bsugars?\s*\([^.!?]*\)/
         // Or a big pot of something. Tea doesn't go into the fridge.
         case .leftovers:
             /\bleft[ -]?overs?\b|\b(?:(?:big|large|huge)|(?:made|cooked|making|cooking) a) (?:pot|batch)\b(?! of (?:tea|coffee))/

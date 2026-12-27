@@ -190,6 +190,8 @@ struct BadgesTests {
         ("Whole grain bread", []), ("Jam, no sugar added", ["no added sugar"]), ("No added sugars!", ["no added sugar"]),
         ("Added sugar", []), ("Acai, a superfood", ["superfood"]), ("super good food", []),
         ("Ingredients: oats, honey, salt", ["ingredients"]), ("Bought the ingredients, then cooked", []),
+        ("Granola bar: oats, sugars (honey, cane sugar), almonds", ["ingredients"]),
+        ("Lunch: rice, eggs, spinach", []), ("Tea with two sugars (honey, too)", []),
         ("昨天的剩菜", []),
     ])
     func findsTheFewWords(words: String, found: [String]) {

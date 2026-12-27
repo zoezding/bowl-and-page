@@ -50,7 +50,7 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 
 **A claim** has its words and the food it is about. It also says whether it tells people to avoid something, and whether it's about losing weight, fasting or a detox. The book [quotes neither of those two kinds](../product/food-almanac.md#the-margin).
 
-**For step 2**, we add one more: the ingredients and percentages copied from a package. Then the sentences are tested again. Whether a food was frozen, canned, dried or left over isn't one of them, because [code finds those words](badge-engine.md#what-goes-in-and-out).
+**What isn't one of them, because code finds it:** whether a food was frozen, canned, dried or left over, and [the ingredients and percentages](../content/food-almanac/foods.md#asking-about-their-own-words) someone copies from a package. Every change to the instructions means paying for the reading test again.
 
 ### How the schema is written
 

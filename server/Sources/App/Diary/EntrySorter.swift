@@ -262,7 +262,8 @@ struct EntrySorter: Sendable {
     ) async throws -> String? {
         guard let brought = try await pickBadge(facts) else { return nil }
         // Nobody can tap an English word in an entry that has none.
-        let own = isInEnglish ? questions.own(for: brought.badge, broughtBy: brought.food, in: found) : nil
+        let own =
+            isInEnglish ? questions.own(for: brought.badge, broughtBy: brought.food, in: found, entry.words) : nil
         try await connection.query(
             """
             UPDATE entries SET badge = \(brought.badge), badge_food = \(brought.food), own_question = \(own)
