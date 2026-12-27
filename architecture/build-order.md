@@ -289,8 +289,8 @@ Each is done when the picture works from the keyboard and says the same in words
 
 - [ ] **6.1 Twelve headlines.** Write the six that are missing, all in `content/headlines.json`. One shows in each weekly summary and says it is made up. The hidden badge Headline hunter.
   - Done when: `headline` has a matching page, and seeing through one brings the badge.
-- [ ] **6.2 The opening of the last chapter.** [Question a headline](../content/food-almanac/5-weigh-the-evidence.md#opening-picture-question-a-headline): each of the four questions makes one word drop out. Design first.
-  - Done when: it works from the keyboard, and with motion turned off the rewritten sentence shows at once.
+- [ ] **6.2 The opening of the last chapter.** [Question a headline](../content/food-almanac/5-weigh-the-evidence.md#opening-picture-question-a-headline): each of the four questions makes one word drop out. It came early, together with the pictures of the other chapters, and doesn't need `headlines.json`. Its words are in `content/chapters.json`.
+  - Done when: it works from the keyboard, and with motion turned off the rewritten sentence shows at once, and Zoe has said yes to how it looks.
 - [ ] **6.3 The last page of the book.** Tap the bowl until it is the last full stop. Design first.
   - Done when: the whole ending can also be read without tapping anything.
 
