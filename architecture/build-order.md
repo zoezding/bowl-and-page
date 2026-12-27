@@ -48,7 +48,7 @@ Two or three friends try the small slice. After step 2 a few more are invited. T
 
 These don't need each other, but the home page goes before the first badge, because both start the page.
 
-- [x] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). In the first report, Haiku 5.5 wasn't good enough. With the clearer instructions of 1.1 it is, so [we start with it](../server/TestData/reading-report-claude-haiku-5-5.md).
+- [x] **0.1 Can Claude read an entry?** 50 made-up entries with the right answers, and `reading-test`, the command that sends them to Claude and [writes a report](ai.md#choosing-the-model). In the first report, Haiku 5.5 wasn't good enough. 1.1 made the instructions clearer, and 1.2 decided that [we use it](ai.md#choosing-the-model).
   - Done when: the report is in the repo. It says how many entries were right, how many foods were unknown, how long an answer took, and which model we start with.
 - [x] **0.2 Can Swift run a badge rule?** The [first nine](../product/badge-rules.md#first-nine-that-surprise) of the badge list in Rego, with their test cases in one file, and the Swift code that asks it.
   - Done when: three bowls of beef noodle soup bring Iron, Water and The route in `opa test` and in `swift test`.
@@ -150,7 +150,7 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
 
 - [x] **1.1 The rest of the reading.** Three more fields: which kind of question it is, whether an entry is in English, and whether a claim is about losing weight, fasting or a detox. And [clearer instructions](ai.md#how-the-instructions-are-written), because Haiku took ordinary meals for something else.
   - Done when: it comes back in the right shape, and each new field has a test.
-- [ ] **1.2 Does it miss anything serious?** Write the 60 sentences about safety and two for each unexpected case, and run them together with the 57 we have. When a safety entry gets no usable answer, count it as missed. The report doesn't do that yet. Cache the instructions first: a run of 145 sentences costs about US$1.40 without that, and [what is cached costs a tenth](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
+- [x] **1.2 Does it miss anything serious?** Write 60 more sentences about safety, and two for each unexpected case that Claude recognises. Run them together with the 57 we have and the 28 that [1.1 left out](https://github.com/zoezding/bowl-and-page/pull/51). A safety entry without a usable answer counts as missed. The instructions are cached, because [what is cached costs a tenth](https://platform.claude.com/docs/en/build-with-claude/prompt-caching).
   - Done when: the report is in the repo, says which model we use, and shows no missed safety case and how many false alarms. **Nobody but Zoe gets an invite before this.**
 - [ ] **1.3 Six more tables.** `Meal`, `MealFood`, `Feeling`, `Claim`, `HealthNote` and `Usage`, and what [`Entry`](data.md) still lacks for its queue.
   - Done when: a database that already has entries from step 0 keeps them all, and deleting a person empties the new tables too.
@@ -202,6 +202,8 @@ It needs no account, no database and no AI, so it can go first. Every page says 
   - Done when: all 47 can be done by dragging, by tapping and from the keyboard, and “Back to the text” always works.
 - [ ] **2.3b The lesson and its question side by side.** No more steps and no Next. The whole lesson is there from the start on the left, and its badge with the question on the right. On a phone the question comes right under the text.
   - Done when: all 47 fit in a window of 1000 by 636 without scrolling, the lesson stays the same through a wrong and a right answer, and Zoe has answered one on her computer and one on her phone.
+- [ ] **2.3c The contents beside the page.** One folded strip: the cover, the six chapters with the pages of the open one under its name, and Foods, A to Z. On a phone the chapter stays at the top, and “Contents” unfolds the strip. The badge flies there after a right answer.
+  - Done when: all 47 still fit in a window of 1000 by 636 without scrolling, any page of the open chapter is one tap away on a computer and two on a phone, all of it works from the keyboard and with motion turned off, and Zoe has found her way to three pages on her computer and on her phone.
 - [ ] **2.4 The cover.** Stickers to pick up and throw, and the page beside them that says where each came from.
   - Done when: 100 stickers fit and still move well on Zoe's phone, and the drawing stops when nothing moves.
 - [ ] **2.5 Foods, A to Z.** The 36 foods, each with its small fact and the sections it turns up in. None has a colour yet, because that takes a diary.

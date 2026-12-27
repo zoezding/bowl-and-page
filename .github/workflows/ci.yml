@@ -93,6 +93,23 @@ jobs:
           entry=$(curl --silent --output /dev/null --write-out '%{http_code}' \
             --json '{"words": "Beef noodle soup", "found": []}' http://127.0.0.1:8081/api/entries)
           test "$entry" = 404
+      - name: Make an invite, and open its link the way a chat app does
+        run: |
+          docker exec site ./App invite 'Ming <3' --line "You always get the noodles." --foods noodles,eggs | tee invite.txt
+          code=$(grep --only-matching --perl-regexp '^https://bowlandpage.com/invite/\K[a-z2-9]{16}$' invite.txt)
+          for time in first second; do
+            curl --fail --include "http://127.0.0.1:8081/invite/$code" --output seat.txt
+            grep "Ming &lt;3, Zoe saved you a seat" seat.txt
+            grep --quiet --ignore-case "^set-cookie: invite=$code" seat.txt
+          done
+          curl --fail --head http://127.0.0.1:8081/invite.jpg
+          curl --fail --cookie "invite=$code" http://127.0.0.1:8081/api/session | tee session.json
+          jq --exit-status '.who == "guest" and .seat.foods == ["noodles", "eggs"]' session.json
+          # The log knows that somebody opened an invite, but not which.
+          docker logs site > site.log 2>&1
+          grep --max-count 1 --fixed-strings "/invite/{code}" site.log
+          if grep --quiet "$code" site.log; then exit 1; fi
+          if docker exec site ./App invite Ming --foods pizza; then exit 1; fi
       - name: Turn the first badge on, and write a meal
         run: |
           docker run -d --name first-badge --network host --env-file database.env -e HTTP_PORT=8082 \

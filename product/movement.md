@@ -1,6 +1,6 @@
 # Movement
 
-Movement follows the settled designs in `design/canvas/`. After you write a meal, the sentence appears word by word, the pencil outline flies out of it to the page beside it, and then comes the question. After a right answer, a pencil colours the badge in stroke by stroke. Past days are a row of folds under the book: tap one, and the paper turns to that day. The foods on the home page and the badges on the cover can be picked up and thrown.
+Movement follows the settled designs in `design/canvas/`. After you write a meal, the sentence appears word by word, the pencil outline flies out of it to the page beside it, and then comes the question. After a right answer, a pencil colours the badge in stroke by stroke. Past days are a row of folds under the book: tap one, and the paper turns to that day. In the Food Almanac, the pages of a chapter unfold under its name in [the contents](food-almanac.md#the-contents), and a badge that was just coloured in flies there. The foods on the home page and the badges on the cover can be picked up and thrown.
 
 Four more, chosen by Zoe. A phone gets a simpler version and a computer a fancier one, but they are the same set.
 
