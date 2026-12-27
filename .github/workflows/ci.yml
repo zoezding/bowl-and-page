@@ -39,6 +39,8 @@ jobs:
       - uses: open-policy-agent/setup-opa@v2.4.0
         with:
           version: 1.23.0
+      # The time zones, as in the Dockerfile
+      - run: apt-get update && apt-get install -y --no-install-recommends tzdata-icu
       - run: opa fmt --fail --diff policy
       - run: opa check --strict policy
       - run: opa test policy -v
@@ -49,6 +51,7 @@ jobs:
         working-directory: server
         env:
           DATABASE_HOST: db
+          ICU_TIMEZONE_FILES_DIR: /usr/share/zoneinfo-icu/44/le
 
   web:
     runs-on: ubuntu-latest
@@ -79,6 +82,7 @@ jobs:
           grep ^DATABASE_ .env.example > database.env
           docker run -d --name site --network host --env-file database.env -e HTTP_PORT=8081 bowl-and-page
           curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8081/health
+          docker exec site sh -c 'test -s "$ICU_TIMEZONE_FILES_DIR/zoneinfo64.res"'
           curl --fail --include http://127.0.0.1:8081/ | tee page.txt
           grep --quiet "<title>Bowl &amp; Page</title>" page.txt
           grep --quiet --ignore-case "^content-security-policy:" page.txt
