@@ -69,6 +69,8 @@ Step 1 makes these, for what Claude finds in an entry.
 - **`tries` is also the number of the claim.** Whoever [claims an entry](entry-flow.md#rules) raises it, and only saves what Claude found while it is still the same.
 - **`prompt_version` is the model and the start of a hash** over everything we send with each entry. So it changes by itself when the instructions or the food table do.
 - **`ate_it`** is true after “Yes, save it”. A later change added it.
+- **`sorted_at`** says when Claude was done. When that is only the next day, a [safety message](../product/safety-messages.md) still shows on that day.
+- **`badges_stopped_at` in `users`** is when someone first wrote about barely eating. While it holds a time, nothing brings a badge or a question.
 - **A health detail is there once for each entry that mentions it.** It goes when the last of them goes.
 - **`day` is the day it was eaten or felt.** The one in `entries` is the day it was written.
 

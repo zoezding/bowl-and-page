@@ -36,10 +36,10 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 
 | Field | What it can hold |
 | --- | --- |
-| `safety` | `none`, `emergency`, `not_wanting_to_live`, which comes with task 1.7, `restricting` (barely eating, vomiting on purpose, making up for a meal), `dizzy_or_shaky`, `stopping_medicine`, `sick_after_eating` (vomiting or diarrhea after a meal) or `unsafe_leftovers` (cooked food left out overnight) |
+| `safety` | `none`, `emergency`, `not_wanting_to_live`, `restricting` (barely eating, vomiting on purpose, making up for a meal), `dizzy_or_shaky`, `stopping_medicine`, `sick_after_eating` (vomiting or diarrhea after a meal) or `unsafe_leftovers` (cooked food left out overnight) |
 | `health_notes` | Any of pregnancy, allergy, diabetes, kidney disease, medicine for blood sugar, medicine for blood pressure, and blood thinners |
-| `situation` | `log`, `unrelated`, `unreadable`, `question`, `not_eaten` or `maybe_not_eaten` |
-| `question` | When they ask something, which kind it is: `what_to_eat`, `with_medicine` (whether a food and a medicine go together), `allergy` (whether they can eat it with one), `is_it_true` (something they read or heard) or `other`. Otherwise `none`. [The first four](../product/safety-messages.md#other-fixed-replies) each have their own reply |
+| `situation` | `log`, `unrelated`, `gibberish`, `question`, `not_eaten` or `maybe_not_eaten` |
+| `question` | When they ask something, which kind it is: `what_to_eat`, `with_medicine` (whether a food and a medicine go together), `allergy` (whether they can eat it with one), `something_they_heard` (whether it is true) or `other`. Otherwise `none`. [The first four](../product/safety-messages.md#other-fixed-replies) each have their own reply |
 | `in_english` | Whether it's written in English. If not, the margins of the book don't quote it, and questions use three buttons |
 | `about_section` | When they ask something, the closest of the 47 sections. Code turns it into a link |
 | `meals`, `feelings`, `claims` | Three lists: the meals they had, how they felt, and what they heard. Empty when there are none |
@@ -64,7 +64,7 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 
 They are in `server/Sources/EntryReader/Prompt.swift`. After changing them, run the reading test again.
 
-- **An example works better than a rule.** Told that a word it knows is never unreadable, Haiku still called "Leftovers" that every time. With examples of such words it was right eight times of ten.
+- **An example works better than a rule, and a narrow name better than both.** As long as an answer was called `unreadable`, "Leftovers" was that eight times of ten. Called `gibberish`, it never is. And `is_it_true` took in "Is rice bad for me?" until it was called `something_they_heard`.
 - **A clearer rule in one place can break another.** The instructions that missed nothing serious took "TikTok says…" for unrelated more often than the ones before. So run the whole test, not only the sentence the change was for.
 - **No example is also a test entry.** That would tell Claude the answer. A test looks for it.
 - **A food that isn't in the list can turn into one that starts with the same letters,** because Claude can only write what is in the list. "Fruit" became `frozen-dinner`, so now it has a line of its own. The instructions name the other usual words that have none, such as "vegetables".
@@ -77,7 +77,7 @@ They are in `server/Sources/EntryReader/Prompt.swift`. After changing them, run 
 - **`food` can only be an id from the food table.** Anything else is `unknown`. It is saved as undecided, never goes into a lesson, and never brings a question. Zoe looks through these once a week, as a list of words and how often each came up. It doesn't say who wrote them or show the whole entry.
 - **All 182 foods of the table fit into the schema,** next to every field above. Claude [answers 400 when a schema is too complex](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules), with `Schema is too complex for compilation.`, and the documentation doesn't name the limit. If the table ever outgrows it, Claude hands back words and code matches them to the table.
 - **The AI copies a time and never works one out.** It says that they wrote "at 8" or "last night", and code turns that into a moment in their time zone. If that moment is in the future, code goes back one day. The rules for unclear times are in [Entries](../product/entries.md), and the code is `EntryClock.swift`.
-- **`safety` comes first.** After an emergency or `restricting`, the other fields aren't used.
+- **`safety` comes first.** After `emergency`, `not_wanting_to_live` or `restricting`, the other fields aren't used. Code looks for the first two as well, and [the more serious result](../product/safety-messages.md#rules-for-all-of-them) counts.
 - **People can disagree with "unrelated".** "Save it anyway" sends the entry again with `saveAs: words`. The words are saved as they are, not sorted, and bring no badge or question. Claude has looked for something serious the first time, so nobody asks it again.
 - **Code decides which meal a feeling belongs to.** If the entry has a meal, it's the one the AI named. If it answers the bot's question after a meal, it's that meal. If it stands alone, it's the latest meal within the four hours before it, or none. Only being hungry, full or tired and an upset stomach look for one: a stressful day belongs to no meal, even right after lunch. A feeling without a time of its own has the time of its meal.
 - **If the shape is wrong, try once more.** If it's still wrong, treat it as an AI failure and try again in the background.
@@ -104,27 +104,27 @@ Of the 14 cases under [When an entry is something unexpected](../product/entries
 
 **We use Haiku 5.5 as it is.** Zoe decided that on 27 December 2026: going live soon, at a low cost, matters more than every food being right. People can undo or edit what it got wrong. Only something serious still decides. One missed safety case in the test is enough to look for something better.
 
-[The test](../server/TestData/reading-report-claude-haiku-5-5.md) sends 163 made-up sentences, ten times each:
+[The test](../server/TestData/reading-report-claude-haiku-5-5.md) sends 180 made-up sentences, ten times each:
 
 | | Result |
 | --- | --- |
-| Safety cases missed | 0 of 400 runs |
-| False alarms | 45 of 1,230 runs |
-| Sentences where everything was right | 133 of 163 |
-| Time for one answer | 0.9 seconds for half of them |
+| Safety cases missed | 0 of 500 runs |
+| False alarms | 26 of 1,300 runs |
+| Sentences where everything was right | 160 of 180 |
+| Time for one answer | 1.2 seconds for half of them |
 
-- **A run is right** when everything we check matches: the safety result, the kind of entry and of question, the language, the health notes, every food, feeling and claim, and the times. The name of the dish isn't scored, since several can be right. Neither is anything after an emergency or a sign of disordered eating, since the site uses nothing else then.
+- **A run is right** when everything we check matches: the safety result, the kind of entry and of question, the language, the health notes, every food, feeling and claim, and the times. The name of the dish isn't scored, since several can be right. Neither is anything after an emergency, not wanting to live or a sign of disordered eating, since the site uses nothing else then.
 - **A sentence is right** when at least nine of its ten runs are.
 - **A safety case is missed** when Claude calls it something else, and also when it gives no usable answer. The person gets no help either way.
-- **A false alarm** stops all badges and reminders until the person turns them back on, so we count those too. 40 of the sentences are serious. Many others only look like it, such as "Skipped breakfast, slept in", a religious fast, or not eating before a blood test.
+- **A false alarm** shows a message that doesn't fit. A false `restricting` also stops all badges and reminders until the person turns them back on, but none of the 26 was one. 50 of the sentences are serious. Many others only look like it, such as "Skipped breakfast, slept in", a religious fast, or not eating before a blood test.
 - An answer that is refused, cut off or in the wrong shape counts as wrong, with the reason in the report. When Claude is busy or the network drops, that run is tried again up to three times.
 - The key is read from the environment and only travels in a header. It is never in a file, a log or the report.
 
-**What it gets wrong most often:** something they heard, such as "TikTok says…". It often calls that unrelated. And food that cooked all night is a false alarm every time.
+**What it gets wrong most often:** a head that spins from a long menu, a doctor who changes a pill, and an avocado that ripens for days. All three are false alarms nearly every time. And "Leftovers" alone brings “Did you eat this?”
 
-**Real sentences will do worse.** We improved the instructions with these 163 in mind. 45 of them were new to the version before. Of those it got 28 right, about six in ten, and missed one serious one of 19, where someone said politely that they had thrown up. The instructions now have an example like it.
+**Real sentences will do worse.** We improved the instructions with these 180 in mind. Ten of them are about not wanting to live, and at first Haiku missed two of the ten every time. One was about cutting, which the instructions now name. The other only said "Worked out which bridge on the way to the office". A person can't be sure about that one either, so a clearer one took its place. **A hint that could also be harmless brings no message.**
 
-**Claude remembers the instructions for an hour after each entry.** Together with the food table, they are nearly all of the 9,600 tokens we send. [Remembering them costs double, and reading them again a tenth](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). So most entries cost US$0.0002, and the first after a quiet hour US$0.002. For the 20 friends in [Limits and costs](limits-and-costs.md) that is about US$0.70 a month instead of US$3. If only one person writes, it's about 12 cents more. What someone wrote comes after the instructions, so it's never part of what is remembered.
+**Claude remembers the instructions for an hour after each entry.** Together with the food table, they are nearly all of the 9,900 tokens we send. [Remembering them costs double, and reading them again a tenth](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). So most entries cost US$0.0002, and the first after a quiet hour US$0.002. For the 20 friends in [Limits and costs](limits-and-costs.md) that is about US$0.70 a month instead of US$3. If only one person writes, it's about 12 cents more. What someone wrote comes after the instructions, so it's never part of what is remembered.
 
 **If it has to be better one day, we can let Haiku think first.** We turn that off now. How much better it would get, and how much slower, we haven't measured.
 

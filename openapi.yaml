@@ -243,9 +243,6 @@ components:
       properties:
         left: { type: integer }
         keptUntil: { type: string }
-        help:
-          description: The fixed message when they may be in danger. The page has the same words, and doesn't wait for this.
-          type: string
         notSaved: { $ref: "#/components/schemas/NotSaved" }
     NotSaved:
       description: The entry is gone, and doesn't count as one of the three. The words of the reply are in `content/replies.json`.
@@ -284,6 +281,11 @@ components:
           description: The earliest first.
           type: array
           items: { $ref: "#/components/schemas/Entry" }
+        stopped:
+          description: |
+            Only today has it, and only since they wrote about barely eating. Badges and questions are stopped, and
+            this is the message behind "See the phone numbers again".
+          type: string
     Entry:
       type: object
       required: [id, words, time, state]
@@ -296,6 +298,11 @@ components:
           enum: [waiting, sorted, given_up]
         time:
           description: When they wrote it, such as 9:05, where they were.
+          type: string
+        help:
+          description: |
+            The fixed message when it sounds serious, from `content/`. In it, ** stands around what is bold, and
+            [name](address) is a link. The next day it's gone.
           type: string
     FirstBadgeEntry:
       type: object

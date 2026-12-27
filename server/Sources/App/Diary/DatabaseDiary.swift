@@ -1,3 +1,4 @@
+import EntryReader
 import Foundation
 import Logging
 import PostgresNIO
@@ -103,15 +104,15 @@ struct DatabaseDiary: Diary {
         return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser, isSorted: isSorted)
     }
 
-    func days(in browser: SessionToken, at now: Date) async throws -> [Day]? {
-        try await postgres.withTransaction(logger: logger) { connection -> [Day]? in
+    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {
+        try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {
                 return nil
             }
             let today = day(of: now, in: person.timeZone)
             let rows = try await connection.query(
                 """
-                SELECT id, words, written_at, time_zone, day::text, state FROM entries
+                SELECT id, words, written_at, time_zone, day::text, state, safety, sorted_at FROM entries
                 WHERE user_id = \(person.id) AND (
                   day = \(today)::date
                   OR day IN (
@@ -125,8 +126,8 @@ struct DatabaseDiary: Diary {
                 logger: logger
             )
             var days = [Day(date: today, entries: [])]
-            for try await (id, words, writtenAt, zone, date, state) in rows.decode(
-                (UUID, String, Date, String, String, String).self
+            for try await (id, words, writtenAt, zone, date, state, safety, sortedAt) in rows.decode(
+                (UUID, String, Date, String, String, String, String?, Date?).self
             ) {
                 if days[days.count - 1].date != date {
                     days.append(Day(date: date, entries: []))
@@ -136,11 +137,13 @@ struct DatabaseDiary: Diary {
                     Entry(
                         id: id, words: words, time: time(of: writtenAt, in: timeZone),
                         // The database only takes these three.
-                        state: .init(rawValue: state) ?? .waiting
+                        state: .init(rawValue: state) ?? .waiting,
+                        safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
+                        isFromToday: date == today || sortedAt.map { day(of: $0, in: person.timeZone) } == today
                     )
                 )
             }
-            return days
+            return LatestDays(days: days, areBadgesStopped: person.areBadgesStopped)
         }
     }
 
@@ -152,6 +155,7 @@ struct DatabaseDiary: Diary {
         var invite: UUID?
         var timeZone: TimeZone
         var expiresAt: Date
+        var areBadgesStopped = false
 
         func trial(left: Int) -> Trial {
             Trial(left: left, keptUntil: day(of: expiresAt, in: timeZone))
@@ -164,7 +168,7 @@ struct DatabaseDiary: Diary {
     ) async throws -> Person? {
         try await onePerson(
             """
-            SELECT users.id, invite_id, time_zone, users.expires_at
+            SELECT users.id, invite_id, time_zone, users.expires_at, badges_stopped_at IS NOT NULL
             FROM sessions JOIN users ON users.id = user_id
             WHERE token_hash = \(browser.hash)
               AND sessions.expires_at > \(now) AND users.expires_at > \(now)
@@ -180,7 +184,7 @@ struct DatabaseDiary: Diary {
     ) async throws -> Person? {
         try await onePerson(
             """
-            SELECT users.id, invite_id, users.time_zone, expires_at
+            SELECT users.id, invite_id, users.time_zone, expires_at, badges_stopped_at IS NOT NULL
             FROM entries JOIN users ON users.id = user_id
             WHERE entries.id = \(writing.id) AND words = \(writing.words)
               AND invite_id = \(invite) AND expires_at > \(now)
@@ -276,7 +280,12 @@ struct DatabaseDiary: Diary {
         guard let row = try await connection.query(query, logger: logger).collect().first else {
             return nil
         }
-        let (id, invite, zone, expiresAt) = try row.decode((UUID, UUID?, String, Date).self)
-        return Person(id: id, invite: invite, timeZone: TimeZone(identifier: zone) ?? .gmt, expiresAt: expiresAt)
+        let (id, invite, zone, expiresAt, areBadgesStopped) = try row.decode(
+            (UUID, UUID?, String, Date, Bool).self
+        )
+        return Person(
+            id: id, invite: invite, timeZone: TimeZone(identifier: zone) ?? .gmt, expiresAt: expiresAt,
+            areBadgesStopped: areBadgesStopped
+        )
     }
 }

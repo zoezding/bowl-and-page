@@ -1,4 +1,5 @@
 import API
+import EntryReader
 import Foundation
 
 /// Where people and what they wrote are kept. Tests that need no database have an empty one.
@@ -11,8 +12,8 @@ protocol Diary: Sendable {
 
     func save(_ writing: Writing, at now: Date) async throws -> Saved
 
-    /// Today, and the last three days with entries before it, the latest first. Nil without a diary.
-    func days(in browser: SessionToken, at now: Date) async throws -> [Day]?
+    /// Nil without a diary.
+    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays?
 }
 
 struct Trial: Equatable, Sendable {
@@ -43,6 +44,13 @@ enum Saved: Equatable, Sendable {
     case idIsTaken
 }
 
+/// Today, and the last three days with entries before it, the latest first.
+struct LatestDays: Equatable, Sendable {
+    var days: [Day]
+    /// Since they wrote about barely eating, nothing brings a badge or a question.
+    var areBadgesStopped = false
+}
+
 struct Day: Equatable, Sendable {
     /// Such as "2026-12-24".
     var date: String
@@ -59,4 +67,8 @@ struct Entry: Equatable, Sendable {
     /// On the clock where they were, such as "9:05".
     var time: String
     var state: Components.Schemas.Entry.StatePayload
+    /// What Claude and code made of it, once it's sorted.
+    var safety = EntryReading.Safety.allClear
+    /// Written today, or only sorted today. From the next day on, its message doesn't show any more.
+    var isFromToday = true
 }

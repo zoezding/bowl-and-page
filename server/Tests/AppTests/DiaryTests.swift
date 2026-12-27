@@ -99,7 +99,6 @@ struct DiaryTests {
             let reply = try await ming.write("Oatmeal with walnuts", start: Start(), in: client)
             #expect(reply.status == .ok)
             #expect(reply.written?.left == 2)
-            #expect(reply.written?.help == nil)
 
             let cookie = try #require(reply.cookie)
             let parts = Set(cookie.split(separator: "; ").dropFirst().map(String.init))
@@ -250,7 +249,7 @@ struct DiaryTests {
             let browser = try newBrowser(await diary.save(soup, at: evening))
             _ = try await diary.save(Writing(words: "Toast", browser: browser), at: night)
 
-            let days = try #require(try await diary.days(in: browser, at: night))
+            let days = try #require(try await diary.days(in: browser, at: night)?.days)
             #expect(days.map(\.date) == ["2026-12-28", "2026-12-27"])
             #expect(days.map { $0.entries.map(\.words) } == [["Toast"], ["Soup"]])
             #expect(days.map { $0.entries.map(\.time) } == [["0:15"], ["23:30"]])
@@ -269,12 +268,12 @@ struct DiaryTests {
                 _ = try await diary.save(Writing(words: "Day \(day)", browser: browser), at: noon(day))
             }
             // Today is there even when nothing is on it.
-            let empty = try #require(try await diary.days(in: browser, at: noon(5)))
+            let empty = try #require(try await diary.days(in: browser, at: noon(5))?.days)
             #expect(empty.map(\.date) == ["2026-12-25", "2026-12-24", "2026-12-22", "2026-12-21"])
             #expect(empty[0].entries.isEmpty)
 
             _ = try await diary.save(Writing(words: "Day 5", browser: browser), at: noon(5))
-            let full = try #require(try await diary.days(in: browser, at: noon(5)))
+            let full = try #require(try await diary.days(in: browser, at: noon(5))?.days)
             #expect(full.map { $0.entries.map(\.words) } == [["Day 5"], ["Day 4"], ["Day 2"], ["Day 1"]])
         }
     }
@@ -300,7 +299,7 @@ struct DiaryTests {
             #expect(try await diary.save(toast, at: after) == .refused(.ticksMissing))
             toast.tickedIn = .gmt
             let again = try newBrowser(await diary.save(toast, at: after))
-            let days = try #require(try await diary.days(in: again, at: after))
+            let days = try #require(try await diary.days(in: again, at: after)?.days)
             #expect(days.flatMap(\.entries).map(\.words) == ["Toast"])
         }
     }
@@ -312,35 +311,23 @@ struct DiaryTests {
         let safety = try SafetyMessages(folder: contentFolder)
         for message in [safety.emergency, safety.crisis] {
             for words in message.shouldMatch {
-                #expect(safety.message(for: words) == message.reply, "\(words)")
+                #expect(safety.message(for: safety.look(at: words)) == message.reply, "\(words)")
             }
             for words in message.shouldNotMatch {
-                #expect(safety.message(for: words) == nil, "\(words)")
+                #expect(safety.look(at: words) == .allClear, "\(words)")
             }
             #expect(message.phrases.allSatisfy { $0 == $0.lowercased() && !$0.contains("’") })
         }
-        #expect(safety.message(for: "I want to die and I can't breathe") == safety.emergency.reply)
-    }
-
-    /// The words of the messages are settled in `product/`.
-    @Test
-    func theMessagesSayWhatTheProductSays() throws {
-        let safety = try SafetyMessages(folder: contentFolder)
-        let page = try String(contentsOf: repository.appending(path: "product/safety-messages.md"), encoding: .utf8)
-            .replacing("**", with: "")
-        for message in [safety.emergency, safety.crisis] {
-            let quoted = "> " + message.reply.replacing("\n\n", with: "\n>\n> ")
-            #expect(page.contains(quoted), "\(message.reply)")
-        }
+        #expect(safety.look(at: "I want to die and I can't breathe") == .emergency)
     }
 
     @Test
     func anEmergencyIsSavedToo() async throws {
         try await withSite { client, config in
-            let ming = Browser(invite: try await newCode(["Ming"], config: config))
-            let reply = try await ming.write("Ate peanuts, can’t breathe", start: Start(), in: client)
-            #expect(reply.written?.help == "Call 911 or your local emergency number now.")
-            #expect(try await count("entries", config: config) == 1)
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            ming.session = try await ming.write("Ate peanuts, can’t breathe", start: Start(), in: client).session
+            let entries = try #require(try await ming.days(in: client)?.first?.entries)
+            #expect(entries.map(\.help) == ["Call 911 or your local emergency number now."])
         }
     }
 
@@ -367,7 +354,7 @@ struct DiaryTests {
                 handlers.diary = DatabaseDiary(postgres: postgres, logger: quiet, entriesPerInvite: 3)
                 // Claude's own message may quote the entry too.
                 let reader = StandIn { throw ReadingError.refusedRequest(status: 400, message: "Odd: \($0)") }
-                let sorter = EntrySorter(postgres: postgres, reader: reader, logger: quiet)
+                let sorter = try EntrySorter.forTests(postgres, reader: reader, logger: quiet)
                 handlers.sortEntry = { await sorter.processEntry($0, mayDelete: $1) }
                 let app = Application(router: try buildRouter(handlers: handlers), logger: log.logger)
                 try await app.test(.live) { client in

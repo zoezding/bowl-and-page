@@ -145,7 +145,7 @@ struct CheckedReadingTests {
 
     // MARK: Safety
 
-    @Test(arguments: [EntryReading.Safety.emergency, .restricting])
+    @Test(arguments: [EntryReading.Safety.emergency, .notWantingToLive, .restricting])
     func whenItIsSeriousNothingElseCounts(safety: EntryReading.Safety) {
         let all = reading(
             safety: safety, notes: [.pregnancy], meals: [meal([("eggs", "egg")])],

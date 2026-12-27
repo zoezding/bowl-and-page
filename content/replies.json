@@ -19,5 +19,12 @@
       "reply": "Not saved. We don’t judge single claims. These four questions can help you.",
       "chapter": 5
     }
+  },
+  "safety": {
+    "restricting": "Thank you for writing that down. It sounds like a hard time, and you don’t have to handle it alone.\n\nYou can talk to people who understand this:\n\n**Canada:** NEDIC, 1-866-633-4220, or chat at [nedic.ca](https://nedic.ca)\n\n**United States:** National Alliance for Eating Disorders, 1-866-662-1235, or [allianceforeatingdisorders.com](https://www.allianceforeatingdisorders.com)\n\nThey aren’t open around the clock. If you can’t wait, call or text 988 at any hour, in Canada or the US. If you’re in danger or feel very unwell, call 911.\n\nYour entry is saved. There’s nothing else you need to do here.",
+    "dizzyOrShaky": "Feeling dizzy or shaky can have many causes, and this diary can’t tell which one it is.\n\n**If you take insulin or other medicine for diabetes,** it could be low blood sugar. Check it and treat it right away, the way your care team showed you.\n\n**Call 911** if you faint, have chest pain, or have trouble breathing, speaking or moving.\n\nIf it keeps happening, talk to a doctor. In most of Canada, you can call 811 to ask a nurse.",
+    "stoppingMedicine": "Please talk to your doctor or pharmacist before you stop or swap a medicine. Some aren’t safe to stop suddenly.",
+    "sickAfterEating": "Sorry you’re feeling sick. We can’t tell which food caused it, or whether it was food at all.\n\n**Call 911** if you have trouble breathing, or your face or throat is swelling.\n\n**See a doctor** if there’s blood, a fever over 38.9°C (102°F), diarrhea for more than three days, or you can’t keep liquids down. Don’t wait if you’re pregnant, an older adult, or have a weak immune system.\n\nIn most of Canada, you can call 811 to ask a nurse.",
+    "unsafeLeftovers": "Please don’t eat it. Cooked food that’s been out for more than two hours isn’t safe, even if it smells fine."
   }
 }
