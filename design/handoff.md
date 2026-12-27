@@ -90,13 +90,25 @@ It looks like a pop-up book: what the text talks about stands on a few mats, and
 
 ### The contents
 
-- They are eight folds lying flat under the book, from Cover to Foods, A to Z, each in its own colour.
-- Behind each fold stand two badges of that chapter, the coloured ones first and pencil outlines after them. Touch one and it jumps. Only Cover and Foods, A to Z can be empty, and then they show an empty circle.
-- On a phone the folds run down the end of the page, with up to three stickers each. The chapter you are in isn't listed.
+They are one strip of paper, folded once for each part of the book: Food Almanac on the cover's paper, six chapters and Foods, A to Z, each in its own colour. The open chapter unfolds, and its pages lie on a lighter shade of the same colour, right under its name.
+
+- **On a computer** the strip stands on the left, as high as the page. It is a fifth of the window wide, between 240 and 292 pixels. It never scrolls: the closed chapters share the height that is left.
+- **On a phone** a bar in the chapter's colour stays at the top, with its number, its name and "Contents". Tap it, and the whole strip unfolds over the page, as in `food-almanac/contents`. The strip is also at the end of every page.
+- **Where you are:** a white slip under the name of the open page. On the opening of a chapter, the cover and Foods, A to Z, the name itself is wine.
+- **Stickers** are small and only the coloured ones show, never outlines. A page has its own at the end of its line. A closed chapter shows its first two, the cover the latest two, and Foods, A to Z the first two foods they wrote. Point at a fold and they hop.
+
+It moves in four ways.
+
+| Movement | What happens |
+| --- | --- |
+| A chapter opens | Its pages unfold one after another like a letter, every other one the other way. The chapter that was open folds up at the same speed, so the names around them hardly move. 0.62 seconds |
+| Another page of the same chapter | The white slip slides to its name and overshoots a little. 0.42 seconds |
+| A right answer, on a computer | 0.6 seconds after the last stroke of the pencil, a copy of the badge peels off its page. It flies to its line in an arc, gets smaller on the way and lands as its sticker. 0.85 seconds. Then the badge on the page starts to act |
+| "Contents" on a phone | The strip drops down fold by fold, 0.05 seconds apart |
 
 ### Changing chapters
 
-The paper turns fold by fold, and the chapters in between pass by with their colours and badges. A badge without a right answer goes by as a pencil outline. One chapter takes 0.64 seconds, and each one more adds 0.13.
+The contents stay where they are, and the paper turns behind them. It turns fold by fold, and the chapters in between pass by with their colours and badges. A badge without a right answer goes by as a pencil outline. One chapter takes 0.64 seconds, and each one more adds 0.13.
 
 ### A section: the lesson and its badge
 
@@ -109,10 +121,9 @@ Two pages side by side, folded at three fifths of the width, like Today. On a ph
 
 - **The left page never changes because of an answer.** Only "Put them back yourself" and the green in *Colours* change it, and both are up to the reader.
 - **A wrong answer** gets a wine line through it, and the hint takes the place of "Tap the answer, or drag it into the line."
-- **A right answer** fills the blank, and the other answers go. The pencil colours the badge in right where it stood, and butter spreads over the right page only. After the date, the badge opens into its moving picture. The words under it move down to make room.
+- **A right answer** fills the blank, and the other answers go. The pencil colours the badge in right where it stood, and butter spreads over the right page only. After the date, a copy of it flies to the contents, and then the badge opens into its moving picture. The words under it move down to make room.
 - **The answers are foods only when all of them have a drawing.** Otherwise all of them are cards.
 - **On a phone** the big badge only comes in after a right answer, above the question, so that the question stays right under the text. Until then the outline is in the corner of the lesson, and tapping it goes down to the question.
-- **The pages of the chapter** are small badges beside the chapter's name, and on a phone they are at the end.
 - **Every section has its own mats,** with their names on them. A word without a drawing is a small card with the word on it. When there is a lot on the mats, everything gets smaller until it fits above the text, in one row or two.
 - **A finished section** keeps the whole lesson on the left. On the right are the badge with its date, the question to think about, their own notes and "Next page". Tapping the badge plays its picture again.
 - **The line about their own meal** is one quiet line under the text, in every section that has one, before and after the answer. It isn't there while they put things back. The light on the page is the hour of that meal.
@@ -146,7 +157,7 @@ A food has no colour until they write it for the first time. The line for one th
 
 A food they wrote lists every section it turns up in, coloured ones first. The first three have their names. The others are only their badges, and pointing at one says its name.
 
-On a computer, all 36 stand in three rows and never cover the title. In a low window they shrink to fit. Below 600 pixels high the title makes room for them, and the fold at the bottom still says which part of the book is open.
+On a computer, all 36 stand in three rows and never cover the title. In a low window they shrink to fit. Below 600 pixels high the title makes room for them, and the contents still say which part of the book is open.
 
 ### Later: their own meals in the text
 
@@ -179,6 +190,12 @@ On a computer, all 36 stand in three rows and never cover the title. In a low wi
 - After they press it, the row says "Back on from your next entry.", and the button becomes "Undo".
 
 ## Tried, and not used
+
+| Idea for the contents | Why not |
+| --- | --- |
+| Eight folds lying under the book, and the pages of a chapter as small badges beside its name | It was on the site. Nobody could tell from a row of small circles that a chapter has eight pages, or which one was which. Changed on 27 December 2026 |
+| The pages of a chapter as index tabs along the top edge, and a chapter that opens with a list of them | The chapters stayed under the book, so the contents were in two places |
+| The fold of a chapter opens into a row of its pages, above the row of chapters | Two rows of folds took the height that a section needs |
 
 | Idea for the text | Why not |
 | --- | --- |

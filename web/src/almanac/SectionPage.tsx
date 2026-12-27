@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
 import { DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
@@ -85,16 +84,11 @@ export function SectionPage({ chapters, chapter, id }: Props) {
     <main className={`${styles.book} ${styles.section}`} data-practising={isPractising}>
       <Paper isCalm={isFinished} />
       <div className={styles.head} data-opening="false">
-        <Link className={styles.chapter} to={addressOfChapter(chapter.number)}>
-          {chapter.name}
-        </Link>
         <h1 ref={heading} tabIndex={-1}>
           {name}
         </h1>
         <p className={styles.summary}>{section?.summary}</p>
       </div>
-
-      <Contents chapter={chapter} open={id} />
 
       {/* Only on a phone, where the page with the badge lies further down. */}
       <button
@@ -224,25 +218,5 @@ export function SectionPage({ chapters, chapter, id }: Props) {
         />
       )}
     </main>
-  );
-}
-
-/** The other pages of the chapter, as small badges. */
-function Contents({ chapter, open }: { chapter: Chapter; open: string }) {
-  const stickers = useStickers();
-  return (
-    <nav className={styles.contents} aria-label="Contents">
-      {chapter.sections.map(({ id, name }) => (
-        <Link
-          key={id}
-          to={addressOfSection(id)}
-          title={name}
-          aria-label={name}
-          aria-current={id === open ? "page" : undefined}
-        >
-          <img src={drawingOf(id, stickers[id] ? "colour" : "outline")} alt="" />
-        </Link>
-      ))}
-    </nav>
   );
 }

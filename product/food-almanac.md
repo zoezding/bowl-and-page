@@ -28,15 +28,26 @@ Badges and lessons are in one book, and the navigation has a single tab for it, 
 | Part | It shows | What is on it |
 | --- | --- | --- |
 | Cover | What I collected | Every coloured badge is a sticker you can pick up and throw. Tap one, and the page beside it says which meal brought it. Tap again to turn to its section, or to the back for a food |
-| Six chapters | What there is to learn | A chapter opens with all of its badges, which are its contents. They are pencil outlines until they are coloured in. Beside them are the opening text, a picture to play with and the challenge. Tap a badge to turn to its section |
+| Six chapters | What there is to learn | A chapter opens with all of its badges, each with the number of its page. They are pencil outlines until they are coloured in. Beside them are the opening text, a picture to play with and the challenge. Tap a badge to turn to its section |
 | Foods, A to Z, at the back | What I ate | 36 foods in alphabetical order. Tap one for its small fact, the days you ate it, and the sections it turns up in, which are those where it stands on a mat |
 
-- Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter. The fold of the cover opens it for them too, and there it says “Stickers land here as you learn.”
+- Almanac opens on the cover. Someone without a single sticker starts at the opening of the first chapter. They can open it from the contents too, and there it says “Stickers land here as you learn.”
 - A badge that is still a pencil outline isn’t on the cover. When a meal brought a question that is still open, one line beside the cover names the latest one, and tapping it opens that page.
 - The opening of a chapter suggests one page to read. It’s the latest one a meal brought and that is still in pencil, such as “From today’s rice, Insulin.” Without one, it’s the next page in the chapter that is still in pencil.
 - A hidden badge has no outline anywhere. It appears on the cover once you have it, and opening it says what it was for.
 - The more stickers there are, the smaller they get. There is room for 100.
 - On a phone, the back first lists only the foods you wrote. One tap opens the rest.
+
+### The contents
+
+The contents are always there, so nobody has to go back to find another page. They are one folded strip of paper: the cover on top, then the six chapters, then Foods, A to Z.
+
+- **The pages of the open chapter lie right under its name,** each with its number, such as 4.3. A white slip marks the page that is open. The other chapters only show their names, so all of it fits beside the page.
+- **Tap a chapter** to turn to its opening. Its pages unfold, and the ones of the chapter before fold up.
+- **Stickers show what is coloured in.** A page has its own badge at the end of its line. A closed chapter shows two of its badges, and the cover the latest two.
+- **After a right answer** the badge flies from its page to its line in the contents.
+- The cover is called Food Almanac there, because that is what is printed on it. A screen reader calls it Cover.
+- **On a phone** there is no room beside the page. The name of the chapter stays at the top, and “Contents” next to it unfolds the whole strip over the page. The strip is also at the end of every page. Nothing flies there, because the contents aren’t in sight.
 
 ## What a section looks like
 
@@ -62,7 +73,7 @@ Each chapter also has an opening text, a picture to play with, and a closing lin
 | --- | --- | --- |
 | A page opens | The badge in pencil, the question, and its answers. Tap one, or drag it into the blank | The whole text and all its foods |
 | A wrong answer | That answer is crossed out, and a hint shows under the rest. They can choose again right away | Stays as it is, so they can look it up |
-| The right answer | The page turns butter, and the pencil colours the badge in where it stands. The date comes down, and the badge acts by itself. Then “Next page” | Stays as it is |
+| The right answer | The page turns butter, and the pencil colours the badge in where it stands. The date comes down, a copy of the badge flies to [the contents](#the-contents), and the badge acts by itself. Then “Next page” | Stays as it is |
 | Later | The badge in colour with its date, and from then on the [margin question and room to write](#the-margin). Tap the badge to play with it again | Stays as it is |
 
 On a phone the right page comes right under the left one, and the small badge at the top of the lesson leads down to it.
