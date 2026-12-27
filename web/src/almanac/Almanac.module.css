@@ -1950,6 +1950,14 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .desk *,
+  .desk *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* A tablet on its side: a bit smaller, so that no badge and no line is cut off */
 
 @media (min-width: 861px) and (min-height: 540px) and (max-width: 1200px) {
@@ -1964,13 +1972,5 @@
 
   .text {
     font-size: max(17px, calc(19.5 * var(--u)));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .desk *,
-  .desk *::before {
-    animation: none !important;
-    transition: none !important;
   }
 }
