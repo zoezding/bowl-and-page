@@ -1,6 +1,6 @@
 # Canvas
 
-The code behind the settled designs: 195 boards from the design canvas, one file each. Use it to look up sizes, timings and movement when the picture isn't enough. None of it is part of the site.
+The code behind the settled designs: 196 boards from the design canvas, one file each. Use it to look up sizes, timings and movement when the picture isn't enough. None of it is part of the site.
 
 ## How to read it
 
@@ -32,6 +32,8 @@ What the pages do is in the [handoff](../handoff.md). This is where to find it.
 | The line about their own meal | `Notes-*` | `lately` picks the entry, `had` is the line |
 | Later: a meal dragged into the text | `Notes-*` | `MEAL`. `FIT` has the blanks and what fits, `MINE` the texts told with their own meals. Only on when `later` is |
 | The green that rubs off | `Notes-*` | `RUB`. `GREEN` has the sentence it covers |
+| The contents | `Notes-*` | `book` has the folds and their pages, and `sd` is the strip in the template. `--uf` says how far a chapter is unfolded. State on a phone: `contents` |
+| The badge that flies to the contents | `Notes-Web` | `FLY`. `flying` is its badge until it lands |
 | Turning to another chapter | `Notes-*` | `TURN` |
 | A badge that acts by itself | `Act`, called from `Notes-*` | `acting` and `fresh` |
 | Turning to a past day | `Day-*` | `TURN`. State: `past` |
@@ -122,6 +124,7 @@ The boards with a picture are listed in [`screens/`](../screens/README.md). `W` 
 | `food-almanac/cover-hidden-badge` | `Book-Web-Badgehid` | `Book-Phone-Badgehid` |
 | `food-almanac/cover-full` | `One-Web-Full` | `One-Phone-Full` |
 | `food-almanac/chapter` | `Notes-Web-Chapter` | `Notes-Phone-Chapter` |
+| `food-almanac/contents` |  | `Notes-Phone-Contents` |
 | `food-almanac/chapter-new` | `Book-Web-Notechap` | `Book-Phone-Notechap` |
 | `food-almanac/chapter-bowl` | `Notes-Web-Figure` | `Notes-Phone-Figure` |
 | `food-almanac/section-new` | `Book-Web-Notenew` | `Book-Phone-Notenew` |
