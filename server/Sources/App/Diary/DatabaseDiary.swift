@@ -536,7 +536,14 @@ struct DatabaseDiary: Diary {
                   SELECT * FROM entries WHERE user_id = \(person.id)
                 ), \(unescaped: Self.quotable)
                 SELECT coalesce(meal.day, chosen_day, theirs.day)::text AS date, coalesce(edited_words, words),
-                  meal.day IS NOT NULL
+                  meal.day IS NOT NULL,
+                  -- Where `days` has it: with what they felt or ate, and never in the future.
+                  least(coalesce(
+                    meal.day,
+                    (SELECT day FROM feelings WHERE entry_id = theirs.id ORDER BY position LIMIT 1),
+                    (SELECT day FROM meals WHERE entry_id = theirs.id ORDER BY position LIMIT 1),
+                    chosen_day, theirs.day
+                  ), \(day(of: now, in: person.timeZone))::date)::text
                 FROM theirs LEFT JOIN LATERAL (
                   -- The one with the food that fits, or else the first.
                   SELECT meals.day
@@ -548,10 +555,11 @@ struct DatabaseDiary: Diary {
                 ORDER BY date DESC, written_at DESC LIMIT 1
                 """,
                 logger: logger
-            ).collect().first?.decode((String, String, Bool).self)
-            if let (date, words, isMeal) = latest {
+            ).collect().first?.decode((String, String, Bool, String).self)
+            if let (date, words, isMeal, day) = latest {
                 margin.latest = Badges.Quote(date: date, words: words)
                 margin.isMeal = isMeal
+                margin.day = day
             }
             return margin
         }

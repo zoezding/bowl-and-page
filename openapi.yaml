@@ -1153,6 +1153,11 @@ components:
         isMeal:
           description: Whether they had what `latest` says. Otherwise it is about how they felt, or something they heard.
           type: boolean
+        day:
+          description: |
+            The day in Today that has `latest` on it. What they wrote about last night is on yesterday, so it can be
+            another one than its date.
+          type: string
         note:
           description: What they wrote there, or nothing yet. Missing while they can't, because the badge is still in pencil.
           type: string

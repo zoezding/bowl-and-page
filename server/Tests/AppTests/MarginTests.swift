@@ -43,8 +43,11 @@ struct MarginTests {
         /// What the margin says, with "had" for a meal and "wrote" for anything else.
         func line(in section: String) async throws -> String? {
             let margin = try await browser.margin(of: section, in: client)
-            #expect((margin.latest == nil) == (margin.isMeal == nil))
-            return margin.latest.map { "\(margin.isMeal == true ? "had" : "wrote") \($0.date): \($0.words)" }
+            #expect((margin.latest == nil) == (margin.isMeal == nil) && (margin.latest == nil) == (margin.day == nil))
+            guard let latest = margin.latest, let day = margin.day else { return nil }
+            // It leads to a day that has the entry.
+            #expect(try await browser.ask(.get, "/api/days/\(day)", in: client).text.contains(latest.words))
+            return "\(margin.isMeal == true ? "had" : "wrote") \(latest.date): \(latest.words)"
         }
     }
 
@@ -86,6 +89,17 @@ struct MarginTests {
             _ = try await diary.edit(soup.id, making: .init(words: "Soup, and dizzy"), in: browser, at: .now)
             #expect(await sorter.processEntry(soup.id) == .saved)
             #expect(try await fits() == nil)
+
+            // Not only the first one of a diary.
+            _ = try await diary.edit(soup.id, making: .init(words: "Soup"), in: browser, at: .now)
+            #expect(await sorter.processEntry(soup.id) == .saved)
+            let rice = Writing(words: "Rice", browser: browser)
+            _ = try await diary.save(rice, at: .now)
+            #expect(await sorter.processEntry(rice.id) == .saved)
+            let known = try await diary.postgres.query(
+                "SELECT words FROM entries WHERE fits ? 'iron' ORDER BY words", logger: diary.logger
+            ).collect().map { try $0.decode(String.self) }
+            #expect(known == ["Rice", "Soup"])
         }
     }
 
@@ -107,6 +121,10 @@ struct MarginTests {
             try await ming.write(two, fits: #"{"iron": "rice", "the-route": null}"#)
             #expect(try await ming.line(in: "iron") == "had \(yesterday): \(two)")
             #expect(try await ming.line(in: "the-route") == "had \(today): \(two)")
+
+            // After a flight to the west it is from tomorrow, and today has it until then.
+            try await run("UPDATE meals SET day = day + 1", config: ming.config)
+            #expect(try await ming.line(in: "grain-foods")?.hasSuffix(": Rice") == true)
         }
     }
 
@@ -121,6 +139,29 @@ struct MarginTests {
 
             try await ming.write("Slept after a walk", fits: #"{"moving-after-a-meal": null}"#)
             #expect(try await ming.line(in: "moving-after-a-meal") == "wrote \(today): Slept after a walk")
+
+            // They changed both the words and the day.
+            try await run(
+                """
+                UPDATE entries SET edited_words = 'Slept in', chosen_day = \(yesterday)::date
+                WHERE words = 'Slept after a walk'
+                """, config: ming.config)
+            #expect(try await ming.line(in: "moving-after-a-meal") == "wrote \(yesterday): Slept in")
+        }
+    }
+
+    @Test
+    func nobodyElseIsQuoted() async throws {
+        try await withMing { ming, today, _ in
+            var lin = Browser(invite: try await newCode(["Lin"], config: ming.config))
+            lin.session = try await lin.write("Rice of Lin", start: Start(), in: ming.client).session
+            try await run(
+                """
+                UPDATE entries SET fits = '{"iron": "rice"}' WHERE words = 'Rice of Lin'
+                """, config: ming.config)
+            #expect(try await ming.line(in: "iron") == nil)
+            try await ming.write("Rice", fits: #"{"iron": "rice"}"#)
+            #expect(try await ming.line(in: "iron") == "had \(today): Rice")
         }
     }
 
@@ -178,6 +219,11 @@ struct MarginTests {
             #expect(try await computer.write("Tea too", inMarginOf: "water", in: client) == .noContent)
             #expect(try await phone.margin(of: "water", in: client).note == "Tea too")
 
+            // Each section has its own.
+            _ = try await phone.answerInTheBook("fibre", "beans", in: client)
+            #expect(try await phone.margin(of: "fibre", in: client).note == "")
+            #expect(try await phone.write("Oats", inMarginOf: "fibre", in: client) == .noContent)
+
             // Someone else has a margin of their own.
             var other = Browser(invite: try await newCode(["Lin"], config: config))
             _ = try await other.answerInTheBook("water", "cucumber", in: client)
@@ -189,17 +235,22 @@ struct MarginTests {
             // Taken out again, nothing stays.
             #expect(try await phone.write(" \n", inMarginOf: "water", in: client) == .noContent)
             #expect(try await computer.margin(of: "water", in: client).note == "")
+            #expect(try await computer.margin(of: "fibre", in: client).note == "Oats")
             #expect(try await other.margin(of: "water", in: client).note == "Mine")
-            #expect(try await count("user_sections", config: config) == 1)
+            #expect(try await count("user_sections", config: config) == 2)
         }
     }
 
     @Test
-    func onlyACalmPageOfTheBookHasRoom() async throws {
+    func onlyAPageInColourHasRoom() async throws {
         try await withMing { ming, _, _ in
             var browser = ming.browser
-            // In pencil, and not in the book.
+            // In pencil, a food they have the badge of, and nothing at all.
             #expect(try await browser.margin(of: "water", in: ming.client) == BookMargin())
+            try await run(
+                """
+                INSERT INTO user_badges (user_id, badge, kind, day) SELECT id, 'noodles', 'food', current_date FROM users
+                """, config: ming.config)
             for section in ["water", "noodles", "nothing"] {
                 #expect(try await browser.write("Hi", inMarginOf: section, in: ming.client) == .notFound)
             }

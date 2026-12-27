@@ -138,6 +138,7 @@ struct Stickers: Decodable, Equatable {
 struct BookMargin: Decodable, Equatable {
     var latest: Stickers.Coloured.Quote?
     var isMeal: Bool?
+    var day: String?
     var note: String?
 }
 

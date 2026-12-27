@@ -17,11 +17,10 @@ export function whereFrom({ heard, meal }: Schemas["WaitingBadge"], today: strin
   return meal ? `From ${when(meal.date, today)}’s ${meal.name}, ` : "From what you wrote, ";
 }
 
-/** “You had this on Thursday: “Avocado toast””. What they wrote stays as it is, so it gets no full stop. */
-export function latestLine({ latest, isMeal }: Schemas["Margin"], today: string) {
-  if (!latest) return "";
-  const day = when(latest.date, today);
-  return `You ${isMeal ? "had" : "wrote"} this ${day === "today" ? day : `on ${day}`}: “${latest.words}”`;
+/** “You had this on Thursday:” What they wrote comes after it, letter for letter, so without a full stop of ours. */
+export function beforeTheQuote({ date }: Schemas["Quote"], isMeal: boolean, today: string) {
+  const day = when(date, today);
+  return `You ${isMeal ? "had" : "wrote"} this ${day === "today" ? day : `on ${day}`}:`;
 }
 
 /** "Thu, Jan 7" */

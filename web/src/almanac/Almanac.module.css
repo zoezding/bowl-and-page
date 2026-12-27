@@ -708,6 +708,8 @@
 .latest {
   display: -webkit-box;
   margin-top: 12px;
+  /* For the line under the link */
+  padding-bottom: 3px;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -716,6 +718,21 @@
   line-height: 23px;
   overflow-wrap: break-word;
   text-wrap: pretty;
+}
+
+.latest a {
+  text-decoration-color: var(--text-dim);
+  text-decoration-thickness: 1px;
+}
+
+.latest a:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+/* The edge of the line would cut it off */
+.latest a:focus-visible {
+  outline-offset: -2px;
 }
 
 .sources {

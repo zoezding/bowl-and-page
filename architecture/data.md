@@ -110,6 +110,7 @@ Task 2.13 makes `user_sections`, with a row for each section they wrote somethin
 
 - **`fits` in `entries`** holds every badge that fits the entry, each with the food that does, such as `{"iron": "beef", "the-route": null}`. The [rules](badge-engine.md#what-goes-in-and-out) say so once, when the entry is sorted, so nobody has to ask them about a whole diary when a page opens. A later change to the list doesn't reach the entries from before.
 - **It is empty** while an entry waits, when the entry sounds serious, and while badges are stopped. So those never stand in a margin.
+- **The line leads to a day,** and that isn't always the date it names. “Slept badly after last night's dinner” was written today, and Today shows it with the dinner, on yesterday.
 
 ## Changing the tables
 

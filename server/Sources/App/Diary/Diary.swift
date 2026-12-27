@@ -236,6 +236,8 @@ struct Margin: Equatable, Sendable {
     var latest: Badges.Quote?
     /// `latest` is about something they had. Otherwise it's about how they felt, or something they heard.
     var isMeal = false
+    /// The day in Today that has `latest` on it. What they wrote about last night is on yesterday.
+    var day: String?
     /// What they wrote there. Nil while they can't, because the badge is still in pencil.
     var note: String?
     /// We remember them, because some sections never quote whoever has one of these.
