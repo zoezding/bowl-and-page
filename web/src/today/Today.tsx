@@ -10,7 +10,7 @@ import { Top } from "../frame/Top";
 import { useFromGoogle } from "../signIn/fromGoogle";
 import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
-import { type Day, dayAndMonth, inNumbers, inWords } from "./days";
+import { type Day, dayAndMonth, inNumbers, inWords, weekdayAndDate } from "./days";
 import { useDraft } from "./draft";
 import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
@@ -75,8 +75,8 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const [notSaved, setNotSaved] = useState<Schemas["NotSaved"]>();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  /** Then they know how signing in ended. */
-  const [hasWritten, setHasWritten] = useState(false);
+  /** The entry they wrote last, since they came. */
+  const [writtenId, setWrittenId] = useState<string>();
   /** The entry they just wrote, or whose badge they tapped. */
   const [openId, setOpenId] = useState<string>();
   /** The entry that is being written on the page right now, word by word. */
@@ -107,11 +107,14 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     if (!questions.has(entry.id)) questions.set(entry.id, entry.badge.question);
     return { ...entry, badge: { ...entry.badge, question: questions.get(entry.id)! } };
   };
-  const days = data?.map((day) => ({ ...day, entries: day.entries.map(withBadge) }));
-
-  const [today, ...past] = days ?? [];
+  const [onToday, ...past] = data?.map((day) => ({ ...day, entries: day.entries.map(withBadge) })) ?? [];
+  const written = (day?: Day) => day?.entries.find(({ id }) => id === writtenId);
+  // Last night's dinner is on yesterday. Today shows it this once, because its question comes up here.
+  const savedTo = written(onToday) ? undefined : past.find(written);
+  const today = onToday && savedTo ? { ...onToday, entries: [...onToday.entries, { ...written(savedTo)! }] } : onToday;
   const date = today?.date ?? dayHere();
-  const newest = (days ?? []).flatMap((day) => [...day.entries].reverse());
+  // The same entry can be in here twice. The first one is the one they look at.
+  const newest = (today ? [today, ...past] : []).flatMap((day) => [...day.entries].reverse());
   // Once all three are written, an earlier day can be the latest one.
   const latest = left === 0 ? newest : newest.slice(0, today?.entries.length ?? 0);
   const open =
@@ -199,7 +202,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
       // Without an entry, their words stay in the box.
       if (!written.notSaved) {
         setDraft({ words: "" });
-        setHasWritten(true);
+        setWrittenId(id);
         turnTo(id);
         setArrivingId(id);
         putKeyboardAway();
@@ -310,7 +313,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
         key={entry.id}
         entry={entry}
         tapping={
-          isTapping && entry.id === open?.id
+          isTapping && entry === open
             ? {
                 choices: ownQuestion.choices,
                 crossedOut: askedOpen?.crossedOut ?? [],
@@ -323,10 +326,10 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
         isOpen={entry.id === open?.id}
         onOpen={() => turnTo(entry.id)}
         onUndo={() => undo(entry.id)}
-        end={entry.id === arriving?.id ? sentenceEnd : undefined}
+        end={entry === arriving ? sentenceEnd : undefined}
       />
     ));
-  const isAskedAbout = (day: Day) => isTapping && day.entries.some(({ id }) => id === open?.id);
+  const isAskedAbout = (day: Day) => isTapping && day.entries.includes(open!);
   /** Only on a phone. It keeps its place while the badge is still flying. */
   const questionUnder = (day: Day) =>
     open &&
@@ -338,14 +341,14 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     );
   const earlier = past.map((day) => (
     <section key={day.date}>
-      <h2>{inWords(day.date, { weekday: "long", month: "long", day: "numeric" })}</h2>
+      <h2>{weekdayAndDate(day.date)}</h2>
       <p data-asking={isAskedAbout(day)}>{sentencesOf(day)}</p>
       {questionUnder(day)}
     </section>
   ));
 
   const theirs = inNumbers(data ?? []);
-  const news = hasWritten ? undefined : newsFrom(fromGoogle);
+  const news = writtenId ? undefined : newsFrom(fromGoogle);
   const letterCount = today?.entries.reduce((sum, { words }) => sum + words.length, 0) ?? 0;
   const placeholder = today?.entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
   /** They did something, so on a phone the right page comes into view. */
@@ -378,6 +381,11 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
               </p>
             )}
             {today && questionUnder(today)}
+            {savedTo && !arriving && (
+              <p className={styles.savedTo} role="status">
+                Saved to {weekdayAndDate(savedTo.date)}.
+              </p>
+            )}
 
             {left === 0 ? (
               // In a hard time nobody is asked to come back and sign in.

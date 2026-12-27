@@ -278,6 +278,81 @@ struct DiaryTests {
         }
     }
 
+    /// Written at 13:00 in Toronto, in this order.
+    @Test
+    func anEntryIsOnTheDayOfItsMeals() async throws {
+        @Sendable func meal(_ dish: String, _ day: EntryReading.Time.Day, _ clock: String) -> EntryReading.Meal {
+            .init(
+                dish: dish, dishIsPlural: false,
+                time: .init(day: day, clock: clock, half: .notSaid, part: .notSaid), foods: []
+            )
+        }
+        let reader = StandIn { words in
+            var reading = EntryReading.nothing
+            switch words {
+            case "Soup": reading.meals = [meal("soup", .notSaid, "")]
+            case "Dinner at 7, dizzy":
+                reading.meals = [meal("dinner", .notSaid, "7:00")]
+                reading.meals[0].time.part = .dinner
+                reading.safety = .dizzyOrShaky
+            case "Pizza last night, tea at 10":
+                let toast = meal("toast", .today, "8:00")
+                reading.meals = [meal("pizza", .yesterday, "21:00"), meal("tea", .notSaid, "10:00"), toast]
+            default:
+                let time = EntryReading.Time(day: .yesterday, clock: "", half: .notSaid, part: .evening)
+                reading.feelings = [.init(words: "", kind: .stressed, meal: 0, time: time)]
+            }
+            return reading
+        }
+        try await withDiary { diary, invite in
+            let sorter = try EntrySorter.forTests(diary.postgres, reader: reader)
+            let start = try Date("2026-12-22T18:00:00Z", strategy: .iso8601)
+            var browser: SessionToken?
+            func write(_ words: String, minute: Double) async throws -> UUID {
+                let writing = Writing(
+                    words: words, browser: browser, invite: invite, tickedIn: TimeZone(identifier: "America/Toronto")
+                )
+                let saved = try await diary.save(writing, at: start + minute * 60)
+                browser = try browser ?? newBrowser(saved)
+                return writing.id
+            }
+            func days(at moment: Date) async throws -> [String] {
+                try await diary.days(in: try #require(browser), at: moment)?.days.map { day in
+                    "\(day.date): " + day.entries.map { "\($0.words) \($0.time)" }.joined(separator: ", ")
+                } ?? []
+            }
+
+            let soup = try await write("Soup", minute: 0)
+            let dinner = try await write("Dinner at 7, dizzy", minute: 1)
+            let pizza = try await write("Pizza last night, tea at 10", minute: 2)
+            let feeling = try await write("Bad evening yesterday", minute: 3)
+            // Until Claude has sorted them, they are where they were written.
+            let before = try await days(at: start + 180)
+            #expect(
+                before == [
+                    "2026-12-22: Soup 13:00, Dinner at 7, dizzy 13:01, Pizza last night, tea at 10 13:02, "
+                        + "Bad evening yesterday 13:03"
+                ])
+
+            for id in [soup, dinner, pizza, feeling] { #expect(await sorter.processEntry(id) == .saved) }
+            let after = try await days(at: start + 180)
+            #expect(
+                after == [
+                    "2026-12-22: Pizza last night, tea at 10 8:00, Soup 13:00",
+                    "2026-12-21: Bad evening yesterday 18:00, Dinner at 7, dizzy 19:00, "
+                        + "Pizza last night, tea at 10 21:00",
+                ])
+
+            // Its message is from today, although the dinner is not.
+            func isFromToday(at moment: Date) async throws -> Bool? {
+                let entries = try await diary.days(in: try #require(browser), at: moment)?.days.flatMap(\.entries)
+                return entries?.first { $0.id == dinner }?.isFromToday
+            }
+            #expect(try await isFromToday(at: start + 180) == true)
+            #expect(try await isFromToday(at: start + 24 * 60 * 60) == false)
+        }
+    }
+
     @Test
     func afterSevenDaysTheLinkStartsOver() async throws {
         try await withDiary { diary, invite in

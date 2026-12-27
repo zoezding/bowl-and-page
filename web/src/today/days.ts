@@ -10,15 +10,21 @@ export const inWords = (date: string, format: Intl.DateTimeFormatOptions) =>
 export const dayAndMonth = (date: string) =>
   inWords(date, { month: "long", day: "numeric" }).replace(" ", "\u00a0");
 
+/** "Sunday, January 3" */
+export const weekdayAndDate = (date: string) =>
+  inWords(date, { weekday: "long", month: "long", day: "numeric" });
+
 /** Something sounded serious. Then nobody talks about badges. */
 const isHard = (days: Day[]) =>
   days[0]?.stopped !== undefined || days.some(({ entries }) => entries.some(({ help }) => help));
 
 /** What someone on trial has, such as "3 entries and 2 badges". Empty without an entry. */
 export function inNumbers(days: Day[]) {
-  const entries = days.flatMap((day) => day.entries);
-  const badges = new Set(isHard(days) ? [] : entries.flatMap(({ badge }) => badge?.id ?? []));
-  return [count(entries.length, "entry", "entries"), count(badges.size, "badge", "badges")]
+  const all = days.flatMap((day) => day.entries);
+  // One about two days is on both.
+  const entries = new Set(all.map(({ id }) => id));
+  const badges = new Set(isHard(days) ? [] : all.flatMap(({ badge }) => badge?.id ?? []));
+  return [count(entries.size, "entry", "entries"), count(badges.size, "badge", "badges")]
     .filter(Boolean)
     .join(" and ");
 }

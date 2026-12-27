@@ -383,7 +383,7 @@ components:
           description: Such as 2026-12-24, where they are.
           type: string
         entries:
-          description: The earliest first.
+          description: From morning to evening. One about two days is on both.
           type: array
           items: { $ref: "#/components/schemas/Entry" }
         stopped:
@@ -402,7 +402,9 @@ components:
           type: string
           enum: [waiting, sorted, given_up]
         time:
-          description: When they wrote it, such as 9:05, where they were.
+          description: |
+            When it was, such as 9:05, where they were: its first meal or feeling of this day. Until it's sorted, when
+            they wrote it.
           type: string
         help:
           description: |

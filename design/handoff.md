@@ -56,6 +56,7 @@ Someone without an invite may have a diary already, so they get the button too. 
 - **No badge left to bring:** the new food badge stands there with its small fact. Without one, it's the pencil outline of the next page in the book, with "Open that page" and "Not now".
 - **Nothing written yet:** the foods of the example sentence stand there faintly.
 - **The three trial entries** use this same page.
+- **An entry about another day,** such as last night's dinner, stands here this once, below the others, with “Saved to Saturday, December 26.” under it. After that it's only on its own day.
 - **On a phone,** the question comes right under the sentence. One with three buttons stays under its badge, and the page moves there by itself.
 - **The question has a line where the answer goes,** and then says “Tap it.” The pictures still say “One word in your sentence …”, and the lessons are written with the line. Changed on 27 December 2026.
 - **Nobody scrolls to see a badge arrive.** On a computer, the sentence, the badge and its question fit the window from 540 pixels high. The boards are 900 high, but a 13-inch laptop shows about 650. On a phone, the first sentence, its badge and the question fit one screen. After that, the page moves to the badge by itself.
