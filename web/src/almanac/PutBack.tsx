@@ -104,12 +104,10 @@ export function EmptyMats({ section, state }: { section: Section; state: PutBack
 interface TrayProps {
   state: PutBackState;
   isAboutOrder: boolean;
-  /** The badge is coloured in already, so no question follows. */
-  isFinished: boolean;
 }
 
 /** What still waits to be put back. */
-export function Tray({ state, isAboutOrder, isFinished }: TrayProps) {
+export function Tray({ state, isAboutOrder }: TrayProps) {
   const { waiting, held, wrong, isDone, hold, put } = state;
   const tray = useRef<HTMLDivElement>(null);
 
@@ -133,7 +131,7 @@ export function Tray({ state, isAboutOrder, isFinished }: TrayProps) {
       </p>
       <p className={wrong.sentence ? styles.hint : styles.how} role="status">
         {isDone
-          ? !isFinished && "One question colours this page in."
+          ? ""
           : wrong.sentence
             ? `Not there. The page says: “${wrong.sentence}”`
             : held
