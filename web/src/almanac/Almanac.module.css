@@ -20,6 +20,7 @@
 }
 
 .book,
+.keep,
 .note {
   width: 100%;
   max-width: 656px;
@@ -977,7 +978,7 @@
 /* On a phone the contents begin right under it, and show that they are there */
 .front {
   position: relative;
-  height: clamp(440px, 100svh - 96px, 660px);
+  height: clamp(440px, 100svh - 150px, 660px);
   padding: 22px var(--side) 0;
   background: url("../home/pictures/paper.webp") 0 0 / 320px 320px, var(--cover);
   background-blend-mode: multiply;
@@ -1246,12 +1247,14 @@
   height: 40%;
 }
 
+/* Under the cover: that the stickers stay. On a computer it is beside the note */
+.keep {
+  text-wrap: balance;
+}
+
+.keep,
 .note {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 24px;
-  padding: 12px 8px;
+  padding: 8px;
   color: var(--text-muted);
   font-size: 14px;
   line-height: 20px;
@@ -1290,9 +1293,22 @@
   }
 
   .desk > header,
+  .keep,
   .note {
     grid-column: 1 / -1;
     max-width: none;
+  }
+
+  .keep,
+  .note {
+    grid-row: 3;
+  }
+
+  .keep {
+    z-index: 1;
+    justify-self: end;
+    width: auto;
+    margin: 0;
   }
 
   .turning,
@@ -1893,8 +1909,8 @@
     height: min(calc(132 * var(--u)), 7.6vw);
   }
 
+  .keep,
   .note {
-    flex: none;
     padding: 5px 2px 8px;
   }
 }
@@ -1995,6 +2011,7 @@
   }
 
   .desk > header,
+  .keep,
   .note {
     width: auto;
     margin-inline: 14px;

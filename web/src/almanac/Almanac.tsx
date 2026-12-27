@@ -24,8 +24,6 @@ export function Almanac() {
   const { page: chapters, hasFailed, tryAgain } = useChapters();
   const { pathname } = useLocation();
   const howWeCame = useNavigationType();
-  const isCover = useIsCover();
-  const hasStickers = Object.keys(useStickers()).length > 0;
 
   // A new page starts at its top. Going back, the browser knows where they were.
   useEffect(() => {
@@ -47,9 +45,6 @@ export function Almanac() {
 
       <footer className={styles.note}>
         <p>General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.</p>
-        {isCover && hasStickers && (
-          <p>Your stickers stay in this browser. Sign-ups open later.</p>
-        )}
       </footer>
       <div className={styles.light} aria-hidden="true" />
     </div>
@@ -95,6 +90,9 @@ function Book({ chapters }: { chapters: Chapter[] }) {
           />
         )}
       </TurningPage>
+      {isCover && Object.keys(stickers).length > 0 && (
+        <p className={styles.keep}>Your stickers stay in this browser. Sign-ups open later.</p>
+      )}
       <Contents chapters={chapters} open={open} section={id} />
     </>
   );
