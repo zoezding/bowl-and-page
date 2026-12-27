@@ -91,13 +91,24 @@
 }
 
 .small[data-over="true"],
-.note {
+.note,
+.notSaved {
   color: var(--wine);
   font-weight: 500;
 }
 
+.notSaved {
+  margin-top: 14px;
+}
+
 .note:empty {
   display: none;
+}
+
+/* Screen readers only announce this if it was there before its words came. Out of the grid, the
+   empty line takes no room. */
+.sorting:empty {
+  position: absolute;
 }
 
 .closed {

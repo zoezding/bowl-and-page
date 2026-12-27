@@ -2,6 +2,9 @@
 ///
 /// The server only knows this protocol, so the model behind it can change.
 public protocol EntryReader: Sendable {
+    /// Which model reads with which instructions. We save it with every entry.
+    var version: String { get }
+
     func read(_ entry: String) async throws -> EntryReading
 }
 

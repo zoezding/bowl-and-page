@@ -36,7 +36,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 1.6 and 1.7 | An answer to the unexpected, and to something serious |
 | S.2, S.3 and S.4 | The badge that their meal brings, its question, and colouring it in |
 | 1.8, only “Undo” | They can delete an entry, as the privacy page says |
-| 0.14a, only the way in | The invite shows their name and Zoe's line, and a button leads to the diary |
+| 0.14a, only the way in. Done | The invite shows their name and Zoe's line, and “Sit down” leads to the diary |
 | 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
 
 **After them, once signing in works:**
@@ -128,7 +128,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 They follow the pictures, on the web and on a phone. The pictures show the finished site, so leave out what belongs to a later step and put nothing in its place: badges, questions, highlighted words, "Undo" and "Edit", anything about Telegram, and links to the Food Almanac and Week. "Keep your 3 entries and 5 badges" becomes "Keep your 3 entries". Movement and light wait for step 2, and so does putting foods on the plate by hand. Until then the box says "What did you eat?".
 
-- [ ] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`.
+- [ ] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`. The name tag is there already, with the four foods, and “Sit down” leads to the plain diary page. What's left is everything after sitting down, and a taken seat.
   - Done when: every Home and Invites picture has a matching page, and each food works from the keyboard.
 - [ ] **0.14b The diary page.** Today, as someone on trial sees it, and the three closed days.
   - Done when: an entry written on Monday is found and opened on Wednesday, in the same browser.
@@ -181,11 +181,11 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
   - Done when: the report is in the repo, says which model we use, and shows no missed safety case and how many false alarms. **Nobody but Zoe gets an invite before this.**
 - [x] **1.3 Six more tables.** `Meal`, `MealFood`, `Feeling`, `Claim`, `HealthNote` and `Usage`, and what [`Entry`](data.md) still lacks for its queue.
   - Done when: a database that already has entries from step 0 keeps them all, and deleting a person empties the new tables too.
-- [ ] **1.4 Save first, sort second.** `processEntry(id)`, the loop that looks every 5 seconds, and [the retries](jobs.md). `POST /api/entries` answers `202` after 10 seconds.
+- [x] **1.4 Save first, sort second.** `processEntry(id)`, the loop that looks every 5 seconds, and [the retries](jobs.md). `POST /api/entries` answers `202` after 10 seconds.
   - Done when: with Claude out of reach, an entry is saved, and sorted by itself once Claude is back. Two servers at once sort it once. A restart in the middle loses nothing.
 - [x] **1.5 Code checks what Claude says.** Words, their place in the sentence, times, undecided foods, and which meal a feeling belongs to, as in [How code checks it](ai.md#how-code-checks-it).
   - Done when: “Dinner at 7”, written at noon, is 7 last night. An emoji before a food doesn't shift its place. Tests cross midnight and a change of time zone.
-- [ ] **1.6 A fixed answer for every case.** `content/replies.json`, with the words from [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Other fixed replies](../product/safety-messages.md#other-fixed-replies), “Save it anyway”, and “Did you eat this?”.
+- [x] **1.6 A fixed answer for every case.** `content/replies.json`, with the words from [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Other fixed replies](../product/safety-messages.md#other-fixed-replies), “Save it anyway”, and “Did you eat this?”.
   - Done when: each case gives what the table says, and what the site calls “not saved” is in no table.
 - [ ] **1.7 When an entry sounds serious.** The seven [safety messages](../product/safety-messages.md), stopping badges and questions, and what Today shows from the next day on. The row in Settings that turns them back on comes with 0.14c. Claude learns to notice [not wanting to live](../product/safety-messages.md#not-wanting-to-live), so that it works in every language, and the reading test gets sentences for it.
   - Done when: each message is word for word the one in `product/`, in Today and on trial. Barely eating never leads to a question or to signing in. 911 can be tapped.

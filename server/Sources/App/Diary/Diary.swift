@@ -30,11 +30,14 @@ struct Writing: Sendable {
     var invite: InviteCode?
     /// Where they are, once both boxes are ticked. Only the first entry needs it.
     var tickedIn: TimeZone?
+    /// What they tapped after "Not saved".
+    var saveAs: Components.Schemas.SaveAs?
 }
 
 enum Saved: Equatable, Sendable {
-    /// `newBrowser` is there when this browser couldn't open the diary before.
-    case written(Trial, newBrowser: SessionToken?)
+    /// `newBrowser` is there when this browser couldn't open the diary before. One that is sent again
+    /// may be sorted by now, and "Save it anyway" needs no sorting.
+    case written(Trial, newBrowser: SessionToken?, isSorted: Bool)
     case refused(Components.Schemas.RefusalReason)
     /// An entry of someone else has this id.
     case idIsTaken
@@ -55,4 +58,5 @@ struct Entry: Equatable, Sendable {
     var words: String
     /// On the clock where they were, such as "9:05".
     var time: String
+    var state: Components.Schemas.Entry.StatePayload
 }

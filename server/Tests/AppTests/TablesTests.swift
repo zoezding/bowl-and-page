@@ -17,7 +17,7 @@ struct TablesTests {
     @Test
     func theServerMakesItsTablesBeforeItTakesRequests() async throws {
         try await withEmptyDatabase { name in
-            let app = try await buildApplication(config: settings(database: name))
+            let app = try await buildApplication(config: settings(database: name), reader: nil)
             try await app.test(.router) { client in
                 try await client.execute(uri: "/health", method: .get) { #expect($0.status == .ok) }
                 let made = try await withClient(database(name)) { try await tables(in: $0) }
@@ -114,12 +114,12 @@ struct TablesTests {
 
     @Test
     func withoutADatabaseTheServerDoesNotStart() async throws {
-        let app = try await buildApplication(config: settings(database: "nobody_made_this"))
+        let app = try await buildApplication(config: settings(database: "nobody_made_this"), reader: nil)
         await #expect(throws: DatabaseNotThere.self) {
             try await app.test(.router) { _ in }
         }
         await #expect(throws: (any Error).self) {
-            try await buildApplication(config: ConfigReader(provider: InMemoryProvider(values: [:])))
+            try await buildApplication(config: ConfigReader(provider: InMemoryProvider(values: [:])), reader: nil)
         }
     }
 
