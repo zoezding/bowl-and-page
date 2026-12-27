@@ -826,6 +826,10 @@ struct DatabaseDiary: Diary {
                       to_jsonb(answers) - '{id,user_id}'::text[] ORDER BY answered_at
                     ), '[]')
                     FROM answers WHERE user_id = users.id
+                  ),
+                  'challenges', (
+                    SELECT coalesce(jsonb_agg(to_jsonb(page_stamps) - 'user_id' ORDER BY chapter), '[]')
+                    FROM page_stamps WHERE user_id = users.id
                   )
                 ))
                 FROM users WHERE id = \(person.id)
@@ -854,7 +858,7 @@ struct DatabaseDiary: Diary {
 
     // MARK: Steps
 
-    private struct Person {
+    struct Person {
         var id: UUID
         /// Nil once the invite is deleted, and for whoever only answered in the book.
         var invite: UUID?
@@ -916,7 +920,7 @@ struct DatabaseDiary: Diary {
     }
 
     /// Whoever can open their diary in this browser, unless their seven days are over.
-    private func findPerson(
+    func findPerson(
         in browser: SessionToken, at now: Date, on connection: PostgresConnection
     ) async throws -> Person? {
         try await onePerson(

@@ -6,6 +6,7 @@ import { useHeading } from "../frame/heading";
 import styles from "./Almanac.module.css";
 import { Bowl } from "./Bowl";
 import { addressOfChapter, addressOfSection, type Chapter } from "./book";
+import { ChapterStamp, WayIn } from "./ChapterStamp";
 import { Figure } from "./Figure";
 import { Paper } from "./Paper";
 import { dateOf, today, useStickers, useWaiting } from "./stickers";
@@ -116,7 +117,9 @@ export function ChapterPage({ chapter, following, names }: Props) {
             )}
           </div>
         )}
+        {!isPlaying && <WayIn chapter={chapter} />}
       </div>
+      {!isPlaying && <ChapterStamp chapter={chapter} />}
     </main>
   );
 }

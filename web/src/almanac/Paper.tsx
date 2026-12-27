@@ -3,12 +3,14 @@ import styles from "./Almanac.module.css";
 interface Props {
   /** A finished section lies on calmer paper. */
   isCalm?: boolean;
+  /** After a challenge with four right, the whole page lies flat and turns butter. */
+  isFlat?: boolean;
 }
 
 /** The folded paper that every page of the book is printed on. */
-export const Paper = ({ isCalm = false }: Props) => (
+export const Paper = ({ isCalm = false, isFlat = false }: Props) => (
   <div className={styles.fold} aria-hidden="true">
-    <div className={styles.paper} data-calm={isCalm}>
+    <div className={styles.paper} data-calm={isCalm} data-flat={isFlat}>
       <div className={styles.wall} />
     </div>
   </div>

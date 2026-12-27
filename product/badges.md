@@ -83,8 +83,12 @@ A wrong answer costs nothing and says why on the spot, and they can choose again
 
 **The chapter challenge**
 
-- Each chapter has a challenge of five questions, and you can take it whenever you like. Four right earns the chapter a big stamp on its first page. You press it yourself: too light and it comes out patchy, long enough and it fills. If you leave before pressing it, it waits there for you. You can take the challenge again at any time.
+- Each chapter has a challenge of five questions, and you can take it whenever you like. Four right earns the chapter a big stamp on its first page. You press it yourself: too light and it comes out patchy, long enough and it fills. If you leave before pressing it, it waits there for you. You can take the challenge again at any time, and whatever comes out, the stamp stays.
 - The questions are written beforehand, and don't depend on what you ate. The challenge only earns the stamp. It doesn't colour in badges.
+- The first answer to each question counts. After a wrong one, it shows the right one and leads to the page that explains it.
+- If you leave in the middle, it goes on at the same question, also on another device.
+- The stamp has the day you pressed it. Pressing it again brings a new stamp with a new day.
+- While badges are stopped, the book doesn't offer the challenge. A stamp you have stays.
 
 **Rules**
 

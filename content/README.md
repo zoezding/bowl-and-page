@@ -49,7 +49,10 @@ The first question about a lesson is in its own file. `questions.json` holds the
 | List | What it is |
 | --- | --- |
 | `spare` | 94 questions, two for each lesson, for the next time when someone left a question without the right answer |
-| `challenge` | 45 questions, a pool for each chapter. A chapter challenge asks five of them. `section` is the lesson to turn to after a wrong answer |
+| `challenge` | 45 questions, a pool for each chapter. A chapter challenge asks five of them. `section` is the lesson to turn to after a wrong answer. `foods` are the drawings that stand up |
+
+- **`foods` are what a challenge question or its choices name,** in that order, and at most four. Leave one out when it would be the only choice that stands up, because that points at it: under "rice or butter?" there is no butter to draw, so the rice doesn't stand there either.
+- **The choices of a challenge question** come in the order the question names them. When it doesn't name all of them, they are in alphabetical order, like everywhere else.
 
 ## Checks
 

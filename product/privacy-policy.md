@@ -16,7 +16,7 @@ Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one p
 
 - What you write: meals, how you felt, things you heard about food, and notes in the margins. If you edit an entry, we also keep what it said at first. Deleting the entry deletes both.
 - If Zoe invited you: your name, the line she wrote for you and up to four foods she picked. Anyone who has your invite link can see these.
-- What we work out from it: the foods in each meal, your badges, your answers and your weekly summary. Of your answers in the Food Almanac, only which badges you coloured in, and on which day.
+- What we work out from it: the foods in each meal, your badges, your answers and your weekly summary. Of your answers in the Food Almanac, only which badges you coloured in, and on which day. For a chapter challenge, its questions, which of your answers were right, and how you pressed its stamp.
 - The foods you mark “I don’t eat this”.
 - Health details you mention: pregnancy, an allergy, diabetes, kidney disease, or medicine for blood sugar, blood pressure or blood clots. We note these so some questions stick to general examples. You can see and delete them in Settings.
 - Whether an entry sounded serious, such as barely eating. Then we show where to get help, and may stop badges, questions and reminders.

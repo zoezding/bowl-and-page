@@ -188,7 +188,3 @@ These boards have no picture of their own.
 | `Book-Phone-Chapdone` | The same, phone |
 
 `home/ticks` and `home/emergency` have no board. They appear in `Seat-Web-Ask` and `Seat-Phone-Ask` once you type something and press the button.
-
-## Not here yet
-
-The six chapter stamps, `pictures/stamp-*.svg` in `pictures.json`. They are on the design canvas only. Until they are here, these boards draw a stamp without its picture: `Stamp`, `Stamp-All`, `Book-Web-Testdone`, `Book-Phone-Testdone`, `Book-Web-Chapdone`, `Book-Phone-Chapdone`.
