@@ -12,7 +12,7 @@ The lessons, questions and foods were written as pages first, in [`content/food-
 | `foods.json` | 182 foods, one line each, with what each brings and the food badge it counts for. The drawing of that badge stands on the page in Today. The notes in the [food table](../content/food-almanac/foods.md) are fixed fields, such as dark green, counts as a bean, fat you can see, or whole grain. Questions and the [badge rules](../policy/README.md) read them |
 | `badges/badges.json` | 100 badges: chapter and drawings |
 | `food-facts/food-facts.json` | One small fact for each of the 36 food badges, and the 16 questions on the home page |
-| `headlines.json` | Made-up headlines, one for each week. It needs 12 and has 6 so far |
+| `headlines.json` | 12 made-up headlines, one for each week, in the order they show. After the last one they start again. Each has its question, what it leaves out, an accurate way to put it, and the section it leads to |
 | `replies.json` | Every fixed reply. Their words are in [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Safety messages](../product/safety-messages.md) |
 | `emergency.json` | The emergency line, the words that bring it up, and sentences to test them with. The browser and the server read the same file |
 | `crisis.json` | The same for someone who doesn't want to live |

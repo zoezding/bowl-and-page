@@ -8,6 +8,7 @@ import { useHeading } from "../frame/heading";
 import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
 import { PRINT } from "../paper/Paper";
+import { glide } from "../stillness";
 import { isDate, weekdayAndDate } from "../today/days";
 import { Badges, Days } from "./Days";
 import { daysWith, isTime, nameOfWeek, NO_TIME, SUN, timeAt, type Week as Shown } from "./looking";
@@ -66,7 +67,7 @@ interface Looking {
 const WHOLE: Looking = { hour: NO_TIME };
 
 function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] }) {
-  const { days, weeks, counts, tooFew, notice, stopped } = week;
+  const { days, weeks, counts, tooFew, notice, headline, stopped } = week;
   const isExample = session?.who !== "member";
   const end = useEnd(!isExample && counts !== undefined, days[0]!.date);
   const name = isExample ? "An example week" : nameOfWeek(days[0]!.date);
@@ -177,13 +178,14 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
           </button>
         </section>
       )}
-      <div ref={end} />
       {badges.length > 0 && (
         <section className={styles.coloured} aria-label="Coloured in this week">
           <h2>Coloured in this week</h2>
           <Badges badges={badges} />
         </section>
       )}
+      {headline && <Clipping headline={headline} date={days[0]!.date} />}
+      <div ref={end} />
       {stopped && (
         <p className={styles.paused}>
           Badges, questions and reminders are paused. You can turn them back on in <Link to="/settings">Settings</Link>.
@@ -193,6 +195,41 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
         <Menu name="Save as PDF" links={onPaper} />
       </div>
     </>
+  );
+}
+
+/** A made-up headline, with the one question that sees through it. */
+function Clipping({ headline, date }: { headline: Schemas["WeekHeadline"]; date: string }) {
+  const [isAsked, setAsked] = useState(false);
+  const answer = useRef<HTMLParagraphElement>(null);
+  const queries = useQueryClient();
+  // The button is gone then, and the answer can be longer than the window has room for.
+  useEffect(() => {
+    answer.current?.focus({ preventScroll: true });
+    answer.current?.scrollIntoView({ block: "nearest", behavior: glide() });
+  }, [isAsked]);
+
+  async function ask() {
+    setAsked(true);
+    await post(`/api/weeks/${date}/headline`, {}).catch(() => {});
+    // It may bring a hidden badge.
+    queries.invalidateQueries({ queryKey: ["badges"], exact: true });
+  }
+
+  return (
+    <section className={styles.clipping} aria-label="A made-up headline">
+      <p>Made up for practice</p>
+      <p className={styles.headline}>“{headline.words}”</p>
+      {isAsked ? (
+        <p ref={answer} tabIndex={-1} className={styles.answer}>
+          {headline.answer} <Link to={headline.link.to}>{headline.link.name}</Link>
+        </p>
+      ) : (
+        <button type="button" onClick={ask}>
+          {headline.question}
+        </button>
+      )}
+    </section>
   );
 }
 

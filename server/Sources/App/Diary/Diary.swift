@@ -109,8 +109,8 @@ protocol Diary: Sendable {
     /// is still going. Nil when it is over and they wrote nothing in it, and unless they are signed in.
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week?
 
-    /// They read one of their weeks to its end.
-    func finishWeek(in browser: SessionToken, at now: Date) async throws
+    /// The hidden badge for what they just did, unless they have it.
+    func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws
 
     /// Every record we have about them, as JSON.
     func everything(in browser: SessionToken, at now: Date) async throws -> String?

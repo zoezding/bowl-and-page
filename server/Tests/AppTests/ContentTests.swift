@@ -178,6 +178,20 @@ struct ContentTests {
         }
     }
 
+    /// A headline is one row in the table of the last chapter.
+    @Test
+    func everyHeadlineIsInTheBook() throws {
+        let headlines = try Headline.all()
+        #expect(headlines.count == 12 && Set(headlines.map(\.headline)).count == 12)
+        let page = try bookPage("5-weigh-the-evidence")
+        for one in headlines {
+            let number = try #require(["kinds-of-studies": 2, "who-was-studied": 3, "big-or-small-risk": 4][one.section])
+            let isInTheBook = page.contains("| \(one.headline) | \(one.behind) | \(one.accurate) | \(number) |")
+            #expect(isInTheBook, "\(one.headline)")
+            #expect(one.question.hasSuffix("?") && page.contains("“\(one.question)”"))
+        }
+    }
+
     @Test
     func readersNeverSeeAWordWeDoNotUse() throws {
         let questions = try Questions.all()
@@ -185,6 +199,7 @@ struct ContentTests {
             try LessonFile.all().flatMap(\.lesson.shown)
             + Chapter.all().flatMap(\.shown)
             + (questions.spare + questions.challenge).flatMap(\.shown)
+            + Headline.all().flatMap { [$0.headline, $0.question, $0.behind, $0.accurate] }
         let unwanted = /\b(healthy|unhealthy|good|bad|should|guilty|too much|too little)\b/.ignoresCase()
         for text in shown {
             let isClean = !text.contains(unwanted)
@@ -458,6 +473,18 @@ struct Questions: Decodable {
 
     static func all() throws -> Questions {
         try JSONDecoder().decode(Questions.self, from: Data(contentsOf: content.appending(path: "questions.json")))
+    }
+}
+
+struct Headline: Decodable {
+    let headline: String
+    let question: String
+    let behind: String
+    let accurate: String
+    let section: String
+
+    static func all() throws -> [Headline] {
+        try JSONDecoder().decode([Headline].self, from: Data(contentsOf: content.appending(path: "headlines.json")))
     }
 }
 

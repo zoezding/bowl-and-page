@@ -58,6 +58,8 @@ struct OnlyTheirOwnThingsTests {
             // The week A wrote in.
             "GET /api/weeks/{date}": .aboutThemselves("/api/weeks/\(day(of: .now, in: timeZone(ofBrowser: "America/Toronto")))"),
             "POST /api/weeks/{date}": .aboutThemselves("/api/weeks/\(day(of: .now, in: timeZone(ofBrowser: "America/Toronto")))"),
+            "POST /api/weeks/{date}/headline":
+                .aboutThemselves("/api/weeks/\(day(of: .now, in: timeZone(ofBrowser: "America/Toronto")))/headline"),
             // Without an entry, it is a question of the book and names nobody. That is in `StickerTests`.
             "POST /api/answers": .namesSomethingOfA("/api/answers", body: answer),
         ]

@@ -7,7 +7,7 @@ One every Monday morning, looking back at what you ate, how you felt and what yo
 3. **Feelings you wrote.** In your own words, with the meal they followed.
 4. **Badges coloured in this week.**
 5. **One thing to notice next week.** It is a question, not a goal, such as “You stayed full after three meals with beans or lentils. Does it happen again?” Tapping “Keep it in Today” keeps the question in Today until Sunday, and you can take it away at any time.
-6. **One made-up food headline.** It says it's made up, and it is there to practise reading the news. The list is with Level 5 of the Food Almanac, and this part arrives in step 6.
+6. **[One made-up food headline.](#one-made-up-headline)** It says it's made up, and it is there to practise reading the news.
 
 ## What code says about a week
 
@@ -33,6 +33,15 @@ Code works it out from the entries each time someone opens the week. So an entry
 - **“See those meals”** under the question does the same with the food it asks about, and “See those mornings” with the mornings.
 - **Someone can only look at one thing in a week that is counted.** With one or two days, in the first week, or with something serious in it, the foods just stand there.
 - **Four foods stand on a day,** one of each meal first. The others are only in the words.
+
+## One made-up headline
+
+A week ends with a clipping, such as “Radishes cut the risk by a quarter”. Above it stands “Made up for practice”, and under it a button with one question, “From what, to what?”
+
+- **A tap shows what the headline leaves out,** then an accurate way to put it, and a link to the section of the book about this question. The first time, it also brings the hidden badge Headline hunter.
+- **There are 12 of them,** [in the Food Almanac](../content/food-almanac/5-weigh-the-evidence.md#one-headline-a-week). Each week has its own and keeps it, so everyone sees the same one, and an earlier week looks as it did. After 12 weeks they start again.
+- **It only comes with a week that has something to say.** With one or two days, in their first week, with something serious in the week, and while badges are stopped, there is none.
+- It isn't in the PDF, nor in the example for someone signed out.
 
 ## Saved as a PDF
 

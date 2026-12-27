@@ -18,7 +18,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | [`food-almanac/`](food-almanac/README.md) | The text of the book as it was written: six chapters, 94 spare questions, the food table and the writing rules | Here now |
 | `example-week.json` | The made-up week that whoever isn't signed in sees in Week, in the shape of an answer from the API. It is built into the page. A test checks that it says about these meals what [code would say](../product/week.md#what-code-says-about-a-week) | Here now, and on the site |
 | `questions.json` | Spare questions and chapter challenge questions | Here now. The site asks them in step 2 |
-| `headlines.json` | Made-up headlines for practice | Step 6 |
+| `headlines.json` | 12 made-up headlines for practice, one at the end of each week | Here now, and on the site |
 | [`food-facts/`](food-facts/README.md) | One small fact for each of the 36 food badges, and the 16 questions on the home page | Here now |
 
 The steps are in the [build order](../architecture/build-order.md). The pull request that first needs a file decides its exact format, and can still change the ones that are here.

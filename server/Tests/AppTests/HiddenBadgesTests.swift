@@ -388,7 +388,9 @@ struct HiddenBadgesTests {
             try await ming.answer("iron", about: entry, [nil])
             try await ming.colour(ming.book.chapters[1].sections)
             _ = try await ming.diary.write("Tea", inMarginOf: "water", in: ming.browser, at: Ming.now("2026-01-06", "12:00"))
-            try await ming.diary.finishWeek(in: ming.browser, at: Ming.now("2026-01-12", "12:00"))
+            for badge in [HiddenBadges.JustNow.aWeekInWords, .headlineHunter] {
+                try await ming.diary.give(badge, to: ming.browser, at: Ming.now("2026-01-12", "12:00"))
+            }
             // What they have stays.
             #expect(try await ming.hidden() == ["how-it-felt"])
         }
@@ -510,6 +512,20 @@ struct HiddenBadgesTests {
             #expect(try await finish(before[6], by: ming) == .noContent)
             #expect(try await has())
             #expect(try await finish(before[6], by: ming) == .noContent)
+
+            // The headline at the end of a week goes the same way.
+            func seeThrough(_ date: String, by browser: Browser) async throws -> HTTPResponse.Status {
+                try await browser.ask(.post, "/api/weeks/\(date)/headline", in: client).status
+            }
+            func isHunter() async throws -> Bool {
+                try await ming.stickers(in: client).coloured.contains { $0.id == "headline-hunter" }
+            }
+            #expect(try await seeThrough(now, by: ming) == .notFound)
+            #expect(try await seeThrough(before[0], by: Browser()) == .notFound)
+            #expect(try await !isHunter())
+            #expect(try await seeThrough(before[0], by: ming) == .noContent)
+            #expect(try await isHunter())
+            #expect(try await seeThrough(before[0], by: ming) == .noContent)
         }
     }
 }

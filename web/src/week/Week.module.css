@@ -554,6 +554,51 @@ button.food:hover img:not(.shadow) {
   text-wrap: pretty;
 }
 
+/* A headline, torn out of a newspaper */
+
+.clipping {
+  margin-top: 28px;
+  padding: 20px 20px 22px;
+  background: var(--calm);
+  clip-path: polygon(
+    0 5px, 8% 0, 19% 5px, 33% 1px, 47% 6px, 62% 1px, 78% 5px, 90% 0, 100% 5px, 99% 40%, 100% 99%,
+    88% calc(100% - 5px), 71% 100%, 55% calc(100% - 5px), 38% 100%, 21% calc(100% - 6px), 7% 100%, 0 calc(100% - 3px)
+  );
+}
+
+.clipping p {
+  font-size: 15px;
+}
+
+.clipping .headline {
+  margin: 3px 0 10px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+.clipping button {
+  min-height: 46px;
+  padding: 0 16px;
+  border: 2px solid var(--text);
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.clipping .answer {
+  scroll-margin-bottom: 24px;
+  outline: none;
+  font-size: inherit;
+  text-wrap: pretty;
+}
+
+.answer a {
+  padding: 9px 0;
+  font-weight: 600;
+}
+
 /* While badges are stopped, the paper lies flat, with words and nothing else */
 
 .week[data-flat="true"] .day {
@@ -736,6 +781,33 @@ button.food:hover img:not(.shadow) {
 
   .coloured {
     display: none;
+  }
+
+  .clipping {
+    grid-row: 5;
+    grid-column: 1 / -1;
+    width: min(820px, 92%);
+    margin-top: 34px;
+    padding: 24px 34px 26px;
+    clip-path: polygon(
+      0 6px, 4% 0, 9% 5px, 15% 1px, 23% 7px, 31% 2px, 40% 6px, 52% 0, 61% 6px, 70% 1px, 82% 7px, 91% 2px, 100% 6px,
+      99.4% 34%, 100% 71%, 99.2% 100%, 90% calc(100% - 5px), 79% 100%, 68% calc(100% - 6px), 55% calc(100% - 1px),
+      44% calc(100% - 7px), 33% 100%, 20% calc(100% - 5px), 9% 100%, 0 calc(100% - 4px), 0.7% 60%
+    );
+  }
+
+  .clipping p {
+    font-size: 16px;
+  }
+
+  .clipping .headline {
+    margin: 4px 0 12px;
+    font-size: 34px;
+    line-height: 1.2;
+  }
+
+  .clipping button {
+    padding: 0 18px;
   }
 
   .paused {

@@ -19,19 +19,34 @@ extension Handlers {
         else {
             return .notFound
         }
-        try await diary.finishWeek(in: browser, at: .now)
+        try await diary.give(.aWeekInWords, to: browser, at: .now)
+        return .noContent
+    }
+
+    func seeThroughHeadline(
+        _ input: Operations.SeeThroughHeadline.Input
+    ) async throws -> Operations.SeeThroughHeadline.Output {
+        guard let browser = Visitor.current.browser,
+            let week = try await diary.week(with: input.path.date, in: browser, at: .now),
+            shown(week).headline != nil
+        else {
+            return .notFound
+        }
+        try await diary.give(.headlineHunter, to: browser, at: .now)
         return .noContent
     }
 
     private func shown(_ week: Week) -> Components.Schemas.Week {
         let sentences = WeekSentences(book: book, questions: questions)
         let facts = WeekFacts(week, questions: questions)
+        let counts = facts.flatMap(sentences.counts)
         return .init(
             days: week.days.map { shown($0, with: sentences) },
             weeks: week.weeks,
-            counts: facts.flatMap(sentences.counts),
+            counts: counts,
             tooFew: facts.flatMap(sentences.tooFew),
             notice: facts.flatMap(sentences.notice),
+            headline: counts == nil ? nil : headlines.headline(ofWeekFrom: week.days[0].date),
             stopped: week.areBadgesStopped ? true : nil
         )
     }

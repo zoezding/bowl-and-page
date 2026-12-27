@@ -1,0 +1,86 @@
+[
+  {
+    "headline": "Kohlrabi beats the common cold",
+    "question": "What kind of study was it?",
+    "behind": "A coin toss decided who ate kohlrabi. Forty people, one month.",
+    "accurate": "In one small trial, the kohlrabi group had fewer colds that month.",
+    "section": "kinds-of-studies"
+  },
+  {
+    "headline": "Zucchini eaters run faster",
+    "question": "Who was in it?",
+    "behind": "Twelve athletes, two weeks.",
+    "accurate": "Twelve athletes ran a little faster, and you may not be like them.",
+    "section": "who-was-studied"
+  },
+  {
+    "headline": "Turnips double the risk of a rare illness",
+    "question": "From what, to what?",
+    "behind": "From 1 in 100,000 to 2 in 100,000.",
+    "accurate": "Double is right, and so is 1 more in every 100,000.",
+    "section": "big-or-small-risk"
+  },
+  {
+    "headline": "People who eat okra keep tidier homes",
+    "question": "What kind of study was it?",
+    "behind": "A survey, done once. Nobody was asked to start eating okra.",
+    "accurate": "The two turned up together, and a survey can’t say why.",
+    "section": "kinds-of-studies"
+  },
+  {
+    "headline": "Parsnips protect the brain",
+    "question": "Who was in it?",
+    "behind": "In mice, for three weeks.",
+    "accurate": "Parsnips did something for mice, and nobody has tried it with people.",
+    "section": "who-was-studied"
+  },
+  {
+    "headline": "Celery raises the risk of hiccups by 50%",
+    "question": "From what, to what?",
+    "behind": "From 10 in 1,000 to 15 in 1,000.",
+    "accurate": "50% is right, and so is 5 more in every 1,000.",
+    "section": "big-or-small-risk"
+  },
+  {
+    "headline": "Rutabaga ends the afternoon slump",
+    "question": "What kind of study was it?",
+    "behind": "Thirty people ate it for a week and said how they felt. No other group ate something else.",
+    "accurate": "After a week many felt more awake, and they might have without rutabaga.",
+    "section": "kinds-of-studies"
+  },
+  {
+    "headline": "Swiss chard steadies your balance",
+    "question": "Who was in it?",
+    "behind": "Eight dancers, all under 25, for ten days.",
+    "accurate": "Eight young dancers stood on one leg a little longer, and nobody else was tested.",
+    "section": "who-was-studied"
+  },
+  {
+    "headline": "Eggplant cuts yawning by up to 40%",
+    "question": "How big was the difference?",
+    "behind": "One person in thirty yawned 40% less. Most yawned as often as before.",
+    "accurate": "Up to 40% is the biggest result, not the usual one.",
+    "section": "big-or-small-risk"
+  },
+  {
+    "headline": "Fennel protects your hearing",
+    "question": "Who was in it?",
+    "behind": "Cells in a dish, for two days.",
+    "accurate": "In a lab, fennel did something for cells in a dish, and nobody’s ears were tested.",
+    "section": "who-was-studied"
+  },
+  {
+    "headline": "Radishes cut the risk by a quarter",
+    "question": "From what, to what?",
+    "behind": "From 8 in 1,000 to 6 in 1,000.",
+    "accurate": "A quarter is right, and so is 2 fewer in every 1,000.",
+    "section": "big-or-small-risk"
+  },
+  {
+    "headline": "Endive keeps your handwriting neat",
+    "question": "What kind of study was it?",
+    "behind": "It watched 4,000 people for nine years. Nobody chose for them what to eat.",
+    "accurate": "People who ate more endive also wrote more neatly, and a study that only watches can’t say why.",
+    "section": "kinds-of-studies"
+  }
+]

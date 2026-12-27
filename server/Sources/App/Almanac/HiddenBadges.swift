@@ -13,6 +13,7 @@ struct HiddenBadges: Sendable {
         case readTheLabel = "read-the-label"
         case secondLook = "second-look"
         case aWeekInWords = "a-week-in-words"
+        case headlineHunter = "headline-hunter"
     }
 
     /// Every page of the book, and the chapter of each.

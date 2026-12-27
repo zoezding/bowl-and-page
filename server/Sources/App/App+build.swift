@@ -65,6 +65,7 @@ func buildApplication(
         google: google,
         safety: safety,
         replies: try Replies(folder: content, book: book),
+        headlines: try Headlines(folder: content, book: book),
         sortEntry: { await sorter?.processEntry($0, mayDelete: $1) ?? .waits },
         tellZoe: { zoe?.send($0) }
     )

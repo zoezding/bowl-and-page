@@ -16,6 +16,7 @@ struct Handlers: APIProtocol {
     var google: Google? = nil
     var safety: SafetyMessages
     var replies: Replies
+    var headlines: Headlines
     /// Lets Claude sort an entry that is saved. It asks the second closure before it deletes one.
     var sortEntry: @Sendable (UUID, @escaping @Sendable () -> Bool) async -> EntrySorter.Result
     /// Comes back at once, whether or not it reaches her.
