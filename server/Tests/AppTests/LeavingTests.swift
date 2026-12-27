@@ -22,7 +22,7 @@ struct LeavingTests {
     private static let inTheFile = [
         "users": "account", "invites": "invite", "entries": "entries", "meals": "meals", "meal_foods": "foods",
         "feelings": "feelings", "claims": "claims", "health_notes": "health_notes", "user_badges": "badges",
-        "answers": "answers",
+        "answers": "answers", "page_stamps": "challenges",
     ]
 
     /// Columns that say nothing about them, so the file leaves them out.
@@ -32,6 +32,7 @@ struct LeavingTests {
         "meals": ["entry_id", "position"], "meal_foods": ["meal_id", "position"],
         "feelings": ["entry_id", "position"], "claims": ["entry_id", "position"], "health_notes": ["entry_id"],
         "user_badges": ["user_id"], "answers": ["id", "user_id"],
+        "page_stamps": ["user_id"],
     ]
 
     @Test
@@ -79,7 +80,7 @@ struct LeavingTests {
                 #expect(columns.subtracting(record.keys) == Self.leftOut[table] ?? [], "\(table)")
             }
             let theirs = [
-                "Soup", "dish", "food", "feeling", "claim", "note", "badge", "answer",
+                "Soup", "dish", "food", "feeling", "claim", "note", "badge", "answer", "challenge",
             ].map { "\($0) of Ming" }
             for words in theirs + ["ming@example.com"] {
                 #expect(reply.text.contains(words), "\(words)")
@@ -155,6 +156,10 @@ struct LeavingTests {
             """
             INSERT INTO answers (user_id, entry_id, badge, choice, is_right, answered_at)
             SELECT user_id, id, 'iron', \("answer of \(name)"), true, now() FROM entries WHERE id = \(entry)
+            """,
+            """
+            INSERT INTO page_stamps (user_id, chapter, questions)
+            SELECT user_id, 0, ARRAY[\("challenge of \(name)")] FROM entries WHERE id = \(entry)
             """,
         ]
         for row in rows { try await run(row, config: config) }

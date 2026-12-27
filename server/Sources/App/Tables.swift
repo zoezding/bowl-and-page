@@ -244,6 +244,29 @@ let tableChanges = [
             "ALTER TABLE entries ADD COLUMN more_to_learn int",
         ]
     ),
+    TableChange(
+        name: "the chapter challenges and their stamps",
+        statements: [
+            // `questions` are ids. `answers` says for each one they answered whether that was right, and
+            // `earned_with` is the last five that earned the stamp. The last five columns are empty until they
+            // press it.
+            """
+            CREATE TABLE page_stamps (
+                user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+                chapter int NOT NULL,
+                questions text[] NOT NULL,
+                answers boolean[] NOT NULL DEFAULT '{}',
+                earned_with boolean[],
+                force double precision,
+                angle double precision,
+                across double precision,
+                down double precision,
+                stamped_on date,
+                PRIMARY KEY (user_id, chapter)
+            )
+            """
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

@@ -50,6 +50,7 @@ func buildApplication(
     let handlers = Handlers(
         book: book,
         questions: questions,
+        challengeQuestions: try ChallengeQuestions(folder: content, book: book),
         isDatabaseUp: { await canReach(postgres, logger: quietLogger) },
         findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
         diary: DatabaseDiary(

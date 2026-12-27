@@ -16,6 +16,7 @@ extension Handlers {
         return Handlers(
             book: book,
             questions: try QuestionPicker(folder: contentFolder, book: book),
+            challengeQuestions: try ChallengeQuestions(folder: contentFolder, book: book),
             isDatabaseUp: { isDatabaseUp },
             findInvite: findInvite,
             diary: diary,
@@ -67,6 +68,17 @@ struct EmptyDiary: Diary {
     func addReader(
         colouring badge: String, from timeZone: TimeZone, at now: Date
     ) async throws -> (SessionToken, Kept) { (SessionToken(), Kept(date: day(of: now, in: timeZone))) }
+    func challenges(in browser: SessionToken, at now: Date) async throws -> [Challenge]? { nil }
+    func startChallenge(
+        of chapter: Int, asking questions: [String], in browser: SessionToken, at now: Date
+    ) async throws -> Challenge? { nil }
+    func answerChallenge(
+        of chapter: Int, _ question: String, isRight: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> AnsweredChallenge? { nil }
+    func stamp(
+        _ chapter: Int, pressing press: Challenge.Press, in browser: SessionToken, from timeZone: TimeZone,
+        at now: Date
+    ) async throws -> Challenge? { nil }
     func settings(
         in browser: SessionToken, changing change: SettingsChange, at now: Date
     ) async throws -> DiarySettings? { nil }
@@ -98,6 +110,17 @@ struct AlwaysWritten: Diary {
     func addReader(
         colouring badge: String, from timeZone: TimeZone, at now: Date
     ) async throws -> (SessionToken, Kept) { (SessionToken(), Kept(date: day(of: now, in: timeZone))) }
+    func challenges(in browser: SessionToken, at now: Date) async throws -> [Challenge]? { nil }
+    func startChallenge(
+        of chapter: Int, asking questions: [String], in browser: SessionToken, at now: Date
+    ) async throws -> Challenge? { nil }
+    func answerChallenge(
+        of chapter: Int, _ question: String, isRight: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> AnsweredChallenge? { nil }
+    func stamp(
+        _ chapter: Int, pressing press: Challenge.Press, in browser: SessionToken, from timeZone: TimeZone,
+        at now: Date
+    ) async throws -> Challenge? { nil }
     func settings(
         in browser: SessionToken, changing change: SettingsChange, at now: Date
     ) async throws -> DiarySettings? { nil }
