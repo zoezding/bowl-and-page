@@ -382,6 +382,25 @@ paths:
           description: We know.
         "404":
           description: That week has no `counts`, or this browser isn’t signed in.
+    patch:
+      operationId: keepQuestion
+      summary: Keeps the question of last week in Today, or takes it out. After Sunday it goes by itself.
+      parameters:
+        - name: date
+          description: Any day of last week, such as 2026-12-24, where they are.
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuestionChange" }
+      responses:
+        "204":
+          description: It's saved.
+        "404":
+          description: That isn’t last week, it has no question, or this browser isn’t signed in.
   /api/weeks/{date}/headline:
     post:
       operationId: seeThroughHeadline
@@ -674,6 +693,15 @@ components:
             Only today has it, and only since they wrote about barely eating. Badges and questions are stopped, and
             this is the message behind "See the phone numbers again".
           type: string
+        kept:
+          description: The question they keep from last week. Only today has it, and only until Sunday.
+          type: object
+          required: [question, week]
+          properties:
+            question: { type: string }
+            week:
+              description: The Monday of that week.
+              type: string
     Entry:
       type: object
       required: [id, words, time, state]
@@ -1362,6 +1390,16 @@ components:
         about:
           description: The food badge it is about, or `mornings`.
           type: string
+        inToday:
+          description: |
+            Whether they keep it in Today. Only the question of last week has this, because it is about the week that
+            is going on now.
+          type: boolean
+    QuestionChange:
+      type: object
+      required: [inToday]
+      properties:
+        inToday: { type: boolean }
     WeekHeadline:
       description: A made-up headline, to practise reading the news. It is there whenever `counts` is.
       type: object

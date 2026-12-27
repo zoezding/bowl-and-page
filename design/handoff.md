@@ -84,6 +84,7 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 **The question from last week**
 
 - "Keep it in Today" on Week puts it here until Sunday, and "Take it out" removes it. On a computer it sits at the top of the left page, on a phone under the box. Its words are wine.
+- In a low window it's smaller, so it stays above the foods. In a window between 861 and 1100 pixels wide, there is no room beside the day. There it's under the box too, and the book grows with it.
 - Only one thing is asked at a time. When a badge has a question, this one steps aside and comes back after the answer.
 
 **When an entry sounds serious**

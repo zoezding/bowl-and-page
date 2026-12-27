@@ -36,16 +36,29 @@ extension Handlers {
         return .noContent
     }
 
-    private func shown(_ week: Week) -> Components.Schemas.Week {
+    func keepQuestion(_ input: Operations.KeepQuestion.Input) async throws -> Operations.KeepQuestion.Output {
+        guard case .json(let body) = input.body, let browser = Visitor.current.browser,
+            let week = try await diary.week(with: input.path.date, in: browser, at: .now),
+            shown(week).notice?.inToday != nil
+        else {
+            return .notFound
+        }
+        try await diary.keepQuestion(from: body.inToday ? week.days[0].date : nil, in: browser, at: .now)
+        return .noContent
+    }
+
+    func shown(_ week: Week) -> Components.Schemas.Week {
         let sentences = WeekSentences(book: book, questions: questions)
         let facts = WeekFacts(week, questions: questions)
         let counts = facts.flatMap(sentences.counts)
+        var notice = facts.flatMap(sentences.notice)
+        notice?.inToday = week.isInToday
         return .init(
             days: week.days.map { shown($0, with: sentences) },
             weeks: week.weeks,
             counts: counts,
             tooFew: facts.flatMap(sentences.tooFew),
-            notice: facts.flatMap(sentences.notice),
+            notice: notice,
             headline: counts == nil ? nil : headlines.headline(ofWeekFrom: week.days[0].date),
             stopped: week.areBadgesStopped ? true : nil
         )

@@ -96,6 +96,7 @@ struct EmptyDiary: Diary {
         _ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date
     ) async throws -> Bool { false }
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
+    func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws {}
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws {}
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
@@ -151,6 +152,7 @@ struct AlwaysWritten: Diary {
         _ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date
     ) async throws -> Bool { false }
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
+    func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws {}
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws {}
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }

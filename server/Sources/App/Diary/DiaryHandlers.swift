@@ -111,6 +111,10 @@ extension Handlers {
         if latest.areBadgesStopped {
             answer[0].stopped = safety.message(for: .restricting, isMember: latest.isMember)
         }
+        if let monday = latest.weekInToday, let week = try await diary.week(with: monday, in: browser, at: .now) {
+            // An entry that is gone can take the question with it.
+            answer[0].kept = shown(week).notice.map { .init(question: $0.question, week: monday) }
+        }
         return .ok(.init(body: .json(answer)))
     }
 
