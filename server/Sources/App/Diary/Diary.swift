@@ -238,6 +238,8 @@ struct Margin: Equatable, Sendable {
     var isMeal = false
     /// The day in Today that has `latest` on it. What they wrote about last night is on yesterday.
     var day: String?
+    /// When that was, on the clock where they were, such as "9:05". The page lies in the light of that hour.
+    var time: String?
     /// What they wrote there. Nil while they can't, because the badge is still in pencil.
     var note: String?
     /// We remember them, because some sections never quote whoever has one of these.
