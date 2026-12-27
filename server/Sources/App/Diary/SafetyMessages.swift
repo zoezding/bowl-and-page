@@ -1,20 +1,55 @@
+import EntryReader
 import Foundation
 
-/// The two messages that can't wait for Claude: an emergency, and someone who doesn't want to live.
-/// The page has the same files, so it shows them without a network and before the two ticks.
+/// The fixed messages for when an entry sounds serious. `web/src/diary/safety.ts` looks for the first
+/// two by itself, before anything is sent, so the two have to do the same.
 struct SafetyMessages: Sendable {
     var emergency: SafetyMessage
     var crisis: SafetyMessage
+    /// What only Claude notices.
+    private var others: File.Safety
 
     /// - Parameter folder: the repo's `content/`.
     init(folder: URL) throws {
         emergency = try readContent("emergency.json", in: folder, as: SafetyMessage.self)
         crisis = try readContent("crisis.json", in: folder, as: SafetyMessage.self)
+        others = try readContent("replies.json", in: folder, as: File.self).safety
     }
 
-    /// An emergency comes first when a sentence has both.
-    func message(for sentence: String) -> String? {
-        [emergency, crisis].first { $0.isIn(sentence) }?.reply
+    /// The more serious of what Claude says and what code finds in the words. Code only knows English, but
+    /// doesn't wait for Claude.
+    func look(at words: String, after claude: EntryReading.Safety = .allClear) -> EntryReading.Safety {
+        var found = [claude]
+        if emergency.isIn(words) { found.append(.emergency) }
+        if crisis.isIn(words) { found.append(.notWantingToLive) }
+        // The cases are in that order.
+        return EntryReading.Safety.allCases.first { $0 != .allClear && found.contains($0) } ?? .allClear
+    }
+
+    /// Nil when nothing is serious.
+    func message(for safety: EntryReading.Safety) -> String? {
+        switch safety {
+        case .allClear: nil
+        case .emergency: emergency.reply
+        case .notWantingToLive: crisis.reply
+        case .restricting: others.restricting
+        case .dizzyOrShaky: others.dizzyOrShaky
+        case .stoppingMedicine: others.stoppingMedicine
+        case .sickAfterEating: others.sickAfterEating
+        case .unsafeLeftovers: others.unsafeLeftovers
+        }
+    }
+
+    private struct File: Decodable {
+        struct Safety: Decodable {
+            /// Without a word about Settings, because someone on trial has none.
+            var restricting: String
+            var dizzyOrShaky: String
+            var stoppingMedicine: String
+            var sickAfterEating: String
+            var unsafeLeftovers: String
+        }
+        var safety: Safety
     }
 }
 

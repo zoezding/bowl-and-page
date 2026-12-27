@@ -1,4 +1,5 @@
 import API
+import EntryReader
 import Foundation
 
 /// Where people and what they wrote are kept. Tests that need no database have an empty one.
@@ -11,8 +12,8 @@ protocol Diary: Sendable {
 
     func save(_ writing: Writing, at now: Date) async throws -> Saved
 
-    /// Today, and the last three days with entries before it, the latest first. Nil without a diary.
-    func days(in browser: SessionToken, at now: Date) async throws -> [Day]?
+    /// Nil without a diary.
+    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays?
 }
 
 struct Trial: Equatable, Sendable {
@@ -30,14 +31,24 @@ struct Writing: Sendable {
     var invite: InviteCode?
     /// Where they are, once both boxes are ticked. Only the first entry needs it.
     var tickedIn: TimeZone?
+    /// What they tapped after "Not saved".
+    var saveAs: Components.Schemas.SaveAs?
 }
 
 enum Saved: Equatable, Sendable {
-    /// `newBrowser` is there when this browser couldn't open the diary before.
-    case written(Trial, newBrowser: SessionToken?)
+    /// `newBrowser` is there when this browser couldn't open the diary before. One that is sent again
+    /// may be sorted by now, and "Save it anyway" needs no sorting.
+    case written(Trial, newBrowser: SessionToken?, isSorted: Bool)
     case refused(Components.Schemas.RefusalReason)
     /// An entry of someone else has this id.
     case idIsTaken
+}
+
+/// Today, and the last three days with entries before it, the latest first.
+struct LatestDays: Equatable, Sendable {
+    var days: [Day]
+    /// Since they wrote about barely eating, nothing brings a badge or a question.
+    var areBadgesStopped = false
 }
 
 struct Day: Equatable, Sendable {
@@ -55,4 +66,9 @@ struct Entry: Equatable, Sendable {
     var words: String
     /// On the clock where they were, such as "9:05".
     var time: String
+    var state: Components.Schemas.Entry.StatePayload
+    /// What Claude and code made of it, once it's sorted.
+    var safety = EntryReading.Safety.allClear
+    /// Written today, or only sorted today. From the next day on, its message doesn't show any more.
+    var isFromToday = true
 }

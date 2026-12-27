@@ -70,7 +70,7 @@ extension EntryReading {
         earlierMeals: [EarlierMeal] = []
     ) -> CheckedReading {
         // Then the site shows where to get help, and uses nothing else.
-        guard safety != .emergency, safety != .restricting else { return CheckedReading() }
+        guard ![.emergency, .notWantingToLive, .restricting].contains(safety) else { return CheckedReading() }
 
         let clock = EntryClock(writtenAt: writtenAt, timeZone: timeZone, mealtimes: mealtimes)
         let mealMoments = clock.moments(

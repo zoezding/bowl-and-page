@@ -1,3 +1,4 @@
+import EntryReader
 import Foundation
 import Logging
 import PostgresNIO
@@ -71,11 +72,10 @@ struct DatabaseDiary: Diary {
         // They pressed twice, or our answer got lost on the way. Without that answer the browser
         // can't open the diary yet, so it gets another key. The id alone isn't enough for that.
         if let author = try await findAuthor(of: writing, under: invite, at: now, on: connection) {
-            if let known {
-                return known.id == author.id ? .written(author.trial(left: seat.left), newBrowser: nil) : .idIsTaken
-            }
-            let browser = try await openDiary(of: author, at: now, on: connection)
-            return .written(author.trial(left: seat.left), newBrowser: browser)
+            if let known, known.id != author.id { return .idIsTaken }
+            let isWaiting = try await takeOver(writing.id, of: author, at: now, on: connection)
+            let browser = known == nil ? try await openDiary(of: author, at: now, on: connection) : nil
+            return .written(author.trial(left: seat.left), newBrowser: browser, isSorted: !isWaiting)
         }
 
         guard !seat.isTaken else { return .refused(.seatTaken) }
@@ -91,26 +91,28 @@ struct DatabaseDiary: Diary {
             newBrowser = try await openDiary(of: person, at: now, on: connection)
         }
 
+        let isSorted = writing.saveAs == .words
         try await connection.query(
             """
-            INSERT INTO entries (id, user_id, words, written_at, time_zone, day)
+            INSERT INTO entries (id, user_id, words, written_at, time_zone, day, next_try_at, state, ate_it)
             VALUES (\(writing.id), \(person.id), \(writing.words), \(now), \(person.timeZone.identifier),
-              \(day(of: now, in: person.timeZone))::date)
+              \(day(of: now, in: person.timeZone))::date, \(now), \(isSorted ? "sorted" : "waiting"),
+              \(writing.saveAs == .meal))
             """,
             logger: logger
         )
-        return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser)
+        return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser, isSorted: isSorted)
     }
 
-    func days(in browser: SessionToken, at now: Date) async throws -> [Day]? {
-        try await postgres.withTransaction(logger: logger) { connection -> [Day]? in
+    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {
+        try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {
                 return nil
             }
             let today = day(of: now, in: person.timeZone)
             let rows = try await connection.query(
                 """
-                SELECT id, words, written_at, time_zone, day::text FROM entries
+                SELECT id, words, written_at, time_zone, day::text, state, safety, sorted_at FROM entries
                 WHERE user_id = \(person.id) AND (
                   day = \(today)::date
                   OR day IN (
@@ -124,18 +126,24 @@ struct DatabaseDiary: Diary {
                 logger: logger
             )
             var days = [Day(date: today, entries: [])]
-            for try await (id, words, writtenAt, zone, date) in rows.decode(
-                (UUID, String, Date, String, String).self
+            for try await (id, words, writtenAt, zone, date, state, safety, sortedAt) in rows.decode(
+                (UUID, String, Date, String, String, String, String?, Date?).self
             ) {
                 if days[days.count - 1].date != date {
                     days.append(Day(date: date, entries: []))
                 }
                 let timeZone = TimeZone(identifier: zone) ?? .gmt
                 days[days.count - 1].entries.append(
-                    Entry(id: id, words: words, time: time(of: writtenAt, in: timeZone))
+                    Entry(
+                        id: id, words: words, time: time(of: writtenAt, in: timeZone),
+                        // The database only takes these three.
+                        state: .init(rawValue: state) ?? .waiting,
+                        safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
+                        isFromToday: date == today || sortedAt.map { day(of: $0, in: person.timeZone) } == today
+                    )
                 )
             }
-            return days
+            return LatestDays(days: days, areBadgesStopped: person.areBadgesStopped)
         }
     }
 
@@ -147,6 +155,7 @@ struct DatabaseDiary: Diary {
         var invite: UUID?
         var timeZone: TimeZone
         var expiresAt: Date
+        var areBadgesStopped = false
 
         func trial(left: Int) -> Trial {
             Trial(left: left, keptUntil: day(of: expiresAt, in: timeZone))
@@ -159,7 +168,7 @@ struct DatabaseDiary: Diary {
     ) async throws -> Person? {
         try await onePerson(
             """
-            SELECT users.id, invite_id, time_zone, users.expires_at
+            SELECT users.id, invite_id, time_zone, users.expires_at, badges_stopped_at IS NOT NULL
             FROM sessions JOIN users ON users.id = user_id
             WHERE token_hash = \(browser.hash)
               AND sessions.expires_at > \(now) AND users.expires_at > \(now)
@@ -168,19 +177,36 @@ struct DatabaseDiary: Diary {
         )
     }
 
-    /// Whoever wrote this entry already, with the same words and the same invite.
+    /// Whoever wrote this entry already, with the same words and the same invite. While the entry is just
+    /// being deleted, this waits, and then it's nobody.
     private func findAuthor(
         of writing: Writing, under invite: UUID, at now: Date, on connection: PostgresConnection
     ) async throws -> Person? {
         try await onePerson(
             """
-            SELECT users.id, invite_id, users.time_zone, expires_at
+            SELECT users.id, invite_id, users.time_zone, expires_at, badges_stopped_at IS NOT NULL
             FROM entries JOIN users ON users.id = user_id
             WHERE entries.id = \(writing.id) AND words = \(writing.words)
               AND invite_id = \(invite) AND expires_at > \(now)
+            FOR UPDATE OF entries
             """,
             on: connection
         )
+    }
+
+    /// Whoever sends an entry again waits for its result now, so nobody else sorts it any more: the first
+    /// request could find that it doesn't belong here, after this one said it's saved. False when nothing
+    /// is left to sort.
+    private func takeOver(
+        _ entry: UUID, of person: Person, at now: Date, on connection: PostgresConnection
+    ) async throws -> Bool {
+        try await !connection.query(
+            """
+            UPDATE entries SET next_try_at = \(now)
+            WHERE id = \(entry) AND user_id = \(person.id) AND state = 'waiting' RETURNING 1
+            """,
+            logger: logger
+        ).collect().isEmpty
     }
 
     private func addPerson(
@@ -254,7 +280,12 @@ struct DatabaseDiary: Diary {
         guard let row = try await connection.query(query, logger: logger).collect().first else {
             return nil
         }
-        let (id, invite, zone, expiresAt) = try row.decode((UUID, UUID?, String, Date).self)
-        return Person(id: id, invite: invite, timeZone: TimeZone(identifier: zone) ?? .gmt, expiresAt: expiresAt)
+        let (id, invite, zone, expiresAt, areBadgesStopped) = try row.decode(
+            (UUID, UUID?, String, Date, Bool).self
+        )
+        return Person(
+            id: id, invite: invite, timeZone: TimeZone(identifier: zone) ?? .gmt, expiresAt: expiresAt,
+            areBadgesStopped: areBadgesStopped
+        )
     }
 }

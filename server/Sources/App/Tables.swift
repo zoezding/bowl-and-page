@@ -142,6 +142,21 @@ let tableChanges = [
             """,
         ]
     ),
+    TableChange(
+        name: "whether they said that they ate it",
+        statements: [
+            // They tapped yes under "Did you eat this?". Claude can't tell that from the words.
+            "ALTER TABLE entries ADD COLUMN ate_it boolean NOT NULL DEFAULT false"
+        ]
+    ),
+    TableChange(
+        name: "what follows when an entry sounds serious",
+        statements: [
+            "ALTER TABLE entries ADD COLUMN sorted_at timestamptz",
+            // Badges and questions stay stopped until the person turns them on again.
+            "ALTER TABLE users ADD COLUMN badges_stopped_at timestamptz",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

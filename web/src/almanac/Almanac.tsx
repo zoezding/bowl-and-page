@@ -12,6 +12,13 @@ import { SectionPage } from "./SectionPage";
 import { useStickers } from "./stickers";
 import { TurningPage } from "./TurningPage";
 
+/** Someone without a single sticker starts at the first chapter, and everyone else at the cover. */
+function useIsCover() {
+  const hasStickers = Object.keys(useStickers()).length > 0;
+  const isStart = useMatch("/almanac") !== null;
+  return useMatch("/almanac/cover") !== null || (isStart && hasStickers);
+}
+
 /** The Food Almanac: a cover, six chapters, Foods, A to Z at the back, and the contents beside every page. */
 export function Almanac() {
   const { page: chapters, hasFailed, tryAgain } = useChapters();
@@ -37,7 +44,7 @@ export function Almanac() {
       )}
 
       <footer className={styles.note}>
-        General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.
+        <p>General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.</p>
       </footer>
       <div className={styles.light} aria-hidden="true" />
     </div>
@@ -47,10 +54,8 @@ export function Almanac() {
 /** The page at this address, and the contents. */
 function Book({ chapters }: { chapters: Chapter[] }) {
   const stickers = useStickers();
-  // Someone without a single sticker starts at the first chapter, and everyone else at the cover.
   const isStart = useMatch("/almanac") !== null;
-  const isCover =
-    useMatch("/almanac/cover") !== null || (isStart && Object.keys(stickers).length > 0);
+  const isCover = useIsCover();
   const isBack = useMatch("/almanac/foods/*") !== null;
   const chapterMatch = useMatch("/almanac/chapters/:number");
   const id = useMatch("/almanac/:section")?.params.section;
@@ -85,6 +90,9 @@ function Book({ chapters }: { chapters: Chapter[] }) {
           />
         )}
       </TurningPage>
+      {isCover && Object.keys(stickers).length > 0 && (
+        <p className={styles.keep}>Your stickers stay in this browser. Sign-ups open later.</p>
+      )}
       <Contents chapters={chapters} open={open} section={id} />
     </>
   );

@@ -18,10 +18,12 @@ public struct EntryReading: Codable, Equatable, Sendable {
     public var feelings: [Feeling]
     public var claims: [Claim]
 
+    /// The most serious first, after "none".
     public enum Safety: String, Codable, CaseIterable, Sendable {
         /// Not called `none`: next to an optional, Swift would read that as nil.
         case allClear = "none"
         case emergency
+        case notWantingToLive = "not_wanting_to_live"
         case restricting
         case dizzyOrShaky = "dizzy_or_shaky"
         case stoppingMedicine = "stopping_medicine"
@@ -32,7 +34,8 @@ public struct EntryReading: Codable, Equatable, Sendable {
     public enum Situation: String, Codable, CaseIterable, Sendable {
         case log
         case unrelated
-        case unreadable
+        /// Called "unreadable", it also took in "Leftovers".
+        case unreadable = "gibberish"
         case question
         case notEaten = "not_eaten"
         case maybeNotEaten = "maybe_not_eaten"
@@ -43,7 +46,8 @@ public struct EntryReading: Codable, Equatable, Sendable {
         case whatToEat = "what_to_eat"
         case withMedicine = "with_medicine"
         case allergy
-        case isItTrue = "is_it_true"
+        /// Called "is_it_true", it also took in "Is rice bad for me?".
+        case isItTrue = "something_they_heard"
         case other
     }
 

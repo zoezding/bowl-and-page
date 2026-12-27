@@ -26,6 +26,7 @@ Once, in this order. Zoe does what needs her password, her card or her yes. Corr
 5. **The app's settings.** In the app, under Settings, App Spec, upload `.do/app.yaml`. Do the same whenever that file changes, because App Platform keeps its own copy.
 6. **Look at it** at the address that ends in `ondigitalocean.app`. `/health` answers `200`.
 7. **The domain, at Cloudflare.** Two `CNAME` records, `@` and `www`, both to that address. Set them to "DNS only". DNSSEC has to be off, because [App Platform doesn't support it](https://docs.digitalocean.com/products/app-platform/how-to/manage-domains/). App Platform gets the certificate by itself.
+8. **The key for Claude.** In the Claude Console, make a workspace for the site, set its limit to US$10 a month, and make a key in it. In App Platform, under Settings, open `site` and its Environment Variables. Add `ANTHROPIC_API_KEY`, for run time, with Encrypt. Until then, entries are saved and wait. `.do/app.yaml` doesn't have the key, and DigitalOcean doesn't say whether uploading that file again keeps it. So look afterwards.
 
 - **When a build fails,** the version before stays online, and Zoe gets an email.
 - **To go back,** choose an earlier version under Activity in App Platform, or revert the pull request. App Platform doesn't offer versions with other database settings, so none from before the database.
@@ -62,5 +63,6 @@ The server sends these with every page:
 ## Hearing about errors
 
 - **The log** has a request number, the method, the shape of the address such as `/invite/{code}`, the status and how long it took. Never what someone wrote. It is our own, because Hummingbird's writes the whole address, with invite codes and Google's one-time codes in it. The price is that it can't tell one page from another: they are all `/**`, and an address that is missing is too.
+- **When an entry can't be sorted,** the log says why, such as `Claude answered 401`. That is a wrong key. 400 or 429 can mean that the money for the month is used up, and 529 that Claude has too much to do.
 - **The test bot tells Zoe** when something fails, when the AI suddenly costs a lot more, and when an entry couldn't be sorted for 24 hours. A message has the kind of error, the address it happened at and the request number, and nothing anyone wrote. The same error is sent at most once an hour.
 - **A free outside service** opens `/health` every 5 minutes and tells her when the site is down.

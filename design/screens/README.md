@@ -83,9 +83,9 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 
 | State | What it shows | Web | Phone |
 | --- | --- | --- | --- |
-| `cover` | The cover, where the badges are stickers | [picture](food-almanac/cover-web.webp) | [picture](food-almanac/cover-phone.webp) |
-| `cover-hidden-badge` | A hidden badge, opened on the cover | [picture](food-almanac/cover-hidden-badge-web.webp) | [picture](food-almanac/cover-hidden-badge-phone.webp) |
-| `cover-full` | All 100 badges | [picture](food-almanac/cover-full-web.webp) | [picture](food-almanac/cover-full-phone.webp) |
+| `cover` | The cover, where the badges are stickers. One line names the page that is still waiting | [picture](food-almanac/cover-web.webp) | [picture](food-almanac/cover-phone.webp) |
+| `cover-hidden-badge` | A hidden badge, lifted out of the pile | [picture](food-almanac/cover-hidden-badge-web.webp) | [picture](food-almanac/cover-hidden-badge-phone.webp) |
+| `cover-full` | All 100 badges, and one lifted out with its slip | [picture](food-almanac/cover-full-web.webp) | [picture](food-almanac/cover-full-phone.webp) |
 | `chapter` | A chapter, with its pages unfolded in the contents | [picture](food-almanac/chapter-web.webp) | [picture](food-almanac/chapter-phone.webp) |
 | `contents` | On a phone: "Contents" unfolds the whole strip over the page |  | [picture](food-almanac/contents-phone.webp) |
 | `chapter-new` | A chapter that is mostly in pencil | [picture](food-almanac/chapter-new-web.webp) | [picture](food-almanac/chapter-new-phone.webp) |
@@ -96,14 +96,14 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `section-put-back` | Put them back yourself: only the lesson changes, and the question stays | [picture](food-almanac/section-put-back-web.webp) | [picture](food-almanac/section-put-back-phone.webp) |
 | `section-put-back-wrong` | Wrong mat: it reads the sentence back | [picture](food-almanac/section-put-back-wrong-web.webp) | [picture](food-almanac/section-put-back-wrong-phone.webp) |
 | `section-wrong` | A wrong answer: crossed out, with a hint. The lesson stays | [picture](food-almanac/section-wrong-web.webp) | [picture](food-almanac/section-wrong-phone.webp) |
-| `section-right` | Right: butter on the page with the badge, which then acts by itself. Its sticker is in the contents | [picture](food-almanac/section-right-web.webp) | [picture](food-almanac/section-right-phone.webp) |
+| `section-right` | Right: butter on the page, and the badge acts by itself on its card. Its sticker is in the contents | [picture](food-almanac/section-right-web.webp) | [picture](food-almanac/section-right-phone.webp) |
 | `section-badge-question` | A section whose badge moves, before the answer | [picture](food-almanac/section-badge-question-web.webp) | [picture](food-almanac/section-badge-question-phone.webp) |
 | `section-badge-moves` | The same kind of badge, coloured in and moving | [picture](food-almanac/section-badge-moves-web.webp) | [picture](food-almanac/section-badge-moves-phone.webp) |
 | `section-finished` | A finished section: the lesson with your last meal, and the badge with your notes | [picture](food-almanac/section-finished-web.webp) | [picture](food-almanac/section-finished-phone.webp) |
 | `section-rub-off` | Colours: rubbing off the green | [picture](food-almanac/section-rub-off-web.webp) | [picture](food-almanac/section-rub-off-phone.webp) |
 | `section-no-food` | A section without foods: one more person in 10,000 | [picture](food-almanac/section-no-food-web.webp) | [picture](food-almanac/section-no-food-phone.webp) |
 | `foods` | Foods, A to Z | [picture](food-almanac/foods-web.webp) | [picture](food-almanac/foods-phone.webp) |
-| `signed-out-cover` | Signed out: stickers stay for seven days | [picture](food-almanac/signed-out-cover-web.webp) | [picture](food-almanac/signed-out-cover-phone.webp) |
+| `signed-out-cover` | Signed out: one line under the cover says that stickers stay for seven days | [picture](food-almanac/signed-out-cover-web.webp) | [picture](food-almanac/signed-out-cover-phone.webp) |
 | `signed-out-chapter` | Signed out: a chapter, all of it open | [picture](food-almanac/signed-out-chapter-web.webp) | [picture](food-almanac/signed-out-chapter-phone.webp) |
 | `signed-out-section` | Signed out: a section, the same as signed in | [picture](food-almanac/signed-out-section-web.webp) | [picture](food-almanac/signed-out-section-phone.webp) |
 | `signed-out-right` | Signed out: you can still answer | [picture](food-almanac/signed-out-right-web.webp) | [picture](food-almanac/signed-out-right-phone.webp) |

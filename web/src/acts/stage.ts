@@ -130,8 +130,8 @@ export interface SceneFile {
 export interface Telling {
   /** What the badge says now. */
   words?: string;
-  /** What its button does. */
-  button?: "Show me" | "Stop" | "Start over";
+  /** What its button does. There is none while the badge shows it by itself. */
+  button?: "Show me" | "Start over" | null;
 }
 
 interface Options {
@@ -277,10 +277,9 @@ export class Stage {
 
   // What the page asks for
 
-  /** The button under the stage. */
+  /** The button after the words. */
   press() {
     if (this.isOver) this.reset();
-    else if (this.isShowing) this.stopShowing();
     else {
       this.whenReady(() => {
         if (prefersStillness()) return this.showEnd();
@@ -594,7 +593,7 @@ export class Stage {
 
   private tellButton() {
     this.options.tell({
-      button: this.isOver ? "Start over" : this.isShowing ? "Stop" : "Show me",
+      button: this.isOver ? "Start over" : this.isShowing ? null : "Show me",
     });
   }
 

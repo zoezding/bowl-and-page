@@ -91,13 +91,24 @@
 }
 
 .small[data-over="true"],
-.note {
+.note,
+.notSaved {
   color: var(--wine);
   font-weight: 500;
 }
 
+.notSaved {
+  margin-top: 14px;
+}
+
 .note:empty {
   display: none;
+}
+
+/* Screen readers only announce this if it was there before its words came. Out of the grid, the
+   empty line takes no room. */
+.sorting:empty {
+  position: absolute;
 }
 
 .closed {
@@ -149,10 +160,35 @@
   font-size: 24px;
 }
 
-.help h2[data-short="true"] {
+.help h2[data-emergency="true"] {
   color: var(--wine);
   font-size: clamp(32px, 9vw, 48px);
   line-height: 1.12;
+}
+
+.help a {
+  font-weight: 600;
+}
+
+.fold summary {
+  width: fit-content;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold[open] summary {
+  margin-bottom: 14px;
+}
+
+.fold .day + .day {
+  margin-top: 18px;
 }
 
 .day ul {
