@@ -25,10 +25,14 @@
   position: relative;
 }
 
+/* Not `visibility`, or the name of the day couldn't take the focus */
+.turning[data-turning="true"] > :first-child {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* The foods wait until the paper lies, and then they stand up */
-.turning[data-turning="true"] > :first-child,
 .turning[data-turning="true"] > :first-child * {
-  visibility: hidden;
   animation-play-state: paused !important;
 }
 
