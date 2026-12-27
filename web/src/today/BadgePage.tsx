@@ -5,6 +5,7 @@ import { dateOf } from "../almanac/stickers";
 import type { Schemas } from "../api/server";
 import { Badge } from "../badges/Badge";
 import { glide } from "../stillness";
+import { BackToToday } from "./DayBadges";
 import { isAboutTheirWords, OwnQuestion, WithGap } from "./OwnQuestion";
 import styles from "./Today.module.css";
 
@@ -28,16 +29,22 @@ interface Props {
   isColouring: boolean;
   /** On a phone this page is below the sentence, so bring it into view when something happens on it. */
   follows: boolean;
+  /** They came here by pressing the badge, and it's gone from where it was. */
+  wasPressed: boolean;
   spot: Ref<HTMLDivElement>;
   onAnswer: (choice: string) => void;
   onSkip: () => void;
   /** Without anything, the question is as it was at first. */
   onAsk: (asked?: Asked) => void;
   onColoured: () => void;
+  /** Only when the book is open at an earlier day. */
+  onBack?: () => void;
 }
 
 /** The right page: what an entry brought. */
-export function BadgePage({ entry, asked, canWrite, isArriving, isColouring, follows, spot, ...events }: Props) {
+export function BadgePage({
+  entry, asked, canWrite, isArriving, isColouring, follows, wasPressed, spot, onBack, ...events
+}: Props) {
   const page = useRef<HTMLElement>(null);
   const badge = entry?.badge;
   const isAnswered = badge?.coloured !== undefined && !asked?.isAgain;
@@ -69,9 +76,14 @@ export function BadgePage({ entry, asked, canWrite, isArriving, isColouring, fol
       <div className={styles.butter} data-on={isAnswered} data-slowly={isColouring} />
       <div className={styles.words} aria-live="polite">
         {isArriving ? null : badge ? (
-          <Words key={entry.id} badge={badge} {...{ asked, isAnswered, isColouring }} {...events} />
+          <Words key={entry.id} badge={badge} {...{ asked, isAnswered, isColouring, wasPressed }} {...events} />
         ) : (
           <NoBadge state={entry?.state} canWrite={canWrite} />
+        )}
+        {onBack && (
+          <p className={styles.back}>
+            <BackToToday onBack={onBack} />
+          </p>
         )}
       </div>
     </section>
@@ -107,10 +119,10 @@ function NoBadge({ state, canWrite }: { state?: Schemas["Entry"]["state"]; canWr
   );
 }
 
-function Words({ badge, asked, isAnswered, isColouring, onAnswer, onSkip, onAsk }: {
+function Words({ badge, asked, isAnswered, isColouring, wasPressed, onAnswer, onSkip, onAsk }: {
   badge: Schemas["EntryBadge"];
   isAnswered: boolean;
-} & Pick<Props, "asked" | "isColouring" | "onAnswer" | "onSkip" | "onAsk">) {
+} & Pick<Props, "asked" | "isColouring" | "wasPressed" | "onAnswer" | "onSkip" | "onAsk">) {
   const name = useRef<HTMLHeadingElement>(null);
   const { crossedOut = [], hint, isSkipped = false } = asked ?? {};
 
@@ -121,6 +133,9 @@ function Words({ badge, asked, isAnswered, isColouring, onAnswer, onSkip, onAsk 
     if (before.current !== now) name.current?.focus({ preventScroll: true });
     before.current = now;
   }, [now]);
+  useEffect(() => {
+    if (wasPressed) name.current?.focus({ preventScroll: true });
+  }, []);
 
   const heading = (
     <h2 ref={name} tabIndex={-1}>

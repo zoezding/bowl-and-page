@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { glide } from "../stillness";
+import { BackToToday } from "./DayBadges";
 import { isEmergency, piecesOf } from "./safety";
 import styles from "./Today.module.css";
 
@@ -13,10 +14,12 @@ interface Props {
   isMember: boolean;
   /** On a phone this page is below the sentence, so bring it into view when a message comes. */
   follows: boolean;
+  /** Only when the book is open at an earlier day. */
+  onBack?: () => void;
 }
 
 /** The right page when something sounds serious. The paper lies flat, and nothing stands on it. */
-export function Letters({ letters, stopped, isMember, follows }: Props) {
+export function Letters({ letters, stopped, isMember, follows, onBack }: Props) {
   const page = useRef<HTMLElement>(null);
   const first = letters[0];
   useEffect(() => {
@@ -45,6 +48,11 @@ export function Letters({ letters, stopped, isMember, follows }: Props) {
             </div>
           </details>
         </>
+      )}
+      {onBack && (
+        <p className={styles.back}>
+          <BackToToday onBack={onBack} />
+        </p>
       )}
     </section>
   );

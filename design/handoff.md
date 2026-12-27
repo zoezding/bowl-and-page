@@ -84,7 +84,9 @@ Someone without an invite may have a diary already, so they get the button too. 
 
 - They are a row of folds under the book, one for each day. On a phone they run down the end of the page.
 - Tap one, and the paper turns to that day, with its sentences, foods and badges. The fold of the day you are on is wine. "Back to today" comes back.
-- The three latest earlier days with entries are there at once. Right after signing in, the day with the newest entry is open.
+- The three latest earlier days with entries are there at once. Right after signing in, the day with the newest entry is open. So it is for someone on trial who has nothing left to write.
+- The badges of that day stand side by side, each with its name. A tap brings back the question of one. With more than four, there is no room for names.
+- **Where to get help comes first here, too.** It stays on the right page whichever day is open, and comes up when someone changes an earlier day into something serious. Meanwhile the folds wait behind “Open the last few days”, and no badges stand on them.
 - Folds aren't pulled by hand. An early version did that.
 
 ## Food Almanac

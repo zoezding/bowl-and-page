@@ -117,8 +117,7 @@
 }
 
 /* While a question is open, only the words that can be tapped stand out */
-.entries[data-asking="true"],
-.past .sentences[data-asking="true"] {
+.entries[data-asking="true"] {
   color: var(--text-dim);
 }
 
@@ -640,6 +639,11 @@
   font-size: 15px;
 }
 
+/* On an earlier day */
+.back {
+  margin-top: 22px;
+}
+
 .afterButter {
   animation: appear 0.4s ease-out 1.9s backwards;
 }
@@ -698,28 +702,7 @@
   }
 }
 
-/* Below the book: the last few days */
-.past {
-  padding: 16px 38px 0;
-}
-
-.past h2 {
-  color: var(--text-muted);
-  font-size: 17px;
-  font-weight: 500;
-}
-
-.past section + section,
-.past summary + section {
-  margin-top: 16px;
-}
-
-.past .sentences {
-  font-size: 21px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
+/* The phone numbers of a hard day, folded up */
 .desk summary {
   width: fit-content;
   min-height: 36px;
@@ -758,9 +741,9 @@
     padding-bottom: 20px;
   }
 
-  /* The first line of the days before looks out from under the book */
+  /* The folds of the days before look out from under the book. In a high window, all of each fold is there */
   .desk[data-more="true"] {
-    --below: 62px;
+    --below: clamp(68px, 100dvh - 640px, 104px);
   }
 
   .book {
@@ -898,14 +881,6 @@
 
   .left {
     padding-bottom: 18px;
-  }
-
-  .past {
-    padding: 14px 20px 0;
-  }
-
-  .past .sentences {
-    font-size: 19px;
   }
 
   .edit {

@@ -15,9 +15,8 @@ interface Props {
   };
   /** Its words are appearing one by one. */
   isArriving: boolean;
-  isColouring: boolean;
-  /** Its badge is on the right page. */
-  isOpen: boolean;
+  /** Its badge stands behind it, and not on the right page. */
+  hasSticker: boolean;
   /** They just wrote it. */
   isNew: boolean;
   /** Its form was here until now, so the keyboard goes on from here. */
@@ -29,7 +28,7 @@ interface Props {
 }
 
 /** An entry as it was written, with its badge behind it. */
-export function Sentence({ entry, tapping, isArriving, isColouring, isOpen, isNew, wasEdited, end, ...events }: Props) {
+export function Sentence({ entry, tapping, isArriving, hasSticker, isNew, wasEdited, end, ...events }: Props) {
   const { words, badge, time } = entry;
   const edit = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -83,8 +82,7 @@ export function Sentence({ entry, tapping, isArriving, isColouring, isOpen, isNe
       <span className={styles.tail}>
         {pieces.at(-1)}
         <span ref={end} />
-        {/* While its badge is on the right page, wait until the pencil is done. */}
-        {badge && !isArriving && (!isOpen || (badge.coloured && !isColouring)) && (
+        {badge && !isArriving && hasSticker && (
           <button
             type="button"
             className={styles.sticker}
