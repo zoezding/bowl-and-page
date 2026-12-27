@@ -332,6 +332,11 @@ struct DatabaseDiary: Diary {
                   EXISTS (SELECT FROM meals WHERE entry_id = entries.id) AND NOT EXISTS (
                     SELECT FROM meals JOIN meal_foods ON meal_id = meals.id WHERE entry_id = entries.id
                   ),
+                  ARRAY(
+                    SELECT food FROM meals JOIN meal_foods ON meal_id = meals.id
+                    WHERE entry_id = entries.id AND meals.day = stands_on AND food IS NOT NULL
+                    ORDER BY meals.position, meal_foods.position
+                  ),
                   entries.badge, brought.starts_at, brought.words, user_badges.day::text, own_question
                 FROM placed JOIN entries ON entries.id = placed.id
                 LEFT JOIN user_badges
@@ -355,12 +360,12 @@ struct DatabaseDiary: Diary {
             )
             var days = [Day(date: today, entries: [])]
             for try await (
-                id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, badge, start, food,
+                id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, foods, badge, start, food,
                 colouredOn, own
             ) in rows.decode(
                 (
-                    UUID, String, Date, String, String, String, String, String?, Date?, Bool, String?, Int?, String?,
-                    String?, Question?
+                    UUID, String, Date, String, String, String, String, String?, Date?, Bool, [String], String?, Int?,
+                    String?, String?, Question?
                 ).self
             ) {
                 if days[days.count - 1].date != date {
@@ -374,6 +379,7 @@ struct DatabaseDiary: Diary {
                         state: .init(rawValue: state) ?? .waiting,
                         safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
                         isVague: isVague,
+                        foods: foods,
                         badge: badge.map { badge in
                             var brought = EntryBadge(
                                 id: badge, colouredOn: colouredOn, ownQuestion: own, answers: answers[id] ?? []

@@ -11,8 +11,8 @@
 
 /* Two pages that fold in the middle */
 .book {
-  /* How high the badge's wall is. Everything on the wall follows it. */
-  --wall: clamp(170px, 34dvh, 330px);
+  /* How high the wall is. All that stands there follows it. In a low window the words need the room more */
+  --wall: clamp(160px, 42dvh - 72px, 330px);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
@@ -33,7 +33,12 @@
   display: flex;
   flex-direction: column;
   grid-area: 1 / 1;
-  padding: clamp(18px, 3.3dvh, 30px) 40px 84px 38px;
+  /* The wall is as high as the one of the right page, so one fold runs through both */
+  --stage: var(--wall);
+  /* How high the foods are that stand in front of it */
+  --tall: min(var(--wall) * 0.58, var(--wall) - 80px);
+  --top: clamp(18px, 3.3dvh, 30px);
+  padding: var(--top) 40px 84px 38px;
   clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
 }
 
@@ -59,7 +64,31 @@
   background: linear-gradient(90deg, rgb(38 36 33 / 0.1), transparent 16%);
 }
 
-/* Left: the day */
+/* Left: the day, on a wall with its foods */
+.left::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--stage);
+  background: linear-gradient(var(--fold-1), var(--fold-2) 60%, var(--fold-3));
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--stage) - var(--top));
+}
+
+/* When something is hard, the paper lies flat and nothing stands on it */
+.desk[data-flat="true"] .left::before {
+  content: none;
+}
+
+.desk[data-flat="true"] .stage {
+  height: auto;
+}
+
 .day {
   font-size: clamp(36px, 5.4dvh, 48px);
   font-weight: 500;
@@ -73,16 +102,12 @@
 }
 
 .entries {
-  margin-top: clamp(14px, 4dvh, 44px);
-  font-size: clamp(30px, 4.6dvh, 38px);
+  margin-top: clamp(20px, 4dvh, 44px);
+  /* The longer the day, the smaller its words, but never smaller than 26 px */
+  font-size: clamp(26px, 46px - var(--letters) * 0.2px, clamp(30px, 4.6dvh, 38px));
   letter-spacing: -0.012em;
   line-height: 1.32;
   overflow-wrap: anywhere;
-}
-
-/* The longer the day, the smaller its words, but never smaller than this */
-.entries[data-long="true"] {
-  font-size: 26px;
 }
 
 .time {
@@ -821,7 +846,10 @@
   }
 
   .left {
-    padding: 14px 20px;
+    --top: 14px;
+    --tall: clamp(56px, 10.4dvh, 88px);
+    --stage: calc(var(--tall) + 72px);
+    padding: var(--top) 20px 18px;
     clip-path: polygon(0 0, 100% 6px, 100% calc(100% - 6px), 0 100%);
   }
 
@@ -848,12 +876,8 @@
   }
 
   .entries {
-    margin-top: 8px;
-    font-size: 25px;
-  }
-
-  .entries[data-long="true"] {
-    font-size: 21px;
+    margin-top: 24px;
+    font-size: clamp(21px, 28px - var(--letters) * 0.045px, 25px);
   }
 
   .time {
@@ -877,10 +901,6 @@
 
   .wide {
     display: none;
-  }
-
-  .left {
-    padding-bottom: 18px;
   }
 
   .edit {

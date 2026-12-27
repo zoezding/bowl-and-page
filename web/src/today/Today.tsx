@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { keep, today as dayHere } from "../almanac/stickers";
 import { answerQuestion, get, patch, Refused, remove, type Schemas } from "../api/server";
@@ -15,6 +15,7 @@ import { type Day, dayAndMonth, inNumbers, inWords, opensAt, weekdayAndDate } fr
 import { EntryForm } from "./EntryForm";
 import { Folds } from "./Folds";
 import folds from "./Folds.module.css";
+import { Foods } from "./Foods";
 import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
 import { NotSaved } from "./NotSaved";
@@ -29,8 +30,8 @@ type Entry = Schemas["Entry"];
 
 /** From here on, the page says how many characters are left. */
 const NEAR = 420;
-/** From this many letters on, a day is written smaller. */
-const LONG_DAY = 160;
+/** Beef noodle soup with an egg and bok choy */
+const EXAMPLE = [{ id: "example", foods: ["noodles", "meat", "eggs", "leafy-greens"] }];
 /** How often the page asks whether Claude is done, and for how long. After that, they see it next time. */
 const ASK_EVERY = 3_000;
 const ASK_FOR = 60_000;
@@ -85,6 +86,8 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   /** The sentence that is a form right now. */
   const [editingId, setEditingId] = useState<string>();
   const [editedId, setEditedId] = useState<string>();
+  /** The sentence under their pointer. */
+  const [pointedAt, setPointedAt] = useState<string>();
   /** The entry they just wrote, or whose badge they tapped. */
   const [openId, setOpenId] = useState(fromTable);
   /** The entry that is being written on the page right now, word by word. */
@@ -367,6 +370,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
       onOpen={() => turnTo(entry.id)}
       onUndo={() => undo(entry.id)}
       onEdit={() => startEditing(entry)}
+      onPoint={() => setPointedAt(entry.id)}
       end={entry === arriving ? sentenceEnd : undefined}
     />
   ));
@@ -375,6 +379,8 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const news = last || turnedTo ? undefined : newsFrom(fromGoogle);
   const letterCount = day?.entries.reduce((sum, { words }) => sum + words.length, 0) ?? 0;
   const placeholder = today?.entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
+  /** Then the foods of that example stand there faintly, unless they have no entry left to write. */
+  const isEmpty = day?.entries.length === 0 && !isPast && left !== 0;
   /** They did something, so on a phone the right page comes into view. */
   const follows = openId !== undefined || help !== "";
 
@@ -384,10 +390,20 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
       <main>
         <div className={styles.book}>
           <section className={styles.left} aria-label={isPast ? "An earlier day" : "Today"}>
-            <h1 ref={heading} tabIndex={-1} className={styles.day}>
-              {inWords(date, { weekday: "long" })}
-            </h1>
-            <p className={styles.date}>{inWords(date, { dateStyle: "long" })}</p>
+            <div className={styles.stage}>
+              <h1 ref={heading} tabIndex={-1} className={styles.day}>
+                {inWords(date, { weekday: "long" })}
+              </h1>
+              <p className={styles.date}>{inWords(date, { dateStyle: "long" })}</p>
+              {/* When something is hard, the paper lies flat and nothing stands on it. */}
+              {day && !isHard && (
+                <Foods
+                  entries={isEmpty ? EXAMPLE : day.entries}
+                  lookedAt={isEmpty ? undefined : (pointedAt ?? open?.id)}
+                  isFaint={isEmpty}
+                />
+              )}
+            </div>
             {news && !isLoading && (
               <p className={styles.news} data-good={fromGoogle.ending === "welcome"} role="status">
                 {news}
@@ -398,8 +414,9 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
               <div
                 ref={text}
                 className={styles.entries}
-                data-long={letterCount > LONG_DAY}
+                style={{ "--letters": letterCount } as CSSProperties}
                 data-asking={isTapping}
+                onPointerLeave={() => setPointedAt(undefined)}
               >
                 {sentences}
               </div>

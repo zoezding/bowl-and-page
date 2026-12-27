@@ -2,7 +2,7 @@
 
 182 foods. Picking a badge, the line in the margin and asking a question all use this table. It joins the tables of Levels 0, 1, 3 and 4. Where a chapter says something else, this page is right.
 
-It is the source that `content/foods.json` is made from. The groups, the nutrients and the vitamins and minerals are in that file by now, with the fat and the colour from the notes. A test keeps the two the same. The food badges and the other notes follow with the tasks that need them, and then this page goes away.
+It is the source that `content/foods.json` is made from. The groups, the nutrients, the vitamins and minerals and the food badges are in that file by now, with the fat and the colour from the notes. A test keeps the two the same. The other notes follow with the tasks that need them, and then this page goes away.
 
 ## How to read it
 

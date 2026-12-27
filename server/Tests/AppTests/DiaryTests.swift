@@ -281,10 +281,13 @@ struct DiaryTests {
     /// Written at 13:00 in Toronto, in this order.
     @Test
     func anEntryIsOnTheDayOfItsMeals() async throws {
-        @Sendable func meal(_ dish: String, _ day: EntryReading.Time.Day, _ clock: String) -> EntryReading.Meal {
+        @Sendable func meal(
+            _ dish: String, _ day: EntryReading.Time.Day, _ clock: String, foods: [String] = []
+        ) -> EntryReading.Meal {
             .init(
                 dish: dish, dishIsPlural: false,
-                time: .init(day: day, clock: clock, half: .notSaid, part: .notSaid), foods: []
+                time: .init(day: day, clock: clock, half: .notSaid, part: .notSaid),
+                foods: foods.map { .init(words: "Pizza", food: $0) }
             )
         }
         let reader = StandIn { words in
@@ -296,8 +299,9 @@ struct DiaryTests {
                 reading.meals[0].time.part = .dinner
                 reading.safety = .dizzyOrShaky
             case "Pizza last night, tea at 10":
-                let toast = meal("toast", .today, "8:00")
-                reading.meals = [meal("pizza", .yesterday, "21:00"), meal("tea", .notSaid, "10:00"), toast]
+                let pizza = meal("pizza", .yesterday, "21:00", foods: ["pizza", "unknown", "tomato"])
+                let toast = meal("toast", .today, "8:00", foods: ["bread"])
+                reading.meals = [pizza, meal("tea", .notSaid, "10:00", foods: ["tea"]), toast]
             default:
                 let time = EntryReading.Time(day: .yesterday, clock: "", half: .notSaid, part: .evening)
                 reading.feelings = [.init(words: "", kind: .stressed, meal: 0, time: time)]
@@ -342,6 +346,12 @@ struct DiaryTests {
                     "2026-12-21: Bad evening yesterday 18:00, Dinner at 7, dizzy 19:00, "
                         + "Pizza last night, tea at 10 21:00",
                 ])
+
+            // Each day only has its own foods, in the order they stand in the sentence. The tea came after the pizza.
+            let foods = try await diary.days(in: try #require(browser), at: start + 180)?.days.map { day in
+                day.entries.first { $0.id == pizza }?.foods
+            }
+            #expect(foods == [["bread"], ["pizza", "tomato", "tea"]])
 
             // Its message is from today, although the dinner is not.
             func isFromToday(at moment: Date) async throws -> Bool? {

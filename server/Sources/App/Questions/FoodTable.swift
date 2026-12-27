@@ -26,6 +26,15 @@ struct FoodTable: Sendable {
         foods[id]
     }
 
+    /// What stands up on the page for a sentence, as ids of food badges: each once, and at most four.
+    func drawings(of foods: [String]) -> [String] {
+        var drawings: [String] = []
+        for badge in foods.compactMap({ self[$0]?.badge }) where !drawings.contains(badge) {
+            drawings.append(badge)
+        }
+        return Array(drawings.prefix(4))
+    }
+
     /// Whether a word only has a capital because it stands at the start, like "Beef" and unlike "Caesar".
     func isPlain(_ word: String) -> Bool {
         plainWords.contains(word.lowercased())
@@ -37,6 +46,8 @@ struct FoodFacts: Decodable, Sendable {
     var name: String
     var also: [String]?
     var group: Group
+    /// The food badge it counts for. Pizza has none, for example.
+    var badge: String?
     var aLot: [Nutrient]?
     var some: [Nutrient]?
     /// The columns where we don't know about a nutrient that isn't listed.
