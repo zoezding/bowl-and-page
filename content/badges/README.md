@@ -21,4 +21,6 @@ Every drawing uses the same `viewBox`, `-10 -10 140 140`, so they line up when s
 
 ## Changing a drawing
 
+Telegram gets PNG copies. The image makes them from these files each time it is built, so there is nothing to copy here.
+
 Keep the order of the paths in a coloured knowledge badge: the white base, the washes, the pencil strokes, then the ink. The colouring animation in `design/motion/PencilBadge.jsx` reads them in that order.

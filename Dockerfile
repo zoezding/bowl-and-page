@@ -12,7 +12,7 @@ COPY content/food-facts /src/content/food-facts
 COPY content/badges /src/content/badges
 COPY content/pages /src/content/pages
 COPY content/crisis.json content/emergency.json content/example-week.json content/table.json /src/content/
-RUN npm run build
+RUN npm run build && npm run pictures
 
 # Compile the badge rules
 FROM swift:6.4.4-slim AS policy
