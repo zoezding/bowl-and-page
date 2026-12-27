@@ -38,7 +38,7 @@ struct SortingTests {
             // 22:30 in Toronto, and already the next day in London.
             let id = try await write(words, at: "2026-12-27T03:30:00Z", with: invite, in: diary)
             let sorter = EntrySorter(postgres: diary.postgres, reader: reader, logger: logger)
-            #expect(await sorter.processEntry(id))
+            #expect(await sorter.processEntry(id) == .saved)
 
             let zone = "America/Toronto"
             #expect(
@@ -76,14 +76,15 @@ struct SortingTests {
                 let moment = try Date("2026-12-26T\(time):00Z", strategy: .iso8601)
                 let saved = try await diary.save(writing, at: moment)
                 if isMing { ming = try ming ?? newBrowser(saved) }
-                #expect(await sorter.processEntry(writing.id))
+                #expect(await sorter.processEntry(writing.id) == .saved)
             }
             let feelings = try await everything(in: diary.postgres).filter { $0.hasPrefix("feeling") }
             #expect(feelings == ["feeling 1 full so full 2026-12-26 13:00 GMT 2026-12-26 after ramen"])
         }
     }
 
-    /// The site shows where to get help, and uses nothing else. The rest gets its answers in task 1.6.
+    /// The site shows where to get help, and uses nothing else. The others only get this far when nobody
+    /// waits for an answer any more.
     @Test(arguments: [
         (EntryReading.Safety.restricting, EntryReading.Situation.log),
         (.emergency, .log), (.allClear, .unrelated), (.allClear, .question), (.allClear, .notEaten),
@@ -100,7 +101,7 @@ struct SortingTests {
         try await withDiary { diary, invite in
             let id = try await write("toast", with: invite, in: diary)
             let sorter = EntrySorter(postgres: diary.postgres, reader: reader, logger: logger)
-            #expect(await sorter.processEntry(id))
+            #expect(await sorter.processEntry(id) == .saved)
             #expect(try await everything(in: diary.postgres) == ["entry sorted true \(safety.rawValue) stand-in"])
         }
     }
@@ -116,7 +117,7 @@ struct SortingTests {
             let sorter = EntrySorter(
                 postgres: diary.postgres, reader: claude.reader, logger: logger, now: { clock.now }
             )
-            #expect(await sorter.processEntry(id) == false)
+            #expect(await sorter.processEntry(id) == .waits)
             #expect(try await everything(in: diary.postgres) == ["entry waiting"])
 
             claude.answers.withLock { $0 = true }
@@ -199,7 +200,7 @@ struct SortingTests {
         try await withDiary { diary, invite in
             let id = try await write("toast", with: invite, in: diary)
             let sorter = EntrySorter(postgres: diary.postgres, reader: reader, logger: logger)
-            #expect(await sorter.processEntry(id))
+            #expect(await sorter.processEntry(id) == .saved)
         }
     }
 
@@ -230,15 +231,15 @@ struct SortingTests {
         try await withDiary { diary, invite in
             let id = try await write("toast", at: .now - 60, with: invite, in: diary)
             let sorter = EntrySorter(postgres: diary.postgres, reader: claude.reader, logger: logger)
-            let results = await withTaskGroup(of: Bool.self) { group in
+            let results = await withTaskGroup(of: EntrySorter.Result.self) { group in
                 for _ in 1...4 {
                     group.addTask { await sorter.processEntry(id) }
-                    group.addTask { await sorter.sortWhatIsDue(); return false }
+                    group.addTask { await sorter.sortWhatIsDue(); return .waits }
                 }
                 return await group.reduce(into: []) { $0.append($1) }
             }
             #expect(claude.asked == 1)
-            #expect(results.count { $0 } <= 1)
+            #expect(results.count { $0 == .saved } <= 1)
             #expect(try await everything(in: diary.postgres).filter { $0.hasPrefix("meal") }.count == 1)
         }
     }
@@ -258,7 +259,7 @@ struct SortingTests {
             let server = Task { await first.processEntry(id) }
             while stopping.asked == 0 { try await Task.sleep(for: .milliseconds(5)) }
             server.cancel()
-            #expect(await server.value == false)
+            #expect(await server.value == .waits)
             #expect(try await everything(in: diary.postgres) == ["entry waiting"])
 
             clock.move(by: 89)
@@ -287,7 +288,7 @@ struct SortingTests {
                 return reading
             }
             let first = EntrySorter(postgres: diary.postgres, reader: late, logger: logger, now: { clock.now })
-            #expect(await first.processEntry(id) == false)
+            #expect(await first.processEntry(id) == .waits)
             let kinds = try await everything(in: diary.postgres).compactMap { $0.split(separator: " ").first }
             #expect(kinds == ["entry", "meal"])
         }
@@ -302,7 +303,7 @@ struct SortingTests {
                 return .toast(words)
             }
             let sorter = EntrySorter(postgres: diary.postgres, reader: reader, logger: logger)
-            #expect(await sorter.processEntry(id) == false)
+            #expect(await sorter.processEntry(id) == .waits)
             #expect(try await everything(in: diary.postgres).isEmpty)
         }
     }
@@ -337,16 +338,16 @@ struct SortingTests {
         var handlers = try Handlers.forTests(diary: AlwaysWritten())
         #expect(handlers.patience == .seconds(10))
         #expect(try await write("Toast", to: handlers).status == .ok)
-        handlers.sortEntry = { _ in false }
+        handlers.sortEntry = { _, _ in .waits }
         #expect(try await write("Toast", to: handlers).status == .accepted)
 
         let (claude, answers) = AsyncStream.makeStream(of: Void.self)
         let (results, result) = AsyncStream.makeStream(of: String.self)
         handlers.patience = .milliseconds(50)
-        handlers.sortEntry = { _ in
+        handlers.sortEntry = { _, _ in
             for await _ in claude {}
             result.yield(Task.isCancelled ? "called off" : "sorted")
-            return true
+            return .saved
         }
         let reply = try await write("Toast", to: handlers)
         #expect(reply.status == .accepted)
@@ -361,9 +362,9 @@ struct SortingTests {
         let (claude, answers) = AsyncStream.makeStream(of: Void.self)
         var handlers = try Handlers.forTests(diary: AlwaysWritten())
         handlers.patience = .seconds(60 * 60)
-        handlers.sortEntry = { _ in
+        handlers.sortEntry = { _, _ in
             for await _ in claude {}
-            return true
+            return .saved
         }
         let reply = try await write("Ate peanuts, can't breathe", to: handlers)
         #expect(reply.status == .accepted)
@@ -477,15 +478,5 @@ private final class TestClock: Sendable {
         let rows = try await postgres.query("SELECT next_try_at FROM entries", logger: Logger(label: "tests")).collect()
         let next = try #require(rows.first).decode(Date.self)
         moment.withLock { $0 = next }
-    }
-}
-
-/// Says that everything is saved, without a database.
-private struct AlwaysWritten: Diary {
-    func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
-    func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
-    func days(in browser: SessionToken, at now: Date) async throws -> [Day]? { nil }
-    func save(_ writing: Writing, at now: Date) async throws -> Saved {
-        .written(Trial(left: 2, keptUntil: "2027-01-03"), newBrowser: nil, isSorted: false)
     }
 }

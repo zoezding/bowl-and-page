@@ -81,7 +81,7 @@ If they made themselves vomit, use the message under [Barely eating](#barely-eat
 
 ## Other fixed replies
 
-These are questions, so none of them is saved.
+These are questions, so none of them is saved. Each reply starts with “Not saved.”
 
 | They ask | The reply | The link with it |
 | --- | --- | --- |

@@ -71,13 +71,10 @@ struct DatabaseDiary: Diary {
         // They pressed twice, or our answer got lost on the way. Without that answer the browser
         // can't open the diary yet, so it gets another key. The id alone isn't enough for that.
         if let author = try await findAuthor(of: writing, under: invite, at: now, on: connection) {
-            let isSorted = try await isSorted(writing.id, of: author, on: connection)
-            if let known {
-                guard known.id == author.id else { return .idIsTaken }
-                return .written(author.trial(left: seat.left), newBrowser: nil, isSorted: isSorted)
-            }
-            let browser = try await openDiary(of: author, at: now, on: connection)
-            return .written(author.trial(left: seat.left), newBrowser: browser, isSorted: isSorted)
+            if let known, known.id != author.id { return .idIsTaken }
+            let isWaiting = try await takeOver(writing.id, of: author, at: now, on: connection)
+            let browser = known == nil ? try await openDiary(of: author, at: now, on: connection) : nil
+            return .written(author.trial(left: seat.left), newBrowser: browser, isSorted: !isWaiting)
         }
 
         guard !seat.isTaken else { return .refused(.seatTaken) }
@@ -93,15 +90,17 @@ struct DatabaseDiary: Diary {
             newBrowser = try await openDiary(of: person, at: now, on: connection)
         }
 
+        let isSorted = writing.saveAs == .words
         try await connection.query(
             """
-            INSERT INTO entries (id, user_id, words, written_at, time_zone, day, next_try_at)
+            INSERT INTO entries (id, user_id, words, written_at, time_zone, day, next_try_at, state, ate_it)
             VALUES (\(writing.id), \(person.id), \(writing.words), \(now), \(person.timeZone.identifier),
-              \(day(of: now, in: person.timeZone))::date, \(now))
+              \(day(of: now, in: person.timeZone))::date, \(now), \(isSorted ? "sorted" : "waiting"),
+              \(writing.saveAs == .meal))
             """,
             logger: logger
         )
-        return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser, isSorted: false)
+        return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser, isSorted: isSorted)
     }
 
     func days(in browser: SessionToken, at now: Date) async throws -> [Day]? {
@@ -174,7 +173,8 @@ struct DatabaseDiary: Diary {
         )
     }
 
-    /// Whoever wrote this entry already, with the same words and the same invite.
+    /// Whoever wrote this entry already, with the same words and the same invite. While the entry is just
+    /// being deleted, this waits, and then it's nobody.
     private func findAuthor(
         of writing: Writing, under invite: UUID, at now: Date, on connection: PostgresConnection
     ) async throws -> Person? {
@@ -184,18 +184,25 @@ struct DatabaseDiary: Diary {
             FROM entries JOIN users ON users.id = user_id
             WHERE entries.id = \(writing.id) AND words = \(writing.words)
               AND invite_id = \(invite) AND expires_at > \(now)
+            FOR UPDATE OF entries
             """,
             on: connection
         )
     }
 
-    private func isSorted(
-        _ entry: UUID, of person: Person, on connection: PostgresConnection
+    /// Whoever sends an entry again waits for its result now, so nobody else sorts it any more: the first
+    /// request could find that it doesn't belong here, after this one said it's saved. False when nothing
+    /// is left to sort.
+    private func takeOver(
+        _ entry: UUID, of person: Person, at now: Date, on connection: PostgresConnection
     ) async throws -> Bool {
-        let rows = try await connection.query(
-            "SELECT state = 'sorted' FROM entries WHERE id = \(entry) AND user_id = \(person.id)", logger: logger
-        ).collect()
-        return try rows.first?.decode(Bool.self) ?? false
+        try await !connection.query(
+            """
+            UPDATE entries SET next_try_at = \(now)
+            WHERE id = \(entry) AND user_id = \(person.id) AND state = 'waiting' RETURNING 1
+            """,
+            logger: logger
+        ).collect().isEmpty
     }
 
     private func addPerson(

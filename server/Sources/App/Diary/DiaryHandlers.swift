@@ -1,10 +1,12 @@
 import API
 import Foundation
+import Synchronization
 
 /// Writing an entry, and the days it ends up on. Never log or answer with what someone wrote,
 /// except to the browser that opened the diary.
 extension Handlers {
-    /// Saves the words first and lets Claude sort them second. Badges come later.
+    /// Saves the words first and lets Claude sort them second. What isn't for the diary is deleted
+    /// again and gets a fixed reply. Badges come later.
     func writeEntry(_ input: Operations.WriteEntry.Input) async throws -> Operations.WriteEntry.Output {
         switch input.body {
         case .json(let new):
@@ -25,27 +27,48 @@ extension Handlers {
                 words: new.words,
                 browser: Visitor.current.browser,
                 invite: Visitor.current.invite,
-                tickedIn: tickedIn
+                tickedIn: tickedIn,
+                saveAs: new.saveAs
             )
             switch try await diary.save(writing, at: .now) {
-            case .written(let trial, let newBrowser, var isSorted):
+            case .written(let trial, let newBrowser, let isSorted):
                 Visitor.current.newBrowser.token = newBrowser
-                let help = safety.message(for: new.words)
+                var written = Components.Schemas.WrittenEntry(
+                    left: trial.left, keptUntil: trial.keptUntil, help: safety.message(for: new.words)
+                )
+                var result = EntrySorter.Result.saved
                 if !isSorted {
                     // Nobody who may be in danger waits for Claude.
-                    let limit = help == nil ? patience : .zero
-                    isSorted = await answer(within: limit) { [sortEntry] in await sortEntry(id) } ?? false
+                    let limit = written.help == nil ? patience : .zero
+                    let hasToStay = written.help != nil || new.saveAs != nil
+                    result = await sort(id, within: limit, hasToStay: hasToStay)
                 }
-                let written = Components.Schemas.WrittenEntry(
-                    left: trial.left, keptUntil: trial.keptUntil, help: help
-                )
-                return isSorted ? .ok(.init(body: .json(written))) : .accepted(.init(body: .json(written)))
+                switch result {
+                case .saved:
+                    return .ok(.init(body: .json(written)))
+                case .notSaved(let reading):
+                    written.left += 1
+                    written.notSaved = replies.answer(to: reading)
+                    return .ok(.init(body: .json(written)))
+                case .waits:
+                    return .accepted(.init(body: .json(written)))
+                }
             case .refused(let why):
                 return refusal(why)
             case .idIsTaken:
                 return .badRequest
             }
         }
+    }
+
+    /// Lets Claude sort an entry, and waits for the result until `limit`.
+    private func sort(_ id: UUID, within limit: Duration, hasToStay: Bool) async -> EntrySorter.Result {
+        let fate = Fate()
+        if hasToStay { _ = fate.keep() }
+        let work = Task { [sortEntry] in await sortEntry(id, { fate.delete() }) }
+        if let result = await answer(within: limit, from: work) { return result }
+        // If it is just being deleted, the result is only a moment away.
+        return fate.keep() ? .waits : await work.value
     }
 
     private func refusal(_ why: Components.Schemas.RefusalReason) -> Operations.WriteEntry.Output {
@@ -70,5 +93,24 @@ extension Handlers {
             )
         }
         return .ok(.init(body: .json(answer)))
+    }
+}
+
+/// Whether an entry stays. Only the first word counts, so once they hear that it's saved, it is.
+private final class Fate: Sendable {
+    private enum State { case open, stays, goes }
+    private let state = Mutex(State.open)
+
+    /// False when it is being deleted.
+    func keep() -> Bool { settle(as: .stays) }
+
+    /// False when they heard that it's saved.
+    func delete() -> Bool { settle(as: .goes) }
+
+    private func settle(as choice: State) -> Bool {
+        state.withLock { state in
+            if state == .open { state = choice }
+            return state == choice
+        }
     }
 }

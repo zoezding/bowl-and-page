@@ -15,8 +15,9 @@ struct Handlers: APIProtocol {
     var findInvite: FindInvite
     var diary: any Diary
     var safety: SafetyMessages
-    /// Lets Claude sort an entry that is saved. False when that has to wait.
-    var sortEntry: @Sendable (UUID) async -> Bool
+    var replies: Replies
+    /// Lets Claude sort an entry that is saved. It asks the second closure before it deletes one.
+    var sortEntry: @Sendable (UUID, @escaping @Sendable () -> Bool) async -> EntrySorter.Result
     /// After this, whoever wrote it hears that it's still being sorted.
     var patience: Duration = .seconds(10)
 
