@@ -1,8 +1,6 @@
 import API
-import Foundation
 
-/// The addresses of the Food Almanac. They are the same for everyone. Only an answer about an entry is
-/// saved.
+/// The addresses of the Food Almanac. They are the same for everyone, except for an answer about an entry.
 extension Handlers {
     func getChapters(_ input: Operations.GetChapters.Input) -> Operations.GetChapters.Output {
         .ok(.init(body: .json(book.chapters.map { .init($0, in: book) })))
@@ -33,14 +31,14 @@ extension Handlers {
     ) async throws -> Operations.AnswerQuestion.Output {
         switch input.body {
         case .json(let new):
-            guard book.section(new.badge) != nil else { return .notFound }
-            guard let reply = book.reply(to: new) else { return .unprocessableContent }
-            if let entry = new.entry {
-                guard let id = UUID(uuidString: entry), let browser = Visitor.current.browser else { return .notFound }
-                let answer = Answer(entry: id, badge: new.badge, choice: new.choice, isRight: reply.right)
-                guard try await diary.save(answer, in: browser, at: .now) else { return .notFound }
+            guard let lesson = book.section(new.badge)?.lesson else { return .notFound }
+            guard new.entry != nil else {
+                guard let choice = new.choice.flatMap({ questions.fromBook(for: new.badge)?.choice($0) }) else {
+                    return .unprocessableContent
+                }
+                return .ok(.init(body: .json(.init(choice, of: lesson))))
             }
-            return .ok(.init(body: .json(reply)))
+            return try await answerAboutEntry(new, lesson)
         }
     }
 }
@@ -48,21 +46,18 @@ extension Handlers {
 typealias NewAnswer = Components.Schemas.NewAnswer
 typealias AnswerReply = Components.Schemas.AnswerReply
 
-extension Book {
-    /// Nil when there is no such badge, or it has no such choice.
-    func reply(to answer: NewAnswer) -> AnswerReply? {
-        guard let section = section(answer.badge), section.choices.contains(answer.choice) else {
-            return nil
+extension AnswerReply {
+    /// - Parameter choice: nil when they skipped the question.
+    init(_ choice: Question.Choice?, of lesson: Lesson) {
+        guard let choice, choice.isRight else {
+            self.init(right: false, hint: choice?.says)
+            return
         }
-        let question = section.lesson.question.example
-        if answer.choice == question.answer {
-            return AnswerReply(
-                right: true,
-                lesson: section.lesson.example,
-                sources: section.lesson.sources.map { .init($0) }
-            )
-        }
-        return AnswerReply(right: false, hint: question.hint)
+        self.init(
+            right: true,
+            lesson: choice.says.map { [$0] } ?? lesson.example,
+            sources: lesson.sources.map { .init($0) }
+        )
     }
 }
 
@@ -180,24 +175,6 @@ extension Components.Schemas.Food {
             fact: food.fact,
             source: food.source.map { .init($0) },
             sections: food.sections
-        )
-    }
-}
-
-/// Like a section, it only says which choice is right once that was chosen.
-extension Components.Schemas.EntryBadge {
-    init(_ badge: EntryBadge, _ section: BookSection) {
-        let lesson = section.lesson
-        self.init(
-            id: badge.id,
-            name: section.name,
-            summary: lesson.summary,
-            question: lesson.question.example.text,
-            choices: section.choices,
-            broughtBy: badge.broughtBy.map { .init(start: $0.start, length: $0.length) },
-            coloured: badge.colouredOn.map {
-                .init(date: $0, lesson: lesson.example, sources: lesson.sources.map { .init($0) })
-            }
         )
     }
 }

@@ -204,26 +204,25 @@ struct QuestionTests {
         #expect(question.choices.count { $0.isRight } == 1)
     }
 
-    /// Each of the nine has its own question for this entry, and still asks the one of the book.
+    /// Eight of the nine have a question of their own for this entry. An entry that isn't in English gets
+    /// the one of the book, see `BadgesTests`.
     @Test(arguments: [
         "hunger-has-many-causes", "what-keeps-you-full", "link-or-cause", "iron", "water", "fats", "bones", "colours",
         "the-route",
     ])
-    func anEntryThatIsNotInEnglishGetsTheOneOfTheBook(_ badge: String) throws {
-        let entry = everything()
+    func allButOneOfTheNineCanAskAboutTheirWords(_ badge: String) throws {
         let canAskItsOwn = badge != "hunger-has-many-causes"
-        #expect((picker.first(for: badge, in: entry)?.id == "\(badge)-own") == canAskItsOwn)
-        #expect(picker.first(for: badge, in: entry, isInEnglish: false)?.id == "\(badge)-book")
+        #expect((picker.own(for: badge, broughtBy: nil, in: everything()) != nil) == canAskItsOwn)
+        #expect(picker.fromBook(for: badge)?.id == "\(badge)-book")
     }
 
     /// Someone who takes a blood thinner has to watch their vitamin K, so we don't ask about their greens.
     @Test
     func aHealthNoteKeepsTheQuestionOnTheExample() {
-        var entry = everything()
+        let entry = everything()
         #expect(picker.first(for: "colours", in: entry, healthNotes: [.bloodThinner])?.id == "colours-book")
         #expect(picker.first(for: "the-route", in: entry, healthNotes: [.bloodThinner])?.id == "the-route-own")
-        entry.healthNotes = [.pregnancy]
-        #expect(picker.first(for: "iron", in: entry)?.id == "iron-book")
+        #expect(picker.first(for: "iron", in: entry, healthNotes: [.pregnancy, .allergy])?.id == "iron-book")
     }
 
     // MARK: Coming back
@@ -238,6 +237,17 @@ struct QuestionTests {
         // They have seen all of them, so the one from longest ago.
         #expect(next("iron-book", "iron-1", "iron-2") == "iron-book")
         #expect(next("iron-own", "iron-1", "iron-2", "iron-book") == "iron-1")
+    }
+
+    /// The server gets the id back with the answer.
+    @Test
+    func findsEachQuestionByItsID() {
+        let own = Question(id: "iron-own", text: "", choices: [])
+        for id in ["iron-own", "iron-book", "iron-1", "iron-2"] {
+            #expect(picker.question(id, for: "iron", own: own)?.id == id)
+        }
+        #expect(picker.question("iron-own", for: "iron") == nil)
+        #expect(picker.question("water-1", for: "iron", own: own) == nil)
     }
 
     @Test
@@ -318,6 +328,19 @@ struct QuestionTests {
                 )
             }
         )
+    }
+}
+
+extension QuestionPicker {
+    /// What an entry that just brought this badge asks.
+    fileprivate func first(
+        for badge: String, broughtBy food: String? = nil, in entry: CheckedReading,
+        healthNotes: Set<EntryReading.HealthNote> = []
+    ) -> Question? {
+        if !staysOnExample(badge, with: healthNotes), let question = own(for: badge, broughtBy: food, in: entry) {
+            return question
+        }
+        return fromBook(for: badge)
     }
 }
 

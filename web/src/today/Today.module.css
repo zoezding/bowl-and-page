@@ -94,6 +94,10 @@
   vertical-align: 0.9em;
 }
 
+.tail {
+  white-space: nowrap;
+}
+
 .appears {
   animation: appear 0.24s ease-out backwards;
 }
@@ -110,6 +114,33 @@
   background: repeating-linear-gradient(118deg, var(--butter) 0 2px, var(--butter-light) 2px 4px) 0
     60% / 100% 74% no-repeat;
   color: inherit;
+}
+
+/* While a question is open, only the words that can be tapped stand out */
+.entries[data-asking="true"],
+.past p[data-asking="true"] {
+  color: var(--text-dim);
+}
+
+.tappable {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline dotted var(--wine) 3px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.22em;
+}
+
+.tappable:hover {
+  background: var(--butter-light);
+}
+
+.crossedOut {
+  color: var(--text);
+  text-decoration: line-through var(--wine) 3px;
 }
 
 .sticker {
@@ -428,6 +459,36 @@
   display: inline-block;
   width: 88px;
   border-bottom: 2px solid currentColor;
+}
+
+/* A question about their sentence points at it */
+.pointing {
+  display: flex;
+  gap: 16px;
+  margin-top: clamp(8px, 1.8dvh, 16px);
+  color: var(--wine);
+}
+
+.pointing .question {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.arrow {
+  flex: none;
+  width: 56px;
+  height: 27px;
+  margin-top: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The one under the sentence is for a phone */
+.under {
+  display: none;
 }
 
 .choices {
@@ -767,6 +828,36 @@
   .question,
   .choices {
     font-size: 19px;
+  }
+
+  .beside {
+    display: none;
+  }
+
+  .under {
+    display: block;
+    /* The sentence comes into view with it */
+    scroll-margin-top: 150px;
+  }
+
+  .under[data-waiting="true"] {
+    visibility: hidden;
+  }
+
+  .under[data-waiting="false"] > * {
+    animation: appear 0.4s ease-out;
+  }
+
+  .pointing {
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  /* Up instead of to the left */
+  .arrow {
+    width: 34px;
+    margin: 6px -2px 0 -4px;
+    transform: rotate(48deg);
   }
 
   .lesson {

@@ -93,18 +93,20 @@ struct BookTests {
 
     @Test(arguments: everySection)
     func everyQuestionHasOneRightAnswer(_ id: String) throws {
-        let choices = try #require(book.section(id)).choices
-        #expect(choices.count >= 2)
+        let section = try #require(book.section(id))
+        let picker = try QuestionPicker(folder: repository.appending(path: "content"), book: book)
+        let question = try #require(picker.fromBook(for: id))
+        #expect(question.choices.map(\.words) == section.choices)
+        #expect(question.choices.count >= 2)
 
-        var right = 0
-        for choice in choices {
-            let reply = try #require(book.reply(to: NewAnswer(badge: id, choice: choice)))
-            right += reply.right ? 1 : 0
+        for choice in question.choices {
+            let reply = AnswerReply(choice, of: section.lesson)
+            #expect(reply.right == choice.isRight)
             // A wrong answer brings the hint, and nothing else.
             #expect((reply.hint != nil) != reply.right)
             #expect((reply.lesson != nil) == reply.right)
         }
-        #expect(right == 1)
+        #expect(question.choices.count { $0.isRight } == 1)
     }
 
     @Test

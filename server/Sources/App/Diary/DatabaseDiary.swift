@@ -117,6 +117,25 @@ struct DatabaseDiary: Diary {
         }
     }
 
+    func ownQuestion(
+        for badge: String, of entry: UUID, in browser: SessionToken, at now: Date
+    ) async throws -> Question? {
+        try await postgres.withTransaction(logger: logger) { connection -> Question? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection) else {
+                return nil
+            }
+            let row = try await connection.query(
+                """
+                SELECT own_question FROM entries
+                WHERE id = \(entry) AND user_id = \(person.id) AND badge = \(badge)
+                """,
+                logger: logger
+            ).collect().first
+            guard let row else { return nil }
+            return try row.decode(Question?.self)
+        }
+    }
+
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool {
         try await postgres.withTransaction(logger: logger) { connection -> Bool in
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {
@@ -124,8 +143,9 @@ struct DatabaseDiary: Diary {
             }
             let saved = try await connection.query(
                 """
-                INSERT INTO answers (user_id, entry_id, badge, choice, is_right, answered_at)
-                SELECT user_id, id, badge, \(answer.choice), \(answer.isRight), \(now) FROM entries
+                INSERT INTO answers (user_id, entry_id, badge, question, choice, is_right, answered_at)
+                SELECT user_id, id, badge, \(answer.question), \(answer.choice), \(answer.isRight), \(now)
+                FROM entries
                 WHERE id = \(answer.entry) AND user_id = \(person.id) AND badge = \(answer.badge)
                 RETURNING 1
                 """,
@@ -153,10 +173,11 @@ struct DatabaseDiary: Diary {
                 return nil
             }
             let today = day(of: now, in: person.timeZone)
+            let answers = try await answers(of: person, on: connection)
             let rows = try await connection.query(
                 """
                 SELECT id, entries.words, written_at, time_zone, entries.day::text, state, safety, sorted_at,
-                  entries.badge, brought.starts_at, brought.words, user_badges.day::text
+                  entries.badge, brought.starts_at, brought.words, user_badges.day::text, own_question
                 FROM entries
                 LEFT JOIN user_badges
                   ON user_badges.user_id = entries.user_id AND user_badges.badge = entries.badge
@@ -179,11 +200,11 @@ struct DatabaseDiary: Diary {
             )
             var days = [Day(date: today, entries: [])]
             for try await (
-                id, words, writtenAt, zone, date, state, safety, sortedAt, badge, start, food, colouredOn
+                id, words, writtenAt, zone, date, state, safety, sortedAt, badge, start, food, colouredOn, own
             ) in rows.decode(
                 (
                     UUID, String, Date, String, String, String, String?, Date?, String?, Int?, String?,
-                    String?
+                    String?, Question?
                 ).self
             ) {
                 if days[days.count - 1].date != date {
@@ -197,7 +218,9 @@ struct DatabaseDiary: Diary {
                         state: .init(rawValue: state) ?? .waiting,
                         safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
                         badge: badge.map { badge in
-                            var brought = EntryBadge(id: badge, colouredOn: colouredOn)
+                            var brought = EntryBadge(
+                                id: badge, colouredOn: colouredOn, ownQuestion: own, answers: answers[id] ?? []
+                            )
                             if let start, let food { brought.broughtBy = .init(start: start, length: food.utf16.count) }
                             return brought
                         },
@@ -205,7 +228,10 @@ struct DatabaseDiary: Diary {
                     )
                 )
             }
-            return LatestDays(days: days, areBadgesStopped: person.areBadgesStopped)
+            return LatestDays(
+                days: days, areBadgesStopped: person.areBadgesStopped,
+                healthNotes: try await healthNotes(of: person, on: connection)
+            )
         }
     }
 
@@ -222,6 +248,39 @@ struct DatabaseDiary: Diary {
         func trial(left: Int) -> Trial {
             Trial(left: left, keptUntil: day(of: expiresAt, in: timeZone))
         }
+    }
+
+    /// What they answered about each entry whose badge is still there.
+    private func answers(
+        of person: Person, on connection: PostgresConnection
+    ) async throws -> [UUID: [EntryBadge.Given]] {
+        // An answer from before task S.3 was always to the question of the book.
+        let rows = try await connection.query(
+            """
+            SELECT entries.id, coalesce(question, entries.badge || '-book'), choice, is_right
+            FROM answers JOIN entries ON entries.id = entry_id AND entries.badge = answers.badge
+            WHERE answers.user_id = \(person.id) ORDER BY answered_at
+            """,
+            logger: logger
+        )
+        var answers: [UUID: [EntryBadge.Given]] = [:]
+        for try await (entry, question, choice, isRight) in rows.decode((UUID, String, String?, Bool).self) {
+            answers[entry, default: []].append(.init(question: question, choice: choice, isRight: isRight))
+        }
+        return answers
+    }
+
+    private func healthNotes(
+        of person: Person, on connection: PostgresConnection
+    ) async throws -> Set<EntryReading.HealthNote> {
+        let kinds = try await connection.query(
+            """
+            SELECT DISTINCT kind FROM health_notes JOIN entries ON entries.id = entry_id
+            WHERE user_id = \(person.id)
+            """,
+            logger: logger
+        ).collect().map { try $0.decode(String.self) }
+        return Set(kinds.compactMap(EntryReading.HealthNote.init))
     }
 
     /// Whoever can open their diary in this browser, unless their seven days are over.
@@ -351,3 +410,6 @@ struct DatabaseDiary: Diary {
         )
     }
 }
+
+/// `own_question` holds it as JSON.
+extension Question: PostgresCodable {}
