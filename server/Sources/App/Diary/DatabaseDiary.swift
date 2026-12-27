@@ -638,6 +638,7 @@ struct DatabaseDiary: Diary {
                   EXISTS (SELECT FROM meals WHERE entry_id = entries.id) AND NOT EXISTS (
                     SELECT FROM meals JOIN meal_foods ON meal_id = meals.id WHERE entry_id = entries.id
                   ),
+                  EXISTS (SELECT FROM health_notes WHERE entry_id = entries.id),
                   ARRAY(
                     SELECT food FROM meals JOIN meal_foods ON meal_id = meals.id
                     WHERE entry_id = entries.id AND meals.day = stands_on AND food IS NOT NULL
@@ -671,12 +672,12 @@ struct DatabaseDiary: Diary {
             )
             var days = wanted == nil ? [Day(date: today, entries: [])] : []
             for try await (
-                id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, foods, badge, start, food,
-                colouredOn, own, isOnFirstDay, newFood, moreToLearn
+                id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, mentionsHealth, foods, badge,
+                start, food, colouredOn, own, isOnFirstDay, newFood, moreToLearn
             ) in rows.decode(
                 (
-                    UUID, String, Date, String, String, String, String, String?, Date?, Bool, [String], String?, Int?,
-                    String?, String?, Question?, Bool, String?, Int?
+                    UUID, String, Date, String, String, String, String, String?, Date?, Bool, Bool, [String], String?,
+                    Int?, String?, String?, Question?, Bool, String?, Int?
                 ).self
             ) {
                 if days.last?.date != date {
@@ -691,6 +692,7 @@ struct DatabaseDiary: Diary {
                         state: .init(rawValue: state) ?? .waiting,
                         safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
                         isVague: isVague,
+                        mentionsHealth: mentionsHealth,
                         foods: foods,
                         badge: badge.map { badge in
                             var brought = EntryBadge(id: badge, colouredOn: colouredOn, ownQuestion: own)

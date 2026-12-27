@@ -139,6 +139,7 @@ extension Handlers {
             foods: drawings.isEmpty ? nil : drawings
         )
         guard !latest.areBadgesStopped else { return shown }
+        if entry.mentionsHealth, entry.isFromToday, shown.help == nil { shown.askADoctor = safety.aboutAHealthNote }
         shown.badge = entry.badge.flatMap { asked($0, healthNotes: latest.healthNotes) }
         shown.newFood = book.foods.first { $0.id == entry.newFood }
             .map { .init(id: $0.id, name: $0.name, fact: $0.fact) }

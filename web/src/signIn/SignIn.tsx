@@ -103,8 +103,8 @@ function OpenBook({ who, days, kept, ending }: Props) {
                 <section>
                   <h2>Who can see what you write</h2>
                   <p>
-                    Our server, which stores it. Our AI provider, which sorts it. We don’t sell it, show ads next to
-                    it or train models on it.
+                    Our server at DigitalOcean stores it, Cloudflare carries it there, and Anthropic’s Claude sorts
+                    it. We don’t sell it, show ads next to it or train models on it.
                   </p>
                 </section>
                 <section>

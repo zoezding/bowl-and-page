@@ -146,7 +146,7 @@
 
 .notes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 7fr 5fr;
   gap: 18px 32px;
   margin-top: 18px;
   font-size: 15px;
@@ -220,5 +220,26 @@
 
   .notes h2 {
     font-size: 17px;
+  }
+}
+
+/* A low window has one line more when Google doesn't answer, and the last link stays on the page */
+@media (min-width: 861px) and (max-height: 700px) {
+  .notes {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.36;
+  }
+
+  .notes h2 {
+    font-size: 15px;
+  }
+
+  .links {
+    margin-top: 6px;
+  }
+
+  .links a {
+    line-height: 30px;
   }
 }
