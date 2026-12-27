@@ -231,6 +231,19 @@ let tableChanges = [
             "ALTER TABLE user_badges ADD COLUMN coloured_at timestamptz NOT NULL DEFAULT now()"
         ]
     ),
+    TableChange(
+        name: "food badges",
+        statements: [
+            // A food badge has no question, so it is in colour from the start. Its `day` is the one they
+            // wrote the entry.
+            """
+            ALTER TABLE user_badges ADD COLUMN kind text NOT NULL DEFAULT 'knowledge'
+                CONSTRAINT known_kind CHECK (kind IN ('knowledge', 'food'))
+            """,
+            // For "20 more to learn from this bowl". Only the first entry of a diary has it.
+            "ALTER TABLE entries ADD COLUMN more_to_learn int",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

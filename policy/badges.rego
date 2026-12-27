@@ -28,7 +28,10 @@ new := [one | some one in fitting; not one.badge in input.came_up]
 
 in_pencil := [one | some one in fitting; not one.badge in input.coloured]
 
-# From top to bottom.
+# Everything that fits, from top to bottom, coloured in or not. Two rows can bring the same badge.
+#
+# METADATA
+# entrypoint: true
 fitting := [row[number] | some number in numbers.range(1, 51)]
 
 # First, nine that surprise. Every one of them can be learned without knowing another one.

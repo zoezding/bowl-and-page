@@ -30,11 +30,12 @@ extension EntrySorter {
     /// With the messages of the real `content/`. Without `pickBadge`, no entry brings a badge.
     static func forTests(
         _ postgres: PostgresClient, reader: any EntryReader, pickBadge: @escaping PickBadge = { _ in nil },
+        everyBadge: @escaping FindBadges = { _ in [] },
         logger: Logger = Logger(label: "tests"), now: @escaping @Sendable () -> Date = { .now }
     ) throws -> EntrySorter {
         EntrySorter(
             postgres: postgres, reader: reader, safety: try SafetyMessages(folder: contentFolder),
-            pickBadge: pickBadge,
+            pickBadge: pickBadge, everyBadge: everyBadge,
             questions: try QuestionPicker(folder: contentFolder, book: Book(folder: contentFolder)),
             logger: logger, now: now
         )

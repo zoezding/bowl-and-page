@@ -109,27 +109,40 @@ extension Handlers {
         }
         var answer = latest.days.map { day in
             Components.Schemas.Day(
-                date: day.date,
-                entries: day.entries.map { entry in
-                    let drawings = questions.table.drawings(of: entry.foods)
-                    return .init(
-                        // As the browser wrote it.
-                        id: entry.id.uuidString.lowercased(), words: entry.words, state: entry.state,
-                        time: entry.time,
-                        help: help(for: entry, in: latest),
-                        isVague: entry.isVague ? true : nil,
-                        foods: drawings.isEmpty ? nil : drawings,
-                        badge: latest.areBadgesStopped
-                            ? nil : entry.badge.flatMap { asked($0, healthNotes: latest.healthNotes) }
-                    )
-                },
-                isFirst: day.isFirst ? true : nil
-            )
+                date: day.date, entries: day.entries.map { shown($0, in: latest) }, isFirst: day.isFirst ? true : nil)
         }
         if latest.areBadgesStopped {
             answer[0].stopped = safety.message(for: .restricting, isMember: latest.isMember)
         }
         return .ok(.init(body: .json(answer)))
+    }
+
+    private func shown(_ entry: Entry, in latest: LatestDays) -> Components.Schemas.Entry {
+        let drawings = questions.table.drawings(of: entry.foods)
+        var shown = Components.Schemas.Entry(
+            // As the browser wrote it.
+            id: entry.id.uuidString.lowercased(), words: entry.words, state: entry.state,
+            time: entry.time,
+            help: help(for: entry, in: latest),
+            isVague: entry.isVague ? true : nil,
+            foods: drawings.isEmpty ? nil : drawings
+        )
+        guard !latest.areBadgesStopped else { return shown }
+        shown.badge = entry.badge.flatMap { asked($0, healthNotes: latest.healthNotes) }
+        shown.newFood = book.foods.first { $0.id == entry.newFood }
+            .map { .init(id: $0.id, name: $0.name, fact: $0.fact) }
+        shown.more = entry.moreToLearn == 0 ? nil : entry.moreToLearn
+        // For a vague one, the page asks what was in it.
+        let broughtNothing = entry.badge == nil && entry.newFood == nil && !entry.isVague
+        if broughtNothing, entry.state == .sorted, entry.safety == .allClear {
+            shown.next = nextPage(without: latest.coloured)
+        }
+        return shown
+    }
+
+    private func nextPage(without coloured: Set<String>) -> Components.Schemas.NextPage? {
+        guard let id = book.nextSection(without: coloured), let section = book.section(id) else { return nil }
+        return .init(id: id, name: section.name, summary: section.lesson.summary)
     }
 
     /// The message for something serious, on the day it came.

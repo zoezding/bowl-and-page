@@ -1,3 +1,4 @@
+import EntryReader
 import Foundation
 
 /// What each food brings, from `content/foods.json`. How to read it is in
@@ -33,6 +34,33 @@ struct FoodTable: Sendable {
             drawings.append(badge)
         }
         return Array(drawings.prefix(4))
+    }
+
+    /// The food badges an entry could bring, the first food of the sentence first.
+    ///
+    /// A dish counts as its last word, so beef noodle soup is noodles, and only then beef. The page has the same
+    /// rule in `web/src/home/sentence.ts`: the question on the table is about the food that comes first here.
+    func badges(of foods: [CheckedReading.Food], in words: String) -> [String] {
+        let words = Array(words.utf16)
+        var badges: [String] = []
+        /// Foods that stand right behind each other.
+        var dish: [String] = []
+        var end: Int?
+        for food in foods {
+            guard let badge = food.food.flatMap({ self[$0]?.badge }) else { continue }
+            var between = ","
+            if let end, let start = food.startsAt, end < start {
+                between = String(decoding: words[end..<start], as: UTF16.self)
+            }
+            if between.wholeMatch(of: /[ -]+(?:fried )?/) == nil {
+                badges += dish.reversed()
+                dish = []
+            }
+            dish.append(badge)
+            end = food.startsAt.map { $0 + food.words.utf16.count }
+        }
+        var seen: Set<String> = []
+        return (badges + dish.reversed()).filter { seen.insert($0).inserted }
     }
 
     /// Whether a word only has a capital because it stands at the start, like "Beef" and unlike "Caesar".

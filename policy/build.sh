@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 
 rm -rf build/policy
 mkdir -p build/policy
-opa build --target plan --entrypoint badges/badge --output build/bundle.tar.gz policy/badges.rego foods:content/foods.json
+opa build --target plan --entrypoint badges/badge --entrypoint badges/fitting \
+  --output build/bundle.tar.gz policy/badges.rego foods:content/foods.json
 tar -xzf build/bundle.tar.gz -C build/policy
 rm build/bundle.tar.gz
