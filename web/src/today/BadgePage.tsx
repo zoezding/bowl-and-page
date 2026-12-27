@@ -5,6 +5,7 @@ import { dateOf } from "../almanac/stickers";
 import type { Schemas } from "../api/server";
 import { Badge } from "../badges/Badge";
 import { glide } from "../stillness";
+import { isAboutTheirWords, OwnQuestion, WithGap } from "./OwnQuestion";
 import styles from "./Today.module.css";
 
 /** How far a question has come. */
@@ -29,6 +30,7 @@ interface Props {
   follows: boolean;
   spot: Ref<HTMLDivElement>;
   onAnswer: (choice: string) => void;
+  onSkip: () => void;
   /** Without anything, the question is as it was at first. */
   onAsk: (asked?: Asked) => void;
   onColoured: () => void;
@@ -39,10 +41,12 @@ export function BadgePage({ entry, asked, canWrite, isArriving, isColouring, fol
   const page = useRef<HTMLElement>(null);
   const badge = entry?.badge;
   const isAnswered = badge?.coloured !== undefined && !asked?.isAgain;
+  // Then a phone has to show the sentence, and the question under it.
+  const isLeft = badge !== undefined && isAboutTheirWords(badge.question) && !isAnswered && !asked?.isSkipped;
 
   useEffect(() => {
-    if (follows) page.current?.scrollIntoView({ block: "nearest", behavior: glide() });
-  }, [entry?.id, asked, isAnswered, isArriving, follows]);
+    if (follows && !isLeft) page.current?.scrollIntoView({ block: "nearest", behavior: glide() });
+  }, [entry?.id, asked, isAnswered, isArriving, follows, isLeft]);
 
   return (
     <section ref={page} className={styles.right} aria-label="Badge">
@@ -103,12 +107,12 @@ function NoBadge({ state, canWrite }: { state?: Schemas["Entry"]["state"]; canWr
   );
 }
 
-function Words({ badge, asked, isAnswered, isColouring, onAnswer, onAsk }: {
+function Words({ badge, asked, isAnswered, isColouring, onAnswer, onSkip, onAsk }: {
   badge: Schemas["EntryBadge"];
   isAnswered: boolean;
-} & Pick<Props, "asked" | "isColouring" | "onAnswer" | "onAsk">) {
+} & Pick<Props, "asked" | "isColouring" | "onAnswer" | "onSkip" | "onAsk">) {
   const name = useRef<HTMLHeadingElement>(null);
-  const { crossedOut = [], hint, isSkipped = false, isAgain = false } = asked ?? {};
+  const { crossedOut = [], hint, isSkipped = false } = asked ?? {};
 
   // What they pressed is gone then, so the keyboard needs a new place.
   const now = `${isAnswered} ${isSkipped}`;
@@ -165,25 +169,35 @@ function Words({ badge, asked, isAnswered, isColouring, onAnswer, onAsk }: {
     );
   }
 
-  const [start, end] = badge.question.split("____");
+  const { question } = badge;
+  if (isAboutTheirWords(question)) {
+    return (
+      <>
+        {heading}
+        <p>{badge.summary}</p>
+        <div className={styles.beside}>
+          <OwnQuestion question={question} hint={hint} onSkip={onSkip} />
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       {heading}
       <p>{badge.summary}</p>
       <p className={styles.question}>
-        {start}
-        <span className={styles.gap} role="img" aria-label="blank" />
-        {end}
+        <WithGap text={question.text} />
       </p>
       <p className={styles.choices}>
-        {badge.choices.map((choice, index) => (
-          <Fragment key={choice}>
-            {index > 0 && (index === badge.choices.length - 1 ? " or " : ", ")}
-            {crossedOut.includes(choice) ? (
-              <s>{choice}</s>
+        {question.choices.map(({ word }, index) => (
+          <Fragment key={word}>
+            {index > 0 && (index === question.choices.length - 1 ? " or " : ", ")}
+            {crossedOut.includes(word) ? (
+              <s>{word}</s>
             ) : (
-              <button type="button" onClick={() => onAnswer(choice)}>
-                {choice}
+              <button type="button" onClick={() => onAnswer(word)}>
+                {word}
               </button>
             )}
           </Fragment>
@@ -191,11 +205,7 @@ function Words({ badge, asked, isAnswered, isColouring, onAnswer, onAsk }: {
       </p>
       {hint && <p className={styles.hint}>{hint}</p>}
       <p className={styles.ways}>
-        <button
-          type="button"
-          className={styles.skip}
-          onClick={() => onAsk(isAgain ? undefined : { crossedOut, hint, isSkipped: true })}
-        >
+        <button type="button" className={styles.skip} onClick={onSkip}>
           Skip this one
         </button>
       </p>

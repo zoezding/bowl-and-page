@@ -81,11 +81,13 @@ Task S.2 makes these.
 | Table | Columns |
 | --- | --- |
 | `user_badges` | `user_id`, `badge`, `day`, `entry_id` |
-| `answers` | `id`, `user_id`, `entry_id`, `badge`, `choice`, `is_right`, `answered_at` |
+| `answers` | `id`, `user_id`, `entry_id`, `badge`, `question`, `choice`, `is_right`, `answered_at` |
 
 - **`badge` in `entries`** is the one it brought, and `badge_food` the food that did. While a badge is in pencil, it only stands there.
 - **`user_badges` holds the ones that are coloured in.** `day` is the date on the stamp, where they were, and a second right answer doesn't change it.
-- **`answers` holds every choice,** right or wrong. When there is none, they skipped the question or left.
+- **`own_question` in `entries`** is the question about their own words, as it was asked, with its choices as JSON. It quotes the entry, so it goes when the entry goes. Without one, the badge asks the question of the book. Task S.3 added it.
+- **`answers` holds every choice,** right or wrong. Without a `choice`, they skipped the question. `question` is its id, such as `iron-own`, `iron-book` or `iron-1`, and older answers have none.
+- **Which question is up next follows from the answers.** After a wrong or skipped one, it's the next spare one of that section, then the one of the book, and then the one from longest ago.
 - **When an entry is undone,** its answers go with it. A coloured badge stays, without its entry.
 
 ## Changing the tables

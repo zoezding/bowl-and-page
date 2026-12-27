@@ -32,15 +32,17 @@ func buildApplication(
     )
     let content = URL(filePath: config.string(forKey: "content.path", default: "content"))
     let book = try Book(folder: content)
+    let questions = try QuestionPicker(folder: content, book: book)
     let safety = try SafetyMessages(folder: content)
     let sorter = reader.map {
         EntrySorter(
             postgres: postgres, reader: $0, safety: safety,
-            pickBadge: { try await rules.trialBadge(for: $0) }, logger: quietLogger
+            pickBadge: { try await rules.trialBadge(for: $0) }, questions: questions, logger: quietLogger
         )
     }
     let handlers = Handlers(
         book: book,
+        questions: questions,
         isDatabaseUp: { await canReach(postgres, logger: quietLogger) },
         findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
         diary: DatabaseDiary(

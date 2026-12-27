@@ -68,8 +68,8 @@ struct BadgesTests {
             // The badge flies out of the word that brought it.
             let entries = try await diary.days(in: try #require(browser), at: .now)?.days.first?.entries
             let place = EntryBadge.Place(start: 25, length: 4)
-            #expect(
-                entries?.map(\.badge) == [.init(id: "iron", broughtBy: place), .init(id: "water", broughtBy: place)])
+            #expect(entries?.map(\.badge?.id) == ["iron", "water"])
+            #expect(entries?.map(\.badge?.broughtBy) == [place, place])
         }
     }
 
@@ -216,6 +216,121 @@ struct BadgesTests {
         }
     }
 
+    /// They tap the beef in their own sentence.
+    @Test
+    func aRightAnswerInTheirOwnWords() async throws {
+        try await withSoup { ming, entry, client, config in
+            let badge = try #require(try await ming.days(in: client)?.first?.entries.first?.badge)
+            #expect(badge.id == "iron")
+            #expect(badge.question.id == "iron-own")
+            #expect(badge.question.text == "In your beef noodle soup, most of the iron came from the ____.")
+            // The noodles have a little, and the others are in the soup.
+            #expect(
+                badge.question.choices == [
+                    .init(word: "Beef", place: .init(start: 2, length: 4)),
+                    .init(word: "egg", place: .init(start: 27, length: 3)),
+                ])
+            let all = try await ming.ask(.get, "/api/days", in: client).text
+            for word in ["isRight", "says", "Look for one of those"] { #expect(!all.contains(word), "\(word)") }
+
+            let wrong = try await answer("iron", "egg", to: "iron-own", for: entry, by: ming, in: client)
+            #expect(wrong.text.contains("Look for one of those."))
+            let right = try await answer("iron", "Beef", to: "iron-own", for: entry, by: ming, in: client)
+            #expect(right.text.contains("red blood cells"))
+            let coloured = try await ming.days(in: client)?.first?.entries.first?.badge?.coloured
+            #expect(coloured?.learned == .init(start: 2, length: 4))
+        }
+    }
+
+    /// Whoever chose wrong, or skipped the question, gets another one the next time.
+    @Test
+    func theNextTimeThereIsAnotherQuestion() async throws {
+        try await withSoup { ming, entry, client, config in
+            func question() async throws -> String? {
+                try await ming.days(in: client)?.first?.entries.first?.badge?.question.id
+            }
+            #expect(try await question() == "iron-own")
+            _ = try await answer("iron", "egg", to: "iron-own", for: entry, by: ming, in: client)
+            #expect(try await question() == "iron-1")
+
+            let skip = #"{"badge": "iron", "question": "iron-1", "entry": "\#(entry)"}"#
+            let skipped = try await ming.ask(.post, "/api/answers", body: skip, in: client)
+            #expect(skipped.status == .ok && skipped.text.contains("false") && !skipped.text.contains("hint"))
+            #expect(try await question() == "iron-2")
+
+            // Someone may still have the page open with the one from before.
+            _ = try await answer("iron", "Beef", to: "iron-own", for: entry, by: ming, in: client)
+            #expect(try await ming.days(in: client)?.first?.entries.first?.badge?.coloured != nil)
+            // Answering again starts over.
+            #expect(try await question() == "iron-own")
+            #expect(try await count("answers", config: config) == 3)
+        }
+    }
+
+    @Test
+    func onlyTheBookAsksAfterAHealthNote() async throws {
+        try await withSoup { ming, entry, client, config in
+            _ = try await answer("iron", "Beef", to: "iron-own", for: entry, by: ming, in: client)
+            #expect(try await ming.days(in: client)?.first?.entries.first?.badge?.coloured?.learned != nil)
+            #expect(try await ming.write("Pregnant, and had toast", in: client).status == .ok)
+            let badge = try await ming.days(in: client)?.first?.entries.first?.badge
+            #expect(badge?.question.id == "iron-book")
+            #expect(badge?.coloured?.learned == nil)
+        }
+    }
+
+    @Test
+    func anEntryThatIsNotInEnglishGetsButtons() async throws {
+        try await withSoup(inEnglish: false) { ming, _, client, _ in
+            let question = try await ming.days(in: client)?.first?.entries.first?.badge?.question
+            #expect(question?.id == "iron-book")
+            #expect(question?.choices == [.init(word: "beef"), .init(word: "lentils")])
+        }
+    }
+
+    /// Each of the three is right, and what it says takes the place of the lesson.
+    @Test
+    func linkOrCauseAsksAboutTheirClaim() async throws {
+        let reader = StandIn { _ in
+            var reading = EntryReading.nothing
+            reading.claims = [
+                .init(words: "green tea helps you live longer", food: "tea", saysAvoid: false, aboutDieting: false)
+            ]
+            return reading
+        }
+        try await withSite(reader: reader) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let entry = UUID()
+            let words = "Read that green tea helps you live longer"
+            ming.session = try await ming.write(words, id: entry, start: Start(), in: client).session
+            let question = try await ming.days(in: client)?.first?.entries.first?.badge?.question
+            #expect(question?.id == "link-or-cause-own")
+            #expect(question?.text == "People who often have green tea may also ____.")
+            #expect(question?.choices.map(\.word) == ["move more", "smoke less", "have more money"])
+
+            let reply = try await answer(
+                "link-or-cause", "smoke less", to: "link-or-cause-own", for: entry, by: ming, in: client)
+            #expect(reply.text.contains("The green tea could be the reason"))
+            let coloured = try await ming.days(in: client)?.first?.entries.first?.badge?.coloured
+            #expect(coloured?.lesson.count == 1)
+            #expect(coloured?.lesson.first?.contains("The green tea could be the reason") == true)
+        }
+    }
+
+    @Test
+    func refusesAnAnswerToAnotherQuestion() async throws {
+        try await withSoup { ming, entry, client, config in
+            for (question, choice) in [
+                ("iron-own", "noodle"), ("iron-own", "lentils"), ("iron-book", "egg"), ("water-1", "beef"),
+                ("water-own", "Beef"), ("zebra", "beef"),
+            ] {
+                let reply = try await answer("iron", choice, to: question, for: entry, by: ming, in: client)
+                #expect(reply.status == .unprocessableContent, "\(question) \(choice)")
+            }
+            #expect(try await count("answers", config: config) == 0)
+        }
+    }
+
     @Test
     func anAnswerNeedsAnEntryThatBroughtThisBadge() async throws {
         try await withSite { client, config in
@@ -246,7 +361,8 @@ struct BadgesTests {
                 #expect(await sorter.processEntry(last.id) == .saved)
                 let entries = try await diary.days(in: browser, at: .now)?.days.first?.entries
                 #expect(entries?.map(\.badge?.id) == [badge])
-                let answer = Answer(entry: last.id, badge: badge, choice: "beef", isRight: isRight)
+                let answer = Answer(
+                    entry: last.id, badge: badge, question: "\(badge)-book", choice: "beef", isRight: isRight)
                 #expect(try await diary.save(answer, in: browser, at: .now))
                 #expect(try await diary.undo(last.id, in: browser, at: .now))
                 last = Writing(words: "Soup", browser: browser)
@@ -270,11 +386,43 @@ struct BadgesTests {
 
     // MARK: Helpers
 
+    /// Someone who wrote about a bowl of soup, with the rules of `policy/`. It brings Iron. An entry with
+    /// "pregnant" in it says so, and has no meal.
+    private func withSoup(
+        inEnglish: Bool = true,
+        _ test: @Sendable (Browser, UUID, any TestClientProtocol, ConfigReader) async throws -> Void
+    ) async throws {
+        let reader = StandIn { words in
+            var reading = EntryReading.nothing
+            reading.inEnglish = inEnglish
+            if words.contains("Pregnant") {
+                reading.healthNotes = [.pregnancy]
+                return reading
+            }
+            let foods = [("Beef", "beef"), ("noodle", "noodles"), ("soup", "broth"), ("egg", "egg")]
+            reading.meals = [
+                .init(
+                    dish: "Beef noodle soup", dishIsPlural: false,
+                    time: .init(day: .notSaid, clock: "", half: .notSaid, part: .notSaid),
+                    foods: foods.map { .init(words: $0.0, food: $0.1) })
+            ]
+            return reading
+        }
+        try await withSite(reader: reader) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            let entry = UUID()
+            let words = "🍜Beef noodle soup with an egg"
+            ming.session = try await ming.write(words, id: entry, start: Start(), in: client).session
+            try await test(ming, entry, client, config)
+        }
+    }
+
     private func answer(
-        _ badge: String, _ choice: String, for entry: UUID, by browser: Browser,
+        _ badge: String, _ choice: String, to question: String? = nil, for entry: UUID, by browser: Browser,
         in client: any TestClientProtocol
     ) async throws -> Reply {
-        let body = #"{"badge": "\#(badge)", "choice": "\#(choice)", "entry": "\#(entry)"}"#
+        let named = question.map { #""question": "\#($0)", "# } ?? ""
+        let body = #"{"badge": "\#(badge)", \#(named)"choice": "\#(choice)", "entry": "\#(entry)"}"#
         return try await browser.ask(.post, "/api/answers", body: body, in: client)
     }
 }

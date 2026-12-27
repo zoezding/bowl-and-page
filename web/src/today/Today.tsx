@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router";
 import { keep, today as dayHere } from "../almanac/stickers";
 import { answerQuestion, get, post, Refused, remove, type Schemas } from "../api/server";
@@ -8,13 +8,14 @@ import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
 import { Top } from "../frame/Top";
 import { useFromGoogle } from "../signIn/fromGoogle";
-import { prefersStillness } from "../stillness";
+import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
 import { type Day, dayAndMonth, inNumbers, inWords } from "./days";
 import { useDraft } from "./draft";
 import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
 import { NotSaved } from "./NotSaved";
+import { isAboutTheirWords, OwnQuestion } from "./OwnQuestion";
 import { messageFor } from "./safety";
 import { Sentence } from "./Sentence";
 import styles from "./Today.module.css";
@@ -64,6 +65,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const text = useRef<HTMLParagraphElement>(null);
   const sentenceEnd = useRef<HTMLSpanElement>(null);
   const badgeSpot = useRef<HTMLDivElement>(null);
+  const under = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const ending = useFromGoogle();
 
@@ -97,8 +99,15 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const letters = [...new Set([help, ...(messages ?? [])])].filter(Boolean);
   const stopped = data?.[0]?.stopped;
   const isHard = letters.length > 0 || stopped !== undefined;
-  // Then nothing stands on the paper, and nobody asks a question.
-  const days = isHard ? data?.map(withoutBadges) : data;
+  // After a wrong answer the server has another question, but it only comes the next time.
+  const questions = useRef(new Map<string, Schemas["EntryQuestion"]>()).current;
+  const withBadge = (entry: Entry): Entry => {
+    // When something is hard, nothing stands on the paper, and nobody asks a question.
+    if (!entry.badge || isHard) return { ...entry, badge: undefined };
+    if (!questions.has(entry.id)) questions.set(entry.id, entry.badge.question);
+    return { ...entry, badge: { ...entry.badge, question: questions.get(entry.id)! } };
+  };
+  const days = data?.map((day) => ({ ...day, entries: day.entries.map(withBadge) }));
 
   const [today, ...past] = days ?? [];
   const date = today?.date ?? dayHere();
@@ -110,6 +119,21 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     latest.find(({ badge, state }) => badge || state === "waiting") ??
     latest[0];
   const arriving = newest.find(({ id }) => id === arrivingId);
+  const askedOpen = open && asked[open.id];
+  /** The question that is open, when its answer is one of their words. */
+  const ownQuestion =
+    open?.badge &&
+    isAboutTheirWords(open.badge.question) &&
+    (!open.badge.coloured || askedOpen?.isAgain) &&
+    !askedOpen?.isSkipped
+      ? open.badge.question
+      : undefined;
+  const isTapping = ownQuestion !== undefined && !arriving;
+
+  // On a phone, their sentence and the question under it come into view.
+  useEffect(() => {
+    if (isTapping && openId) under.current?.scrollIntoView({ block: "nearest", behavior: glide() });
+  }, [isTapping, openId, askedOpen?.hint]);
 
   const over = draft.words.trim().length - LONGEST;
 
@@ -218,14 +242,17 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     setOpenId(id);
     setBusy(true);
     try {
-      const { right, hint, lesson = [], sources = [] } = await answerQuestion({ badge: badge.id, choice, entry: id });
+      const { right, hint, lesson = [], sources = [] } = await answerQuestion({
+        badge: badge.id, question: badge.question.id, choice, entry: id,
+      });
       if (!right) {
         ask({ ...before, crossedOut: [...(before?.crossedOut ?? []), choice], hint });
         return;
       }
       ask();
       if (badge.coloured) return;
-      const coloured = { ...badge, coloured: { date, lesson, sources } };
+      const learned = badge.question.choices.find(({ word }) => word === choice)?.place;
+      const coloured = { ...badge, coloured: { date, lesson, sources, learned } };
       queries.setQueryData<Day[]>(["days"], (days) =>
         days?.map((day) => ({
           ...day,
@@ -240,6 +267,15 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     } finally {
       setBusy(false);
     }
+  }
+
+  function skip({ id, badge }: Entry) {
+    const before = asked[id];
+    setOpenId(id);
+    setAsked({ ...asked, [id]: before?.isAgain ? undefined : { crossedOut: [], ...before, isSkipped: true } });
+    if (!badge || badge.coloured) return;
+    // So another question comes the next time. If this doesn't arrive, it's the same one, and that's fine.
+    answerQuestion({ badge: badge.id, question: badge.question.id, entry: id }).catch(() => {});
   }
 
   async function undo(id: string) {
@@ -273,6 +309,15 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
       <Sentence
         key={entry.id}
         entry={entry}
+        tapping={
+          isTapping && entry.id === open?.id
+            ? {
+                choices: ownQuestion.choices,
+                crossedOut: askedOpen?.crossedOut ?? [],
+                onTap: (choice) => answer(entry, choice),
+              }
+            : undefined
+        }
         isArriving={entry.id === arriving?.id}
         isColouring={entry.id === colouringId}
         isOpen={entry.id === open?.id}
@@ -281,10 +326,21 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
         end={entry.id === arriving?.id ? sentenceEnd : undefined}
       />
     ));
+  const isAskedAbout = (day: Day) => isTapping && day.entries.some(({ id }) => id === open?.id);
+  /** Only on a phone. It keeps its place while the badge is still flying. */
+  const questionUnder = (day: Day) =>
+    open &&
+    ownQuestion &&
+    day.entries.includes(open) && (
+      <div ref={under} className={styles.under} data-waiting={!isTapping} aria-live="polite">
+        <OwnQuestion question={ownQuestion} hint={askedOpen?.hint} onSkip={() => skip(open)} />
+      </div>
+    );
   const earlier = past.map((day) => (
     <section key={day.date}>
       <h2>{inWords(day.date, { weekday: "long", month: "long", day: "numeric" })}</h2>
-      <p>{sentencesOf(day)}</p>
+      <p data-asking={isAskedAbout(day)}>{sentencesOf(day)}</p>
+      {questionUnder(day)}
     </section>
   ));
 
@@ -312,10 +368,16 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
             )}
 
             {today && today.entries.length > 0 && (
-              <p ref={text} className={styles.entries} data-long={letterCount > LONG_DAY}>
+              <p
+                ref={text}
+                className={styles.entries}
+                data-long={letterCount > LONG_DAY}
+                data-asking={isAskedAbout(today)}
+              >
                 {sentencesOf(today)}
               </p>
             )}
+            {today && questionUnder(today)}
 
             {left === 0 ? (
               // In a hard time nobody is asked to come back and sign in.
@@ -402,14 +464,19 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
           ) : (
             <BadgePage
               entry={open}
-              asked={open && asked[open.id]}
+              asked={askedOpen}
               canWrite={left !== 0}
               isArriving={arriving !== undefined || isLoading}
               isColouring={open !== undefined && open.id === colouringId}
               follows={follows}
               spot={badgeSpot}
               onAnswer={(choice) => open && answer(open, choice)}
-              onAsk={(now) => open && setAsked({ ...asked, [open.id]: now })}
+              onSkip={() => open && skip(open)}
+              onAsk={(now) => {
+                if (!open) return;
+                setOpenId(open.id);
+                setAsked({ ...asked, [open.id]: now });
+              }}
               onColoured={() => setColouringId(undefined)}
             />
           )}
@@ -449,11 +516,6 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
 /** Claude is slow, or didn't answer. The server goes on asking by itself. */
 const isSorting = (days?: Day[]) =>
   days?.some((day) => day.entries.some((entry) => entry.state === "waiting")) ?? false;
-
-const withoutBadges = (day: Day): Day => ({
-  ...day,
-  entries: day.entries.map((entry) => ({ ...entry, badge: undefined })),
-});
 
 /** How signing in ended. The words are in `product/home-and-sign-in.md`. */
 function newsFrom(ending: string | null, entries: number) {

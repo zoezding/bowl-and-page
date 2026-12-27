@@ -15,6 +15,7 @@ extension Handlers {
         let book = try Book(folder: contentFolder)
         return Handlers(
             book: book,
+            questions: try QuestionPicker(folder: contentFolder, book: book),
             isDatabaseUp: { isDatabaseUp },
             findInvite: findInvite,
             diary: diary,
@@ -33,7 +34,9 @@ extension EntrySorter {
     ) throws -> EntrySorter {
         EntrySorter(
             postgres: postgres, reader: reader, safety: try SafetyMessages(folder: contentFolder),
-            pickBadge: pickBadge, logger: logger, now: now
+            pickBadge: pickBadge,
+            questions: try QuestionPicker(folder: contentFolder, book: Book(folder: contentFolder)),
+            logger: logger, now: now
         )
     }
 }
@@ -48,6 +51,9 @@ struct EmptyDiary: Diary {
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func ownQuestion(
+        for badge: String, of entry: UUID, in browser: SessionToken, at now: Date
+    ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
 }
@@ -61,6 +67,9 @@ struct AlwaysWritten: Diary {
     func signOut(_ browser: SessionToken) async throws -> Bool { false }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func ownQuestion(
+        for badge: String, of entry: UUID, in browser: SessionToken, at now: Date
+    ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {

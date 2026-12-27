@@ -187,6 +187,16 @@ let tableChanges = [
             """,
         ]
     ),
+    TableChange(
+        name: "questions about their own words",
+        statements: [
+            // As it was asked, with its choices. Without one, the badge has the question of the book.
+            "ALTER TABLE entries ADD COLUMN own_question jsonb",
+            // `question` is an id such as `iron-book`, and only older answers have none. Without a
+            // choice, they skipped the question.
+            "ALTER TABLE answers ADD COLUMN question text, ALTER COLUMN choice DROP NOT NULL",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.
