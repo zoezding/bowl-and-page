@@ -1,6 +1,6 @@
 # Food table
 
-181 foods. Picking a badge, the line in the margin and asking a question all use this table. It joins the tables of Levels 0, 1, 3 and 4. Where a chapter says something else, this page is right.
+182 foods. Picking a badge, the line in the margin and asking a question all use this table. It joins the tables of Levels 0, 1, 3 and 4. Where a chapter says something else, this page is right.
 
 It is the source that `content/foods.json` is made from. Once the JSON file has every column, this page goes away.
 
@@ -98,7 +98,7 @@ In Level 0, vegetables and fruits are one group. They have two tables here only 
 | Pickles | | **water**, carbs, fibre, protein | **Sodium**, Vitamin K | | |
 | Salsa | | **water**, carbs, fibre, protein | **Sodium**, Vitamin E | Tomatoes | On the label: sodium, sugars |
 
-## Fruits, 27
+## Fruits, 28
 
 | Food | Also called | Nutrients | Vitamins and minerals | Food badge | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -109,6 +109,7 @@ In Level 0, vegetables and fruits are one group. They have two tables here only 
 | Blueberries | | **sugars**, **water**, fibre | **Vitamin K**, **Vitamin C**, Vitamin E | Berries | |
 | Raspberries | blackberries | **sugars**, **fibre**, **water** | **Vitamin C**, Vitamin K, Vitamin E, Potassium, Iron (nonheme) | Berries | |
 | Berries | mixed berries | **sugars**, **water**, fibre | Not used | Berries | The kind isn’t known, so no vitamins |
+| Fruit | fruit salad, mixed fruit | **sugars**, **water**, fibre | Not used | | The kind isn’t known, so no vitamins |
 | Banana | | **sugars**, **water**, fibre | **Potassium**, B vitamins | Bananas | |
 | Plantain | | **starch**, fibre, water | **Potassium**, Vitamin C, Vitamin A, B vitamins | Bananas | |
 | Watermelon | | **sugars**, **water**, fibre | Vitamin C | Melon | |

@@ -30,7 +30,18 @@ struct AnswerTests {
         #expect(measured.reading.meals.first?.foods == [.init(words: "Toast", food: "bread")])
         #expect(measured.reading.feelings.first?.kind == .hungry)
         #expect(measured.tokensIn == 4000)
+        #expect(measured.tokensFromCache == 0)
         #expect(measured.tokensOut == 120)
+    }
+
+    @Test
+    func countsTheTokensAroundTheCacheToo() throws {
+        let cached = String(decoding: body(text: reading), as: UTF8.self).replacing(
+            #""input_tokens":4000"#,
+            with: #""input_tokens":20,"cache_creation_input_tokens":80,"cache_read_input_tokens":3900"#)
+        let measured = try MeasuredReading(status: 200, body: Data(cached.utf8), time: .zero)
+        #expect(measured.tokensIn == 4000)
+        #expect(measured.tokensFromCache == 3900)
     }
 
     @Test

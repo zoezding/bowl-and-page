@@ -100,7 +100,7 @@ export function turnPaper({ stage, page, from, to, passing }: Turn): () => void 
         minHeight: `${height}px`,
         margin: "0",
       });
-      if (matchMedia("(min-width: 861px)").matches) paper.style.height = `${height}px`;
+      if (matchMedia("(min-width: 981px)").matches) paper.style.height = `${height}px`;
       const shade = document.createElement("div");
       Object.assign(shade.style, { position: "absolute", inset: "0", background: "#262421" });
       const leaf = document.createElement("div");

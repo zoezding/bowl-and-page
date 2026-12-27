@@ -78,6 +78,7 @@
   {"id": "blueberries", "name": "Blueberries"},
   {"id": "raspberries", "name": "Raspberries", "also": ["blackberries"]},
   {"id": "berries", "name": "Berries", "also": ["mixed berries"]},
+  {"id": "fruit", "name": "Fruit", "also": ["fruit salad", "mixed fruit"]},
   {"id": "banana", "name": "Banana"},
   {"id": "plantain", "name": "Plantain"},
   {"id": "watermelon", "name": "Watermelon"},
