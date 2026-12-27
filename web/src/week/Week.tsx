@@ -7,6 +7,7 @@ import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
 import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
+import { keepMarks } from "../frame/WithMark";
 import { PRINT } from "../paper/Paper";
 import { glide } from "../stillness";
 import { isDate, weekdayAndDate } from "../today/days";
@@ -134,13 +135,15 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
       {counts && (
         <>
           <p className={styles.says}>
-            {counts.map(({ words, about: one }, i) =>
-              one ? (
-                <button key={i} type="button" aria-pressed={one === about} onClick={() => pick(one)}>
-                  {words}
-                </button>
-              ) : (
-                words
+            {keepMarks(
+              counts.map(({ words, about: one }, i) =>
+                one ? (
+                  <button key={i} type="button" aria-pressed={one === about} onClick={() => pick(one)}>
+                    {words}
+                  </button>
+                ) : (
+                  words
+                ),
               ),
             )}
           </p>

@@ -70,6 +70,8 @@
 select.button {
   /* A long name doesn't push the row wider. */
   max-width: min(100%, 350px);
+  /* Safari doesn't look at `min-height` here. */
+  height: 44px;
   border-radius: 0;
   font: inherit;
   font-weight: 600;

@@ -12,7 +12,7 @@ The boards in [`design/canvas/`](../design/canvas/README.md) were already writte
 - **We serve the font ourselves.** The design boards load Literata from Google. The site doesn't, so Google doesn't learn who visits.
 - **The book is the same for everyone.** A page of it only asks the server for three small things: whether its badge is coloured in, the line for its margin, and their note. Everything else never changes while someone reads, so each page is asked for once, without TanStack Query. The badges come all at once, from `GET /api/badges`. The book waits for them, and for who is reading, but opens after three seconds without an answer. The line and the note come together, once the page is open.
 - **A note in the margin saves by itself,** a moment after the last letter, when they turn the page and when they leave the tab. While that doesn't work the page says so, and tries again, less and less often. If they turn the page meanwhile, the words wait for them there until the tab is closed.
-- **A word you can tap is a real button.** It works with a keyboard and a screen reader. When the right answer or another choice isn't among their own words, there are three buttons instead.
+- **A word you can tap is a real button.** It works with a keyboard and a screen reader. A browser may end a line between such a button and the comma after it, so `keepMarks` holds the two together. When the right answer or another choice isn't among their own words, there are three buttons instead.
 - **On a phone, a question about their own words comes right under the sentence.** The right-hand page moves below the left one there, and they have to see the words they tap. One with buttons stays on the right-hand page, and the page moves there by itself.
 - **The contents are one component,** `Contents.tsx`, used twice on a phone: at the end of the page and in the `<dialog>` that "Contents" opens. From 981 pixels wide and 540 high it stands beside the page. Anything smaller gets the layout of a phone.
 - **A section fits the window.** On a computer nobody has to scroll. `makeRoom` in `Stage.tsx` makes what stands on the mats smaller until it fits the page above the text, so a new lesson needs no sizes of its own. In a window lower than 624 the page scrolls a little.
@@ -21,6 +21,12 @@ The boards in [`design/canvas/`](../design/canvas/README.md) were already writte
 - **Badges are used as SVG,** with no other copies for the page. A coloured one is 15 KB on average and an outline 20 KB. The colouring animation needs the strokes inside them.
 - **Any address outside `/api` that we don't know answers with `index.html`,** so reloading `/settings` works. A file that is gone still answers `404`. The addresses of the pages are in `web/src/App.tsx`.
 - **`/` asks who is there before it shows anything,** and so does an address that isn't a page. Someone with a diary goes on to Today, and everyone else sees Home. Home needs no answer, so it also comes after three seconds without one, or without a network.
+
+## What Safari does differently
+
+- **Enter sends, but not while it picks a word.** Whoever types Chinese or Japanese takes a word with Enter. For Safari that word is finished before the key is down, so `isPicking` also looks at the old number of the key.
+- **A `<select>` needs a `height`.** Safari doesn't look at its `min-height`, and then it's too low for a finger.
+- **A `ResizeObserver` can report once more when its page has just gone.** What it draws on may be gone too.
 
 ## The facts on the home page
 
