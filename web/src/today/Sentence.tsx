@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef } from "react";
 import type { Schemas } from "../api/server";
+import { markAt, WithMark } from "../frame/WithMark";
 import { BadgePicture } from "./BadgePicture";
 import { badgesOf, type Brought } from "./days";
 import { timingOf } from "./motion";
@@ -148,10 +149,13 @@ function withMarks(words: string, marks: Mark[], plain: (text: string) => ReactN
     length = end - next;
     next = end;
   };
-  for (const { start, length, piece } of marks.sort((one, other) => one.start - other.start)) {
+  marks.sort((one, other) => one.start - other.start);
+  marks.forEach(({ start, length, piece }, index) => {
+    const end = start + length;
+    const comma = markAt(words.slice(end, marks[index + 1]?.start));
     add(plain(words.slice(next, start)), start);
-    add(piece, start + length);
-  }
+    add(<WithMark mark={plain(comma)}>{piece}</WithMark>, end + comma.length);
+  });
   const lastWord = /(?:^|\s)(\S{0,20})$/.exec(words.slice(next))?.[1] ?? "";
   const last = words.length - lastWord.length;
   add(plain(words.slice(next, last)), last);

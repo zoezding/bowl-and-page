@@ -1,0 +1,8 @@
+.withMark {
+  white-space: nowrap;
+}
+
+/* The button itself may still go over two lines */
+.withMark > :first-child {
+  white-space: normal;
+}

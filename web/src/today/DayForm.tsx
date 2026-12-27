@@ -1,6 +1,7 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { Schemas } from "../api/server";
 import styles from "./Today.module.css";
+import { isPicking } from "./writing";
 
 type Entry = Schemas["Entry"];
 
@@ -55,10 +56,10 @@ export function DayForm({ entries, note, busy, onSave, onClose }: Props) {
   }
 
   function onKeyDown(event: KeyboardEvent) {
+    if (isPicking(event)) return;
     if (event.key === "Escape") onClose();
-    // While someone types Chinese or Japanese, Enter picks a word.
     const isInABox = event.target instanceof HTMLTextAreaElement;
-    if (isInABox && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+    if (isInABox && event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       save();
     }

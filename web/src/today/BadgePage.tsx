@@ -5,6 +5,7 @@ import { dateOf, useStickers } from "../almanac/stickers";
 import { isFinished } from "../almanac/together";
 import type { Schemas } from "../api/server";
 import { Badge } from "../badges/Badge";
+import { keepMarks } from "../frame/WithMark";
 import { PRINT } from "../paper/Paper";
 import { glide } from "../stillness";
 import { BadgePicture } from "./BadgePicture";
@@ -270,18 +271,18 @@ function Words({ badge, asked, isAnswered, isColouring, wasPressed, onAnswer, on
         <WithGap text={question.text} />
       </p>
       <p className={styles.choices}>
-        {question.choices.map(({ word }, index) => (
-          <Fragment key={word}>
-            {index > 0 && (index === question.choices.length - 1 ? " or " : ", ")}
-            {crossedOut.includes(word) ? (
-              <s>{word}</s>
+        {keepMarks(
+          question.choices.flatMap(({ word }, index) => [
+            index === 0 ? "" : index === question.choices.length - 1 ? " or " : ", ",
+            crossedOut.includes(word) ? (
+              <s key={word}>{word}</s>
             ) : (
-              <button type="button" onClick={() => onAnswer(word)}>
+              <button key={word} type="button" onClick={() => onAnswer(word)}>
                 {word}
               </button>
-            )}
-          </Fragment>
-        ))}
+            ),
+          ]),
+        )}
       </p>
       {hint && <p className={styles.hint}>{hint}</p>}
       <p className={styles.ways}>
