@@ -155,7 +155,7 @@ The seven days of the first friend are running, so nothing comes between.
   - Done when: old and new entries are all there, each one once, even if signing in is tried twice at the same moment.
 - [ ] **0.14c Sign in and Settings.** Sign in with its four states. The name tag on page one, and the ticks for someone who signed in without a trial. Settings with the account, time zone, mealtimes, download, sign out and delete, what we remember from [Safety](../product/privacy-and-safety.md#safety), and the row that turns stopped badges back on.
   - Done when: someone can go from an invite link to Today on a phone, change the time zone, and sign out.
-- [ ] **0.15b Download and delete.**
+- [x] **0.15b Download and delete.**
   - Done when: after deleting an account, no table knows that person. A new table without a line in this test fails it.
 
 ### What could go wrong

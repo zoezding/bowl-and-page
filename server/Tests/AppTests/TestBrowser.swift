@@ -91,7 +91,8 @@ struct Reply: Sendable {
     var status: HTTPResponse.Status
     var text: String
     /// The whole `Set-Cookie`, when there is one.
-    var cookie: String?
+    var cookie: String? { cookies.first }
+    var cookies: [String] = []
 
     var written: Written? { try? JSONDecoder().decode(Written.self, from: Data(text.utf8)) }
 
@@ -150,7 +151,7 @@ struct Browser: Sendable {
             return Reply(
                 status: response.status,
                 text: String(buffer: response.body),
-                cookie: response.headers[.setCookie]
+                cookies: response.headers[values: .setCookie]
             )
         }
     }
@@ -165,7 +166,7 @@ struct Browser: Sendable {
             Reply(
                 status: response.status,
                 text: String(buffer: response.body),
-                cookie: response.headers[.setCookie]
+                cookies: response.headers[values: .setCookie]
             )
         }
     }

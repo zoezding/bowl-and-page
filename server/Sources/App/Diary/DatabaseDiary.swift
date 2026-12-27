@@ -315,6 +315,108 @@ struct DatabaseDiary: Diary {
         }
     }
 
+    func settings(in browser: SessionToken, at now: Date) async throws -> DiarySettings? {
+        try await postgres.withTransaction(logger: logger) { connection -> DiarySettings? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
+            else { return nil }
+            let row = try await connection.query(
+                """
+                SELECT email, (SELECT count(*) FROM entries WHERE user_id = users.id)
+                FROM users WHERE id = \(person.id)
+                """,
+                logger: logger
+            ).collect()[0]
+            let (email, entries) = try row.decode((String?, Int).self)
+            return DiarySettings(email: email, entries: entries)
+        }
+    }
+
+    /// Whole rows, so a new column is in it by itself. Left out is only what says nothing about them: the
+    /// hash of their invite, when the sorter tries again, and what the place in the file says already.
+    func everything(in browser: SessionToken, at now: Date) async throws -> String? {
+        try await postgres.withTransaction(logger: logger) { connection -> String? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
+            else { return nil }
+            return try await connection.query(
+                """
+                SELECT jsonb_pretty(jsonb_build_object(
+                  'account', to_jsonb(users) - '{id,invite_id}'::text[],
+                  'invite', (
+                    SELECT to_jsonb(invites) - '{id,code_hash}'::text[] FROM invites WHERE id = users.invite_id
+                  ),
+                  'entries', (
+                    SELECT coalesce(jsonb_agg(
+                      to_jsonb(entries) - '{user_id,tries,next_try_at,give_up_at}'::text[] || jsonb_build_object(
+                        'meals', (
+                          SELECT coalesce(jsonb_agg(
+                            to_jsonb(meals) - '{entry_id,position}'::text[] || jsonb_build_object(
+                              'foods', (
+                                SELECT coalesce(jsonb_agg(
+                                  to_jsonb(meal_foods) - '{meal_id,position}'::text[] ORDER BY position
+                                ), '[]')
+                                FROM meal_foods WHERE meal_id = meals.id
+                              )
+                            ) ORDER BY position
+                          ), '[]')
+                          FROM meals WHERE entry_id = entries.id
+                        ),
+                        'feelings', (
+                          SELECT coalesce(jsonb_agg(
+                            to_jsonb(feelings) - '{entry_id,position}'::text[] ORDER BY position
+                          ), '[]')
+                          FROM feelings WHERE entry_id = entries.id
+                        ),
+                        'claims', (
+                          SELECT coalesce(jsonb_agg(
+                            to_jsonb(claims) - '{entry_id,position}'::text[] ORDER BY position
+                          ), '[]')
+                          FROM claims WHERE entry_id = entries.id
+                        ),
+                        'health_notes', (
+                          SELECT coalesce(jsonb_agg(
+                            to_jsonb(health_notes) - 'entry_id' ORDER BY kind
+                          ), '[]')
+                          FROM health_notes WHERE entry_id = entries.id
+                        )
+                      ) ORDER BY written_at
+                    ), '[]')
+                    FROM entries WHERE user_id = users.id
+                  ),
+                  'badges', (
+                    SELECT coalesce(jsonb_agg(to_jsonb(user_badges) - 'user_id' ORDER BY day, badge), '[]')
+                    FROM user_badges WHERE user_id = users.id
+                  ),
+                  'answers', (
+                    SELECT coalesce(jsonb_agg(
+                      to_jsonb(answers) - '{id,user_id}'::text[] ORDER BY answered_at
+                    ), '[]')
+                    FROM answers WHERE user_id = users.id
+                  )
+                ))
+                FROM users WHERE id = \(person.id)
+                """,
+                logger: logger
+            ).collect()[0].decode(String.self)
+        }
+    }
+
+    func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool {
+        try await postgres.withTransaction(logger: logger) { connection -> Bool in
+            guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
+            else { return false }
+            // First the invite and then the user, like signing in. Otherwise the two could wait for
+            // each other.
+            let invite = try await lockInvite(person.invite, or: nil, on: connection)
+            // Everything else hangs on the user.
+            try await connection.query("DELETE FROM users WHERE id = \(person.id)", logger: logger)
+            if let invite {
+                // A trial on the same invite, in another browser, stays until its date.
+                try await connection.query("DELETE FROM invites WHERE id = \(invite)", logger: logger)
+            }
+            return true
+        }
+    }
+
     // MARK: Steps
 
     private struct Person {

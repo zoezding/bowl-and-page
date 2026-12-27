@@ -44,6 +44,17 @@ export function keep(badge: string) {
   listeners.forEach((listener) => listener());
 }
 
+/** For someone who deletes everything. */
+export function forgetStickers() {
+  stickers = {};
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Then nothing was kept.
+  }
+  listeners.forEach((listener) => listener());
+}
+
 function listen(listener: () => void) {
   const fromAnotherTab = (event: StorageEvent) => {
     if (event.key !== KEY) return;

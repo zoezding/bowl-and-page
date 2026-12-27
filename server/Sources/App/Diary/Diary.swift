@@ -36,6 +36,22 @@ protocol Diary: Sendable {
 
     /// Only for this browser. False when nobody was signed in here, so a trial keeps its key.
     func signOut(_ browser: SessionToken) async throws -> Bool
+
+    // These three are only for someone who is signed in. For everyone else they are nil, or false.
+
+    func settings(in browser: SessionToken, at now: Date) async throws -> DiarySettings?
+
+    /// Every record we have about them, as JSON.
+    func everything(in browser: SessionToken, at now: Date) async throws -> String?
+
+    /// Deletes every record we have about them, their invite too.
+    func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool
+}
+
+struct DiarySettings: Equatable, Sendable {
+    var email: String?
+    /// All they ever wrote.
+    var entries: Int
 }
 
 enum DiaryOwner: Equatable, Sendable {

@@ -117,4 +117,5 @@ The changes are a list in `server/Sources/App/Tables.swift`. When the server sta
 - **Editing an entry** only changes what we sorted out of it, never the original words. Badges they already have aren't taken back or picked again. If the entry brought no knowledge badge the first time, such as "Leftovers", we pick once more after they fill it in.
 - **A time is saved twice:** the real moment, and the time zone at that moment. After someone moves to another time zone, an old breakfast is still a breakfast.
 - **Never hand PostgreSQL a Swift `Date` for a calendar day.** PostgresNIO sends it as a moment, and that can be a day off. Send text such as `2026-12-24`, let the database turn it into a date, and keep a test that crosses midnight.
+- **The export has whole rows,** so a new column is in it by itself. A new table needs a place in `DatabaseDiary.everything`, and a line in `LeavingTests`. Only what says nothing about them is left out: the hash of their invite, their sign-ins, and when we try to sort an entry again.
 - **Every query names its person.** Someone else's id answers `404`.

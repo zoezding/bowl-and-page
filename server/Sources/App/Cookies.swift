@@ -43,7 +43,8 @@ struct ReadCookies: RouterMiddleware {
         }
         // These are only for this one browser. The book is the same for everyone.
         let path = request.uri.path
-        if ["/api/session", "/api/days", "/api/entries"].contains(path) || path.hasPrefix("/auth/") {
+        let areTheirs = ["/api/session", "/api/days", "/api/entries", "/api/settings", "/api/export"].contains(path)
+        if areTheirs || path.hasPrefix("/auth/") {
             response.headers[.cacheControl] = "private, no-store"
         }
         if path == "/api/session" {
@@ -56,6 +57,12 @@ struct ReadCookies: RouterMiddleware {
         }
         if let browser = visitor.newBrowser.token {
             response.setCookie(sessionCookie(browser, siteAddress: siteAddress))
+        }
+        if path == "/api/account", response.status == .noContent {
+            // The account and the invite are gone, so there is nothing left to remember.
+            for name in ["invite", "session"] {
+                response.setCookie(closedCookie(name, "", maxAge: 0, siteAddress: siteAddress))
+            }
         }
         return response
     }
