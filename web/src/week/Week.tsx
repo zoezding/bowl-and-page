@@ -7,7 +7,8 @@ import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
 import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
-import { isDate } from "../today/days";
+import { PRINT } from "../paper/Paper";
+import { isDate, weekdayAndDate } from "../today/days";
 import { Badges, Days } from "./Days";
 import { daysWith, isTime, nameOfWeek, NO_TIME, SUN, timeAt, type Week as Shown } from "./looking";
 import { Sun } from "./Sun";
@@ -83,6 +84,11 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
     "--long": -(isNight ? 0.2 : 0.2 + Math.abs(lit - 13) * 0.025),
   } as CSSProperties;
   const badges = days.flatMap((day) => day.badges);
+  const written = isExample ? [] : days.filter(({ entries }) => entries.length > 0);
+  const onPaper = written.length === 0 ? [] : [
+    { to: `/paper/week/${days[0]!.date}`, name: "This week", state: PRINT },
+    ...written.map(({ date }) => ({ to: `/paper/day/${date}`, name: weekdayAndDate(date), state: PRINT })),
+  ];
 
   return (
     <>
@@ -106,7 +112,19 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
             )}
           </p>
         ) : (
-          <EarlierWeeks weeks={weeks.filter((monday) => monday !== days[0]!.date)} />
+          <div className={styles.menus}>
+            <Menu
+              name="Earlier weeks"
+              short="Earlier"
+              links={weeks
+                .filter((monday) => monday !== days[0]!.date)
+                .map((monday) => ({ to: `/week/${monday}`, name: nameOfWeek(monday) }))}
+            />
+            {/* A phone has it at the end. */}
+            <div className={styles.onlyWide}>
+              <Menu name="Save as PDF" links={onPaper} />
+            </div>
+          </div>
         )}
       </div>
 
@@ -169,12 +187,22 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
           Badges, questions and reminders are paused. You can turn them back on in <Link to="/settings">Settings</Link>.
         </p>
       )}
+      <div className={styles.atTheEnd}>
+        <Menu name="Save as PDF" links={onPaper} />
+      </div>
     </>
   );
 }
 
-/** A list of the others. On a phone the button has less room, and only says “Earlier”. */
-function EarlierWeeks({ weeks }: { weeks: string[] }) {
+interface MenuProps {
+  name: string;
+  /** On a phone the button beside the name of the week has less room. */
+  short?: string;
+  links: { to: string; name: string; state?: object }[];
+}
+
+/** A button with a list of links under it. Without a link it isn't there. */
+function Menu({ name, short, links }: MenuProps) {
   const [isOpen, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -195,9 +223,9 @@ function EarlierWeeks({ weeks }: { weeks: string[] }) {
     };
   }, [isOpen]);
 
-  if (weeks.length === 0) return null;
+  if (links.length === 0) return null;
   return (
-    <div ref={box} className={styles.earlier}>
+    <div ref={box} className={styles.menu}>
       <button
         ref={button}
         type="button"
@@ -205,13 +233,21 @@ function EarlierWeeks({ weeks }: { weeks: string[] }) {
         aria-expanded={isOpen}
         onClick={() => setOpen(!isOpen)}
       >
-        Earlier <span>weeks</span>
+        {short ? (
+          <>
+            {short} <span>{name.slice(short.length + 1)}</span>
+          </>
+        ) : (
+          name
+        )}
       </button>
       {isOpen && (
         <ul>
-          {weeks.map((monday) => (
-            <li key={monday}>
-              <Link to={`/week/${monday}`}>{nameOfWeek(monday)}</Link>
+          {links.map(({ to, name, state }) => (
+            <li key={to}>
+              <Link to={to} state={state}>
+                {name}
+              </Link>
             </li>
           ))}
         </ul>

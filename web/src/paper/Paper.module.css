@@ -1,0 +1,194 @@
+/* What goes on paper: black words on white, and nothing that needs ink. On the screen it looks almost the same. */
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+}
+
+.page[data-wide="true"] {
+  max-width: 1200px;
+}
+
+.waiting {
+  padding: 40px 24px;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 22px;
+  min-height: 72px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bar p {
+  flex: 1;
+  min-width: 200px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.bar button {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  background: var(--ink-wash);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.sheet {
+  padding-top: 24px;
+}
+
+.sheet h1 {
+  margin-bottom: 18px;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.2;
+  outline: none;
+}
+
+.week + .week {
+  margin-top: 30px;
+}
+
+.week h2 {
+  margin-bottom: 10px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.day {
+  margin-top: 18px;
+}
+
+.day h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* On a phone it's wider than the screen, and can be pushed aside. On paper it never is */
+.sheet:has(table) {
+  overflow-x: auto;
+}
+
+.table {
+  /* The last line belongs to the table, and half of it would be cut off on paper */
+  width: calc(100% - 1px);
+  min-width: 860px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.table th,
+.table td {
+  padding: 6px 7px 8px;
+  border: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.table th {
+  font-weight: 600;
+  overflow-wrap: normal;
+}
+
+.table th[scope="row"]::first-letter {
+  text-transform: uppercase;
+}
+
+.table thead td {
+  width: 88px;
+}
+
+.entry {
+  margin-top: 10px;
+}
+
+.entry time {
+  margin-right: 2px;
+  color: var(--text-muted);
+  font-size: 0.92em;
+}
+
+.table .entry {
+  margin: 0;
+}
+
+.table .entry + .entry {
+  margin-top: 6px;
+}
+
+.from {
+  margin-top: 22px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@page {
+  margin: 14mm;
+}
+
+/* A browser that can't turn only some of the pages prints the week upright, and it still fits */
+@page across {
+  size: landscape;
+  margin: 12mm;
+}
+
+@media print {
+  .bar {
+    display: none;
+  }
+
+  .page,
+  .page[data-wide="true"] {
+    max-width: none;
+    padding: 0;
+  }
+
+  .page[data-wide="true"] {
+    page: across;
+  }
+
+  .sheet {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .table {
+    min-width: 0;
+    font-size: 9pt;
+  }
+
+  .table thead td {
+    width: 21mm;
+  }
+
+  .table th,
+  .table td {
+    border-color: #999;
+  }
+
+  /* Short weeks share a page. What fits on one isn't cut in two */
+  .week,
+  .day,
+  .entry,
+  .table tr {
+    break-inside: avoid;
+  }
+
+  .week h2,
+  .day h3 {
+    break-after: avoid;
+  }
+}

@@ -226,6 +226,7 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - The light follows the sun on this page, not the time of the last meal. The shadows of the foods turn with it.
 - **What is tapped stands, and the rest lies down.** The words of the other entries turn grey. Until someone taps a time, the sun is grey as well.
 - **"Earlier weeks" opens a list,** the newest first. There is no picture of it. A press outside or Escape closes it.
+- **"Save as PDF" lists this week and each day with an entry.** The picture has "One day" instead, but nothing to choose the day with. On a phone it is at the end of the page.
 - **Feelings are slips of paper on the wall,** two a day at most. In a narrow fold the second one is lower. On a phone they are all there, each under its entry.
 - **At most three badges on a day,** the last ones. They turn to colour when you point at the day. A phone shows all of them under "Coloured in this week", in colour. In a window narrower than 1200 pixels they are at the foot of the fold, because they would cover the day.
 - **Four tabs don't fit beside our name on a phone,** so they are below it, across the whole width.
@@ -236,6 +237,7 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - **While badges are stopped,** one more row comes first: "Badges, questions and reminders", then "Paused since January 7." and the button "Turn back on". It never says why they stopped.
 - After they press it, the row says "Back on from your next entry.", and the button becomes "Undo".
 - **When a change doesn't work,** a line at the foot of the window says so, wherever on the page they are.
+- **"Export" gives two things.** The button gives a file with every record. A link in the text above it, "save it as a PDF", opens the whole diary as pages to print.
 - **Two rows aren't in the pictures.** "What we remember" is only there when we do, with "Forget" behind each. "Mealtimes" has three times, and moves to the Telegram page once there is one.
 
 ## Tried, and not used

@@ -56,17 +56,23 @@
   font-weight: 600;
 }
 
-.earlier button span {
+.menu button span,
+.onlyWide {
   display: none;
 }
 
-.earlier ul {
+.atTheEnd {
+  padding: 16px 8px 0;
+}
+
+.menu ul {
   position: absolute;
   z-index: 9;
   top: 100%;
   right: 8px;
   width: 260px;
-  max-height: min(320px, 50dvh);
+  /* A week and its seven days */
+  max-height: min(382px, 60dvh);
   margin: 0;
   padding: 0;
   overflow: auto;
@@ -75,22 +81,29 @@
   list-style: none;
 }
 
-.earlier li + li {
+/* At the end there is room for all of it */
+.atTheEnd ul {
+  position: static;
+  width: auto;
+  max-height: none;
+}
+
+.menu li + li {
   border-top: 1px solid var(--rule);
 }
 
-.earlier a {
+.menu a {
   display: block;
   padding: 10px 14px;
   font-weight: 400;
   text-decoration: none;
 }
 
-.earlier a:hover {
+.menu a:hover {
   background: var(--fold-1);
 }
 
-.earlier a:focus-visible {
+.menu a:focus-visible {
   outline-offset: -4px;
 }
 
@@ -604,15 +617,28 @@ button.food:hover img:not(.shadow) {
     margin-top: 8px;
   }
 
-  .earlier {
+  .menus {
+    display: flex;
+    gap: 22px;
+  }
+
+  .onlyWide {
+    display: block;
+  }
+
+  .atTheEnd {
+    display: none;
+  }
+
+  .menu {
     position: relative;
   }
 
-  .earlier button span {
+  .menu button span {
     display: inline;
   }
 
-  .earlier ul {
+  .menu ul {
     right: auto;
     left: 0;
   }

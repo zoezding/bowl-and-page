@@ -2,7 +2,7 @@
 
 One every Monday morning, looking back at what you ate, how you felt and what you learned last week. You read it on the website, and it also arrives in Telegram if you connected it. v1 adds an email reminder.
 
-1. **The week as a grid.** Seven days are seven folds of paper, with that day's foods standing on them. Move the sun to see mornings, middays and evenings, or [tap a food](#looking-at-one-thing). Saved as a PDF it is a table, with the seven days across and breakfast, lunch, dinner and snacks down.
+1. **The week as a grid.** Seven days are seven folds of paper, with that day's foods standing on them. Move the sun to see mornings, middays and evenings, or [tap a food](#looking-at-one-thing). Saved as a PDF it is [a table](#saved-as-a-pdf).
 2. **Food groups that came up.** Only which ones were common and which were rare. Never too much or too little.
 3. **Feelings you wrote.** In your own words, with the meal they followed.
 4. **Badges coloured in this week.**
@@ -33,6 +33,15 @@ Code works it out from the entries each time someone opens the week. So an entry
 - **“See those meals”** under the question does the same with the food it asks about, and “See those mornings” with the mornings.
 - **Someone can only look at one thing in a week that is counted.** With one or two days, in the first week, or with something serious in it, the foods just stand there.
 - **Four foods stand on a day,** one of each meal first. The others are only in the words.
+
+## Saved as a PDF
+
+- **A week is a table,** with the seven days across and breakfast, lunch, dinner and snacks down. A meal is in the row of the closest mealtime, if that is at most two hours away. Anything else they ate is a snack. Settings has the mealtimes.
+- **An entry about two meals is in both rows,** or it would look as if they skipped one.
+- **What isn't a meal has one more row,** “Also written”: a feeling on its own, something they read, or an entry that isn't sorted yet. The row is only there when something is in it.
+- **It says what they wrote and when, and nothing else.** It has no badges, no counts and no question, because a dietitian or a doctor reads it.
+- **While badges are stopped,** a week is a list of its days. In a table, the empty rows would show which meals are missing.
+- **Everything** is one week after another, the first one first.
 
 ## Rules
 
