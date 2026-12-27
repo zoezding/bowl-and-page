@@ -5,11 +5,12 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY openapi.yaml /src/openapi.yaml
 COPY web/ ./
-# The page takes its colours, the window light, its facts and the badges from here
+# The page takes its colours, the window light, its facts, the badges and the privacy pages from here
 COPY design/palette.css /src/design/palette.css
 COPY design/canvas/pictures/window-light-web.webp /src/design/canvas/pictures/window-light-web.webp
 COPY content/food-facts /src/content/food-facts
 COPY content/badges /src/content/badges
+COPY content/pages /src/content/pages
 COPY content/crisis.json content/emergency.json content/table.json /src/content/
 RUN npm run build
 

@@ -7,6 +7,7 @@ import { Diary } from "./diary/Diary";
 import { OpenInBrowser } from "./diary/OpenInBrowser";
 import { EmptyPage } from "./frame/EmptyPage";
 import { Home } from "./home/Home";
+import { HealthData, PrivacyPolicy } from "./privacy/Privacy";
 
 const Almanac = lazy(() =>
   import("./almanac/Almanac").then(({ Almanac }) => ({ default: Almanac })),
@@ -45,8 +46,8 @@ export const App = () => (
           <Route path="/today" element={<Diary />} />
           <Route path="/invite/:code" element={<Invited />} />
           <Route path="/settings" element={<EmptyPage title="Settings" />} />
-          <Route path="/privacy" element={<EmptyPage title="Privacy policy" />} />
-          <Route path="/health-data" element={<EmptyPage title="Your health data" />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/health-data" element={<HealthData />} />
           {FirstBadge && <Route path="/first-badge" element={<FirstBadge />} />}
           <Route path="*" element={<Start />} />
         </Routes>
