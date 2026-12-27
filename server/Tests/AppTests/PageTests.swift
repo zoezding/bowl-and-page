@@ -26,7 +26,7 @@ struct PageTests {
         }
     }
 
-    /// So reloading works on each of them. An address that doesn't exist shows Home.
+    /// So reloading works on each of them. The page decides what an address that doesn't exist shows.
     @Test(arguments: [
         "/", "/settings", "/almanac", "/almanac/cover", "/almanac/chapters/6", "/almanac/iron",
         "/almanac/foods/ice-cream", "/apiary", "/nowhere",
