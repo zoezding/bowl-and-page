@@ -19,7 +19,7 @@ The numbers are names, not the order. There are two lines, the book and the diar
 | | [Step 1](#step-1-logging) | It understands a sentence, and knows what to say when one sounds serious |
 | | [The small slice](#the-small-slice) | Two or three friends write, and colour in a badge that their meal brought |
 | | [Signing in](#signing-in-right-after-the-small-slice) | Friends keep their diary for good. It has to follow within seven days, because a trial ends then |
-| Both | [2.9 to 2.18](#the-book-meets-the-diary), then steps 3, 4, 5 and 6 | v0 is finished |
+| Both | [2.9 to 2.19](#the-book-meets-the-diary), then steps 3, 4, 5 and 6 | v0 is finished |
 
 Changed on 26 December 2026. Before, the book waited for step 1, and signing in came before the first friend. That day the book became [the same for everyone](decisions.md#what-we-build-with), so it needs no account, no database and no AI. And two or three friends who write three entries each need no account either.
 
@@ -271,10 +271,12 @@ After signing in works.
   - Done when: every tab turns to every other one, on a phone that is too slow it slides, and scrolling and selecting text work as before.
 - [x] **2.16 The chapter challenge.** Five questions from the pool, the stamp they press themselves, and `PageStamp`. The six stamp drawings come into the repo first.
   - Done when: `question` and `stamp` have a matching page, and someone who leaves before pressing the stamp finds it waiting, also on another device.
-- [ ] **2.17 Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
-  - Done when: a note says how each line was checked. Then ask a few friends to write two or three meals and read the pages they bring, and to read one more page that no meal brought. A few days later, ask which one they remember.
+- [x] **2.17 Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
+  - Done when: a note says how each line was checked.
 - [ ] **2.18 On a real phone.** No task above waits for this, but nothing of the book has been on a real phone or in Safari yet. Try what a computer can't tell: throwing a full pile of stickers, turning paper, swiping between the tabs, putting foods back on their mats, rubbing off the green, holding the stamp, and a few badges that act.
   - Done when: a note says what was tried on which phone, and what was wrong is fixed.
+- [ ] **2.19 Ask a few friends,** after 2.17. They write two or three meals, read the pages those bring, and read one more page that no meal brought. A few days later, Zoe asks which one they remember.
+  - Done when: Zoe knows what they remember, and what to change.
 
 ## Step 3, what moves in the last four chapters
 
