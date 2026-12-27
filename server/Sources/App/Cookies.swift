@@ -1,0 +1,85 @@
+import Hummingbird
+import Synchronization
+
+/// Who is asking. The generated code only hands on what `openapi.yaml` describes, so this
+/// goes past it.
+struct Visitor: Sendable {
+    @TaskLocal static var current = Visitor()
+
+    var invite: InviteCode?
+    var browser: SessionToken?
+    /// Where an answer leaves the key to a diary it just opened, so that `ReadCookies` sends it along.
+    /// The generated code can't: it changes the spaces and semicolons that a cookie needs.
+    let newBrowser = NewBrowser()
+}
+
+final class NewBrowser: Sendable {
+    private let kept = Mutex<SessionToken?>(nil)
+
+    var token: SessionToken? {
+        get { kept.withLock { $0 } }
+        set { kept.withLock { $0 = newValue } }
+    }
+}
+
+/// Reads the two cookies for the answers of the API. The page asks who this browser is on every
+/// visit, and then the 30 days of both start again.
+struct ReadCookies: RouterMiddleware {
+    typealias Context = AppRequestContext
+
+    var siteAddress: String
+
+    func handle(
+        _ request: Request,
+        context: Context,
+        next: (Request, Context) async throws -> Response
+    ) async throws -> Response {
+        let visitor = Visitor(
+            invite: request.cookies["invite"].flatMap { InviteCode($0.value) },
+            browser: request.cookies["session"].flatMap { SessionToken($0.value) }
+        )
+        var response = try await Visitor.$current.withValue(visitor) {
+            try await next(request, context)
+        }
+        // These are only for this one browser. The book is the same for everyone.
+        if ["/api/session", "/api/days", "/api/entries"].contains(request.uri.path) {
+            response.headers[.cacheControl] = "private, no-store"
+        }
+        if request.uri.path == "/api/session" {
+            if let invite = visitor.invite {
+                response.setCookie(inviteCookie(invite, siteAddress: siteAddress))
+            }
+            if let browser = visitor.browser {
+                response.setCookie(sessionCookie(browser, siteAddress: siteAddress))
+            }
+        }
+        if let browser = visitor.newBrowser.token {
+            response.setCookie(sessionCookie(browser, siteAddress: siteAddress))
+        }
+        return response
+    }
+}
+
+/// Remembers for 30 days that this browser has an invite.
+func inviteCookie(_ code: InviteCode, siteAddress: String) -> Cookie {
+    closedCookie("invite", code.text, siteAddress: siteAddress)
+}
+
+/// Remembers for 30 days that this browser can open a diary.
+private func sessionCookie(_ browser: SessionToken, siteAddress: String) -> Cookie {
+    closedCookie("session", browser.text, siteAddress: siteAddress)
+}
+
+/// Code in the page can't read it, and no other site can use it to change something here.
+private func closedCookie(_ name: String, _ value: String, siteAddress: String) -> Cookie {
+    Cookie(
+        name: name,
+        value: value,
+        maxAge: Int(SessionToken.secondsWithoutAVisit),
+        path: "/",
+        // Safari wouldn't keep a secure cookie from http://localhost.
+        secure: siteAddress.hasPrefix("https://"),
+        httpOnly: true,
+        sameSite: .lax
+    )
+}

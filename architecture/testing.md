@@ -8,12 +8,12 @@
 | Trial and signing in | Swift tests against a real PostgreSQL. A stand-in for Google signs its own answers, so our checks really run | Every push |
 | Nobody sees anyone else's things | One test signs in as B and tries every address on everything A has. A new address without a line there fails it | Every push |
 | Nothing private in logs and alerts | A test writes an odd sentence, makes errors happen, and looks for the sentence and the invite code in them | Every push |
-| Emergencies | The examples in `emergency.json`, read by the Swift tests and by the tests of the page | Every push |
+| Emergencies, and not wanting to live | The examples in `emergency.json` and `crisis.json`, read by the Swift tests and by the tests of the page, `npm --prefix web test` | Every push |
 | [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong) | Every row by hand, on a real phone and a computer | Before the first invite |
 | The whole way | Playwright goes from an invite link to a right answer, on a phone and on a computer | Every pull request, from task S.4 on |
 
 - Tests that need PostgreSQL use the one in `compose.yaml` on our own computer, and GitHub starts the same version. Without a database they fail. They are never skipped.
-- GitHub Actions runs `swift test`, `opa test`, and checks and builds the page. `main` is protected: every change needs a pull request, and `server`, `web` and `image` have to pass before a merge. This holds for Zoe too.
+- GitHub Actions runs `swift test`, `opa test`, and tests, checks and builds the page. `main` is protected: every change needs a pull request, and `server`, `web` and `image` have to pass before a merge. This holds for Zoe too.
 - The rules for `main` are on GitHub, under Settings, Rules, Rulesets. They know the three checks by name. If a job in `ci.yml` gets a new name, change it there too, or nothing can be merged.
 - The 75 sentences are under "Sentences to test with" in each chapter of [`content/food-almanac/`](../content/food-almanac/README.md).
 - The 163 hold at least two sentences for each of the nine [unexpected cases](../product/entries.md#when-an-entry-is-something-unexpected) that Claude recognises. The other five are for code, so their tests need no AI.

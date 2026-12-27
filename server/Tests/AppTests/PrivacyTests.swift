@@ -1,4 +1,5 @@
 import API
+import Foundation
 import HTTPTypes
 import Hummingbird
 import HummingbirdTesting
@@ -20,14 +21,14 @@ struct PrivacyTests {
     func aRequestInTheWrongShapeStaysPrivate() async throws {
         let log = Log()
         let app = Application(
-            router: try buildRouter(handlers: .forTests(firstBadge: true)),
+            router: try buildRouter(handlers: .forTests()),
             logger: log.logger
         )
         try await app.test(.live) { client in
             // The words where a list should be, and no JSON at all.
-            for text in [#"{"words": "\#(sentence)", "found": "\#(sentence)"}"#, sentence] {
+            for text in [#"{"id": "1", "words": "\#(sentence)", "start": "\#(sentence)"}"#, sentence] {
                 let body = ByteBuffer(string: text)
-                try await client.execute(uri: "/api/entries", method: .post, body: body) { response in
+                try await client.execute(uri: "/api/entries", method: .post, headers: fromOurPage, body: body) { response in
                     #expect(response.status == .badRequest)
                     #expect(!String(buffer: response.body).contains(sentence))
                 }
@@ -54,10 +55,10 @@ struct PrivacyTests {
 
     @Test
     func aBodyThatIsTooLongIsRefused() async throws {
-        let app = Application(router: try buildRouter(handlers: .forTests(firstBadge: true)))
+        let app = Application(router: try buildRouter(handlers: .forTests()))
         let body = ByteBuffer(repeating: UInt8(ascii: "a"), count: 2 * 1024 * 1024 + 1)
         try await app.test(.router) { client in
-            let status = try await client.execute(uri: "/api/entries", method: .post, body: body) { $0.status }
+            let status = try await client.execute(uri: "/api/entries", method: .post, headers: fromOurPage, body: body) { $0.status }
             #expect(status == .contentTooLarge)
         }
     }
@@ -97,11 +98,11 @@ struct PrivacyTests {
     ) async throws -> (status: HTTPResponse.Status, answer: String, log: String) {
         let log = Log()
         let router = Router()
-        try Handlers.forTests(firstBadge: true).registerHandlers(on: router, middlewares: middlewares)
+        try Handlers.forTests().registerHandlers(on: router, middlewares: middlewares)
         let app = Application(router: router, logger: log.logger)
-        let body = ByteBuffer(string: #"{"words": "\#(sentence)", "found": []}"#)
+        let body = ByteBuffer(string: #"{"id": "\#(UUID())", "words": "\#(sentence)"}"#)
         let (status, answer) = try await app.test(.live) { client in
-            try await client.execute(uri: "/api/entries", method: .post, body: body) { response in
+            try await client.execute(uri: "/api/entries", method: .post, headers: fromOurPage, body: body) { response in
                 (response.status, String(buffer: response.body))
             }
         }
@@ -134,7 +135,7 @@ private struct Failing: ServerMiddleware {
 }
 
 /// A log that remembers every line.
-private final class Log: Sendable {
+final class Log: Sendable {
     private let lines = Mutex<[String]>([])
 
     var text: String { lines.withLock { $0.joined(separator: "\n") } }

@@ -256,7 +256,7 @@ private func answer(
     with client: any TestClientProtocol
 ) async throws -> HTTPResponse.Status {
     let body = ByteBuffer(string: #"{"badge": "\#(badge)", "choice": "\#(choice)"}"#)
-    return try await client.execute(uri: "/api/answers", method: .post, body: body) { $0.status }
+    return try await client.execute(uri: "/api/answers", method: .post, headers: fromOurPage, body: body) { $0.status }
 }
 
 /// The 47 knowledge badges, in the order of the book.

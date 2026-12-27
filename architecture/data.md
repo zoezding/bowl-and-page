@@ -46,6 +46,7 @@ Step 0 makes these. An `invites` row stands for a link, `users` for a person, `s
 - **When an account is deleted,** the user, their sessions and entries and their invite go in one transaction. A trial on the same invite, in another browser, stays until its date, without the invite.
 - **When a trial runs out,** the user, their sessions and entries go. The invite stays, so the link starts over.
 - **A trial entry locks its invite while it is saved,** so two at once can't make four.
+- **The three entries belong to the invite,** and are counted over everyone on trial with it. Each browser is a user of its own, and only sees what it wrote.
 
 ## The next six tables
 
