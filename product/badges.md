@@ -41,7 +41,7 @@ What each one teaches and how it is asked is in the lessons, under `content/`.
 | Fruits | 4 | Citrus, Berries, Bananas, Melon |
 | Protein foods | 8 | Eggs, Meat, Poultry, Fish, Beans and lentils, Tofu, Yogurt and cheese, Nuts |
 | Drinks | 5 | Pop, Tea, Coffee, Milk, Juice |
-| Flavour | 4 | Soy sauce, Olive oil, Chilli, Garlic |
+| Flavour | 4 | Soy sauce, Olive oil, Chili, Garlic |
 | Sweets and snacks | 4 | Chocolate, Cake, Chips, Ice cream |
 
 ## The 17 hidden badges
