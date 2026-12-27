@@ -287,9 +287,9 @@ struct DiaryTests {
 
             let soup = Writing(words: "Soup", invite: invite, tickedIn: .gmt)
             let browser = try newBrowser(await diary.save(soup, at: start))
-            #expect(try await diary.trial(in: browser, at: almost) != nil)
+            #expect(try await diary.owner(in: browser, at: almost) != nil)
 
-            #expect(try await diary.trial(in: browser, at: after) == nil)
+            #expect(try await diary.owner(in: browser, at: after) == nil)
             #expect(try await diary.days(in: browser, at: after) == nil)
             let limit = diary.entriesPerInvite
             #expect(try await diary.left(with: invite, at: after) == limit)
@@ -378,18 +378,5 @@ struct DiaryTests {
         #expect(log.text.contains("Failed to answer"))
         #expect(log.text.contains("/api/days"))
         #expect(log.text.contains("Claude answered 400"))
-    }
-
-    // MARK: Helpers
-
-    private func together(
-        _ times: Int, _ work: @escaping @Sendable (Int) async throws -> Reply
-    ) async throws -> [Reply] {
-        try await withThrowingTaskGroup(of: Reply.self) { group in
-            for number in 1...times {
-                group.addTask { try await work(number) }
-            }
-            return try await group.reduce(into: []) { $0.append($1) }
-        }
     }
 }

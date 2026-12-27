@@ -3,13 +3,15 @@ import type { Schemas } from "../api/server";
 import styles from "./Today.module.css";
 
 interface Props {
+  /** Then nothing runs out, and there is no limit. */
+  isMember: boolean;
   busy: boolean;
   onWrite: (start: Schemas["Start"]) => void;
   onBack: () => void;
 }
 
 /** Nothing is sent before both are ticked. */
-export function TwoTicks({ busy, onWrite, onBack }: Props) {
+export function TwoTicks({ isMember, busy, onWrite, onBack }: Props) {
   const [adult, setAdult] = useState(false);
   const [ai, setAI] = useState(false);
 
@@ -29,10 +31,12 @@ export function TwoTicks({ busy, onWrite, onBack }: Props) {
         <input type="checkbox" checked={ai} onChange={(event) => setAI(event.target.checked)} />
         Send what I write to your AI provider, which sorts it into foods and feelings
       </label>
-      <p>
-        You can write three without an account. Until you sign in, we keep them for seven days, and only
-        this browser can open them.
-      </p>
+      {!isMember && (
+        <p>
+          You can write three without an account. Until you sign in, we keep them for seven days, and only
+          this browser can open them.
+        </p>
+      )}
       <div>
         <button className={styles.write} type="submit" disabled={!adult || !ai || busy}>
           Write it down

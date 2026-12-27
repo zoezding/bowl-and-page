@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Navigate, useLocation, useMatch, useNavigationType } from "react-router";
+import { useSession } from "../api/session";
 import { Top } from "../frame/Top";
 import styles from "./Almanac.module.css";
 import { readAhead, readBackAhead, useChapters, type Chapter } from "./book";
@@ -54,6 +55,9 @@ export function Almanac() {
 /** The page at this address, and the contents. */
 function Book({ chapters }: { chapters: Chapter[] }) {
   const stickers = useStickers();
+  const { data: session } = useSession();
+  // For someone with a seat, they are open already.
+  const isLater = !session?.canSignIn || session.who === "stranger" || session.who === "taken";
   const isStart = useMatch("/almanac") !== null;
   const isCover = useIsCover();
   const isBack = useMatch("/almanac/foods/*") !== null;
@@ -91,7 +95,7 @@ function Book({ chapters }: { chapters: Chapter[] }) {
         )}
       </TurningPage>
       {isCover && Object.keys(stickers).length > 0 && (
-        <p className={styles.keep}>Your stickers stay in this browser. Sign-ups open later.</p>
+        <p className={styles.keep}>Your stickers stay in this browser.{isLater && " Sign-ups open later."}</p>
       )}
       <Contents chapters={chapters} open={open} section={id} />
     </>

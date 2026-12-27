@@ -40,7 +40,7 @@ A new one gets a line here in the pull request that adds it.
 | [postgres-migrations](https://github.com/hummingbird-project/postgres-migrations) | Changes the tables when the server starts, and remembers what it did |
 | [swift-nio-ssl](https://github.com/apple/swift-nio-ssl) | Checks the certificate of the database. postgres-nio needs it anyway |
 | [swift-service-lifecycle](https://github.com/swift-server/swift-service-lifecycle) | Runs our [jobs](jobs.md) beside the site, and stops them with it. Hummingbird needs it anyway |
-| [swift-crypto](https://github.com/apple/swift-crypto) | Hashes the codes of invites, and later the sign-in cookies. postgres-nio needs it anyway |
+| [swift-crypto](https://github.com/apple/swift-crypto) | Hashes the codes of invites and the sign-in cookies. postgres-nio needs it anyway |
 | swift-openapi-generator, with its runtime and swift-openapi-hummingbird | Swift types and routes from `openapi.yaml` |
 | jwt-kit | Checks that a sign-in really comes from Google |
 | [AsyncHTTPClient](https://github.com/swift-server/async-http-client) | Calls Claude, Google and Telegram |

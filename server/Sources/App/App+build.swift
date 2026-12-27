@@ -9,9 +9,9 @@ import PostgresNIO
 typealias AppRequestContext = BasicRequestContext
 
 /// Puts the server together: database, badge rules, routes, and how they start and stop.
-/// Without a reader, entries are saved and wait for one.
+/// Without a reader, entries are saved and wait for one. Without Google, nobody can sign in.
 func buildApplication(
-    config: ConfigReader, reader: (any EntryReader)?
+    config: ConfigReader, reader: (any EntryReader)?, google: Google? = nil
 ) async throws -> some ApplicationProtocol {
     let logger = {
         var logger = Logger(label: "bowl-and-page")
@@ -48,6 +48,7 @@ func buildApplication(
             logger: quietLogger,
             entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
         ),
+        google: google,
         safety: safety,
         replies: try Replies(folder: content, book: book),
         sortEntry: { await sorter?.processEntry($0, mayDelete: $1) ?? .waits }
@@ -93,7 +94,19 @@ func entryReader(from config: ConfigReader) throws -> (any EntryReader)? {
     return try ClaudeEntryReader(apiKey: key, content: URL(filePath: content))
 }
 
-/// The addresses of `openapi.yaml`, the invite links, and the page.
+/// Google, or nil without both of its values.
+func google(from config: ConfigReader) -> Google? {
+    let id = config.string(forKey: "google.client.id", default: "")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+    let secret = config.string(forKey: "google.client.secret", isSecret: true, default: "")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !id.isEmpty, !secret.isEmpty else { return nil }
+    return Google(
+        clientID: id, clientSecret: secret, wayBack: siteAddress(from: config) + "/auth/google/callback"
+    )
+}
+
+/// The addresses of `openapi.yaml`, signing in, the invite links, and the page.
 /// `pageFolder` holds the built page. Until `npm run build` there is none, and only Vite sends it.
 func buildRouter(
     handlers: Handlers,
@@ -112,6 +125,7 @@ func buildRouter(
         .add(middleware: BodyLimit())
         .add(middleware: ReadCookies(siteAddress: siteAddress))
     try handlers.addRoutes(to: api)
+    addSignIn(to: api, google: handlers.google, diary: handlers.diary, siteAddress: siteAddress)
     addInvites(to: router, find: handlers.findInvite, siteAddress: siteAddress, pageFolder: pageFolder)
     addPages(to: router, pageFolder: pageFolder)
     return router

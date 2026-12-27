@@ -40,6 +40,30 @@
   color: var(--paper);
 }
 
+/* Three tabs next to our name. On the smallest phones they go below it. */
+@media (max-width: 480px) {
+  .top:has(.tab:nth-child(3)) {
+    flex-wrap: wrap;
+
+    .name {
+      font-size: 18px;
+    }
+
+    .tab {
+      padding: 0 4px;
+      font-size: 15px;
+    }
+
+    .tab + .tab {
+      margin-left: 2px;
+    }
+
+    nav + a {
+      margin-left: -6px;
+    }
+  }
+}
+
 @media (min-width: 861px) and (min-height: 540px) {
   .top {
     flex: none;

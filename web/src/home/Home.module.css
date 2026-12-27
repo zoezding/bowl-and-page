@@ -68,6 +68,7 @@
 
 /* As close to GitHub's mark as at the top of the other pages */
 .links nav {
+  display: flex;
   margin-right: calc(-8px / var(--fit));
 }
 
@@ -303,6 +304,42 @@
   background: var(--text);
 }
 
+/* Someone else's, or theirs on another phone */
+
+.tag[data-taken="true"] {
+  min-height: 132px;
+  padding-block: 20px;
+}
+
+.tag h1 {
+  font-size: 37px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+.taken {
+  margin-top: 28px;
+  animation: come 0.5s 1.15s ease-out backwards;
+}
+
+.taken p {
+  max-width: 330px;
+  margin: 0 auto;
+  font-size: 40px;
+  line-height: 46px;
+  letter-spacing: -0.024em;
+}
+
+.taken a {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 44px;
+  pointer-events: auto;
+}
+
 @keyframes put {
   from {
     opacity: 0;
@@ -517,6 +554,32 @@
     line-height: 46px;
   }
 
+  .tag[data-taken="true"] {
+    width: 220px;
+    min-height: 84px;
+    padding: 12px 10px;
+  }
+
+  .tag h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .taken {
+    margin-top: 16px;
+  }
+
+  .taken p {
+    max-width: 200px;
+    font-size: 24px;
+    line-height: 29px;
+  }
+
+  .taken a {
+    margin-top: 6px;
+    font-size: 17px;
+  }
+
   .card {
     width: 142px;
     font-size: 15px;
@@ -536,7 +599,8 @@
 
   .answer,
   .tag,
-  .sit {
+  .sit,
+  .taken {
     animation: none;
   }
 }

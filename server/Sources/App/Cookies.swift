@@ -22,7 +22,7 @@ final class NewBrowser: Sendable {
     }
 }
 
-/// Reads the two cookies for the answers of the API. The page asks who this browser is on every
+/// Reads the two cookies for the API and for signing in. The page asks who this browser is on every
 /// visit, and then the 30 days of both start again.
 struct ReadCookies: RouterMiddleware {
     typealias Context = AppRequestContext
@@ -42,10 +42,11 @@ struct ReadCookies: RouterMiddleware {
             try await next(request, context)
         }
         // These are only for this one browser. The book is the same for everyone.
-        if ["/api/session", "/api/days", "/api/entries"].contains(request.uri.path) {
+        let path = request.uri.path
+        if ["/api/session", "/api/days", "/api/entries"].contains(path) || path.hasPrefix("/auth/") {
             response.headers[.cacheControl] = "private, no-store"
         }
-        if request.uri.path == "/api/session" {
+        if path == "/api/session" {
             if let invite = visitor.invite {
                 response.setCookie(inviteCookie(invite, siteAddress: siteAddress))
             }
@@ -70,13 +71,17 @@ private func sessionCookie(_ browser: SessionToken, siteAddress: String) -> Cook
     closedCookie("session", browser.text, siteAddress: siteAddress)
 }
 
-/// Code in the page can't read it, and no other site can use it to change something here.
-private func closedCookie(_ name: String, _ value: String, siteAddress: String) -> Cookie {
+/// Code in the page can't read it, and no other site can use it to change something here. A browser
+/// throws it away after `maxAge` seconds.
+func closedCookie(
+    _ name: String, _ value: String, maxAge: Int = Int(SessionToken.secondsWithoutAVisit), path: String = "/",
+    siteAddress: String
+) -> Cookie {
     Cookie(
         name: name,
         value: value,
-        maxAge: Int(SessionToken.secondsWithoutAVisit),
-        path: "/",
+        maxAge: maxAge,
+        path: path,
         // Safari wouldn't keep a secure cookie from http://localhost.
         secure: siteAddress.hasPrefix("https://"),
         httpOnly: true,

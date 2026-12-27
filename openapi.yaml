@@ -187,6 +187,12 @@ components:
         keptUntil:
           description: The day a trial runs out, such as 2027-01-03, where they are.
           type: string
+        needsTicks:
+          description: They signed in without a trial, so the two ticks come before their first entry.
+          type: boolean
+        canSignIn:
+          description: Signing in is open. Without it, the site says "Sign-ups open later."
+          type: boolean
     Seat:
       description: What the name tag on the table says. Only a guest gets it, never whoever finds the seat taken.
       type: object
@@ -219,7 +225,7 @@ components:
       type: string
       enum: [words, meal]
     Start:
-      description: What the first entry carries. Without both ticks, nothing is saved.
+      description: What someone's first entry carries. Without both ticks, nothing is saved.
       type: object
       required: [adult, ai, timeZone]
       properties:
@@ -233,8 +239,8 @@ components:
           description: Where the browser is, such as America/Toronto.
           type: string
     WrittenEntry:
+      description: Someone who is signed in has no `left` and no `keptUntil`.
       type: object
-      required: [left, keptUntil]
       properties:
         left: { type: integer }
         keptUntil: { type: string }

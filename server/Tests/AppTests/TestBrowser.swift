@@ -27,6 +27,8 @@ struct Session: Decodable, Equatable {
     var who: String
     var left: Int?
     var keptUntil: String?
+    var needsTicks: Bool?
+    var canSignIn: Bool?
 }
 
 struct Written: Decodable {
@@ -39,8 +41,8 @@ struct Written: Decodable {
         var link: Link?
         var offer: String?
     }
-    var left: Int
-    var keptUntil: String
+    var left: Int?
+    var keptUntil: String?
     var notSaved: NotSaved?
 }
 
@@ -84,14 +86,18 @@ struct Reply: Sendable {
     }
 }
 
-/// A browser with its two cookies.
+/// A browser with its cookies.
 struct Browser: Sendable {
     var invite: String?
     var session: String?
+    /// Only while someone is at Google.
+    var signIn: String?
 
     private func headers(_ others: HTTPFields = [:]) -> HTTPFields {
         var headers = others
-        let cookies = [invite.map { "invite=\($0)" }, session.map { "session=\($0)" }].compactMap(\.self)
+        let cookies = [
+            invite.map { "invite=\($0)" }, session.map { "session=\($0)" }, signIn.map { "sign-in=\($0)" },
+        ].compactMap(\.self)
         if !cookies.isEmpty {
             headers[.cookie] = cookies.joined(separator: "; ")
         }
@@ -146,6 +152,49 @@ struct Browser: Sendable {
                 text: String(buffer: response.body),
                 cookie: response.headers[.setCookie]
             )
+        }
+    }
+
+    /// Presses "Continue with Google". Answers with the address there.
+    mutating func goToGoogle(in client: any TestClientProtocol) async throws -> String {
+        try await follow("/auth/google", fromSite: "same-origin", in: client)
+    }
+
+    /// Comes back from Google. Answers with the page they see then.
+    mutating func comeBack(_ way: String, in client: any TestClientProtocol) async throws -> String {
+        try await follow(way, fromSite: "cross-site", in: client)
+    }
+
+    /// Everything at once, from the button to the page they see at the end.
+    mutating func signIn(
+        as account: GoogleAccount, at google: StandInGoogle, in client: any TestClientProtocol
+    ) async throws -> String {
+        try await comeBack(google.choose(account, at: goToGoogle(in: client)), in: client)
+    }
+
+    private mutating func follow(
+        _ address: String, fromSite site: String, in client: any TestClientProtocol
+    ) async throws -> String {
+        let headers = headers([.init("Sec-Fetch-Site")!: site])
+        let (next, cookies) = try await client.execute(uri: address, method: .get, headers: headers) { response in
+            #expect(response.status == .found)
+            #expect(response.headers[.cacheControl] == "private, no-store")
+            return (response.headers[.location], response.headers[values: .setCookie])
+        }
+        for cookie in cookies { keep(cookie) }
+        return try #require(next)
+    }
+
+    /// Does what a `Set-Cookie` says.
+    mutating func keep(_ cookie: String) {
+        #expect(cookie.contains("; HttpOnly") && cookie.contains("; SameSite=Lax") && cookie.contains("; Secure"))
+        let pair = cookie.prefix { $0 != ";" }.split(separator: "=", maxSplits: 1).map(String.init)
+        let value = cookie.contains("Max-Age=0") ? nil : pair.last
+        switch pair.first {
+        case "invite": invite = value
+        case "session": session = value
+        case "sign-in": signIn = value
+        default: Issue.record("Another cookie: \(pair)")
         }
     }
 

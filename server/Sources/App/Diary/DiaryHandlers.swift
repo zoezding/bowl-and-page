@@ -33,7 +33,7 @@ extension Handlers {
             switch try await diary.save(writing, at: .now) {
             case .written(let trial, let newBrowser, let isSorted):
                 Visitor.current.newBrowser.token = newBrowser
-                var written = Components.Schemas.WrittenEntry(left: trial.left, keptUntil: trial.keptUntil)
+                var written = Components.Schemas.WrittenEntry(left: trial?.left, keptUntil: trial?.keptUntil)
                 var result = EntrySorter.Result.saved
                 if !isSorted {
                     // Nobody who may be in danger waits for Claude.
@@ -45,7 +45,7 @@ extension Handlers {
                 case .saved:
                     return .ok(.init(body: .json(written)))
                 case .notSaved(let reading):
-                    written.left += 1
+                    written.left = written.left.map { $0 + 1 }
                     written.notSaved = replies.answer(to: reading)
                     return .ok(.init(body: .json(written)))
                 case .waits:

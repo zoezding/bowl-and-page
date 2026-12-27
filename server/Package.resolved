@@ -1,5 +1,5 @@
 {
-  "originHash" : "a15cf14e5de382b4d1cb80c66cb996afd539dddc325afef6afcaeeeef4b9f7fe",
+  "originHash" : "5efc0713109fa8c16787b5e87135faa6cb64e3c5443d406159adc066ee541cb5",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -17,6 +17,15 @@
       "state" : {
         "revision" : "341e11f65d8e24cf87e9aae427c040f0084ada4e",
         "version" : "2.28.1"
+      }
+    },
+    {
+      "identity" : "jwt-kit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/vapor/jwt-kit.git",
+      "state" : {
+        "revision" : "d68e5414a46b14afd293e454b34a4da28d9848a5",
+        "version" : "5.9.2"
       }
     },
     {
@@ -134,6 +143,15 @@
       "state" : {
         "revision" : "d9acf0253296504eb10d8f961ed79b8dddf83ac2",
         "version" : "1.8.0"
+      }
+    },
+    {
+      "identity" : "swift-extras-base64",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swift-extras/swift-extras-base64",
+      "state" : {
+        "revision" : "c803790ffc55c4b4f297f52ee6fbd5b0b3d046ef",
+        "version" : "1.2.0"
       }
     },
     {
