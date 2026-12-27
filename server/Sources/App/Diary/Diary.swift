@@ -67,6 +67,26 @@ protocol Diary: Sendable {
 
     // These are only for someone who is signed in. For everyone else they are nil, or false.
 
+    /// The ones they started, in the order of the chapters.
+    func challenges(in browser: SessionToken, at now: Date) async throws -> [Challenge]?
+
+    /// Starts one, in place of the one before.
+    func startChallenge(
+        of chapter: Int, asking questions: [String], in browser: SessionToken, at now: Date
+    ) async throws -> Challenge?
+
+    /// Nil also when their challenge doesn't ask this question now.
+    func answerChallenge(
+        of chapter: Int, _ question: String, isRight: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> AnsweredChallenge?
+
+    /// Nil also when they haven't earned the stamp. The time zone of the browser only counts for someone who
+    /// hasn't written anything yet.
+    func stamp(
+        _ chapter: Int, pressing press: Challenge.Press, in browser: SessionToken, from timeZone: TimeZone,
+        at now: Date
+    ) async throws -> Challenge?
+
     /// Changes what isn't nil, and answers with all settings as they are then.
     func settings(
         in browser: SessionToken, changing change: SettingsChange, at now: Date

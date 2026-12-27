@@ -18,8 +18,8 @@ const Almanac = lazy(() =>
  * answer, and with an invite their name is on the table.
  */
 function Start() {
-  const { data: session, isPending } = useSession();
-  if (isPending) return null;
+  const { data: session, isFetched } = useSession();
+  if (!isFetched) return null;
   const hasDiary = session?.who === "trial" || session?.who === "member";
   return hasDiary ? <Navigate to="/today" replace /> : <Home session={session} />;
 }

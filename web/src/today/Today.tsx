@@ -50,10 +50,10 @@ export const writtenAtTheTable = ["written at the table"];
 
 /** The diary of whoever has an invite or an account. Everyone else goes home. An address can name an earlier day. */
 export function Today() {
-  const { data: session, isPending } = useSession();
+  const { data: session, isFetched } = useSession();
   const page = rememberedPage();
   const { date } = useParams();
-  if (isPending) return null;
+  if (!isFetched) return null;
   // Whoever hasn't written anything yet has no earlier day either.
   if (date && (!isDate(date) || session?.who === "guest")) return <Navigate to="/today" replace />;
   switch (session?.who) {

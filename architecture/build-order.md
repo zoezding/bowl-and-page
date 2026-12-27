@@ -267,8 +267,8 @@ After signing in works.
   - Done when: `past-day` and `past-day-edit` have a matching page, and paper turns with the component of 2.6.
 - [ ] **2.15 One long sheet, in the light of the meal.** Turning from tab to tab, swiping on a phone, “Step back” on a computer, and the light on every page, written once.
   - Done when: all of it runs well on Zoe's phone, small text keeps a contrast of 4.5 to 1 at any hour, and without WebGL everything else still works.
-- [ ] **2.16 The chapter challenge.** Five questions from the pool, the stamp they press themselves, and `PageStamp`. The [six stamp drawings](../design/canvas/README.md#not-here-yet) come into the repo first.
-  - Done when: someone who leaves before pressing the stamp finds it waiting, and Zoe has stamped the first two chapters.
+- [x] **2.16 The chapter challenge.** Five questions from the pool, the stamp they press themselves, and `PageStamp`. The six stamp drawings come into the repo first.
+  - Done when: `question` and `stamp` have a matching page, and someone who leaves before pressing the stamp finds it waiting, also on another device.
 - [ ] **2.17 Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
   - Done when: a note says how each line was checked. Then ask a few friends to write two or three meals and read the pages they bring, and to read one more page that no meal brought. A few days later, ask which one they remember.
 

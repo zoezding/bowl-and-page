@@ -96,6 +96,14 @@ Task S.2 makes these.
 - **Which question is up next follows from the answers.** After a wrong or skipped one, it's the next spare one of that section, then the one of the book, and then the one from longest ago. That goes for every entry that brought the badge. Only the one about their own words is new with each entry.
 - **When an entry is undone,** its answers go with it. A coloured badge stays, without its entry.
 
+## The chapter challenges
+
+Task 2.16 makes `page_stamps`, with a row for each chapter whose challenge someone started: `user_id`, `chapter`, `questions`, `answers`, `earned_with`, `force`, `angle`, `across`, `down`, `stamped_on`.
+
+- **`questions` are the ids of the five it asks,** and `answers` says for each one they answered whether it was right. So the next question is the one after the last answer, on any device. A new challenge starts both over.
+- **`earned_with` are the answers that earned the stamp,** the latest time that four were right. While it is there without a `force`, the stamp waits to be pressed. A challenge that goes worse later changes neither.
+- **The four numbers** always draw the same stamp. `stamped_on` is the day they pressed it, where they were, and pressing it again brings a new one.
+
 ## Changing the tables
 
 The changes are a list in `server/Sources/App/Tables.swift`. When the server starts, and before it takes requests, [postgres-migrations](https://github.com/hummingbird-project/postgres-migrations) makes the ones this database doesn't have yet.

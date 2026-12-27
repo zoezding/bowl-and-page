@@ -6,6 +6,7 @@ import Foundation
 struct Handlers: APIProtocol {
     var book: Book
     var questions: QuestionPicker
+    var challengeQuestions: ChallengeQuestions
     /// Takes the database check as a closure, so tests can run without a database.
     var isDatabaseUp: @Sendable () async -> Bool
     var findInvite: FindInvite
