@@ -17,9 +17,8 @@ struct DatabaseDiary: Diary {
 
     func owner(in browser: SessionToken, at now: Date) async throws -> DiaryOwner? {
         try await postgres.withTransaction(logger: logger) { connection -> DiaryOwner? in
-            guard let person = try await findPerson(in: browser, at: now, on: connection) else {
-                return nil
-            }
+            guard let person = try await findPerson(in: browser, at: now, on: connection), person.hasDiary
+            else { return nil }
             let later = now.addingTimeInterval(SessionToken.secondsWithoutAVisit)
             try await connection.query(
                 "UPDATE sessions SET expires_at = \(later) WHERE token_hash = \(browser.hash)",
@@ -115,6 +114,9 @@ struct DatabaseDiary: Diary {
         if let known, known.isMember {
             return try await save(writing, of: known, at: now, on: connection)
         }
+        // Whoever only answered in the book so far starts like someone new, and their badges come along.
+        let reader = known.flatMap { $0.hasDiary ? nil : $0 }
+        if reader != nil { known = nil }
         // Whoever comes second waits here until the first is saved. So two at once can't make four,
         // and what is asked below is still true when the entry goes in.
         let code = known == nil ? writing.invite : nil
@@ -128,6 +130,7 @@ struct DatabaseDiary: Diary {
         if let author = try await findAuthor(of: writing, under: invite, at: now, on: connection) {
             if let known, known.id != author.id { return .idIsTaken }
             let isWaiting = try await takeOver(writing.id, of: author, at: now, on: connection)
+            if let reader { try await move(reader, into: author, at: now, on: connection) }
             let browser = known == nil ? try await openDiary(of: author, at: now, on: connection) : nil
             return .written(author.trial(left: seat.left), newBrowser: browser, isSorted: !isWaiting)
         }
@@ -142,7 +145,8 @@ struct DatabaseDiary: Diary {
             person = known
         } else {
             guard let timeZone = writing.tickedIn else { return .refused(.ticksMissing) }
-            person = try await addPerson(under: invite, in: timeZone, at: now, on: connection)
+            person = try await addPerson(under: invite, in: timeZone, hasTicked: true, at: now, on: connection)
+            if let reader { try await move(reader, into: person, at: now, on: connection) }
             newBrowser = try await openDiary(of: person, at: now, on: connection)
             satDown = try await name(on: invite, on: connection)
         }
@@ -291,25 +295,80 @@ struct DatabaseDiary: Diary {
             ).collect()
             guard !saved.isEmpty else { return false }
             if answer.isRight {
-                // Answered right again, it keeps the day of the first time.
-                try await connection.query(
-                    """
-                    INSERT INTO user_badges (user_id, badge, day, entry_id)
-                    VALUES (\(person.id), \(answer.badge), \(day(of: now, in: person.timeZone))::date, \(answer.entry))
-                    ON CONFLICT DO NOTHING
-                    """,
-                    logger: logger
-                )
+                _ = try await colour(answer.badge, for: person, from: person.timeZone, at: now, on: connection)
             }
             return true
         }
     }
 
-    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {
-        try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
+    func colour(
+        _ badge: String, in browser: SessionToken, from timeZone: TimeZone, at now: Date
+    ) async throws -> Kept? {
+        try await postgres.withTransaction(logger: logger) { connection -> Kept? in
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {
                 return nil
             }
+            let theirs = person.hasTicked ? person.timeZone : timeZone
+            return try await colour(badge, for: person, from: theirs, at: now, on: connection)
+        }
+    }
+
+    func addReader(
+        colouring badge: String, from timeZone: TimeZone, at now: Date
+    ) async throws -> (SessionToken, Kept) {
+        try await postgres.withTransaction(logger: logger) { connection -> (SessionToken, Kept) in
+            // Without their invite, so a trial with it is counted as before.
+            let reader = try await addPerson(under: nil, in: timeZone, hasTicked: false, at: now, on: connection)
+            let kept = try await colour(badge, for: reader, from: timeZone, at: now, on: connection)
+            return (try await openDiary(of: reader, at: now, on: connection), kept)
+        }
+    }
+
+    private func colour(
+        _ badge: String, for person: Person, from timeZone: TimeZone, at now: Date,
+        on connection: PostgresConnection
+    ) async throws -> Kept {
+        // Answered right again, it keeps the day of the first time. Then nothing changes here, but only so
+        // does the database answer with that day.
+        let date = try await connection.query(
+            """
+            INSERT INTO user_badges (user_id, badge, day, entry_id, coloured_at)
+            VALUES (\(person.id), \(badge), \(day(of: now, in: timeZone))::date, (
+              SELECT id FROM entries WHERE user_id = \(person.id) AND badge = \(badge) LIMIT 1
+            ), \(now))
+            ON CONFLICT (user_id, badge) DO UPDATE SET day = user_badges.day
+            RETURNING day::text
+            """,
+            logger: logger
+        ).collect()[0].decode(String.self)
+        return Kept(date: date, until: person.keptUntil)
+    }
+
+    func badges(in browser: SessionToken, at now: Date) async throws -> Badges? {
+        try await postgres.withTransaction(logger: logger) { connection -> Badges? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection) else {
+                return nil
+            }
+            let coloured = try await connection.query(
+                """
+                SELECT badge, day::text FROM user_badges WHERE user_id = \(person.id)
+                ORDER BY coloured_at, day, badge
+                """,
+                logger: logger
+            ).collect().map { row in
+                let (id, date) = try row.decode((String, String).self)
+                return Badges.Coloured(id: id, date: date)
+            }
+            return Badges(
+                coloured: coloured, keptUntil: person.keptUntil, areStopped: person.areBadgesStopped
+            )
+        }
+    }
+
+    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {
+        try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection), person.hasDiary
+            else { return nil }
             let today = day(of: now, in: person.timeZone)
             let answers = try await answers(of: person, on: connection)
             let rows = try await connection.query(
@@ -567,7 +626,7 @@ struct DatabaseDiary: Diary {
 
     private struct Person {
         var id: UUID
-        /// Nil once the invite is deleted.
+        /// Nil once the invite is deleted, and for whoever only answered in the book.
         var invite: UUID?
         var timeZone: TimeZone
         /// Nil once they are signed in.
@@ -577,9 +636,13 @@ struct DatabaseDiary: Diary {
         var hasTicked = true
 
         var isMember: Bool { expiresAt == nil }
+        /// Otherwise they only answered in the book so far.
+        var hasDiary: Bool { isMember || hasTicked }
+        /// The day on which everything of theirs is deleted. Nil once they are signed in.
+        var keptUntil: String? { expiresAt.map { day(of: $0, in: timeZone) } }
 
         func trial(left: Int) -> Trial? {
-            expiresAt.map { Trial(left: left, keptUntil: day(of: $0, in: timeZone)) }
+            keptUntil.map { Trial(left: left, keptUntil: $0) }
         }
     }
 
@@ -678,19 +741,24 @@ struct DatabaseDiary: Diary {
         ).collect().isEmpty
     }
 
+    /// Someone without an account, for seven days.
     private func addPerson(
-        under invite: UUID, in timeZone: TimeZone, at now: Date, on connection: PostgresConnection
+        under invite: UUID?, in timeZone: TimeZone, hasTicked: Bool, at now: Date,
+        on connection: PostgresConnection
     ) async throws -> Person {
         let person = Person(
             id: UUID(),
             invite: invite,
             timeZone: timeZone,
-            expiresAt: now.addingTimeInterval(Self.trialSeconds)
+            expiresAt: now.addingTimeInterval(Self.trialSeconds),
+            hasTicked: hasTicked
         )
+        let tickedAt = hasTicked ? now : nil
         try await connection.query(
             """
             INSERT INTO users (id, invite_id, time_zone, adult_at, ai_consent_at, created_at, expires_at)
-            VALUES (\(person.id), \(invite), \(timeZone.identifier), \(now), \(now), \(now), \(person.expiresAt))
+            VALUES (\(person.id), \(invite), \(timeZone.identifier), \(tickedAt), \(tickedAt), \(now),
+              \(person.expiresAt))
             """,
             logger: logger
         )
@@ -715,7 +783,8 @@ struct DatabaseDiary: Diary {
     }
 
     /// Everything of the trial goes into the diary they have already, and the trial goes away. Answers with
-    /// the number of its entries.
+    /// the number of its entries. It does the same for whoever only answered in the book.
+    @discardableResult
     private func move(
         _ trial: Person, into member: Person, at now: Date, on connection: PostgresConnection
     ) async throws -> Int {
@@ -741,9 +810,10 @@ struct DatabaseDiary: Diary {
         // A badge that is coloured in on both sides keeps the earlier day.
         try await connection.query(
             """
-            INSERT INTO user_badges (user_id, badge, day, entry_id)
-            SELECT \(member.id), badge, day, entry_id FROM user_badges WHERE user_id = \(trial.id)
-            ON CONFLICT (user_id, badge) DO UPDATE SET day = excluded.day, entry_id = excluded.entry_id
+            INSERT INTO user_badges (user_id, badge, day, entry_id, coloured_at)
+            SELECT \(member.id), badge, day, entry_id, coloured_at FROM user_badges WHERE user_id = \(trial.id)
+            ON CONFLICT (user_id, badge) DO UPDATE SET day = excluded.day, coloured_at = excluded.coloured_at,
+              entry_id = coalesce(excluded.entry_id, user_badges.entry_id)
               WHERE excluded.day < user_badges.day
             """,
             logger: logger

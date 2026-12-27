@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
+import { useBadges } from "../almanac/stickers";
 import { get, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
@@ -7,13 +8,14 @@ import { PlainPage } from "../frame/PlainPage";
 import { Top } from "../frame/Top";
 import { pictureOf } from "../pictures";
 import { BadgeRow } from "../today/BadgePicture";
-import { badgesIn, type Day, dayAndMonth, inNumbers, inWords, isHard } from "../today/days";
+import { badgesIn, count, type Day, dayAndMonth, inNumbers, inWords, isHard } from "../today/days";
 import { Foods } from "../today/Foods";
 import { Sentence, sizeFor } from "../today/Sentence";
 import book from "../today/Today.module.css";
 import { Cover } from "./Cover";
 import { useFromGoogle } from "./fromGoogle";
 import styles from "./SignIn.module.css";
+import { rememberedPage, rememberPage } from "./wayBack";
 
 /** Signing in with Google, while that is open. */
 export function SignIn() {
@@ -24,9 +26,10 @@ export function SignIn() {
     queryFn: () => get<Day[]>("/api/days"),
     enabled: session?.who === "trial",
   });
-  if (isPending || isLoading) return null;
+  const { data: badges, isPending: isCounting } = useBadges();
+  if (isPending || isLoading || isCounting) return null;
   if (session?.who === "member") return <Navigate to="/today" replace />;
-  if (session?.canSignIn) return <OpenBook {...session} days={days} ending={ending} />;
+  if (session?.canSignIn) return <OpenBook {...session} days={days} kept={badges} ending={ending} />;
   return (
     <PlainPage name="Sign in">
       <p>
@@ -38,17 +41,22 @@ export function SignIn() {
   );
 }
 
-interface Props extends Pick<Schemas["Session"], "who" | "keptUntil"> {
+interface Props extends Pick<Schemas["Session"], "who"> {
   days: Day[];
+  kept?: Schemas["Badges"];
   ending: string | null;
 }
 
 /** On the left what they wrote, or the cover of the diary. On the right the way in. */
-function OpenBook({ who, keptUntil, days, ending }: Props) {
+function OpenBook({ who, days, kept, ending }: Props) {
   const heading = useHeading("Sign in");
   const hasSeat = who === "guest" || who === "trial";
   const isDown = ending === "down";
-  const theirs = inNumbers(days);
+  const from = (useLocation().state as { from?: string } | null)?.from ?? (ending ? rememberedPage() : undefined);
+  const written = inNumbers(days);
+  // Whoever only read the book so far. Without an invite, nobody can make an account to keep them.
+  const stickers = hasSeat && !written ? (kept?.coloured.map(({ id }) => id) ?? []) : [];
+  const theirs = written || count(stickers.length, "sticker", "stickers");
   const latest = days.find(({ entries }) => entries.length > 0);
   // When something is hard, the paper lies flat here too.
   const isFlat = isHard(days);
@@ -59,7 +67,7 @@ function OpenBook({ who, keptUntil, days, ending }: Props) {
       <Top />
       <main>
         <div className={`${book.book} ${latest ? styles.halves : styles.closed}`}>
-          {latest ? <LatestDay {...latest} isFlat={isFlat} /> : <Cover />}
+          {latest ? <LatestDay {...latest} isFlat={isFlat} /> : <Cover stickers={stickers} />}
           <section className={book.right} aria-label="Sign in">
             <div className={`${book.wall} ${styles.wall}`}>
               <h1 ref={heading} tabIndex={-1}>
@@ -76,12 +84,14 @@ function OpenBook({ who, keptUntil, days, ending }: Props) {
               {isDown && (
                 <p className={styles.ending} role="status">
                   Google isn’t answering, so you can’t sign in right now.{" "}
-                  {keptUntil && `What you wrote stays here until ${dayAndMonth(keptUntil)}. `}
+                  {theirs &&
+                    kept?.keptUntil &&
+                    `${written ? "What you wrote stays" : "Your stickers stay"} here until ${dayAndMonth(kept.keptUntil)}. `}
                   Try again in a few minutes.
                 </p>
               )}
               {/* The server sends them on to Google, so this isn't a page of ours. */}
-              <a className={styles.google} href="/auth/google">
+              <a className={styles.google} href="/auth/google" onClick={() => rememberPage(from)}>
                 {isDown ? "Try Google again" : "Continue with Google"}
               </a>
 
@@ -103,7 +113,7 @@ function OpenBook({ who, keptUntil, days, ending }: Props) {
               </div>
               <p className={styles.links}>
                 <Link to="/privacy">Privacy policy</Link> <Link to="/health-data">Your health data</Link>{" "}
-                <Link to={hasSeat ? "/today" : "/"}>Not now, go back</Link>
+                <Link to={from ?? (hasSeat ? "/today" : "/")}>Not now, go back</Link>
               </p>
             </div>
           </section>

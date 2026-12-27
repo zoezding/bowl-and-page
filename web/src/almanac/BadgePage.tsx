@@ -7,8 +7,9 @@ import { ActingBadge } from "./ActingBadge";
 import styles from "./Almanac.module.css";
 import { useAnimation, type Section } from "./book";
 import { fly, getReady, land } from "./flight";
+import { OneMore, WayToKeep } from "./Keeping";
 import { Choices } from "./Stage";
-import { dateOf, keep, useStickers } from "./stickers";
+import { dateOf, useColourIn, useStickers } from "./stickers";
 
 interface Props {
   section: Section;
@@ -26,6 +27,7 @@ const longDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric
 export function BadgePage({ section, onward, page }: Props) {
   const { id, name } = section;
   const day = useStickers()[id];
+  const colourIn = useColourIn();
   // Early, so the card has its size as soon as the badge acts.
   const { page: animation } = useAnimation(id);
 
@@ -96,15 +98,16 @@ export function BadgePage({ section, onward, page }: Props) {
     if (isBusy) return;
     setBusy(true);
     try {
-      const reply = await answerQuestion({ badge: id, choice });
+      const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+      const reply = await answerQuestion({ badge: id, choice, timeZone });
       if (reply.right) {
+        await colourIn(id, reply.kept);
         setAnswer(choice);
         setHint("");
         setAgain(day !== undefined);
         // The first day stays on its stamp, and the sticker is in the contents already.
         willFly.current = day === undefined && getReady(id);
         if (day !== undefined) setColoured(true);
-        keep(id);
       } else {
         setCrossedOut([...crossedOut, choice]);
         setHint(reply.hint ?? "");
@@ -173,15 +176,13 @@ export function BadgePage({ section, onward, page }: Props) {
                 <strong>Right again.</strong> Coloured in on {longDate.format(dateOf(day!))}.
               </p>
             ) : (
-              <p>
-                <strong>Coloured in.</strong> It stays in this browser.{" "}
-                <span className={styles.together}>Sign-ups</span> open later.
-              </p>
+              <OneMore id={id} day={day!} />
             )}
             <div className={styles.ways}>
               <Link className={styles.main} to={onward.address}>
                 {onward.words}
               </Link>
+              {!isAgain && <WayToKeep id={id} />}
               <button type="button" className={styles.quiet} onClick={startOver}>
                 Answer again
               </button>

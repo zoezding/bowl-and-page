@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
-import { keep, today as dayHere } from "../almanac/stickers";
+import { today as dayHere } from "../almanac/stickers";
 import { answerQuestion, get, patch, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
 import { Top } from "../frame/Top";
 import { useFromGoogle } from "../signIn/fromGoogle";
+import { rememberedPage } from "../signIn/wayBack";
 import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
 import { CameAlong } from "./CameAlong";
@@ -44,6 +45,7 @@ export const writtenAtTheTable = ["written at the table"];
 /** The diary of whoever has an invite or an account. Everyone else goes home. */
 export function Today() {
   const { data: session, isPending } = useSession();
+  const page = rememberedPage();
   if (isPending) return null;
   switch (session?.who) {
     case "guest":
@@ -52,6 +54,8 @@ export function Today() {
       return <Book {...{ left, keptUntil, canSignIn }} isNew={who === "guest"} />;
     }
     case "member":
+      // They just signed in, and came from the Food Almanac.
+      if (page) return <Navigate to={page} replace />;
       return <Book isNew={session.needsTicks ?? false} seat={session.seat} />;
     default:
       return <Navigate to="/" replace />;
@@ -116,6 +120,9 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
       askUntil.current = Date.now() + ASK_FOR;
     },
   });
+
+  // What happens here changes what the book knows, so it asks again.
+  useEffect(() => () => queries.removeQueries({ queryKey: ["badges"] }), []);
 
   // Only once: after a reload it's an entry like any other.
   useEffect(() => {
@@ -276,8 +283,6 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
         })),
       );
       setColouringId(id);
-      // So the book in this browser has it in colour too.
-      keep(badge.id);
     } catch {
       ask({ crossedOut: [], ...before, hint: "The server isn’t answering. Try that answer again in a moment." });
     } finally {

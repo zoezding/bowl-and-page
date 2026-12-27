@@ -18,7 +18,9 @@ All of them are settings, so changing one needs no new code.
 | Length of an entry | 500 characters |
 | Entries for each person each day | No limit in v0. v1 sets one |
 | Trial | 3 entries for each invite. `TRIAL_ENTRIES` changes it |
-| Reading and answering without an invite | At most 20 new anonymous records a day for each IP address, so nobody can keep filling our database. This is a suggested number |
+| Answering in the book | At most 20 new anonymous records a day for each IP address, so nobody can keep filling our database. This is a suggested number. `READERS_PER_ADDRESS` changes it |
 | AI | At most US$10 a month, set at the provider. This is a suggested number |
+
+After those 20, answers in the book work as before, but the stickers only stay in the browser. The server counts in memory, from midnight to midnight in UTC, and never writes an address down. One person can have billions of the newer addresses (IPv6), and all of them begin with the same half, so only that half counts. [Where the address comes from](deployment.md#what-the-browser-may-do).
 
 When the money for the month is used up, the provider stops answering. Entries are still saved, marked as still being sorted, and sorted once it answers again. The emergency word list keeps working.

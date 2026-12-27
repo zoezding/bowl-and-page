@@ -16,12 +16,12 @@ Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one p
 
 - What you write: meals, how you felt, things you heard about food, and notes in the margins. If you edit an entry, we also keep what it said at first. Deleting the entry deletes both.
 - If Zoe invited you: your name, the line she wrote for you and up to four foods she picked. Anyone who has your invite link can see these.
-- What we work out from it: the foods in each meal, your badges, your answers and your weekly summary.
+- What we work out from it: the foods in each meal, your badges, your answers and your weekly summary. Of your answers in the Food Almanac, only which badges you coloured in, and on which day.
 - Health details you mention: pregnancy, an allergy, diabetes, kidney disease, or medicine for blood sugar, blood pressure or blood clots. We note these so some questions stick to general examples. You can see and delete them in Settings.
 - Whether an entry sounded serious, such as barely eating. Then we show where to get help, and may stop badges, questions and reminders.
 - Your Google email address and account ID. We don’t ask Google for anything else.
 - Your time zone, usual meal times and reminder choices.
-- Your Telegram chat number, only if you connect Telegram. Your IP address, for a short time, to prevent abuse.
+- Your Telegram chat number, only if you connect Telegram. Your IP address, for a day at most, to prevent abuse.
 
 **What we use it for**
 
@@ -42,7 +42,7 @@ Some of these companies may handle data outside Canada, including in the US. We�
 
 **How long we keep it**
 
-- If you haven’t signed in, seven days. Your invite stays, so your link still works.
+- If you haven’t signed in, seven days from your first entry, or from your first badge if you only read the Food Almanac. Your invite stays, so your link still works.
 - If you have, until you delete it. Deleted entries and accounts leave the site right away, and leave our backups within seven more days.
 - Anthropic [usually deletes entries within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data). It can keep them longer if they’re flagged as breaking its rules, or if the law requires it.
 - Telegram keeps its own copy of your chat. You can delete that in Telegram.
@@ -57,7 +57,7 @@ Some of these companies may handle data outside Canada, including in the US. We�
 
 **Cookies**
 
-We use cookies only to remember your invite, to sign you in and to keep your diary open for you. Your browser also holds a half-written entry so it isn’t lost. That’s all.
+We use cookies only to remember your invite, to sign you in and to keep your diary and your badges open for you. Your browser also holds a half-written entry so it isn’t lost, the page to go back to after you sign in, and badges we don’t keep for you. That’s all.
 
 **If something goes wrong or changes**
 

@@ -108,9 +108,19 @@ A game on the left page, for anyone who feels like it. “Put them back yourself
 Everyone can read all 47 sections, put the foods back and answer. Signing in is for keeping things: the stickers, the diary, the margins, and more than three entries.
 
 - **When to mention signing in:** in two places in the book only, as one line of text. After a right answer earns a sticker, and under the cover. No pop-ups, and never in the middle of a question.
-- **Tell the truth:** say how many days the stickers stay. No countdowns, and no “only a few places left”.
-- **Nothing is stored until someone answers a question.** Only then is there an anonymous record, and it is deleted after seven days. It is the same with and without an invite.
-- **Until there are accounts,** the stickers stay in the browser, with the day each one was coloured in and no end date. We get no record of them. After a right answer the page says “It stays in this browser. Sign-ups open later.”, and under the cover it says “Your stickers stay in this browser. Sign-ups open later.” Anyone can open the book from the link on Home.
+- **Tell the truth:** say until which day the stickers stay. The pictures say “for seven days”, but that is only true on the first one. No countdowns, and no “only a few places left”.
+- **Nothing is stored before the first right answer.** Only then is there an anonymous record, and it is deleted seven days later. It holds the badges, the day on each stamp and the time zone, but no answers. It is the same with and without an invite.
+- **With their first entry,** the stickers go along into the trial, and stay as long as it does. Signing in keeps them for good.
+- **What the two lines say:**
+
+| Who | After a right answer | Under the cover |
+| --- | --- | --- |
+| With an invite | “One more for the cover. It stays until January 3. Sign in to keep it.” | “These stay until January 3. Sign in to keep them, and your diary with them.” |
+| Without one, or while signing in is closed | “One more for the cover. It stays until January 3. Sign-ups open later.” | “These stay until January 3. Sign-ups open later.” |
+| After [an entry about barely eating](safety-messages.md) | “One more for the cover. It stays until January 3.” | “These stay until January 3.” |
+| Signed in | “One more for the cover. It’s dated December 27.” | Nothing |
+
+- **Some stickers are only in the browser:** the ones from before we kept any, and those of someone whose internet address already had [its new records for the day](../architecture/limits-and-costs.md#limits). There it says “It stays in this browser.”
 
 ## Later: told with your own meals
 

@@ -45,6 +45,7 @@ func buildApplication(
             pickBadge: { try await rules.trialBadge(for: $0) }, questions: questions, logger: quietLogger
         )
     }
+    let newReaders = NewReaders(perAddress: config.int(forKey: "readers.per.address", default: 20))
     let handlers = Handlers(
         book: book,
         questions: questions,
@@ -55,6 +56,7 @@ func buildApplication(
             logger: quietLogger,
             entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
         ),
+        newReaders: newReaders,
         google: google,
         safety: safety,
         replies: try Replies(folder: content, book: book),
@@ -81,6 +83,7 @@ func buildApplication(
     let everyHour: @Sendable () async -> Void = {
         await deleteWhatRanOut(in: postgres, logger: quietLogger)
         await lookAtTheCost(in: postgres, logger: quietLogger)
+        newReaders.forgetYesterday()
     }
     app.addServices(postgres, Job(every: .seconds(60 * 60), work: everyHour))
     if let sorter {

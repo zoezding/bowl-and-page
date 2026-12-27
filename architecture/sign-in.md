@@ -18,17 +18,18 @@ How someone gets from a link in a chat to a diary of their own. What they see is
 
 - **The two ticks make a `User`** without a Google account, who expires after seven days. They travel with the first entry.
 - **If our answer to the first entry gets lost,** the browser has no key to the diary yet. It sends the same entry again, and the server recognises its `id`, its words and the invite, and hands out another key. The `id` alone isn't enough, because someone else can have the same link.
-- **Someone who only reads lessons** gets one when they reach a question, with or without an invite. They haven't ticked anything yet, so the two dates can be empty.
+- **Someone who only reads the book** gets one with their first right answer, with or without an invite. It has no invite and no ticks, and expires seven days later. Wrong answers leave nothing. For Home and Today they are still someone new, so `GET /api/session` says `stranger` or `guest`.
+- **Their first entry** makes a `User` as it does for everyone, and the badges move over to it. So the seven days of a trial always count from the two ticks.
 
 ## Signing in with Google
 
 - **It is closed until the server has both values from Google,** `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Until then, the site says "Sign-ups open later."
 - "Continue with Google" is standard OpenID Connect, with `state`, `nonce` and PKCE. We only ask for `openid` and `email`.
 - When they come back, the server checks the signature with jwt-kit and Google's public keys, that the answer is meant for us, and that it hasn't run out. Then it checks that no other account used the invite.
-- **The three secrets of one sign-in** sit in a cookie for ten minutes, and work once. The page to come back to is chosen from a fixed list, never taken from the address.
+- **The three secrets of one sign-in** sit in a cookie for ten minutes, and work once. The page to come back to is chosen from a fixed list, never taken from the address. Someone who came from the book goes on from Today to the page they were on. Only their browser knows it, in `sessionStorage`.
 - **How it ended** stands behind that page's address as one word, such as `/today?google=cancelled`. When entries of the trial came along, their number is there too. The page says it once, and takes it out of the address.
 - **Google may take ten seconds.** After that we show the page that says it isn't answering.
-- **The first time:** the Google account goes into the `User` they already have, and the date to expire goes away. Without a trial, the invite is enough for a new `User`. The two ticks and the time zone come with their first entry.
+- **The first time:** the Google account goes into the `User` they already have, also when they only read the book, and the date to expire goes away. Without one, the invite is enough for a new `User`. The two ticks and the time zone come with their first entry.
 - **They have been here before:** the trial's entries join their old `User`. A badge that is coloured in on either side stays coloured in, with the earlier date. If badges were stopped on either side, they stay stopped, and every `HealthNote` stays. The two ticks of the trial count for someone who signed in before writing anything. Then the trial's `User` is deleted. All of it is one transaction. If Claude is reading one of the entries at that moment, it reads that one again, for the diary it is in now.
 - **Every sign-in gives the browser a new key,** and the one from before opens nothing any more.
 - **Signing out** deletes the key of this one browser. Someone on trial can't sign out, because the key is the only way to what they wrote.

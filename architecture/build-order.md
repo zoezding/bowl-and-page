@@ -250,8 +250,10 @@ It needs no account, no database and no AI, so it can go first. Every page says 
 
 After signing in works.
 
-- [ ] **2.9 Stickers that are kept.** Someone who answers in the book gets [an anonymous record for seven days](../product/food-almanac.md#signed-out), and signing in keeps it. `GET /api/badges`. The cover and the openings name the page a meal brought. The limit of 20 new records a day for each IP address.
+- [x] **2.9a Stickers that are kept.** Someone who answers in the book gets [an anonymous record for seven days](../product/food-almanac.md#signed-out), and signing in keeps it. `GET /api/badges`. The limit of 20 new records a day for each IP address.
   - Done when: a right answer in Today colours the badge in the book and the other way round, once each, and the four stickers of someone who only read are still there after signing in.
+- [ ] **2.9b Still waiting.** The cover and the opening of a chapter [name the page a meal brought](../product/food-almanac.md#the-three-parts-of-the-book), and the slip on the cover names the meal.
+  - Done when: a badge an entry brought is on the cover until it is coloured in, and nothing from a day with something serious is quoted.
 - [ ] **2.10 Packages, and frozen food.** Claude also copies ingredients and percentages from a package, and says whether a food was frozen, canned, dried or left over. A few rows of the badge list need it. Then run all the test sentences again.
   - Done when: the new report misses no safety case and is no worse at the rest.
 - [ ] **2.11 The whole badge list.** All 51 rows in Rego, and [three more things](badge-engine.md#what-goes-in-and-out) that Swift hands over. If they don't pass in Swift within three days, [there is a way back](badge-engine.md#if-swift-opa-lets-us-down).

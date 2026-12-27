@@ -224,6 +224,13 @@ let tableChanges = [
             "ALTER TABLE usage ADD COLUMN looked_at timestamptz"
         ]
     ),
+    TableChange(
+        name: "when a badge was coloured in",
+        statements: [
+            // `day` is on the stamp. This is for their order, because several can be from one day.
+            "ALTER TABLE user_badges ADD COLUMN coloured_at timestamptz NOT NULL DEFAULT now()"
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

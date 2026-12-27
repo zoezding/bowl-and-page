@@ -91,6 +91,26 @@ struct PrivacyTests {
         #expect(log.text.contains("/api/session"))
     }
 
+    /// It only counts how many new people come from it.
+    @Test
+    func anInternetAddressStaysOutOfTheLog() async throws {
+        let log = Log()
+        let app = Application(router: try buildRouter(handlers: .forTests()), logger: log.logger)
+        try await app.test(.live) { client in
+            var headers = fromOurPage
+            headers[.init("do-connecting-ip")!] = "203.0.113.77"
+            let body = ByteBuffer(string: #"{"badge": "grain-foods", "choice": "tortilla"}"#)
+            for _ in 1...21 {
+                try await client.execute(uri: "/api/answers", method: .post, headers: headers, body: body) { response in
+                    #expect(response.status == .ok)
+                }
+            }
+        }
+        #expect(!log.text.contains("203.0.113.77"))
+        // The log itself works.
+        #expect(log.text.contains("/api/answers"))
+    }
+
     // MARK: Helpers
 
     private func failing(

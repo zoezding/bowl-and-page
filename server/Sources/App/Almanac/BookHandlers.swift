@@ -1,6 +1,6 @@
 import API
 
-/// The addresses of the Food Almanac. They are the same for everyone, except for an answer about an entry.
+/// The addresses of the Food Almanac. All but the one for answers are the same for everyone.
 extension Handlers {
     func getChapters(_ input: Operations.GetChapters.Input) -> Operations.GetChapters.Output {
         .ok(.init(body: .json(book.chapters.map { .init($0, in: book) })))
@@ -32,13 +32,7 @@ extension Handlers {
         switch input.body {
         case .json(let new):
             guard let lesson = book.section(new.badge)?.lesson else { return .notFound }
-            guard new.entry != nil else {
-                guard let choice = new.choice.flatMap({ questions.fromBook(for: new.badge)?.choice($0) }) else {
-                    return .unprocessableContent
-                }
-                return .ok(.init(body: .json(.init(choice, of: lesson))))
-            }
-            return try await answerAboutEntry(new, lesson)
+            return try await new.entry == nil ? answerInTheBook(new, lesson) : answerAboutEntry(new, lesson)
         }
     }
 }

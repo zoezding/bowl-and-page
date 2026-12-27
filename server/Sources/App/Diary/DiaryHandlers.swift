@@ -18,9 +18,7 @@ extension Handlers {
             }
             var tickedIn: TimeZone?
             if let start = new.start, start.adult, start.ai {
-                // A browser that doesn't know where it is says "Etc/Unknown".
-                let known = start.timeZone == "Etc/Unknown" ? nil : TimeZone(identifier: start.timeZone)
-                tickedIn = known ?? .gmt
+                tickedIn = timeZone(ofBrowser: start.timeZone)
             }
             let writing = Writing(
                 id: id,

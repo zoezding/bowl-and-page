@@ -59,6 +59,13 @@ struct EmptyDiary: Diary {
     ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
+    func badges(in browser: SessionToken, at now: Date) async throws -> Badges? { nil }
+    func colour(
+        _ badge: String, in browser: SessionToken, from timeZone: TimeZone, at now: Date
+    ) async throws -> Kept? { nil }
+    func addReader(
+        colouring badge: String, from timeZone: TimeZone, at now: Date
+    ) async throws -> (SessionToken, Kept) { (SessionToken(), Kept(date: day(of: now, in: timeZone))) }
     func settings(
         in browser: SessionToken, changing change: SettingsChange, at now: Date
     ) async throws -> DiarySettings? { nil }
@@ -83,6 +90,13 @@ struct AlwaysWritten: Diary {
     ) async throws -> Question? { nil }
     func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
+    func badges(in browser: SessionToken, at now: Date) async throws -> Badges? { nil }
+    func colour(
+        _ badge: String, in browser: SessionToken, from timeZone: TimeZone, at now: Date
+    ) async throws -> Kept? { nil }
+    func addReader(
+        colouring badge: String, from timeZone: TimeZone, at now: Date
+    ) async throws -> (SessionToken, Kept) { (SessionToken(), Kept(date: day(of: now, in: timeZone))) }
     func settings(
         in browser: SessionToken, changing change: SettingsChange, at now: Date
     ) async throws -> DiarySettings? { nil }

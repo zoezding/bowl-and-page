@@ -4,7 +4,8 @@ import Foundation
 
 /// Where people and what they wrote are kept. Tests that need no database have an empty one.
 protocol Diary: Sendable {
-    /// Whose diary this browser opens, or nil when it has none. Coming back counts as a visit.
+    /// Whose diary this browser opens, or nil when it has none. Whoever only answered in the book has none
+    /// yet. Coming back counts as a visit.
     func owner(in browser: SessionToken, at now: Date) async throws -> DiaryOwner?
 
     /// How many entries can still be written with an invite.
@@ -32,6 +33,20 @@ protocol Diary: Sendable {
 
     /// Nil without a diary.
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays?
+
+    /// The badges that are coloured in, in the book or in Today. Nil when we know nothing about this browser.
+    func badges(in browser: SessionToken, at now: Date) async throws -> Badges?
+
+    /// Colours a badge in after a right answer in the book. Nil when we know nothing about this browser. The
+    /// time zone of the browser only counts for someone who hasn't written anything yet.
+    func colour(
+        _ badge: String, in browser: SessionToken, from timeZone: TimeZone, at now: Date
+    ) async throws -> Kept?
+
+    /// The first badge of someone we know nothing about. Without an account, it stays for seven days.
+    func addReader(
+        colouring badge: String, from timeZone: TimeZone, at now: Date
+    ) async throws -> (SessionToken, Kept)
 
     /// Opens the diary of a Google account in this browser. The first time, the trial of this browser
     /// becomes that diary, and without a trial the invite is enough. Later, a trial joins it.
@@ -166,6 +181,29 @@ struct Entry: Equatable, Sendable {
     var badge: EntryBadge?
     /// Written today, or only sorted today. From the next day on, its message doesn't show any more.
     var isFromToday = true
+}
+
+struct Badges: Equatable, Sendable {
+    struct Coloured: Equatable, Sendable {
+        var id: String
+        /// On its stamp, such as "2026-12-24".
+        var date: String
+    }
+
+    /// The latest one last.
+    var coloured: [Coloured] = []
+    /// The day all of them are deleted, such as "2026-12-31". Nil for whoever is signed in.
+    var keptUntil: String?
+    /// Since they wrote about barely eating.
+    var areStopped = false
+}
+
+/// What becomes of a right answer in the book.
+struct Kept: Equatable, Sendable {
+    /// On the stamp, such as "2026-12-24". Answered right again, it is still the first one.
+    var date: String
+    /// The day it is deleted. Nil for whoever is signed in.
+    var until: String?
 }
 
 /// What isn't nil changes.
