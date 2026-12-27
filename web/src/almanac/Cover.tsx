@@ -4,10 +4,12 @@ import type { Schemas } from "../api/server";
 import { DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
+import { PRINT } from "../paper/Paper";
 import styles from "./Almanac.module.css";
 import { addressOfFood, addressOfSection, useSection, type Chapter, type Food } from "./book";
 import { Pile } from "./pile";
 import { dateOf, useBadges, useStickers, useWaiting } from "./stickers";
+import { isFinished } from "./together";
 import { shortDay } from "./where";
 
 type WithPage = Chapter["sections"][number] | Food;
@@ -65,6 +67,11 @@ export function Cover({ chapters, foods }: { chapters: Chapter[]; foods: Food[] 
         {latest && (
           <Link className={styles.waiting} to={addressOfSection(latest.id)}>
             Still waiting: {latest.name}
+          </Link>
+        )}
+        {isFinished(chapters, stickers) && !badges?.stopped && (
+          <Link className={styles.waiting} to="/paper/almanac" state={PRINT}>
+            Save the finished book as a PDF
           </Link>
         )}
         {mine.length === 0 && !latest && (

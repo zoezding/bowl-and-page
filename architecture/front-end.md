@@ -32,6 +32,8 @@ Someone without an invite can tap a food and read one small fact. Those facts ar
 
 A PDF is the browser's own "Save as PDF" of one page that prints well. That page gets its data from the same API as the others.
 
-- **Its addresses** are `/paper/week/2026-12-14`, `/paper/day/2026-12-17` and `/paper/everything`. The last one asks the server for one week after another.
-- **The browser's window for printing opens by itself,** once, for whoever comes from Week or Settings. After that there is a button.
+- **Its addresses** are `/paper/week/2026-12-14`, `/paper/day/2026-12-17` and `/paper/everything`, which asks the server for one week after another. `/paper/almanac` is [the finished book](../product/food-almanac.md#the-finished-book-on-paper).
+- **The browser's window for printing opens by itself,** once, for whoever came by a link, and only when the letters and all the pictures are there. After that there is a button.
 - **Chrome turns the paper on its side for a week.** Safari doesn't, so the table has to fit on upright paper as well.
+- **Safari doesn't cut a flex box in two, and it does cut a line in two when a text has columns.** So all 100 stickers have to fit on the front page of the book, and the foods at its back are rows of two.
+- **No ligatures on paper.** Safari's PDF would hold “De” for “The”, and nobody could find the word or copy it.

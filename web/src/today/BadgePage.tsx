@@ -1,9 +1,11 @@
 import { Fragment, type Ref, useEffect, useRef } from "react";
 import { Link } from "react-router";
-import { addressOfSection } from "../almanac/book";
-import { dateOf } from "../almanac/stickers";
+import { addressOfSection, useChapters } from "../almanac/book";
+import { dateOf, useStickers } from "../almanac/stickers";
+import { isFinished } from "../almanac/together";
 import type { Schemas } from "../api/server";
 import { Badge } from "../badges/Badge";
+import { PRINT } from "../paper/Paper";
 import { glide } from "../stillness";
 import { BadgePicture } from "./BadgePicture";
 import { BackToToday } from "./DayBadges";
@@ -170,7 +172,23 @@ function NoBadge({ state, next, isSkipped, canWrite, onSkip }: {
         Saved
       </h2>
       <p>Nothing new from this one. It’s on your page.</p>
+      <Finished />
     </>
+  );
+}
+
+/** After the last page of the book there is no next one. */
+function Finished() {
+  const { page: chapters } = useChapters();
+  const stickers = useStickers();
+  if (!chapters || !isFinished(chapters, stickers)) return null;
+  return (
+    <p className={styles.next}>
+      Every page of the Food Almanac is coloured in.{" "}
+      <Link to="/paper/almanac" state={PRINT}>
+        Save it as a small book
+      </Link>
+    </p>
   );
 }
 

@@ -17,6 +17,7 @@ import { Week } from "./week/Week";
 
 const fetchAlmanac = () => import("./almanac/Almanac").then(({ Almanac }) => ({ default: Almanac }));
 const Almanac = lazy(fetchAlmanac);
+const Book = lazy(() => import("./paper/Book").then(({ Book }) => ({ default: Book })));
 
 /** Fetches the Food Almanac once another tab is open and quiet, so the paper turns to it at once. */
 function AlmanacAhead() {
@@ -67,6 +68,7 @@ export const App = () => (
             <Route path="/paper/week/:date" element={<Paper kind="week" />} />
             <Route path="/paper/day/:date" element={<Paper kind="day" />} />
             <Route path="/paper/everything" element={<Paper kind="everything" />} />
+            <Route path="/paper/almanac" element={<Book />} />
             <Route path="/invite/:code" element={<Invited />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />

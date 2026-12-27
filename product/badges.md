@@ -123,6 +123,6 @@ That happens when everything behind this dish is coloured in, or all 47 are.
 
 **After all 47**
 
-- Suggest exporting the Food Almanac as a small book.
+- Suggest exporting the Food Almanac [as a small book](food-almanac.md#the-finished-book-on-paper). The cover has a link to it from then on, and so does Today when an entry brings nothing else.
 - The weekly summary carries on.
 - No streaks or limited-time badges to keep people here. Finishing and stopping is a good ending.

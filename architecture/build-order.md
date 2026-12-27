@@ -322,7 +322,7 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: the question is gone after Sunday, steps aside while a badge asks something, and the summary arrives once.
 - [x] **5.5a On paper.** One page that prints well: a day, a week and [everything](../product/week.md#saved-as-a-pdf).
   - Done when: “Save as PDF” in Safari and in Chrome gives pages with nothing cut off, and the week is a table.
-- [ ] **5.5b The finished book on paper.** The Food Almanac with its stamps and notes, once all 47 badges are coloured in.
+- [x] **5.5b The finished book on paper.** The Food Almanac with its stamps and notes, [once all 47 badges are coloured in](../product/food-almanac.md#the-finished-book-on-paper).
   - Done when: “Save as PDF” in Safari and in Chrome gives pages with nothing cut off, and each page has its date and what they wrote in its margin.
 - [x] **5.6 The hidden badges.** 15 of [the 17](../product/badges.md#the-17-hidden-badges), decided [in Swift](badge-engine.md#hidden-badges). Hello, bot waits for 4.3, and Headline hunter for 6.1. What counts as a try for Third time lucky is [still open](../product/before-v1.md#still-open).
   - Done when: each has a test for when it appears and one for when it doesn't, and nothing on the site says that one is missing.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { together } from "../src/almanac/together.ts";
+import { isFinished, together } from "../src/almanac/together.ts";
 
 test("stickers of this browser and of the server are one pile", () => {
   const here = { water: "2026-12-24", fats: "2026-12-26" };
@@ -17,4 +17,11 @@ test("stickers of this browser and of the server are one pile", () => {
   ]);
   assert.deepEqual(together({}, []), {});
   assert.equal(here.fats, "2026-12-26");
+});
+
+test("the book is finished once every page is coloured in", () => {
+  const chapters = [{ sections: [{ id: "water" }, { id: "iron" }] }, { sections: [{ id: "fats" }] }];
+  const stickers = { water: "2026-12-24", fats: "2026-12-26", rice: "2026-12-26" };
+  assert.equal(isFinished(chapters, stickers), false);
+  assert.equal(isFinished(chapters, { ...stickers, iron: "2026-12-27" }), true);
 });
