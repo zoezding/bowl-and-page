@@ -127,9 +127,27 @@ struct EntrySorter: Sendable {
     private func ask(about entry: Claimed) async throws -> EntryReading {
         let words = entry.ateIt ? "\(entry.words)\n\nI ate this." : entry.words
         do {
-            return try await reader.read(words)
+            return try await reader.read(words, spent: count)
         } catch ReadingError.wrongShape {
-            return try await reader.read(words)
+            return try await reader.read(words, spent: count)
+        }
+    }
+
+    /// Adds an answer of Claude to the day. That is for everyone together, so it names no user.
+    private func count(_ microdollars: Int) async {
+        do {
+            try await postgres.query(
+                """
+                INSERT INTO usage (day, calls, microdollars)
+                VALUES (\(day(of: now(), in: .gmt))::date, 1, \(microdollars))
+                ON CONFLICT (day) DO UPDATE SET calls = usage.calls + 1,
+                  microdollars = usage.microdollars + excluded.microdollars
+                """,
+                logger: logger
+            )
+        } catch {
+            // The entry matters more.
+            logger.error("Could not count what Claude cost", metadata: ["why": "\(nameForLog(error))"])
         }
     }
 

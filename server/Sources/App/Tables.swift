@@ -217,6 +217,13 @@ let tableChanges = [
             """
         ]
     ),
+    TableChange(
+        name: "whether Zoe heard what a day cost",
+        statements: [
+            // So she hears it once, however often the server starts.
+            "ALTER TABLE usage ADD COLUMN looked_at timestamptz"
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

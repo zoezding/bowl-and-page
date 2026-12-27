@@ -53,12 +53,14 @@ public struct ClaudeEntryReader: EntryReader {
         )
     }
 
-    public func read(_ entry: String) async throws -> EntryReading {
-        try await readAndMeasure(entry).reading
+    public func read(_ entry: String, spent: @Sendable (Int) async -> Void) async throws -> EntryReading {
+        try await readAndMeasure(entry, spent: spent).reading
     }
 
     /// The same as `read`, and what it took.
-    public func readAndMeasure(_ entry: String) async throws -> MeasuredReading {
+    public func readAndMeasure(
+        _ entry: String, spent: @Sendable (Int) async -> Void = { _ in }
+    ) async throws -> MeasuredReading {
         var request = HTTPClientRequest(url: "https://api.anthropic.com/v1/messages")
         request.method = .POST
         request.headers.add(name: "x-api-key", value: apiKey)
@@ -71,7 +73,11 @@ public struct ClaudeEntryReader: EntryReader {
         let bytes = try await response.body.collect(upTo: 1024 * 1024)
         let time = ContinuousClock.now - start
 
-        return try MeasuredReading(status: Int(response.status.code), body: Data(bytes.readableBytesView), time: time)
+        let body = Data(bytes.readableBytesView)
+        if let microdollars = MeasuredReading.cost(of: body) {
+            await spent(microdollars)
+        }
+        return try MeasuredReading(status: Int(response.status.code), body: body, time: time)
     }
 
     func requestBody(for entry: String) -> String {
@@ -119,6 +125,22 @@ public struct MeasuredReading: Sendable {
         tokensIn = answer.usage.inputTokens + (answer.usage.cacheCreationInputTokens ?? 0) + tokensFromCache
         tokensOut = answer.usage.outputTokens
         self.time = time
+    }
+
+    /// In millionths of a US dollar, with [the prices of Haiku 5.5](https://platform.claude.com/docs/en/about-claude/pricing).
+    /// Nil when Claude refused the request, because that is free.
+    static func cost(of body: Data) -> Int? {
+        struct Answer: Decodable {
+            let usage: AnswerBody.Usage
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        guard let usage = try? decoder.decode(Answer.self, from: body).usage else { return nil }
+        // Remembering something for an hour costs double, and reading it again a tenth.
+        let tokensIn =
+            Double(usage.inputTokens) + 2 * Double(usage.cacheCreationInputTokens ?? 0)
+            + 0.1 * Double(usage.cacheReadInputTokens ?? 0)
+        return Int((0.10 * tokensIn + 0.50 * Double(usage.outputTokens)).rounded())
     }
 }
 

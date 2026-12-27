@@ -44,6 +44,27 @@ struct AnswerTests {
         #expect(measured.tokensFromCache == 3900)
     }
 
+    /// In millionths of a US dollar. 9,900 tokens that Claude remembers and 160 back are US$0.0002, and to
+    /// make it remember them is US$0.002.
+    @Test(arguments: [
+        (4000, 0, 0, 120, 460), (40, 0, 9900, 160, 183), (40, 9900, 0, 160, 2064), (0, 0, 0, 0, 0),
+    ])
+    func knowsWhatAnAnswerCosts(new: Int, remembered: Int, read: Int, out: Int, cost: Int) {
+        // It costs the same when Claude stops in the middle.
+        let body = """
+            {"content":[],"stop_reason":"max_tokens","usage":{"input_tokens":\(new),"output_tokens":\(out),
+            "cache_creation_input_tokens":\(remembered),"cache_read_input_tokens":\(read)}}
+            """
+        #expect(MeasuredReading.cost(of: Data(body.utf8)) == cost)
+    }
+
+    @Test
+    func aRefusalIsFree() {
+        let busy = Data(#"{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}"#.utf8)
+        #expect(MeasuredReading.cost(of: busy) == nil)
+        #expect(MeasuredReading.cost(of: Data("<html>".utf8)) == nil)
+    }
+
     @Test
     func readsWhatTheyAskAndWhetherItIsEnglish() throws {
         let asked = reading.replacing(

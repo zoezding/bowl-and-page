@@ -58,6 +58,30 @@ struct DatabaseNotThere: Error, CustomStringConvertible {
         """
 }
 
+/// For a command that Zoe runs. The connection ends with the work.
+func withDatabase<Answer: Sendable>(
+    from config: ConfigReader, _ work: (PostgresClient, Logger) async throws -> Answer
+) async throws -> Answer {
+    let logger = {
+        var logger = Logger(label: "bowl-and-page")
+        logger.logLevel = .warning
+        return logger
+    }()
+    let postgres = PostgresClient(
+        configuration: try databaseConfiguration(from: config.scoped(to: "database")),
+        backgroundLogger: logger
+    )
+    return try await withThrowingTaskGroup(of: Void.self) { group in
+        group.addTask { await postgres.run() }
+        defer { group.cancelAll() }
+        guard await canReach(postgres, logger: logger) else {
+            throw DatabaseNotThere()
+        }
+        try await setUpTables(in: postgres, logger: logger)
+        return try await work(postgres, logger)
+    }
+}
+
 /// Asks the database a trivial question, and gives up after two seconds.
 func canReach(_ postgres: PostgresClient, logger: Logger) async -> Bool {
     await withTaskGroup(of: Bool.self) { group in
