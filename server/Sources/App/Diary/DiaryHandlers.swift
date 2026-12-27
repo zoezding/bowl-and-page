@@ -124,7 +124,8 @@ extension Handlers {
                         badge: latest.areBadgesStopped
                             ? nil : entry.badge.flatMap { asked($0, healthNotes: latest.healthNotes) }
                     )
-                }
+                },
+                isFirst: day.isFirst ? true : nil
             )
         }
         if latest.areBadgesStopped {

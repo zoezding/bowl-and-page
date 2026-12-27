@@ -60,6 +60,8 @@ struct DiarySettings: Equatable, Sendable {
     var email: String?
     /// All they ever wrote.
     var entries: Int
+    /// The first day with an entry, such as "2027-01-04".
+    var begunOn: String?
     /// Nil until their first entry, which brings it.
     var timeZone: TimeZone?
     var mealtimes = Mealtimes()
@@ -84,7 +86,7 @@ struct SettingsChange: Equatable, Sendable {
 enum DiaryOwner: Equatable, Sendable {
     case onTrial(Trial)
     /// Signed in, without a limit or an end. Without a trial, they haven't ticked anything yet.
-    case member(hasTicked: Bool)
+    case member(hasTicked: Bool, invite: Invite?)
 }
 
 enum SignedIn: Equatable, Sendable {
@@ -141,6 +143,8 @@ struct Day: Equatable, Sendable {
     var date: String
     /// From morning to evening. One about two days is on both.
     var entries: [Entry]
+    /// Nothing in their diary is from an earlier day.
+    var isFirst = false
 }
 
 struct Entry: Equatable, Sendable {

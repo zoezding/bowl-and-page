@@ -44,7 +44,6 @@ Changed on 27 December 2026: going live soon matters more than having everything
 
 | Task | What there is until then |
 | --- | --- |
-| The pictures of 0.14c | Plain pages that work |
 | The bot of 0.16, which only Zoe can make | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
 
@@ -128,7 +127,7 @@ They follow the pictures, on the web and on a phone. The pictures show the finis
 
 - [x] **0.14a Home and the invite.** The table with its 16 foods and `content/table.json`, the name tag, "Sit down", the slip with two ticks, the emergency message, a taken seat, and the chat app notice. Without an invite: tap a food, read its fact. The foods are in `design/canvas/pictures/`, and the preview is `design/screens/invite/link-preview.webp`.
   - Done when: every Home and Invites picture has a matching page, and each food works from the keyboard.
-  - Four things in those pictures come later: the card that stays under a food with 2.12, because Today can't answer it before. The name tag on the first page with 0.14c. A table where anyone can write, and the one for people outside Canada and the United States, with v1.
+  - Three things in those pictures come later: the card that stays under a food with 2.12, because Today can't answer it before. A table where anyone can write, and the one for people outside Canada and the United States, with v1.
 - [x] **0.14b The diary page.** Today, as someone on trial sees it, the three closed days, and the foods that stand up.
   - Done when: an entry written on Monday is found and opened on Wednesday, in the same browser, and the foods of both days stand on their pages.
   - The paper turns to a closed day with 2.14. Until then, the page changes at once.
@@ -153,7 +152,7 @@ The seven days of the first friend are running, so nothing comes between.
   - Only that last point is open. It needs Zoe's project at Google. Until then, [signing in stays closed](deployment.md#putting-it-online).
 - [x] **0.12 Joining a diary that exists.** Move the trial's entries into it and remove the trial, in one transaction.
   - Done when: old and new entries are all there, each one once, even if signing in is tried twice at the same moment.
-- [ ] **0.14c Sign in and Settings.** Sign in with its four states. The name tag on page one, and the ticks for someone who signed in without a trial. Settings with the account, time zone, mealtimes, download, sign out and delete, what we remember from [Safety](../product/privacy-and-safety.md#safety), and the row that turns stopped badges back on. Settings has every row that works without Telegram. What's left are two pictures: the name tag, and the folded paper of Settings.
+- [x] **0.14c Sign in and Settings.** Sign in with its four states. The name tag on page one, and the ticks for someone who signed in without a trial. Settings with the account, time zone, mealtimes, download, sign out and delete, what we remember from [Safety](../product/privacy-and-safety.md#safety), and the row that turns stopped badges back on. Settings has every row that works without Telegram.
   - Done when: someone can go from an invite link to Today on a phone, change the time zone, and sign out.
 - [x] **0.15b Download and delete.**
   - Done when: after deleting an account, no table knows that person. A new table without a line in this test fails it.
@@ -211,7 +210,7 @@ Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges
   - Done when: each of the nine has a test for their own words, for three buttons, and for an entry that isn't in English. The pictures `question`, `three-choices`, `feeling` and `claim` have a matching page. *Hunger has many causes* always asks the question of the book until someone has written more.
 - [x] **S.4 The moment, on Today.** What only Zoe could see at `/first-badge` before, with everything saved, for someone on trial. The badge leads to its page in the book. Don't change [the moment itself](../design/handoff.md#everywhere).
   - Done when: the pictures `trial-first`, `wrong`, `right`, `skipped` and `trial-full` have a matching page, and an invite link leads to a right answer in a real browser, on a phone and on a computer. The foods that stand up come with 0.14b. Until signing in works, `trial-full` says “Sign-ups open later.” and until which day the entries are kept.
-- [ ] **0.18 Walk through it.** Every row of [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong), on a real phone and a computer, and a link in each chat app Zoe's friends use. The rows about Google wait for 0.14c.
+- [ ] **0.18 Walk through it.** Every row of [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong), on a real phone and a computer, and a link in each chat app Zoe's friends use. The rows about Google wait for 0.11.
   - Done when: a note in the pull request says how each one was checked.
 
 ## Step 2, the whole Food Almanac and the food badges

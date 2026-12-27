@@ -278,6 +278,9 @@ components:
         entries:
           description: All they ever wrote, not only the last few days.
           type: integer
+        begunOn:
+          description: The first day in their diary, such as 2027-01-04. Missing without an entry.
+          type: string
         timeZone:
           description: Such as America/Vancouver. It comes with their first entry, and is missing until then.
           type: string
@@ -322,7 +325,9 @@ components:
         - blood_pressure_medicine
         - blood_thinner
     Seat:
-      description: What the name tag on the table says. Only a guest gets it, never whoever finds the seat taken.
+      description: |
+        What the name tag says, on the table and later on the first page of their diary. A guest gets it, and
+        whoever signed in with the invite. Never whoever finds the seat taken.
       type: object
       required: [name, foods]
       properties:
@@ -428,6 +433,9 @@ components:
           description: From morning to evening. One about two days is on both.
           type: array
           items: { $ref: "#/components/schemas/Entry" }
+        isFirst:
+          description: The first page of their diary. Without an entry, that is today.
+          type: boolean
         stopped:
           description: |
             Only today has it, and only since they wrote about barely eating. Badges and questions are stopped, and

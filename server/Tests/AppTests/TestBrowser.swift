@@ -24,7 +24,13 @@ struct Start {
 }
 
 struct Session: Decodable, Equatable {
+    struct Seat: Decodable, Equatable {
+        var name: String
+        var line: String?
+        var foods: [String] = []
+    }
     var who: String
+    var seat: Seat?
     var left: Int?
     var keptUntil: String?
     var needsTicks: Bool?
@@ -85,6 +91,7 @@ struct DiaryDay: Decodable, Equatable {
     }
     var date: String
     var entries: [Entry]
+    var isFirst: Bool?
     var stopped: String?
 }
 

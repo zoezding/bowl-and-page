@@ -1,12 +1,47 @@
+/* After design/screens/settings/. The folded paper is the one of Today. */
+
+.paper {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) 54px;
+}
+
+.half {
+  padding-bottom: 40px;
+}
+
+.half:nth-child(2) {
+  padding: 40px 31px;
+}
+
+.half h1 {
+  margin-bottom: 8px;
+}
+
+/* The cover of the diary looks out from under it */
+.edge {
+  grid-area: 1 / 3;
+  margin-left: -1px;
+  padding: 38px 0 0 15px;
+  background: url("../home/pictures/paper.webp") 0 0 / 320px 320px, var(--cover);
+  background-blend-mode: multiply;
+  clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
+  font-weight: 600;
+  writing-mode: vertical-lr;
+}
+
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 20px;
-  max-width: 556px;
-  padding: 16px 0;
+  gap: 8px 20px;
+  padding: 15px 0;
   border-bottom: 1px solid var(--rule);
   line-height: 1.45;
+}
+
+.row > :first-child {
+  flex: 1 1 190px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .row h2 {
@@ -41,12 +76,7 @@ select.button {
   text-overflow: ellipsis;
 }
 
-.answers {
-  flex: none;
-  display: grid;
-  gap: 10px;
-}
-
+.answers,
 .times {
   display: flex;
   flex-wrap: wrap;
@@ -73,9 +103,9 @@ select.button {
 }
 
 .remembered {
+  flex: 1 0 100%;
   display: grid;
   gap: 10px;
-  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -88,28 +118,45 @@ select.button {
   gap: 20px;
 }
 
-.note {
-  margin-top: 10px;
+.note:not(:empty) {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 20px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
   color: var(--wine);
+  font-weight: 500;
+  text-align: center;
 }
 
-.row[data-stacks="always"] {
-  flex-direction: column;
-  align-items: flex-start;
+@media (max-width: 860px) {
+  .half,
+  .half:nth-child(2) {
+    min-height: 0;
+    padding: 20px 20px 24px;
+  }
+
+  /* The crease shows as a line */
+  .half:nth-child(2) {
+    margin-top: -5px;
+  }
+
+  .edge {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
-  .row[data-stacks] {
-    flex-direction: column;
-    align-items: flex-start;
+  /* All three fit beside each other. A tap anywhere in one opens it. */
+  .times {
+    gap: 6px;
   }
 
-  /* All three fit beside each other. A tap anywhere in one opens it. */
+  .times input {
+    padding: 0 3px;
+  }
+
   .times input::-webkit-calendar-picker-indicator {
     display: none;
-  }
-
-  .answers {
-    grid-auto-flow: column;
   }
 }

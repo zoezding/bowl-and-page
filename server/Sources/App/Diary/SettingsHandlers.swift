@@ -22,8 +22,8 @@ extension Handlers {
         guard let browser = Visitor.current.browser else { return nil }
         return try await diary.settings(in: browser, changing: change, at: .now).map { settings in
             .init(
-                email: settings.email, entries: settings.entries, timeZone: settings.timeZone?.identifier,
-                mealtimes: .init(settings.mealtimes),
+                email: settings.email, entries: settings.entries, begunOn: settings.begunOn,
+                timeZone: settings.timeZone?.identifier, mealtimes: .init(settings.mealtimes),
                 // Always in the same order.
                 remembered: Components.Schemas.HealthNote.allCases.filter { note in
                     settings.healthNotes.contains { $0.rawValue == note.rawValue }

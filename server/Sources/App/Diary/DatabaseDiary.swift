@@ -25,7 +25,9 @@ struct DatabaseDiary: Diary {
                 "UPDATE sessions SET expires_at = \(later) WHERE token_hash = \(browser.hash)",
                 logger: logger
             )
-            guard !person.isMember else { return .member(hasTicked: person.hasTicked) }
+            guard !person.isMember else {
+                return .member(hasTicked: person.hasTicked, invite: try await invite(of: person, on: connection))
+            }
             var left = 0
             if let invite = person.invite {
                 let seat = try await seat(invite, at: now, on: connection)
@@ -337,7 +339,8 @@ struct DatabaseDiary: Diary {
                     WHERE entry_id = entries.id AND meals.day = stands_on AND food IS NOT NULL
                     ORDER BY meals.position, meal_foods.position
                   ),
-                  entries.badge, brought.starts_at, brought.words, user_badges.day::text, own_question
+                  entries.badge, brought.starts_at, brought.words, user_badges.day::text, own_question,
+                  stands_on = (SELECT min(stands_on) FROM placed)
                 FROM placed JOIN entries ON entries.id = placed.id
                 LEFT JOIN user_badges
                   ON user_badges.user_id = entries.user_id AND user_badges.badge = entries.badge
@@ -361,16 +364,17 @@ struct DatabaseDiary: Diary {
             var days = [Day(date: today, entries: [])]
             for try await (
                 id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, foods, badge, start, food,
-                colouredOn, own
+                colouredOn, own, isOnFirstDay
             ) in rows.decode(
                 (
                     UUID, String, Date, String, String, String, String, String?, Date?, Bool, [String], String?, Int?,
-                    String?, String?, Question?
+                    String?, String?, Question?, Bool
                 ).self
             ) {
                 if days[days.count - 1].date != date {
                     days.append(Day(date: date, entries: []))
                 }
+                if isOnFirstDay { days[days.count - 1].isFirst = true }
                 let timeZone = TimeZone(identifier: zone) ?? .gmt
                 days[days.count - 1].entries.append(
                     Entry(
@@ -391,6 +395,8 @@ struct DatabaseDiary: Diary {
                     )
                 )
             }
+            // Any entry would be here, so there is none.
+            if days.count == 1, days[0].entries.isEmpty { days[0].isFirst = true }
             return LatestDays(
                 days: days, isMember: person.isMember, areBadgesStopped: person.areBadgesStopped,
                 healthNotes: try await healthNotes(of: person, on: connection)
@@ -408,17 +414,25 @@ struct DatabaseDiary: Diary {
             let row = try await connection.query(
                 """
                 SELECT email, (SELECT count(*) FROM entries WHERE user_id = users.id),
+                  -- An entry stands on the same day as in `days`.
+                  (
+                    SELECT min(coalesce(found.day, chosen_day, entries.day))::text
+                    FROM entries LEFT JOIN (
+                      SELECT entry_id, day FROM meals UNION ALL SELECT entry_id, day FROM feelings
+                    ) found ON entry_id = id
+                    WHERE user_id = users.id
+                  ),
                   CASE WHEN adult_at IS NOT NULL THEN time_zone END,
                   \(unescaped: Mealtimes.columns), badges_stopped_at
                 FROM users WHERE id = \(person.id)
                 """,
                 logger: logger
             ).collect()[0]
-            let (email, entries, timeZone, breakfast, lunch, dinner, badgesStoppedAt) = try row.decode(
-                (String?, Int, String?, Int?, Int?, Int?, Date?).self
+            let (email, entries, begunOn, timeZone, breakfast, lunch, dinner, badgesStoppedAt) = try row.decode(
+                (String?, Int, String?, String?, Int?, Int?, Int?, Date?).self
             )
             return DiarySettings(
-                email: email, entries: entries,
+                email: email, entries: entries, begunOn: begunOn,
                 timeZone: timeZone.map { TimeZone(identifier: $0) ?? .gmt },
                 mealtimes: Mealtimes(breakfast: breakfast, lunch: lunch, dinner: dinner),
                 healthNotes: try await healthNotes(of: person, on: connection),
@@ -832,6 +846,17 @@ struct DatabaseDiary: Diary {
         ).collect()
         let (written, isTaken) = try rows[0].decode((Int, Bool).self)
         return (max(0, entriesPerInvite - written), isTaken)
+    }
+
+    /// The one they signed in with. Its name tag is on the first page of their diary.
+    private func invite(of person: Person, on connection: PostgresConnection) async throws -> Invite? {
+        let rows = try await connection.query(
+            "SELECT name, line, foods FROM invites WHERE id = \(person.invite)", logger: logger
+        )
+        for try await (name, line, foods) in rows.decode((String, String?, [String]).self) {
+            return Invite(name: name, line: line, foods: foods, isTaken: true)
+        }
+        return nil
     }
 
     private func onePerson(
