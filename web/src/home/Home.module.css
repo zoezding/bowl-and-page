@@ -214,6 +214,104 @@
   }
 }
 
+/* The name tag, for a friend. A long line makes it taller, and moves the rest down. The command
+   that makes an invite only takes what fits here */
+
+.invited .words {
+  top: calc(var(--middle) - 29px);
+}
+
+/* A full one reaches up to the foods, and then its words go in front */
+.words:has(.tag[data-full="true"]) {
+  z-index: 16;
+}
+
+.tag {
+  position: relative;
+  display: grid;
+  align-content: center;
+  width: 376px;
+  min-height: 196px;
+  margin: 0 auto;
+  padding: 16px 28px 28px;
+  background: var(--paper-grain), #fffefb;
+  box-shadow:
+    1px 4px 5px rgb(43 42 53 / 0.2),
+    3px 18px 26px rgb(43 42 53 / 0.2);
+  font-size: 18px;
+  line-height: 25px;
+  overflow-wrap: anywhere;
+  rotate: -1.6deg;
+  animation: put 0.7s 0.55s cubic-bezier(0.3, 1.25, 0.5, 1) backwards;
+}
+
+.tag::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9px;
+  height: 9px;
+  background: #ddd7c9;
+  clip-path: polygon(1.6% 0, 98.4% 0, 100% 100%, 0 100%);
+}
+
+.friend {
+  margin-bottom: 5px;
+  font-size: 62px;
+  line-height: 71px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+.friend[data-long="true"] {
+  font-size: 40px;
+  line-height: 45px;
+}
+
+.zoe {
+  font-weight: 600;
+}
+
+.sit {
+  margin-top: 61px;
+  animation: come 0.5s 1.15s ease-out backwards;
+}
+
+.sit h1 {
+  font-size: 32px;
+  line-height: 37px;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+.sit a {
+  display: inline-block;
+  height: 50px;
+  margin-top: 18px;
+  padding: 0 26px;
+  background: var(--ink-wash);
+  color: var(--paper);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 50px;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.sit a:hover {
+  background: var(--text);
+}
+
+@keyframes put {
+  from {
+    opacity: 0;
+    translate: 0 -40%;
+    rotate: 6deg;
+    scale: 1.12;
+  }
+}
+
 /* The foods. table.ts moves them, and gives each one its layer */
 
 .shadows,
@@ -376,6 +474,49 @@
     line-height: 21px;
   }
 
+  .invited .words {
+    top: calc(var(--middle) - 21px);
+  }
+
+  .tag {
+    width: 252px;
+    min-height: 152px;
+    padding: 10px 18px 8px;
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  .tag::before {
+    top: -6px;
+    height: 6px;
+  }
+
+  .friend {
+    margin-bottom: 2px;
+    font-size: 42px;
+    line-height: 48px;
+  }
+
+  .friend[data-long="true"] {
+    font-size: 28px;
+    line-height: 32px;
+  }
+
+  .sit {
+    margin-top: 30px;
+  }
+
+  .sit h1 {
+    font-size: 22px;
+    line-height: 26px;
+  }
+
+  .sit a {
+    height: 46px;
+    margin-top: 12px;
+    line-height: 46px;
+  }
+
   .card {
     width: 142px;
     font-size: 15px;
@@ -393,7 +534,9 @@
     transition: none;
   }
 
-  .answer {
+  .answer,
+  .tag,
+  .sit {
     animation: none;
   }
 }

@@ -133,6 +133,8 @@ struct InviteTests {
         (["--line", "Hello"], "Who is it for?"),
         (["Ming", "Li"], "I don't understand \"Li\""),
         (["Ming", "--line"], "I don't understand \"--line\""),
+        (["Ming the Magnificent of Toronto"], "24 characters in the name and 120 in the line"),
+        (["Ming", "--line", String(repeating: "noodles ", count: 16)], "24 characters in the name and 120 in the line"),
         (["Ming", "--foods", "eggs,pizza"], "\"pizza\" isn't on the table. These are: noodles, eggs, fish, rice, nuts."),
         (["Ming", "--foods", "noodles,eggs,fish,rice,nuts"], "Up to four foods"),
         (["Ming", "--foods", "eggs,eggs"], "Up to four foods"),
