@@ -4,6 +4,8 @@ The home page and the sign-in page have two links, Privacy policy and Your healt
 
 This is the short version for v0. It follows how the site is built, and a lawyer hasn't written or checked it. A lawyer revises it before v1.
 
+The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about.
+
 ---
 
 ## Page 1: Privacy policy
@@ -29,6 +31,7 @@ To run your diary, and nothing else. We don’t sell it, show ads, use tracking 
 | Who | What they get | Why |
 | --- | --- | --- |
 | DigitalOcean | Everything above, on a server and database in Toronto | It hosts the site |
+| Cloudflare | Whatever passes between you and the site | DigitalOcean uses its network to deliver the site |
 | Anthropic, which makes Claude | Each entry you write, but not your email, your account or your earlier entries. Once a week, a short list of facts from your week | Claude sorts entries into meals and feelings, and writes your weekly summary |
 | Google | That you signed in to Bowl & Page | Sign-in |
 | Telegram | What you and our bot send each other. These chats aren’t end-to-end encrypted | Only if you connect it |
@@ -38,7 +41,7 @@ Some of these companies may handle data outside Canada, including in the US. We�
 
 **How long we keep it**
 
-- If you haven’t signed in, seven days.
+- If you haven’t signed in, seven days. Your invite stays, so your link still works.
 - If you have, until you delete it. Deleted entries and accounts leave the site right away, and leave our backups within seven more days.
 - Anthropic [usually deletes entries within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data). It can keep them longer if they’re flagged as breaking its rules, or if the law requires it.
 - Telegram keeps its own copy of your chat. You can delete that in Telegram.
@@ -57,7 +60,7 @@ We use cookies only to remember your invite and keep your diary open for you. Yo
 
 **If something goes wrong or changes**
 
-If your information is ever exposed, we’ll email you what happened and what you can do. If we change this page in a way that matters, we’ll tell you on the site first.
+If your information is ever exposed, we’ll email you what happened and what you can do. If we don’t have your email address yet, Zoe will tell you. If we change this page in a way that matters, we’ll tell you on the site first.
 
 ---
 
@@ -79,7 +82,7 @@ To keep your diary, choose what to teach you next, write your weekly summary, an
 
 **Who gets it**
 
-DigitalOcean stores it. Anthropic’s Claude reads each entry to sort it. Telegram carries it if you connect the bot. Nobody else gets it, and we never sell it.
+DigitalOcean stores it. It passes through Cloudflare’s network on the way there. Anthropic’s Claude reads each entry to sort it. Telegram carries it if you connect the bot. Nobody else gets it, and we never sell it.
 
 **Your say**
 
@@ -95,15 +98,6 @@ DigitalOcean stores it. Anthropic’s Claude reads each entry to sort it. Telegr
 Zoe has to:
 
 - [ ] Set up privacy@bowlandpage.com and forward it to her own mailbox. If she uses another address, both pages change.
-- [ ] Read the three promises made in her name: she doesn't normally read what friends write, she answers within 30 days, and she emails people if their data is exposed.
-- [ ] Say whether the pages should name her as Zoe.
+- [ ] Read the three promises made in her name: she doesn't normally read what friends write, she answers within 30 days, and she tells people if their data is exposed.
+- [x] Say whether the pages should name her as Zoe. They do.
 - [ ] Check both pages against the finished site.
-
-## Still open
-
-One suggestion hasn't been accepted: naming Cloudflare.
-
-- In the table of page 1, a row after DigitalOcean: “Cloudflare | Whatever passes between you and the site | DigitalOcean uses its network to deliver the site”.
-- On page 2, after “DigitalOcean stores it.”: “It passes through Cloudflare’s network on the way there.”
-
-[Privacy](privacy-and-safety.md#privacy) already says that the sign-in page names Cloudflare, so the two should agree before the first invite.

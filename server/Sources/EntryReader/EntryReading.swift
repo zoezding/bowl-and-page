@@ -133,15 +133,7 @@ extension EntryReading {
     ///
     /// We still keep such a food. It just can't be tapped.
     public func foodsWithWrongWords(in entry: String) -> [Food] {
-        var rest = entry[...]
-        var wrong: [Food] = []
-        for food in meals.flatMap(\.foods) {
-            if !food.words.isEmpty, let found = rest.range(of: food.words) {
-                rest = rest[found.upperBound...]
-            } else {
-                wrong.append(food)
-            }
-        }
-        return wrong
+        var finder = WordFinder(entry)
+        return meals.flatMap(\.foods).filter { finder.next($0.words) == nil }
     }
 }
