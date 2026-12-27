@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 import { keep, today as dayHere } from "../almanac/stickers";
 import { answerQuestion, get, patch, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
@@ -10,8 +10,11 @@ import { Top } from "../frame/Top";
 import { useFromGoogle } from "../signIn/fromGoogle";
 import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
-import { type Day, dayAndMonth, inNumbers, inWords, weekdayAndDate } from "./days";
+import { DayBadges } from "./DayBadges";
+import { type Day, dayAndMonth, inNumbers, inWords, opensAt, weekdayAndDate } from "./days";
 import { EntryForm } from "./EntryForm";
+import { Folds } from "./Folds";
+import folds from "./Folds.module.css";
 import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
 import { NotSaved } from "./NotSaved";
@@ -59,7 +62,7 @@ interface Props {
   canSignIn?: boolean;
 }
 
-/** On the left what they wrote today, on the right the badge it brought. Earlier days are below. */
+/** On the left what they wrote that day, on the right the badge it brought. Earlier days are folds below. */
 function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const heading = useHeading("Today");
   const queries = useQueryClient();
@@ -70,13 +73,17 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const badgeSpot = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLDivElement>(null);
   const fromGoogle = useFromGoogle();
+  const { key: visit, search } = useLocation();
 
   /** The first entry is written at the table, and then this page opens with it. */
   const [fromTable] = useState(() => queries.getQueryData<string>(writtenAtTheTable));
-  /** The entry they wrote or edited last, since they came. */
+  /** The day they turned the book to, such as "2026-12-24". "today" stays today after midnight, too. */
+  const [turnedTo, setTurnedTo] = useState<string>();
+  const [hasUnfolded, setUnfolded] = useState(false);
+  /** The entry they wrote or edited last, since they turned to this day. */
   const [last, setLast] = useState(fromTable ? { id: fromTable, isNew: true } : undefined);
-  /** The sentence that is a form right now. An entry can stand on two pages. */
-  const [editing, setEditing] = useState<{ id: string; page: string }>();
+  /** The sentence that is a form right now. */
+  const [editingId, setEditingId] = useState<string>();
   const [editedId, setEditedId] = useState<string>();
   /** The entry they just wrote, or whose badge they tapped. */
   const [openId, setOpenId] = useState(fromTable);
@@ -128,21 +135,25 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     if (!questions.has(entry.id)) questions.set(entry.id, entry.badge.question);
     return { ...entry, badge: { ...entry.badge, question: questions.get(entry.id)! } };
   };
-  const [onToday, ...past] = data?.map((day) => ({ ...day, entries: day.entries.map(withBadge) })) ?? [];
+  const days = data?.map((day) => ({ ...day, entries: day.entries.map(withBadge) })) ?? [];
+  const [today, ...past] = days;
+  // Decided once, so the book never turns by itself when they write or delete something.
+  const start = useRef<string>(undefined);
+  if (data) start.current ??= opensAt(days, (left === 0 || fromGoogle.ending === "welcome") && !isHard);
+  // The day they turned to is gone once its last entry is deleted.
+  const openDay = past.find(({ date }) => date === (turnedTo ?? start.current)) ?? today;
+  const isPast = openDay !== today;
   const written = (day?: Day) => day?.entries.find(({ id }) => id === last?.id);
   // Last night's dinner is on yesterday. Today shows it this once, because its question comes up here.
-  const savedTo = written(onToday) ? undefined : past.find(written);
+  const savedTo = written(openDay) ? undefined : days.find(written);
   const visitor = savedTo && { ...written(savedTo)! };
-  const today = onToday && visitor ? { ...onToday, entries: [...onToday.entries, visitor] } : onToday;
-  const date = today?.date ?? dayHere();
-  // The same entry can be in here twice. The first one is the one they look at.
-  const newest = (today ? [today, ...past] : []).flatMap((day) => [...day.entries].reverse());
-  // Once all three are written, an earlier day can be the latest one.
-  const latest = left === 0 ? newest : newest.slice(0, today?.entries.length ?? 0);
-  const open =
-    newest.find(({ id }) => id === openId) ??
-    latest.find(({ badge, state }) => badge || state === "waiting") ??
-    latest[0];
+  const day = openDay && visitor ? { ...openDay, entries: [...openDay.entries, visitor] } : openDay;
+  const date = day?.date ?? dayHere();
+  const newest = [...(day?.entries ?? [])].reverse();
+  const latest = newest.find(({ badge, state }) => badge || state === "waiting") ?? newest[0];
+  // On an earlier day, all of its badges stand there until they press one.
+  const open = newest.find(({ id }) => id === openId) ?? (isPast ? undefined : latest);
+  const isShelf = isPast && !open;
   const arriving = newest.find(({ id }) => id === arrivingId);
   const edited = newest.find(({ id }) => id === editedId);
   const askedOpen = open && asked[open.id];
@@ -196,6 +207,30 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     return () => flight.cancel();
   }, [arriving?.id]);
 
+  /** Whatever was going on is over then, such as a form or a pencil at work. */
+  function turnBookTo(date: string) {
+    setTurnedTo(date);
+    setLast(undefined);
+    setEditingId(undefined);
+    setOpenId(undefined);
+    setArrivingId(undefined);
+    setColouringId(undefined);
+    setNote("");
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: glide() });
+  }
+
+  const backToToday = () => turnBookTo("today");
+  const onBack = isPast ? backToToday : undefined;
+
+  // “Today” at the top of the page leads back, too. What Google said leaving the address isn't a visit.
+  const cameWith = useRef({ visit, search });
+  useEffect(() => {
+    const before = cameWith.current;
+    if (visit !== before.visit && search === before.search && isPast) backToToday();
+    cameWith.current = { visit, search };
+  }, [visit]);
+
   /** If a pencil was still at work on another badge, that one is done. */
   function turnTo(id: string) {
     setOpenId(id);
@@ -220,7 +255,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
       ask();
       if (badge.coloured) return;
       const learned = badge.question.choices.find(({ word }) => word === choice)?.place;
-      const coloured = { ...badge, coloured: { date, lesson, sources, learned } };
+      const coloured = { ...badge, coloured: { date: today?.date ?? dayHere(), lesson, sources, learned } };
       queries.setQueryData<Day[]>(["days"], (days) =>
         days?.map((day) => ({
           ...day,
@@ -264,16 +299,16 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     }
     askUntil.current = Date.now() + ASK_FOR;
     turnTo(entry.id);
-    // A new time can take it to yesterday, and then Today says so.
-    if (today?.entries.includes(entry)) setLast({ id: entry.id, isNew: false });
+    // A new time can take it to another day, and then this one says so.
+    setLast({ id: entry.id, isNew: false });
     await queries.invalidateQueries({ queryKey: ["days"] });
     closeForm();
   }
 
   function closeForm() {
     setNote("");
-    setEditedId(editing?.id);
-    setEditing(undefined);
+    setEditedId(editingId);
+    setEditingId(undefined);
   }
 
   async function undo(id: string) {
@@ -283,81 +318,62 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
     } catch (error) {
       // Another tab may have been faster. Then it's gone, as they wanted.
       if (!(error instanceof Refused && error.status === 404)) {
-        setNote(`Not ${editing ? "deleted" : "undone"}. ${error instanceof Refused ? "Try again in a moment." : "Check your connection and try again."}`);
+        setNote(`Not ${editingId ? "deleted" : "undone"}. ${error instanceof Refused ? "Try again in a moment." : "Check your connection and try again."}`);
         return;
       }
     }
     setHelp("");
-    setEditing(undefined);
+    setEditingId(undefined);
     setOpenId(undefined);
     // The button they pressed goes away, and the keyboard needs a place to go on from.
     heading.current?.focus({ preventScroll: true });
     await Promise.all(["session", "days"].map((key) => queries.invalidateQueries({ queryKey: [key] })));
   }
 
-  const sentencesOf = (day: Day) =>
-    day.entries.map((entry) => editing?.id === entry.id && editing.page === day.date ? (
-      <EntryForm
-        key={entry.id}
-        entry={entry}
-        note={note}
-        busy={busy}
-        onSave={(change) => edit(entry, entry === visitor ? savedTo!.date : day.date, change)}
-        onDelete={() => undo(entry.id)}
-        onClose={closeForm}
-      />
-    ) : (
-      <Sentence
-        key={entry.id}
-        entry={entry}
-        tapping={
-          isTapping && entry === open
-            ? {
-                choices: ownQuestion.choices,
-                crossedOut: askedOpen?.crossedOut ?? [],
-                onTap: (choice) => answer(entry, choice),
-              }
-            : undefined
-        }
-        isArriving={entry.id === arriving?.id}
-        isColouring={entry.id === colouringId}
-        isOpen={entry.id === open?.id}
-        isNew={last?.isNew === true && entry.id === last.id}
-        wasEdited={entry === edited}
-        onOpen={() => turnTo(entry.id)}
-        onUndo={() => undo(entry.id)}
-        onEdit={() => startEditing(entry, day)}
-        end={entry === arriving ? sentenceEnd : undefined}
-      />
-    ));
-  function startEditing(entry: Entry, day: Day) {
+  function startEditing(entry: Entry) {
     setNote("");
     setEditedId(undefined);
-    setEditing({ id: entry.id, page: day.date });
+    setEditingId(entry.id);
   }
-  const isAskedAbout = (day: Day) => isTapping && day.entries.includes(open!);
-  /** Only on a phone. It keeps its place while the badge is still flying. */
-  const questionUnder = (day: Day) =>
-    open &&
-    ownQuestion &&
-    day.entries.includes(open) && (
-      <div ref={under} className={styles.under} data-waiting={!isTapping} aria-live="polite">
-        <OwnQuestion question={ownQuestion} hint={askedOpen?.hint} onSkip={() => skip(open)} />
-      </div>
-    );
-  const earlier = past.map((day) => (
-    <section key={day.date}>
-      <h2>{weekdayAndDate(day.date)}</h2>
-      <div className={styles.sentences} data-asking={isAskedAbout(day)}>
-        {sentencesOf(day)}
-      </div>
-      {questionUnder(day)}
-    </section>
+
+  const sentences = day?.entries.map((entry) => entry.id === editingId ? (
+    <EntryForm
+      key={entry.id}
+      entry={entry}
+      note={note}
+      busy={busy}
+      onSave={(change) => edit(entry, entry === visitor ? savedTo!.date : day.date, change)}
+      onDelete={() => undo(entry.id)}
+      onClose={closeForm}
+    />
+  ) : (
+    <Sentence
+      key={entry.id}
+      entry={entry}
+      tapping={
+        isTapping && entry === open
+          ? {
+              choices: ownQuestion.choices,
+              crossedOut: askedOpen?.crossedOut ?? [],
+              onTap: (choice) => answer(entry, choice),
+            }
+          : undefined
+      }
+      isArriving={entry.id === arriving?.id}
+      // While its badge is on the right page, wait until the pencil is done.
+      hasSticker={!isShelf && (entry !== open || (entry.badge?.coloured !== undefined && entry.id !== colouringId))}
+      isNew={last?.isNew === true && entry.id === last.id}
+      wasEdited={entry === edited}
+      onOpen={() => turnTo(entry.id)}
+      onUndo={() => undo(entry.id)}
+      onEdit={() => startEditing(entry)}
+      end={entry === arriving ? sentenceEnd : undefined}
+    />
   ));
 
   const theirs = inNumbers(data ?? []);
-  const news = last ? undefined : newsFrom(fromGoogle);
-  const letterCount = today?.entries.reduce((sum, { words }) => sum + words.length, 0) ?? 0;
+  const news = last || turnedTo ? undefined : newsFrom(fromGoogle);
+  const letterCount = day?.entries.reduce((sum, { words }) => sum + words.length, 0) ?? 0;
   const placeholder = today?.entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
   /** They did something, so on a phone the right page comes into view. */
   const follows = openId !== undefined || help !== "";
@@ -367,7 +383,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
       <Top />
       <main>
         <div className={styles.book}>
-          <section className={styles.left} aria-label="Today">
+          <section className={styles.left} aria-label={isPast ? "An earlier day" : "Today"}>
             <h1 ref={heading} tabIndex={-1} className={styles.day}>
               {inWords(date, { weekday: "long" })}
             </h1>
@@ -378,17 +394,22 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
               </p>
             )}
 
-            {today && today.entries.length > 0 && (
+            {day && day.entries.length > 0 && (
               <div
                 ref={text}
                 className={styles.entries}
                 data-long={letterCount > LONG_DAY}
-                data-asking={isAskedAbout(today)}
+                data-asking={isTapping}
               >
-                {sentencesOf(today)}
+                {sentences}
               </div>
             )}
-            {today && questionUnder(today)}
+            {/* Only on a phone. It keeps its place while the badge is still flying. */}
+            {open && ownQuestion && (
+              <div ref={under} className={styles.under} data-waiting={!isTapping} aria-live="polite">
+                <OwnQuestion question={ownQuestion} hint={askedOpen?.hint} onSkip={() => skip(open)} />
+              </div>
+            )}
             {savedTo && !arriving && (
               <p className={styles.savedTo} role="status">
                 Saved to {weekdayAndDate(savedTo.date)}.
@@ -416,7 +437,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
                   )}
                 </div>
               )
-            ) : isAsking ? (
+            ) : isPast ? null : isAsking ? (
               <TwoTicks
                 isMember={left === undefined}
                 busy={busy}
@@ -461,22 +482,21 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
                 </p>
               </>
             )}
-            {open?.isVague && !isHard && !editing && !arriving && (
-              <button
-                type="button"
-                className={styles.addMore}
-                onClick={() => startEditing(open, [today!, ...past].find((day) => day.entries.includes(open))!)}
-              >
+            {open?.isVague && !isHard && !editingId && !arriving && (
+              <button type="button" className={styles.addMore} onClick={() => startEditing(open)}>
                 Add what was in it
               </button>
             )}
             <p className={styles.note} role="alert">
-              {(!editing && note) || (isError && "Your diary isn’t opening right now. Nothing is lost. Reload the page in a moment.")}
+              {(!editingId && note) || (isError && "Your diary isn’t opening right now. Nothing is lost. Reload the page in a moment.")}
             </p>
           </section>
 
+          {/* Where to get help comes before everything, on an earlier day too. They can edit it into something serious. */}
           {isHard ? (
-            <Letters letters={letters} stopped={stopped} isMember={left === undefined} follows={follows} />
+            <Letters {...{ letters, stopped, follows, onBack }} isMember={left === undefined} />
+          ) : isShelf ? (
+            <DayBadges day={day!} onOpen={turnTo} onBack={backToToday} />
           ) : (
             <BadgePage
               entry={open}
@@ -485,6 +505,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
               isArriving={arriving !== undefined || isLoading}
               isColouring={open !== undefined && open.id === colouringId}
               follows={follows}
+              wasPressed={open !== undefined && open.id === openId && open.id !== last?.id}
               spot={badgeSpot}
               onAnswer={(choice) => open && answer(open, choice)}
               onSkip={() => open && skip(open)}
@@ -494,6 +515,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
                 setAsked({ ...asked, [open.id]: now });
               }}
               onColoured={() => setColouringId(undefined)}
+              onBack={onBack}
             />
           )}
 
@@ -503,15 +525,22 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
           </p>
         </div>
 
-        {past.length > 0 &&
-          (isHard ? (
-            // What they wrote then isn't left in front of them.
-            <details className={styles.past}>
-              <summary>Open the last few days</summary>
-              {earlier}
-            </details>
+        {today && past.length > 0 &&
+          // What they wrote then isn't left in front of them.
+          (isHard && !hasUnfolded ? (
+            <p className={folds.shut}>
+              <button type="button" onClick={() => setUnfolded(true)}>
+                Open the last few days
+              </button>
+            </p>
           ) : (
-            <div className={styles.past}>{earlier}</div>
+            <Folds
+              today={today}
+              past={past}
+              openAt={openDay!.date}
+              autoFocus={hasUnfolded}
+              onTurn={(day) => turnBookTo(day === today ? "today" : day.date)}
+            />
           ))}
       </main>
 

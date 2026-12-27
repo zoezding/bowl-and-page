@@ -14,6 +14,13 @@ export const dayAndMonth = (date: string) =>
 export const weekdayAndDate = (date: string) =>
   inWords(date, { weekday: "long", month: "long", day: "numeric" });
 
+/**
+ * Where the book opens: at today. When there is nothing left to write, or right after signing in, at the
+ * latest day with an entry.
+ */
+export const opensAt = ([today, latest]: Day[], isDone: boolean) =>
+  isDone && today?.entries.length === 0 && latest ? latest.date : "today";
+
 /** Something sounded serious. Then nobody talks about badges. */
 const isHard = (days: Day[]) =>
   days[0]?.stopped !== undefined || days.some(({ entries }) => entries.some(({ help }) => help));
