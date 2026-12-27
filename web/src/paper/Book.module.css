@@ -1,0 +1,228 @@
+/* The finished Food Almanac on paper. What it shares with the diary is in Paper.module.css */
+
+.small {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.stickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.stickers img {
+  width: 64px;
+  height: 64px;
+}
+
+.chapter {
+  margin-top: 56px;
+}
+
+.chapter h2 {
+  margin-bottom: 8px;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.2;
+}
+
+.chapter h2 span,
+.page h3 span {
+  margin-right: 4px;
+  color: var(--wine);
+}
+
+.opening {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 26px;
+}
+
+.stamp {
+  flex: none;
+  text-align: center;
+}
+
+/* In the open book, its size depends on the window */
+.stamp > span {
+  width: 132px;
+  height: 132px;
+  margin: 0 auto;
+}
+
+/* One section of the book, with its margin on the right */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 0 34px;
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.page h3,
+.food h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.summary {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+}
+
+.page .small {
+  margin-top: 8px;
+}
+
+.badge {
+  position: relative;
+  width: 104px;
+  height: 104px;
+}
+
+.badge img {
+  width: 100%;
+  height: 100%;
+}
+
+/* Larger than in the open book, so its month can still be read on paper */
+.badge svg {
+  right: -8%;
+  bottom: -4%;
+  width: 46%;
+  height: 46%;
+}
+
+.nudge {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.note {
+  margin-top: 4px;
+  color: var(--wine);
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.closing {
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.foods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 34px;
+}
+
+.food {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.food img {
+  width: 54px;
+  height: 54px;
+}
+
+.food h3 {
+  font-size: 17px;
+}
+
+@media screen and (max-width: 620px) {
+  .opening {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .foods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .small {
+    font-size: 8pt;
+  }
+
+  /* All 100 have to fit under the title, also in Safari */
+  .stickers {
+    gap: 2.5mm;
+  }
+
+  .stickers img {
+    width: 13mm;
+    height: 13mm;
+  }
+
+  .chapter {
+    margin-top: 0;
+    break-before: page;
+  }
+
+  .opening {
+    margin-bottom: 6mm;
+  }
+
+  .page {
+    grid-template-columns: minmax(0, 1fr) 48mm;
+    gap: 0 8mm;
+    padding: 3mm 0 3.5mm;
+    border-color: #999;
+    break-inside: avoid;
+  }
+
+  .page h3 {
+    font-size: 12pt;
+  }
+
+  .summary {
+    margin-bottom: 1mm;
+  }
+
+  .page .small {
+    margin-top: 1mm;
+  }
+
+  .badge {
+    width: 24mm;
+    height: 24mm;
+  }
+
+  .nudge,
+  .note {
+    font-size: 9pt;
+  }
+
+  .foods {
+    break-inside: avoid;
+  }
+
+  .closing {
+    padding-top: 3mm;
+    border-color: #999;
+    break-before: avoid;
+    break-inside: avoid;
+  }
+}

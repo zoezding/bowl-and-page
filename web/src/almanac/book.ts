@@ -39,6 +39,14 @@ export const readAhead = (chapter: Chapter) =>
 export const readContentsAhead = () =>
   ["/api/chapters", "/api/foods"].forEach((address) => read(address).catch(() => {}));
 
+/** All of it at once, for the book on paper. */
+export async function readWholeBook() {
+  const [chapters, foods] = await Promise.all([read<Chapter[]>("/api/chapters"), read<Food[]>("/api/foods")]);
+  const ids = chapters.flatMap(({ sections }) => sections.map(({ id }) => id));
+  const sections = await Promise.all(ids.map((id) => read<Section>(`/api/sections/${id}`)));
+  return { chapters, foods, sections: new Map(sections.map((section) => [section.id, section])) };
+}
+
 export const useChapters = () => usePage<Chapter[]>("/api/chapters");
 /** What a badge says while it acts, and what is written in its picture. */
 export const useAnimation = (id: string) =>

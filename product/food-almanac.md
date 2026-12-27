@@ -10,7 +10,7 @@ It is a small nutrition textbook, and all of it is open from the first day. Ever
 - Words come first. Some words in the text can be tapped, and open an explanation, a small picture or another section. A word whose picture isn’t drawn yet can’t be tapped. Each chapter has only one picture to play with.
 - A badge's drawing is also the picture of its section. Badges and lessons are in one book: the cover shows what you collected, the six chapters show what there is to learn, and Foods, A to Z at the back shows what you ate.
 - The lessons are written and checked beforehand, and told with everyday meals. Telling them with your own meals [comes later](#later-told-with-your-own-meals).
-- Once all 47 badges are coloured in, you can export the book, with your date stamps and what you wrote in the margins.
+- Once all 47 badges are coloured in, you can [export the book](#the-finished-book-on-paper), with your date stamps and what you wrote in the margins.
 
 ## What the book and the diary share
 
@@ -112,6 +112,18 @@ A game on the left page, for anyone who feels like it. “Put them back yourself
 - **A question to think about.** It shows once the badge is coloured in. It asks what they noticed, never what they should do. 16 sections have one, and 28 only have room to write. The other three have questions about the days they wrote on, and those [come later](#later-told-with-your-own-meals). While badges are stopped, there is no question.
 - **Writing in the margin.** People can write there once the badge is coloured in, up to 500 characters, and change it at any time. AI doesn’t change it or comment, and never gets to read it.
 - **When a note sounds serious.** For an emergency, and for not wanting to live, the same [message](safety-messages.md) as in Today takes the place of the badge and the question. The page finds those words by itself. What only the AI would notice, such as barely eating, brings no message here.
+
+## The finished book on paper
+
+From the last of the 47 badges on, the cover has a link under the number of stickers: “Save the finished book as a PDF”. It opens the whole book as pages to print, the way [the diary](week.md#saved-as-a-pdf) does.
+
+- **At the front** are all the stickers, and the days the first and the last page were coloured in.
+- **A section** is its text, its sources and its badge with the date. What they wrote in its margin is under the badge, below the question to think about.
+- **A chapter** has its opening text and its closing line, and the big stamp if they pressed one.
+- **At the back** are only the foods they wrote, each with its fact.
+- What has to be tapped or dragged isn’t in it: the questions, the mats and the pictures to play with. Nor is a meal from the diary, which has pages of its own.
+- While badges are stopped, no link suggests it.
+- Someone signed out who coloured in all 47 can save it too. There are no notes and no big stamps in it then, because those need an account.
 
 ## Signed out
 

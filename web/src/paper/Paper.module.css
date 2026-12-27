@@ -53,6 +53,14 @@
   outline: none;
 }
 
+.page[data-book="true"] h1 {
+  margin-bottom: 6px;
+  font-size: clamp(40px, 9vw, 64px);
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  line-height: 1.06;
+}
+
 .week + .week {
   margin-top: 30px;
 }
@@ -154,6 +162,8 @@
   .page[data-wide="true"] {
     max-width: none;
     padding: 0;
+    /* With them, “The” can't be found or copied in Safari's PDF */
+    font-variant-ligatures: none;
   }
 
   .page[data-wide="true"] {
@@ -163,6 +173,11 @@
   .sheet {
     padding: 0;
     overflow: visible;
+  }
+
+  .page[data-book="true"] {
+    font-size: 10pt;
+    line-height: 1.4;
   }
 
   .table {

@@ -55,8 +55,7 @@ export function Paper({ kind }: { kind: "week" | "day" | "everything" }) {
   const isEmpty = data && (kind === "day" ? !day?.entries.length : days.length === 0);
   // Nothing was written then, or not any more.
   if (!isThere || isEmpty || (error instanceof Refused && error.status === 404)) return <Navigate to="/week" replace />;
-  // A long diary takes a few seconds.
-  if (!data) return <p className={styles.waiting}>{error ? FAILED : "Getting your entries…"}</p>;
+  if (!data) return <Waiting hasFailed={error !== null}>Getting your entries…</Waiting>;
 
   const first = days[0]!.date;
   if (day)
@@ -83,15 +82,21 @@ export function Paper({ kind }: { kind: "week" | "day" | "everything" }) {
   );
 }
 
+/** A long diary, or the whole book, takes a few seconds. */
+export const Waiting = ({ hasFailed, children }: { hasFailed: boolean; children: ReactNode }) => (
+  <p className={styles.waiting}>{hasFailed ? FAILED : children}</p>
+);
+
 interface SheetProps {
   /** Browsers suggest it as the name of the file. */
   name: string;
   back: string;
   isWide?: boolean;
+  isBook?: boolean;
   children: ReactNode;
 }
 
-function Sheet({ name, back, isWide, children }: SheetProps) {
+export function Sheet({ name, back, isWide, isBook, children }: SheetProps) {
   const heading = useHeading(name);
   const { pathname, state } = useLocation();
   const navigate = useNavigate();
@@ -99,11 +104,12 @@ function Sheet({ name, back, isWide, children }: SheetProps) {
     if (!state?.print) return;
     // Only this once, and not again after a reload.
     navigate(pathname, { replace: true });
-    document.fonts.ready.then(() => print());
+    const pictures = [...document.images].map((picture) => picture.decode().catch(() => {}));
+    Promise.all([document.fonts.ready, ...pictures]).then(() => print());
   }, []);
 
   return (
-    <div className={styles.page} data-wide={isWide}>
+    <div className={styles.page} data-wide={isWide} data-book={isBook}>
       <div className={styles.bar}>
         <Link to={back}>Back</Link>
         <p>Your browser asks where to print. Choose “Save as PDF”.</p>
