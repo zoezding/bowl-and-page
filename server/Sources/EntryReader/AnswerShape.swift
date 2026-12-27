@@ -9,9 +9,10 @@ import Foundation
 func answerShape(foods: [KnownFood], sections: [String]) -> String {
     let time = object([
         "day": choice(of: EntryReading.Time.Day.self),
+        // Before the clock, or "lunch" turns into "12:00".
+        "part": choice(of: EntryReading.Time.Part.self),
         "clock": text,
         "half": choice(of: EntryReading.Time.Half.self),
-        "part": choice(of: EntryReading.Time.Part.self),
     ])
     let food = ##"{"$ref":"#/$defs/food"}"##
 

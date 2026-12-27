@@ -1,0 +1,18 @@
+[
+  { "id": "noodles", "name": "Noodles", "picture": "noodles" },
+  { "id": "eggs", "name": "Eggs", "picture": "eggs" },
+  { "id": "greens", "name": "Leafy greens", "picture": "leafy-greens" },
+  { "id": "meat", "name": "Beef", "picture": "meat" },
+  { "id": "tomatoes", "name": "Tomatoes", "picture": "tomatoes" },
+  { "id": "bread", "name": "Bread", "picture": "bread" },
+  { "id": "coffee", "name": "Coffee", "picture": "coffee" },
+  { "id": "citrus", "name": "Oranges", "picture": "citrus" },
+  { "id": "rice", "name": "Rice", "picture": "rice" },
+  { "id": "mushrooms", "name": "Mushrooms", "picture": "mushrooms" },
+  { "id": "berries", "name": "Berries", "picture": "berries" },
+  { "id": "fish", "name": "Fish", "picture": "fish" },
+  { "id": "peppers", "name": "Peppers", "picture": "peppers" },
+  { "id": "beans", "name": "Beans", "picture": "beans-and-lentils" },
+  { "id": "chocolate", "name": "Chocolate", "picture": "chocolate" },
+  { "id": "nuts", "name": "Nuts", "picture": "nuts" }
+]

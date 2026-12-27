@@ -581,7 +581,7 @@
 
 /* A computer */
 
-@media (min-width: 861px) and (min-height: 540px) {
+@media (min-width: 981px) and (min-height: 540px) {
   .stage {
     grid-area: 2 / 1 / auto / span 2;
     align-self: end;
@@ -618,7 +618,7 @@
   .travelling {
     top: 0;
     /* Side by side, so that all three fit on one mat */
-    margin-left: calc((var(--turn) - 1) * 84px);
+    margin-left: calc((var(--turn) - 1) * clamp(62px, 5.8vw, 84px));
     height: auto;
   }
 
@@ -756,7 +756,7 @@
 
 /* A small window, where the title makes room */
 
-@media (min-width: 861px) and (min-height: 540px) and (max-width: 1100px) {
+@media (min-width: 981px) and (min-height: 540px) and (max-width: 1340px) {
   .table {
     padding-left: 40px;
   }

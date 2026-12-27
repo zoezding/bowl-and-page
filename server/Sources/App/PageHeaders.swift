@@ -15,11 +15,14 @@ struct PageHeaders<Context: RequestContext>: RouterMiddleware {
         response.headers[.xContentTypeOptions] = "nosniff"
         response.headers[.init("Referrer-Policy")!] = "same-origin"
 
-        // Vite puts a fingerprint in the names under /assets, so those files never change.
-        // Everything else, such as index.html, is checked for a new version each time.
-        let isFingerprinted = request.uri.path.hasPrefix("/assets/")
-        response.headers[.cacheControl] =
-            isFingerprinted ? "public, max-age=31536000, immutable" : "no-cache"
+        // An answer that is only for one browser has said so already.
+        if response.headers[.cacheControl] == nil {
+            // Vite puts a fingerprint in the names under /assets, so those files never change.
+            // Everything else, such as index.html, is checked for a new version each time.
+            let isFingerprinted = request.uri.path.hasPrefix("/assets/")
+            response.headers[.cacheControl] =
+                isFingerprinted ? "public, max-age=31536000, immutable" : "no-cache"
+        }
         return response
     }
 }

@@ -33,7 +33,7 @@ Once, in this order. Zoe does what needs her password, her card or her yes. Corr
 
 ## Settings and keys
 
-The server reads them from environment variables only. `.env.example` lists them, and no key is ever in the repo. [Why not from the command line](versions.md#held-back-on-purpose).
+The server reads them from environment variables only. `.env.example` lists them, and no key is ever in the repo. The image already knows its own port, and that links of invites start with https://bowlandpage.com. [Why not from the command line](versions.md#held-back-on-purpose).
 
 ## What the browser may do
 
@@ -61,6 +61,6 @@ The server sends these with every page:
 
 ## Hearing about errors
 
-- **The log** has a request number, the method, the shape of the address such as `/invite/{code}`, the status and how long it took. Never what someone wrote. It is our own, because Hummingbird's writes the whole address, with invite codes and Google's one-time codes in it.
+- **The log** has a request number, the method, the shape of the address such as `/invite/{code}`, the status and how long it took. Never what someone wrote. It is our own, because Hummingbird's writes the whole address, with invite codes and Google's one-time codes in it. The price is that it can't tell one page from another: they are all `/**`, and an address that is missing is too.
 - **The test bot tells Zoe** when something fails, when the AI suddenly costs a lot more, and when an entry couldn't be sorted for 24 hours. A message has the kind of error, the address it happened at and the request number, and nothing anyone wrote. The same error is sent at most once an hour.
 - **A free outside service** opens `/health` every 5 minutes and tells her when the site is down.

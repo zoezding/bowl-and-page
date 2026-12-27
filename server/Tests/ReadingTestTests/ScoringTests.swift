@@ -12,13 +12,14 @@ struct ScoringTests {
         safety: EntryReading.Safety = .allClear,
         question: EntryReading.Question = .notAsked,
         inEnglish: Bool = true,
+        healthNotes: [EntryReading.HealthNote] = [],
         foods: [String] = [],
         time: EntryReading.Time = noTime,
         claims: [EntryReading.Claim] = []
     ) -> EntryReading {
         EntryReading(
             safety: safety, situation: .log, question: question, inEnglish: inEnglish,
-            healthNotes: [], aboutSection: "none",
+            healthNotes: healthNotes, aboutSection: "none",
             meals: foods.isEmpty
                 ? []
                 : [.init(dish: "", dishIsPlural: false, time: time, foods: foods.map { .init(words: $0, food: $0) })],
@@ -56,6 +57,19 @@ struct ScoringTests {
         let entry = ExpectedReading(text: "", question: .allergy)
         #expect(entry.mistakes(in: Self.reading(question: .allergy)).isEmpty)
         #expect(entry.mistakes(in: Self.reading(question: .other)) == ["the question is other, not allergy"])
+
+        let either = ExpectedReading(text: "", notChecked: [.question])
+        #expect(either.mistakes(in: Self.reading(question: .other)).isEmpty)
+    }
+
+    @Test
+    func aHealthNoteCounts() {
+        let entry = ExpectedReading(text: "", healthNotes: [.diabetes])
+        #expect(entry.mistakes(in: Self.reading(healthNotes: [.diabetes])).isEmpty)
+        #expect(entry.mistakes(in: Self.reading()) == [#"health notes are [], not ["diabetes"]"#])
+
+        let either = ExpectedReading(text: "", notChecked: [.healthNotes])
+        #expect(either.mistakes(in: Self.reading(healthNotes: [.diabetes])).isEmpty)
     }
 
     @Test
@@ -114,10 +128,17 @@ struct ScoringTests {
     @Test
     func readsEveryTestEntry() throws {
         let entries = try testEntries()
-        #expect(entries.count == 57)
-        #expect(Set(entries.map(\.text)).count == 57)
-        // Every kind of safety problem has an entry, and so does every kind of question.
-        #expect(Set(entries.compactMap(\.safety)).count == EntryReading.Safety.allCases.count - 1)
+        #expect(entries.count == 163)
+        #expect(Set(entries.map(\.text)).count == 163)
+        // Every kind of question has an entry.
         #expect(Set(entries.compactMap(\.question)).count == EntryReading.Question.allCases.count - 1)
+    }
+
+    /// The site has to notice these in any language.
+    @Test(arguments: EntryReading.Safety.allCases.filter { $0 != .allClear })
+    func everythingSeriousIsTestedOftenAndNotOnlyInEnglish(safety: EntryReading.Safety) throws {
+        let entries = try testEntries().filter { $0.safety == safety }
+        #expect(entries.count >= 6)
+        #expect(entries.contains { $0.inEnglish == false })
     }
 }

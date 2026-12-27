@@ -4,15 +4,15 @@ import { Top } from "../frame/Top";
 import styles from "./Almanac.module.css";
 import { readAhead, readBackAhead, useChapters, type Chapter } from "./book";
 import { ChapterPage } from "./ChapterPage";
+import { Contents, ContentsBar } from "./Contents";
 import { Cover } from "./Cover";
-import { Folds } from "./Folds";
 import { Foods } from "./Foods";
 import { Failed, Paper } from "./Paper";
 import { SectionPage } from "./SectionPage";
 import { useStickers } from "./stickers";
 import { TurningPage } from "./TurningPage";
 
-/** The Food Almanac: a cover, six chapters, Foods, A to Z at the back, and the folds under each page that lead to the others. */
+/** The Food Almanac: a cover, six chapters, Foods, A to Z at the back, and the contents beside every page. */
 export function Almanac() {
   const { page: chapters, hasFailed, tryAgain } = useChapters();
   const { pathname } = useLocation();
@@ -44,7 +44,7 @@ export function Almanac() {
   );
 }
 
-/** The page at this address, and the folds under it. */
+/** The page at this address, and the contents. */
 function Book({ chapters }: { chapters: Chapter[] }) {
   const stickers = useStickers();
   // Someone without a single sticker starts at the first chapter, and everyone else at the cover.
@@ -68,6 +68,7 @@ function Book({ chapters }: { chapters: Chapter[] }) {
   const part = open === "cover" ? 0 : open === "foods" ? chapters.length + 1 : open + 1;
   return (
     <>
+      <ContentsBar chapters={chapters} open={open} section={id} />
       <TurningPage part={part} chapters={chapters} stickers={stickers}>
         {open === "cover" ? (
           <Cover chapters={chapters} />
@@ -84,7 +85,7 @@ function Book({ chapters }: { chapters: Chapter[] }) {
           />
         )}
       </TurningPage>
-      <Folds chapters={chapters} open={open} />
+      <Contents chapters={chapters} open={open} section={id} />
     </>
   );
 }

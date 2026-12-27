@@ -272,10 +272,3 @@ private let everySection: [String] = {
     )
     return (badges ?? []).filter { $0.kind == "knowledge" }.map(\.id)
 }()
-
-/// The top folder of the repo, found from where this file is.
-private let repository = URL(filePath: #filePath)
-    .deletingLastPathComponent()  // AppTests
-    .deletingLastPathComponent()  // Tests
-    .deletingLastPathComponent()  // server
-    .deletingLastPathComponent()
