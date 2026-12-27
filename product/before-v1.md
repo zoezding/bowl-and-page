@@ -4,7 +4,7 @@ All of this has to be done before the site opens to everyone:
 
 - A registered dietitian reviews every lesson, question and food fact.
 - A lawyer who knows the privacy laws of Canada and the United States looks it over, and says whether Quebec can be included.
-- Professionals write three kinds of messages: barely eating or vomiting, feeling dizzy or shaky, and emergencies. They also say whether it is right that badges stay off until the person turns them back on.
+- Professionals write four kinds of messages: not wanting to live, barely eating or vomiting, feeling dizzy or shaky, and emergencies. They also read the words that bring up the first and the last. They also say whether it is right that badges stay off until the person turns them back on.
 - Data-processing agreements are signed with the AI, hosting and email providers, and there is a written plan for telling people about a data breach.
 - Ask for the country before the first entry, and open only to Canada and the United States.
 - Decide what people in the United States see in the sections about food labels.
@@ -36,7 +36,6 @@ Zoe hasn't accepted these suggestions yet. The product pages keep the current wo
 | --- | --- | --- |
 | Third time lucky | The third try, without saying what counts as a try | Every choice counts as a try, so two wrong choices and then the right one find it. People can choose again right away, so hardly anyone would come back to one question three times |
 | “20 more to learn from this bowl” | Doesn't say which badges count | Count only badges that an entry can already bring. During the small slice, that is 2 for this bowl. Once the whole badge list is in, it’s 20 |
-| After the third trial entry, during the small slice | Asks to sign in, and that doesn’t work yet | “Sign-ups open later.”, as people without an invite read it, and the day until which the entries are kept |
 | Deleting an account | Backups and the provider's records are deleted too | It leaves the site at once, the backups within seven days, and usually the AI provider within 30 days. The [privacy policy](privacy-policy.md) already says this |
 | Food that was out all night, and they already ate it | The [message](safety-messages.md#cooked-food-left-out-overnight-not-eaten-yet) only says “Please don’t eat it” | A second message for when they did: what to look out for, and when to see a doctor. Also in 1.7 |
 

@@ -17,6 +17,7 @@ func testConfig(overrides: [AbsoluteConfigKey: ConfigValue] = [:]) -> ConfigRead
             "database.user": "bowl",
             "database.password": "local-only",
             "database.name": "bowl_and_page",
+            "rules.path": ConfigValue(.string(compiledRules.path()), isSecret: false),
         ]),
     ])
 }

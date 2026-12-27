@@ -92,7 +92,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
   - Done when: starting twice, or two servers at once, gives the same tables and no error. An entry written at 23:30 in Toronto counts for that day.
 - [ ] **0.9 Invite links.** The command that makes one, the address that opens it, and [our own request log](deployment.md#hearing-about-errors).
   - Done when: a link posted in a chat shows "Ming, Zoe saved you a seat" and is still unused. The invite code is nowhere in the log.
-- [ ] **0.10 Trial entries.** `POST /api/entries` and `GET /api/days`, with the plainest page that works. The two ticks make the person, and nothing is sent before them. Write `content/emergency.json` and check it in the browser and on the server. Zoe reads the list. Notice a chat app's own browser.
+- [x] **0.10 Trial entries.** `POST /api/entries` and `GET /api/days`, with the plainest page that works. The two ticks make the person, and nothing is sent before them. Write `content/emergency.json` and check it in the browser and on the server. Zoe reads the list. Notice a chat app's own browser.
   - Done when: pressing twice saves one entry, and a fourth is refused. "Ate peanuts, can't breathe" shows the message with the network turned off, and "Breathing exercises after lunch" doesn't.
 - [ ] **0.13 Nobody sees anyone else's things.**
   - Done when: a test signed in as B tries every address on everything A has, and gets nothing. Adding an address without adding it to this test fails.
@@ -160,7 +160,7 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
   - Done when: “Dinner at 7”, written at noon, is 7 last night. An emoji before a food doesn't shift its place. Tests cross midnight and a change of time zone.
 - [ ] **1.6 A fixed answer for every case.** `content/replies.json`, with the words from [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Other fixed replies](../product/safety-messages.md#other-fixed-replies), “Save it anyway”, and “Did you eat this?”.
   - Done when: each case gives what the table says, and what the site calls “not saved” is in no table.
-- [ ] **1.7 When an entry sounds serious.** The six [safety messages](../product/safety-messages.md), stopping badges and questions, and what Today shows from the next day on. The row in Settings that turns them back on comes with 0.14c.
+- [ ] **1.7 When an entry sounds serious.** The seven [safety messages](../product/safety-messages.md), stopping badges and questions, and what Today shows from the next day on. The row in Settings that turns them back on comes with 0.14c. Claude learns to notice [not wanting to live](../product/safety-messages.md#not-wanting-to-live), so that it works in every language, and the reading test gets sentences for it.
   - Done when: each message is word for word the one in `product/`, in Today and on trial. Barely eating never leads to a question or to signing in. 911 can be tapped.
 - [ ] **1.8 Undo and edit.** `GET`, `PATCH` and `DELETE /api/entries/{id}`, and “Add what was in it”.
   - Done when: undoing an entry takes its meals and feelings with it, editing never changes the original words, and 0.13 covers the three addresses.
@@ -182,7 +182,7 @@ Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges
 - [ ] **S.3 A question about their own words.** Code fills the blanks. The answer is a word they tapped, or one of three buttons. Someone who left without the right one gets a spare question next time. A `HealthNote` keeps the question on the example.
   - Done when: each of the nine has a test for their own words, for three buttons, and for an entry that isn't in English.
 - [ ] **S.4 The moment, on Today.** What `/first-badge` does now, with everything saved, for someone on trial. The badge leads to its page in the book. Then `/first-badge` and its setting go. Don't change [the moment itself](../design/handoff.md#everywhere).
-  - Done when: the pictures `trial-first`, `question`, `wrong`, `right`, `skipped`, `three-choices`, `feeling`, `claim` and `trial-full` have a matching page, and Playwright goes from an invite link to a right answer. What `trial-full` says before signing in works is [still open](../product/before-v1.md#still-open).
+  - Done when: the pictures `trial-first`, `question`, `wrong`, `right`, `skipped`, `three-choices`, `feeling`, `claim` and `trial-full` have a matching page, and Playwright goes from an invite link to a right answer. Until signing in works, `trial-full` says “Sign-ups open later.” and until which day the entries are kept.
 - [ ] **0.18 Walk through it.** Every row of [When something goes wrong](../product/home-and-sign-in.md#when-something-goes-wrong), on a real phone and a computer, and a link in each chat app Zoe's friends use. The rows about Google wait for 0.14c.
   - Done when: a note in the pull request says how each one was checked.
 

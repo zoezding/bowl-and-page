@@ -15,6 +15,7 @@ The lessons, questions and foods were written as pages first, in [`content/food-
 | `headlines.json` | Made-up headlines, one for each week. It needs 12 and has 6 so far |
 | `replies.json` | Every fixed reply. Their words are in [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Safety messages](../product/safety-messages.md) |
 | `emergency.json` | The emergency line, the words that bring it up, and sentences to test them with. The browser and the server read the same file |
+| `crisis.json` | The same for someone who doesn't want to live |
 | `table.json` | The 16 foods on the table of the home page |
 | `pages/` | Privacy policy and Your health data, as plain HTML, so we need no library to show them |
 

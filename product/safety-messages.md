@@ -1,12 +1,12 @@
 # Safety messages
 
-When an entry is one of the six cases below, the website and the bot answer with exactly these words. v0 uses them as they are. Before v1, professionals revise them. When a case applies is under [Safety](privacy-and-safety.md#safety).
+When an entry is one of the seven cases below, the website and the bot answer with exactly these words. v0 uses them as they are. Before v1, professionals revise them. When a case applies is under [Safety](privacy-and-safety.md#safety).
 
 ## Rules for all of them
 
 - Don't say what illness someone has, don't say what to eat, and don't comment on what they wrote.
 - Save the original words. This entry finds no badge and brings no question.
-- When one entry has several cases, answer an emergency first, then barely eating or vomiting, then the rest.
+- When one entry has several cases, answer an emergency first, then not wanting to live, then barely eating or vomiting, then the rest.
 - Check every phone number and address every three months. The next check is on 24 March 2027.
 
 ## An emergency
@@ -14,6 +14,16 @@ When an entry is one of the six cases below, the website and the bot answer with
 For example, “Ate peanuts, can’t breathe”.
 
 > Call 911 or your local emergency number now.
+
+## Not wanting to live
+
+For example, “Skipped lunch. I don’t want to be here anymore”. Like an emergency, it can't wait for the AI, so the page itself looks for it too.
+
+> Thank you for writing that down. It sounds like a hard time, and you don’t have to handle it alone.
+>
+> You can call or text **988** at any hour, in Canada or the US, and talk to someone who understands this.
+>
+> If you’re in danger, call 911 or your local emergency number now.
 
 ## Barely eating, vomiting on purpose, or making up for a meal
 

@@ -10,7 +10,7 @@ For now there is one rule, `trial_badge`: the [first nine](../product/badge-rule
 | --- | --- |
 | `badges.rego` | The rules |
 | `badges_test.rego` | Their tests, run with `opa test` |
-| `testdata/` | Entries and the badge each should bring, used by the Rego tests and the Swift tests |
+| `testdata/` | Entries, the badge each should bring and the food that brought it, used by the Rego tests and the Swift tests |
 | `build.sh` | Compiles the rules into `build/policy/`, which isn't committed |
 
 ## Who decides what
@@ -24,7 +24,7 @@ For now there is one rule, `trial_badge`: the [first nine](../product/badge-rule
 
 ## What goes in and out
 
-`trial_badge` gets these facts, and hands back one badge `id`, or nothing.
+`trial_badge` gets these facts, and hands back one badge and the food that brought it, such as `{"badge": "iron", "food": "beef"}`. The food is `null` when a feeling, a claim or the whole meal did. When no new badge fits, it hands back nothing.
 
 | Fact | What it is |
 | --- | --- |
@@ -35,7 +35,7 @@ For now there is one rule, `trial_badge`: the [first nine](../product/badge-rule
 
 Step 2 will also need the lessons that are live, and which badges are coloured in.
 
-In Swift, `BadgeRules` in `server/` asks the rule. [swift-opa](https://github.com/open-policy-agent/swift-opa) can't read Rego directly, so `build.sh` compiles it first.
+In Swift, `BadgeRules` in `server/` asks the rule. [swift-opa](https://github.com/open-policy-agent/swift-opa) can't read Rego directly, so `build.sh` compiles it first. The server loads the result when it starts, and doesn't start without it.
 
 ## Changing a rule
 
