@@ -90,6 +90,10 @@ jobs:
           curl --fail --head "http://127.0.0.1:8081$script" | grep --ignore-case "^cache-control:.*immutable"
           curl --fail http://127.0.0.1:8081/settings --output settings.html
           grep --quiet "<title>Bowl &amp; Page</title>" settings.html
+          # For Telegram, which takes no SVG.
+          for badge in outline/iron colour/iron colour/rice; do
+            curl --fail --head "http://127.0.0.1:8081/badges/$badge.png" | grep --ignore-case "^content-type: image/png"
+          done
       - name: Make an invite, and open its link the way a chat app does
         run: |
           docker exec site ./App invite 'Ming <3' --line "You always get the noodles." --foods noodles,eggs | tee invite.txt

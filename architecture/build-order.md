@@ -295,8 +295,8 @@ Each is done when the picture works from the keyboard and says the same in words
 
 *Done when* a friend who got no explanation connects it by following the instructions.
 
-- [ ] **4.1 Pictures for a chat.** PNG copies of the 47 outlines and the 100 coloured badges, made by one command.
-  - Done when: changing an SVG without making its copy again fails a check.
+- [x] **4.1 Pictures for a chat.** PNG copies of the 47 outlines and the 100 coloured badges, made by one command. They were meant to lie in the repo. Now the image makes them each time, as it compiles the badge rules, so none can be older than its SVG.
+  - Done when: the image has every one of them, and doesn't build when a drawing is missing.
 - [ ] **4.2 Connecting.** The bot for friends, its webhook, `TelegramLink`, the small page in Settings with its QR code, the line in Today that suggests it, and `/stop`.
   - Done when: a code that was used or is older than ten minutes doesn't connect, a message without our secret is refused, and someone who isn't connected gets the one reply.
 - [ ] **4.3 Logging by text.** The bot goes through the same `processEntry(id)` as the page, and says what it saved. A late result comes as a second message. The hidden badge Hello, bot.
