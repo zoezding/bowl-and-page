@@ -271,8 +271,10 @@ After signing in works.
   - Done when: every tab turns to every other one, on a phone that is too slow it slides, and scrolling and selecting text work as before.
 - [x] **2.16 The chapter challenge.** Five questions from the pool, the stamp they press themselves, and `PageStamp`. The six stamp drawings come into the repo first.
   - Done when: `question` and `stamp` have a matching page, and someone who leaves before pressing the stamp finds it waiting, also on another device.
-- [ ] **2.17 Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
-  - Done when: a note says how each line was checked. Then ask a few friends to write two or three meals and read the pages they bring, and to read one more page that no meal brought. A few days later, ask which one they remember.
+- [x] **2.17a Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
+  - Done when: [a note](testing.md#privacy-and-safety-line-by-line) says how each line was checked.
+- [ ] **2.17b A few friends.** Zoe asks them to write two or three meals and read the pages they bring, and to read one more page that no meal brought.
+  - Done when: a few days later, she has asked which one they remember.
 
 ## Step 3, what moves in the last four chapters
 

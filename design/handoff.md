@@ -49,6 +49,7 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 
 - **Someone without an invite** may have a diary already, so they get the button too. In place of "If you're new, this makes your account", they read "No account yet? Sign-ups open later."
 - **No badge to bring along:** the card without a name stands there too.
+- **Who can see what they write** also names DigitalOcean and Cloudflare, which the pictures don't. Telegram joins them once people can connect it.
 - **After something serious,** the paper lies flat here as well, and nothing stands on it.
 - **Right after the first time they sign in,** Today shows all badges that came along, until they write, open one or turn the page. Someone whose diary was there before sees the usual page.
 

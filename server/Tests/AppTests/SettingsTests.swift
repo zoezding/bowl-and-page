@@ -115,6 +115,14 @@ struct SettingsTests {
             #expect(try await diary.settings(in: mings, changing: forget, at: .now)?.healthNotes == [.allergy])
             #expect(try await diary.days(in: mings, at: .now)?.healthNotes == [.allergy])
             #expect(try await diary.days(in: lins, at: .now)?.healthNotes == [.pregnancy, .allergy])
+            // With the last one, the sentence about a doctor goes too.
+            func howManyMentionIt(_ browser: SessionToken) async throws -> Int? {
+                try await diary.days(in: browser, at: .now)?.days.flatMap(\.entries).filter(\.mentionsHealth).count
+            }
+            #expect(try await howManyMentionIt(mings) == 2)
+            _ = try await diary.settings(in: mings, changing: SettingsChange(forget: .allergy), at: .now)
+            #expect(try await howManyMentionIt(mings) == 0)
+            #expect(try await howManyMentionIt(lins) == 1)
         }
     }
 

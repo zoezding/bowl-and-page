@@ -218,6 +218,8 @@ struct Entry: Equatable, Sendable {
     var safety = EntryReading.Safety.allClear
     /// A meal without a word about what was in it.
     var isVague = false
+    /// It says something that changes what is right for them, such as a pregnancy.
+    var mentionsHealth = false
     /// Of its meals on this day, in the order they stand in it: ids from `content/foods.json`. Without undecided ones.
     var foods: [String] = []
     /// The one it brought, in pencil or coloured in.

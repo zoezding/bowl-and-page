@@ -610,9 +610,26 @@ a.write {
   font-size: 15px;
 }
 
+.small strong {
+  color: var(--text);
+}
+
 .small a {
   margin-right: 8px;
   white-space: nowrap;
+}
+
+/* They mentioned something such as a pregnancy, and there is a sentence more */
+@media (min-width: 861px) {
+  .book:has(.small strong) .left {
+    padding-bottom: 110px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1100px) {
+  .book:has(.small strong) .left {
+    padding-bottom: 154px;
+  }
 }
 
 /* Right: the badge */

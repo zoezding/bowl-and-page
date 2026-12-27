@@ -146,7 +146,7 @@
 
 .notes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 3fr 2fr;
   gap: 18px 32px;
   margin-top: 18px;
   font-size: 15px;

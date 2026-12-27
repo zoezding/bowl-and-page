@@ -79,6 +79,14 @@ If they made themselves vomit, use the message under [Barely eating](#barely-eat
 
 > Please don’t eat it. Cooked food that’s been out for more than two hours isn’t safe, even if it smells fine.
 
+## Something that changes what is right for them
+
+For example, “Beef noodle soup, I’m pregnant”. It's the same for an allergy, diabetes, kidney disease, and medicine for blood sugar, blood pressure or blood clots. This isn't one of the seven cases: the entry brings its badge and its question as usual. All that day, one more sentence stands in front of “General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.”
+
+> For what’s right for you, please ask a doctor or dietitian.
+
+It never says what they mentioned. Once they delete that in Settings, the sentence goes too.
+
 ## Other fixed replies
 
 These are questions, so none of them is saved. Each reply starts with “Not saved.”

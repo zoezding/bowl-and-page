@@ -8,12 +8,16 @@ struct SafetyMessages: Sendable {
     var crisis: SafetyMessage
     /// What only Claude notices.
     private var others: File.Safety
+    /// For an entry that mentions something such as a pregnancy. It takes nothing else away.
+    var askDoctor: String
 
     /// - Parameter folder: the repo's `content/`.
     init(folder: URL) throws {
         emergency = try readContent("emergency.json", in: folder, as: SafetyMessage.self)
         crisis = try readContent("crisis.json", in: folder, as: SafetyMessage.self)
-        others = try readContent("replies.json", in: folder, as: File.self).safety
+        let replies = try readContent("replies.json", in: folder, as: File.self)
+        others = replies.safety
+        askDoctor = replies.askDoctor
     }
 
     /// The more serious of what Claude says and what code finds in the words. Code only knows English, but
@@ -53,6 +57,7 @@ struct SafetyMessages: Sendable {
             var unsafeLeftovers: String
         }
         var safety: Safety
+        var askDoctor: String
     }
 }
 

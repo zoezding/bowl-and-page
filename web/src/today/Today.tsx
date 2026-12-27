@@ -201,6 +201,8 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
   const savedTo = written(openDay) ? undefined : days.find(written);
   const visitor = savedTo && { ...written(savedTo)! };
   const day = openDay && visitor ? { ...openDay, entries: [...openDay.entries, visitor] } : openDay;
+  /** They mentioned something such as a pregnancy that day. It is the same sentence for every entry. */
+  const askDoctor = isHard ? undefined : day?.entries.find((entry) => entry.askDoctor)?.askDoctor;
   const date = day?.date ?? wanted ?? dayHere();
   const newest = [...(day?.entries ?? [])].reverse();
   const latest = newest.find((entry) => badgesOf(entry).length > 0 || entry.state === "waiting") ?? newest[0];
@@ -677,6 +679,7 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
             )}
 
             <p className={styles.small}>
+              {askDoctor && <strong>{askDoctor} </strong>}
               General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.{" "}
               <Link to="/privacy">Privacy policy</Link> <Link to="/health-data">Your health data</Link>
             </p>

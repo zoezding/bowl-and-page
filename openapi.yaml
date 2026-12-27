@@ -657,6 +657,11 @@ components:
         more:
           description: How many other badges its meal could bring. Only the first entry has it, until there is a second one.
           type: integer
+        askDoctor:
+          description: |
+            A fixed sentence from `content/` for an entry that mentions something such as a pregnancy. It asks them to
+            talk to a doctor or dietitian, and the page shows it all that day.
+          type: string
         next: { $ref: "#/components/schemas/NextPage" }
     NewFood:
       description: The food badge that an entry brought. While badges are stopped, no entry has one.

@@ -28,5 +28,6 @@
     "stoppingMedicine": "Please talk to your doctor or pharmacist before you stop or swap a medicine. Some aren’t safe to stop suddenly.",
     "sickAfterEating": "Sorry you’re feeling sick. We can’t tell which food caused it, or whether it was food at all.\n\n**Call 911** if you have trouble breathing, or your face or throat is swelling.\n\n**See a doctor** if there’s blood, a fever over 38.9°C (102°F), diarrhea for more than three days, or you can’t keep liquids down. Don’t wait if you’re pregnant, an older adult, or have a weak immune system.\n\nIn most of Canada, you can call 811 to ask a nurse.",
     "unsafeLeftovers": "Please don’t eat it. Cooked food that’s been out for more than two hours isn’t safe, even if it smells fine."
-  }
+  },
+  "askDoctor": "For what’s right for you, please ask a doctor or dietitian."
 }

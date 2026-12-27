@@ -143,6 +143,7 @@ extension Handlers {
         shown.newFood = book.foods.first { $0.id == entry.newFood }
             .map { .init(id: $0.id, name: $0.name, fact: $0.fact) }
         shown.more = entry.moreToLearn == 0 ? nil : entry.moreToLearn
+        shown.askDoctor = entry.mentionsHealth ? safety.askDoctor : nil
         // For a vague one, the page asks what was in it.
         let broughtNothing = entry.badge == nil && entry.newFood == nil && !entry.isVague
         if broughtNothing, entry.state == .sorted, entry.safety == .allClear {

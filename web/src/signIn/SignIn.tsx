@@ -20,6 +20,12 @@ import { useFromGoogle } from "./fromGoogle";
 import styles from "./SignIn.module.css";
 import { rememberedPage, rememberPage } from "./wayBack";
 
+const privacyPages = (
+  <>
+    <Link to="/privacy">Privacy policy</Link> <Link to="/health-data">Your health data</Link>
+  </>
+);
+
 /** Signing in with Google, while that is open. */
 export function SignIn() {
   const { ending } = useFromGoogle();
@@ -40,6 +46,7 @@ export function SignIn() {
           ? "Sign-ups open later."
           : "Your diary isn’t opening right now. Nothing is lost. Reload the page in a moment."}
       </p>
+      <p className={styles.links}>{privacyPages}</p>
     </PlainPage>
   );
 }
@@ -103,8 +110,8 @@ function OpenBook({ who, days, kept, ending }: Props) {
                 <section>
                   <h2>Who can see what you write</h2>
                   <p>
-                    Our server, which stores it. Our AI provider, which sorts it. We don’t sell it, show ads next to
-                    it or train models on it.
+                    Our server at DigitalOcean, which stores it. Cloudflare, whose network it passes through. Our AI
+                    provider, which sorts it. We don’t sell it, show ads next to it or train models on it.
                   </p>
                 </section>
                 <section>
@@ -116,8 +123,7 @@ function OpenBook({ who, days, kept, ending }: Props) {
                 </section>
               </div>
               <p className={styles.links}>
-                <Link to="/privacy">Privacy policy</Link> <Link to="/health-data">Your health data</Link>{" "}
-                <Link to={from ?? (hasSeat ? "/today" : "/")}>Not now, go back</Link>
+                {privacyPages} <Link to={from ?? (hasSeat ? "/today" : "/")}>Not now, go back</Link>
               </p>
             </div>
           </section>

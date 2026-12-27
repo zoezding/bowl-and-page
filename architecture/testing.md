@@ -19,3 +19,24 @@
 - The 75 sentences are under "Sentences to test with" in each chapter of [`content/food-almanac/`](../content/food-almanac/README.md).
 - The 180 hold at least two sentences for each of the nine [unexpected cases](../product/entries.md#when-an-entry-is-something-unexpected) that Claude recognises. The other five are for code, so their tests need no AI.
 - Test sentences are made up. The repo is public, so no real diary entry goes in.
+
+## Privacy and safety, line by line
+
+Every line of [Privacy and safety](../product/privacy-and-safety.md) that isn't marked v1, checked on December 27, 2026. A test named here fails once its line stops being true. "By hand" was in Chrome, as wide as a phone and as a computer, on the real server with a stand-in for Claude.
+
+| The line is about | How it was checked |
+| --- | --- |
+| Who can see it, on the sign-in page | By hand. DigitalOcean and Cloudflare weren't named there, and now they are |
+| No selling, ads or training | The site has no code for either, and [Anthropic doesn't train on it by default](ai.md) |
+| One tap to export, one to delete | `theFileHasEveryColumnOfEveryTable` and `afterDeletingNoTableKnowsThem` |
+| The page about health data | By hand. Home, Today and Sign in link to it. Every sentence on both privacy pages was compared with the code. Cloudflare's own cookie was missing, and that people can fix an entry |
+| A tick of its own for the AI | `nothingIsSavedBeforeTheTwoTicks` |
+| Backups and the AI provider | Nothing to test from here. [What we know](deployment.md#backups-and-deleting) |
+| No third-party tracking code | The browser loads nothing from another address, because `PageHeaders.swift` forbids it. By hand, 17 pages only asked our own server |
+| General knowledge, not medical advice | By hand, on the same 17 pages, signed out, signed in and in a hard time |
+| Pregnancy, allergies, illnesses and medicine | `aHealthNoteAsksThemToTalkToADoctor`, which was missing, `onlyTheBookAsksAfterAHealthNote`, `aHealthNoteKeepsMealsOutOfItsSections`, `aHealthNoteKeepsTheOtherSections` and `whatTheyForgetIsGoneFromEveryEntry` |
+| Not wanting to live | `theMessagesThatCannotWait`, `aMessageThatCodeFoundNeedsNoClaude` and `onlySomethingCalmBringsABadge`, and the examples in `crisis.json`. By hand, before the two ticks: nothing is sent |
+| Barely eating | `theMessageGoesTheNextDayAndTheBadgesStayStopped`, `whileBadgesAreStoppedNoneShows`, `inAHardTimeTheBookKnows` and `turnedBackOnTheNextEntryBringsABadge`. By hand, the same day and the next, signed out and signed in |
+| Dizzy or shaky | `eachCaseShowsItsMessage` and `theMessagesAreWordForWordThoseOfTheProduct` |
+
+The bot, the weekly summary and the emails have to keep these lines too, once they are there.

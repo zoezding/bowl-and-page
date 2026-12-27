@@ -77,6 +77,38 @@ struct SafetyTests {
         }
     }
 
+    /// It takes nothing away from them, and only the entry that mentions it has the sentence.
+    @Test
+    func aHealthNoteAsksThemToTalkToADoctor() async throws {
+        let sentence = try SafetyMessages(folder: contentFolder).askDoctor
+        let page = try String(contentsOf: repository.appending(path: "product/safety-messages.md"), encoding: .utf8)
+        #expect(page.contains("\n> \(sentence)\n"))
+
+        let reader = StandIn { words in
+            var reading = EntryReading.serious(words == "Barely ate" ? .restricting : .allClear)
+            let time = EntryReading.Time(day: .notSaid, clock: "", half: .notSaid, part: .notSaid)
+            if words.contains("toast") {
+                let toast = EntryReading.Food(words: "toast", food: "bread")
+                reading.meals = [.init(dish: "", dishIsPlural: false, time: time, foods: [toast])]
+            }
+            if words.contains("pregnant") { reading.healthNotes = [.pregnancy] }
+            return reading
+        }
+        try await withSite(reader: reader) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            ming.session = try await ming.write("I’m pregnant, had toast", start: Start(), in: client).session
+            _ = try await ming.write("Coffee", in: client)
+            var entries = try #require(try await ming.days(in: client)?.first?.entries)
+            #expect(entries.map(\.askDoctor) == [sentence, nil])
+            #expect(entries.first?.newFood?.id == "bread")
+
+            // From then on the diary teaches nothing.
+            _ = try await ming.write("Barely ate", in: client)
+            entries = try #require(try await ming.days(in: client)?.first?.entries)
+            #expect(entries.map(\.askDoctor) == [nil, nil, nil])
+        }
+    }
+
     /// Whatever else follows, such as that it finds no badge, has to know it too.
     @Test
     func whatCodeFindsCountsWhenClaudeSeesNothing() async throws {

@@ -4,7 +4,7 @@ The home page and the sign-in page have two links, Privacy policy and Your healt
 
 This is the short version for v0. It follows how the site is built, and a lawyer hasn't written or checked it. A lawyer revises it before v1.
 
-The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about. Three still wait for their tasks: that people can fix an entry (1.8), Zoe's message about a first entry (0.16), and her weekly look at unknown food words (1.10).
+The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about.
 
 ---
 
@@ -58,7 +58,7 @@ Some of these companies may handle data outside Canada, including in the US. We�
 
 **Cookies**
 
-We use cookies only to remember your invite, to sign you in and to keep your diary and your badges open for you. Your browser also holds a half-written entry so it isn’t lost, the page to go back to after you sign in, and badges we don’t keep for you. That’s all.
+We use cookies only to remember your invite, to sign you in and to keep your diary and your badges open for you. Your browser also holds a half-written entry so it isn’t lost, the page to go back to after you sign in, and badges we don’t keep for you. Cloudflare adds a cookie of its own, to tell people from robots. It ends 30 minutes after your last visit, and [doesn’t follow you](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/) to other sites. That’s all.
 
 **If something goes wrong or changes**
 
