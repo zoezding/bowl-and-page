@@ -71,9 +71,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t bowl-and-page .
-      - name: Start it without a database, as on the live site, and open the page
+      - name: Start it next to a database, as on the live site, and open the page
         run: |
-          docker run -d --name site --publish 8081:8080 bowl-and-page
+          docker compose up -d --wait db
+          grep ^DATABASE_ .env.example > database.env
+          docker run -d --name site --network host --env-file database.env -e HTTP_PORT=8081 bowl-and-page
           curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8081/health
           curl --fail --include http://127.0.0.1:8081/ | tee page.txt
           grep --quiet "<title>Bowl &amp; Page</title>" page.txt
@@ -93,19 +95,19 @@ jobs:
           test "$entry" = 404
       - name: Turn the first badge on, and write a meal
         run: |
-          docker run -d --name first-badge --publish 8082:8080 -e FIRST_BADGE=true bowl-and-page
+          docker run -d --name first-badge --network host --env-file database.env -e HTTP_PORT=8082 \
+            -e FIRST_BADGE=true bowl-and-page
           curl --fail --retry 15 --retry-delay 1 --retry-all-errors \
             --json '{"words": "Beef noodle soup", "found": []}' \
             http://127.0.0.1:8082/api/entries | tee reply.json
           jq --exit-status '.badge.id == "iron"' reply.json
-      - name: Start it next to a database and check /health
+      - name: Take the database away. A running server says so, and a new one doesn't start
         run: |
-          docker compose up -d --wait db
-          docker run -d --name app --network host \
-            -e DATABASE_HOST=127.0.0.1 -e DATABASE_USER=bowl \
-            -e DATABASE_PASSWORD=local-only -e DATABASE_NAME=bowl_and_page \
-            bowl-and-page
-          curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health
+          docker compose stop db
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8081/health)" = 503
+          docker run -d --name alone --network host --env-file database.env bowl-and-page
+          test "$(timeout 60 docker wait alone)" -gt 0
+          docker logs alone 2>&1 | grep "can't reach it"
       - name: Reach a database elsewhere, as the live site does, and only the right one
         run: |
           mkdir tls && cd tls
@@ -121,19 +123,18 @@ jobs:
             postgres:17 -c ssl=on -c ssl_cert_file=/tls/ours.crt -c ssl_key_file=/tls/ours.key \
             -c hba_file=/tls/pg_hba.conf
           server() {
-            docker run --name "$1" --network host --add-host database.test:127.0.0.1 \
+            docker run -d --name "$1" --network host --add-host database.test:127.0.0.1 \
               -e DATABASE_HOST=database.test -e DATABASE_PORT=5433 -e DATABASE_USER=bowl \
               -e DATABASE_PASSWORD=local-only -e DATABASE_NAME=bowl_and_page "${@:2}" bowl-and-page
           }
-          server ours -d -e HTTP_PORT=8083 -e DATABASE_CA_CERT="$(cat ours.crt)"
-          server other -d -e HTTP_PORT=8084 -e DATABASE_CA_CERT="$(cat other.crt)"
+          server ours -e HTTP_PORT=8083 -e DATABASE_CA_CERT="$(cat ours.crt)"
           curl --fail --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8083/health
-          curl --fail --retry 15 --retry-connrefused http://127.0.0.1:8084/ --output /dev/null
-          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8084/health)" = 503
-          # Without a certificate it doesn't start, and says which setting is missing.
-          if timeout 30 docker run --rm -e DATABASE_HOST=database.test -e DATABASE_USER=bowl \
-            -e DATABASE_PASSWORD=local-only -e DATABASE_NAME=bowl_and_page bowl-and-page > none.txt 2>&1
-          then exit 1; fi
-          grep DATABASE_CA_CERT none.txt
+          # With the wrong certificate, or with none, it doesn't start, and says why.
+          server other -e DATABASE_CA_CERT="$(cat other.crt)"
+          test "$(timeout 60 docker wait other)" -gt 0
+          docker logs other 2>&1 | grep CERTIFICATE_VERIFY_FAILED
+          server none
+          test "$(timeout 60 docker wait none)" -gt 0
+          docker logs none 2>&1 | grep DATABASE_CA_CERT
       - if: failure()
-        run: for name in site first-badge app elsewhere ours other; do docker logs $name || true; done
+        run: for name in site first-badge alone elsewhere ours other none; do docker logs $name || true; done

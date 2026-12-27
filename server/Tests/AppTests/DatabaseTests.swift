@@ -66,24 +66,6 @@ struct DatabaseTests {
     }
 }
 
-/// The database for tests, read the same way the server reads its own.
-func testDatabase(
-    overrides: [AbsoluteConfigKey: ConfigValue] = [:]
-) throws -> PostgresClient.Configuration {
-    let config = ConfigReader(providers: [
-        InMemoryProvider(values: overrides),
-        EnvironmentVariablesProvider(),
-        // The same as in compose.yaml.
-        InMemoryProvider(values: [
-            "database.host": "127.0.0.1",
-            "database.user": "bowl",
-            "database.password": "local-only",
-            "database.name": "bowl_and_page",
-        ]),
-    ])
-    return try #require(try databaseConfiguration(from: config.scoped(to: "database")))
-}
-
 /// Made for these tests, and nobody has its key.
 private let certificate: ConfigValue = """
     -----BEGIN CERTIFICATE-----

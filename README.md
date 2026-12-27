@@ -54,7 +54,7 @@ http://localhost:8080 shows the page as the live site would. Build it first, and
 
 The Food Almanac is at http://localhost:5173/almanac. It needs the server too, because the server checks the answers.
 
-To find a first badge, open http://localhost:5173/first-badge and write “Beef noodle soup”. It needs the server, but no database, and the live site doesn’t have it. If your `.env` is older than this page, add `FIRST_BADGE=true` to it.
+To find a first badge, open http://localhost:5173/first-badge and write “Beef noodle soup”. It needs the server, and the live site doesn’t have it. If your `.env` is older than this page, add `FIRST_BADGE=true` to it.
 
 ## Check your work
 
