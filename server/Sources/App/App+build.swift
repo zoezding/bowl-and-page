@@ -1,3 +1,4 @@
+import BadgeRules
 import Configuration
 import Foundation
 import Hummingbird
@@ -6,8 +7,8 @@ import PostgresNIO
 
 typealias AppRequestContext = BasicRequestContext
 
-/// Puts the server together: database, routes, and how they start and stop.
-func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
+/// Puts the server together: database, badge rules, routes, and how they start and stop.
+func buildApplication(config: ConfigReader) async throws -> some ApplicationProtocol {
     let logger = {
         var logger = Logger(label: "bowl-and-page")
         logger.logLevel = config.string(forKey: "log.level", as: Logger.Level.self, default: .info)
@@ -19,7 +20,11 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
         backgroundLogger: logger
     )
 
-    // Run from the top folder of the repo, "content" and "web/dist" are where they should be.
+    // Run from the top folder of the repo, "build/policy", "content" and "web/dist" are where
+    // they should be.
+    let rules = try await BadgeRules(
+        compiledRules: URL(filePath: config.string(forKey: "rules.path", default: "build/policy"))
+    )
     let content = URL(filePath: config.string(forKey: "content.path", default: "content"))
     let book = try Book(folder: content)
     // Off on the live site, because it can't recognise signs of a hard time yet.
@@ -27,6 +32,7 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     let handlers = Handlers(
         book: book,
         firstBadge: try hasFirstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
+        trialBadge: { try await rules.trialBadge(for: $0) },
         isDatabaseUp: { await canReach(postgres, logger: logger) },
         findInvite: { try await postgres.invite(under: $0, logger: logger) }
     )

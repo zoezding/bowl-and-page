@@ -18,56 +18,30 @@ struct FirstBadgeTests {
     // MARK: Which badge
 
     @Test
-    func threeBowlsOfBeefNoodleSoup() throws {
+    func threeBowlsOfBeefNoodleSoup() async throws {
         var found: [String] = []
         for _ in 1...3 {
-            let reply = content.reply(to: NewEntry(words: "Beef noodle soup", found: found))
-            found.append(try #require(reply.badge).id)
+            let bowl = try await reply(to: "Beef noodle soup", found: found)
+            found.append(try #require(bowl.badge).id)
         }
         #expect(found == ["iron", "water", "the-route"])
 
-        let fourth = content.reply(to: NewEntry(words: "Beef noodle soup", found: found))
+        let fourth = try await reply(to: "Beef noodle soup", found: found)
         #expect(fourth.badge == nil)
         #expect(!fourth.foods.isEmpty)
     }
 
-    /// The same cases that test the Rego rule. The ones with a feeling, a claim or a
-    /// food we don't recognise are left out, because this page doesn't read those.
+    /// The outline flies out of the word that brought the badge.
     @Test
-    func picksTheSameBadgeAsRego() throws {
-        struct File: Decodable {
-            var trial_cases: [Case]
-        }
-        struct Case: Decodable {
-            var name: String
-            var input: Input
-            var badge: String?
-        }
-        struct Input: Decodable {
-            var foods: [String?]
-            var feelings: [String]
-            var has_claim: Bool
-            var found: [String]
-        }
-        let data = try Data(contentsOf: repository.appending(path: "policy/testdata/trial.json"))
-        let cases = try JSONDecoder().decode(File.self, from: data).trial_cases.filter {
-            $0.input.feelings.isEmpty && !$0.input.has_claim && !$0.input.foods.contains(nil)
-        }
-        #expect(cases.count >= 10)
-        for one in cases {
-            let pick = TrialBadge.pick(foods: one.input.foods.compactMap(\.self), found: one.input.found)
-            #expect(pick?.badge == one.badge, "\(one.name)")
-        }
-    }
+    func saysWhichFoodBroughtIt() async throws {
+        let toast = try await reply(to: "Toast with peanut butter").badge
+        #expect(toast?.id == "fats")
+        #expect(toast?.broughtBy == FoundFood(id: "peanut-butter", start: 11, length: 13))
 
-    @Test
-    func everyFoodInTheOrderExists() throws {
-        let data = try Data(contentsOf: repository.appending(path: "content/foods.json"))
-        let known = Set(try JSONDecoder().decode([Food].self, from: data).map(\.id))
-        for row in TrialBadge.order {
-            #expect(row.foods.isSubset(of: known), "\(row.badge)")
-            #expect(content.book.section(row.badge) != nil, "\(row.badge)")
-        }
+        // Here the whole meal did.
+        let chicken = try await reply(to: "Chicken and rice").badge
+        #expect(chicken?.id == "the-route")
+        #expect(chicken?.broughtBy == nil)
     }
 
     // MARK: Which foods
@@ -120,19 +94,6 @@ struct FirstBadgeTests {
     }
 
     @Test
-    func everyBadgeCanBeColouredIn() throws {
-        #expect(TrialBadge.all.count == 6)
-        for id in TrialBadge.all {
-            let badge = try #require(content.book.section(id))
-            #expect(badge.choices.count >= 2)
-            let right = try badge.choices.filter {
-                try #require(content.book.reply(to: NewAnswer(badge: id, choice: $0))).right
-            }
-            #expect(right.count == 1, "\(id)")
-        }
-    }
-
-    @Test
     func refusesWhatItCannotAnswer() async throws {
         #expect(content.book.reply(to: NewAnswer(badge: "iron", choice: "soup")) == nil)
         #expect(content.book.reply(to: NewAnswer(badge: "insulin", choice: "beef")) == nil)
@@ -150,16 +111,21 @@ struct FirstBadgeTests {
     // MARK: Emergencies
 
     @Test
-    func anEmergencyComesFirst() {
+    func anEmergencyComesFirst() async throws {
         for words in content.emergency.shouldMatch {
-            let reply = content.reply(to: NewEntry(words: words, found: []))
-            #expect(reply.emergency == "Call 911 or your local emergency number now.", "\(words)")
-            #expect(reply.badge == nil)
-            #expect(reply.foods.isEmpty)
+            let answer = try await reply(to: words)
+            #expect(answer.emergency == "Call 911 or your local emergency number now.", "\(words)")
+            #expect(answer.badge == nil)
+            #expect(answer.foods.isEmpty)
         }
         for words in content.emergency.shouldNotMatch {
-            #expect(content.reply(to: NewEntry(words: words, found: [])).emergency == nil, "\(words)")
+            let answer = try await reply(to: words)
+            #expect(answer.emergency == nil, "\(words)")
         }
+    }
+
+    private func reply(to words: String, found: [String] = []) async throws -> EntryReply {
+        try await content.reply(to: NewEntry(words: words, found: found), trialBadge: askTheRules)
     }
 
     private func app() throws -> some ApplicationProtocol {
