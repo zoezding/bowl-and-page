@@ -46,8 +46,10 @@ struct QuestionPicker: Sendable {
     /// from the book will do.
     ///
     /// - Parameter food: the one that brought it.
-    func own(for badge: String, broughtBy food: String?, in entry: CheckedReading) -> Question? {
+    /// - Parameter words: the entry as they wrote it.
+    func own(for badge: String, broughtBy food: String?, in entry: CheckedReading, _ words: String) -> Question? {
         guard let own = book.section(badge)?.lesson.question.own else { return nil }
+        if let copied = CopiedLabel(words: words).question(own, for: badge) { return copied }
         return isAboutClaim(badge)
             ? aboutClaim(own, in: entry)
             : aboutMeal(own, for: badge, broughtBy: food, in: entry)

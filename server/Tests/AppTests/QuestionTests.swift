@@ -204,6 +204,68 @@ struct QuestionTests {
         #expect(question.choices.count { $0.isRight } == 1)
     }
 
+    // MARK: What they copied from a package
+
+    /// The first one weighs the most.
+    @Test(arguments: [
+        (
+            "Granola bar. Ingredients: Oats, sugars (honey, cane sugar), almonds, salt. Contains almonds.",
+            "Oats, sugars (honey, cane sugar), almonds…", "oats", ["sugars", "almonds"]
+        ),
+        ("Granola bar: oats, sugars (honey), and salt", "Oats, sugars (honey), salt.", "oats", ["sugars", "salt"]),
+        (
+            "INGREDIENTS: WHEAT FLOUR, PALM OIL, SALT", "WHEAT FLOUR, PALM OIL, SALT.", "wheat flour",
+            ["palm oil", "salt"]
+        ),
+    ])
+    func whatComesFirstInTheirList(_ words: String, _ list: String, _ first: String, _ others: [String]) throws {
+        let question = try #require(picker.first(for: "ingredient-order", in: CheckedReading(), words))
+        #expect(question.id == "ingredient-order-own")
+        #expect(question.text == "“\(list)” There’s more ____ than anything else.")
+        #expect(question.right == [first])
+        #expect(question.wrong.keys.sorted() == others.sorted())
+        // They are buttons, so none has a place in the entry.
+        #expect(question.choices.allSatisfy { $0.startsAt == nil })
+    }
+
+    @Test(arguments: [
+        ("Oat bar: oats, sugars (honey, cane sugar), salt", "Sugars (honey, cane sugar)", "two kinds of"),
+        ("Ingredients: milk, Sugar (cane sugar)", "Sugar (cane sugar)", "one kind of"),
+        ("Ingredients: flour, sugars (molasses, sugar and honey)", "Sugars (molasses, sugar and honey)", "three kinds of"),
+    ])
+    func howManySugarsAreInTheBrackets(_ words: String, _ list: String, _ answer: String) throws {
+        let question = try #require(picker.first(for: "sugars-other-names", in: CheckedReading(), words))
+        #expect(question.text == "“\(list).” This food has ____ added sugars.")
+        #expect(question.right == [answer] && question.choices.count == 3)
+    }
+
+    @Test(arguments: [
+        ("Instant noodles, sodium 52%", "Sodium 52%", "a lot"), ("Soup with Sodium 660 mg 28 %", "Sodium 28%", "a lot"),
+        ("Cereal, fibre: 4%", "Fibre 4%", "a little"), ("Crackers, iron 15%", "Iron 15%", "a lot"),
+    ])
+    func whetherTheirPercentageIsALot(_ words: String, _ label: String, _ answer: String) throws {
+        let question = try #require(picker.first(for: "daily-value", in: CheckedReading(), words))
+        #expect(question.text == "\(label). In one serving, that’s ____.")
+        #expect(question.right == [answer] && question.choices.count == 3)
+    }
+
+    /// Then the question of the book comes.
+    @Test(arguments: [
+        ("ingredient-order", "Bought the ingredients, then cooked"), ("ingredient-order", "Ingredients: oats, honey"),
+        ("ingredient-order", "Lunch: rice, eggs, spinach"), ("ingredient-order", "Ingredients: 2% milk*, oats, salt"),
+        ("ingredient-order", "Ingredients: oats, oats, salt"),
+        // Only one added sugar needs no brackets, so nobody knows how many there are.
+        ("sugars-other-names", "Ingredients: oats, sugar, salt"),
+        ("sugars-other-names", "Ingredients: oats, sugars (), salt"),
+        // Between a little and a lot.
+        ("daily-value", "Soup, sodium 10%"),
+        ("daily-value", "Chips with sodium 28% less"), ("daily-value", "A glass of 2% milk"),
+        ("daily-value", "Milk, fat 2%"), ("daily-value", "Instant noodles"),
+    ])
+    func whatIsNotClearIsNotAsked(_ badge: String, _ words: String) {
+        #expect(picker.first(for: badge, in: CheckedReading(), words)?.id == "\(badge)-book")
+    }
+
     /// Eight of the nine have a question of their own for this entry. An entry that isn't in English gets
     /// the one of the book, see `BadgesTests`.
     @Test(arguments: [
@@ -212,7 +274,7 @@ struct QuestionTests {
     ])
     func allButOneOfTheNineCanAskAboutTheirWords(_ badge: String) throws {
         let canAskItsOwn = badge != "hunger-has-many-causes"
-        #expect((picker.own(for: badge, broughtBy: nil, in: everything()) != nil) == canAskItsOwn)
+        #expect((picker.own(for: badge, broughtBy: nil, in: everything(), "") != nil) == canAskItsOwn)
         #expect(picker.fromBook(for: badge)?.id == "\(badge)-book")
     }
 
@@ -335,9 +397,11 @@ extension QuestionPicker {
     /// What an entry that just brought this badge asks.
     fileprivate func first(
         for badge: String, broughtBy food: String? = nil, in entry: CheckedReading,
-        healthNotes: Set<EntryReading.HealthNote> = []
+        _ words: String = "", healthNotes: Set<EntryReading.HealthNote> = []
     ) -> Question? {
-        if !staysOnExample(badge, with: healthNotes), let question = own(for: badge, broughtBy: food, in: entry) {
+        if !staysOnExample(badge, with: healthNotes),
+            let question = own(for: badge, broughtBy: food, in: entry, words)
+        {
             return question
         }
         return fromBook(for: badge)

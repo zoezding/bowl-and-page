@@ -35,7 +35,7 @@ There are two rules, and both are the same for everyone. `badge` goes down [the 
 | `same_day` | The `id` of each food in their other entries about the same day |
 | `feelings` | For each one its `kind`, such as `hungry` or `slept_badly`. With `is_light`, it was a walk or something like it, or we can't tell. `minutes_after_a_meal` is 0 when they say so themselves, such as “a walk after dinner”, and missing without a meal before it |
 | `claims` | For each thing they heard about food, `has_percentage`. A name such as 2% milk doesn't count |
-| `wrote` | Which of these are in the entry: `ingredients` with a list after it, `leftovers` or a big pot of something, `multigrain`, `no added sugar`, `superfood`, `whole wheat` |
+| `wrote` | Which of these are in the entry: `ingredients` with a list after it, or a list with sugars and brackets, `leftovers` or a big pot of something, `multigrain`, `no added sugar`, `superfood`, `whole wheat` |
 | `came_up` | The `id` of each badge they have, or that an entry of theirs has already brought |
 | `coloured` | The `id` of each badge they have |
 
