@@ -47,6 +47,7 @@ A new one gets a line here in the pull request that adds it.
 | swift-opa | Runs the badge rules |
 | React Router and TanStack Query | Pages with their own address, and keeping what they show up to date |
 | openapi-typescript | TypeScript types from `openapi.yaml` |
+| [resvg-js](https://github.com/thx/resvg-js) | Turns the drawings of the badges into PNG for [Telegram](telegram.md), while the image is built |
 | `@fontsource-variable/literata` | Our own copy of the font, so Google doesn't learn who visits |
 | Playwright, for tests only. Not in use yet | [Walks the whole way](testing.md) in a real browser, once friends use the site |
 
