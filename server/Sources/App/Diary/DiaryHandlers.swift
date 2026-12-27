@@ -87,6 +87,22 @@ extension Handlers {
         return .noContent
     }
 
+    func editEntry(_ input: Operations.EditEntry.Input) async throws -> Operations.EditEntry.Output {
+        guard case .json(let body) = input.body, let change = EntryChange(body) else { return .badRequest }
+        guard (change.words ?? "").utf16.count <= Entry.longest else { return .unprocessableContent }
+        guard let id = UUID(uuidString: input.path.id), let browser = Visitor.current.browser,
+            let isSorted = try await diary.edit(id, making: change, in: browser, at: .now)
+        else {
+            return .notFound
+        }
+        if !isSorted {
+            let isUrgent = safety.look(at: change.words ?? "") != .allClear
+            // It was saved before, so it stays.
+            _ = await sort(id, within: isUrgent ? .zero : patience, hasToStay: true)
+        }
+        return .noContent
+    }
+
     func getDays(_ input: Operations.GetDays.Input) async throws -> Operations.GetDays.Output {
         guard let browser = Visitor.current.browser, let latest = try await diary.days(in: browser, at: .now)
         else {
@@ -101,6 +117,7 @@ extension Handlers {
                         id: entry.id.uuidString.lowercased(), words: entry.words, state: entry.state,
                         time: entry.time,
                         help: help(for: entry, in: latest),
+                        isVague: entry.isVague ? true : nil,
                         badge: latest.areBadgesStopped
                             ? nil : entry.badge.flatMap { asked($0, healthNotes: latest.healthNotes) }
                     )
@@ -119,6 +136,19 @@ extension Handlers {
         // They turned badges back on since, so the message that stopped them is over.
         let isOver = found == .restricting && !latest.areBadgesStopped
         return entry.isFromToday && !isOver ? safety.message(for: found, isMember: latest.isMember) : nil
+    }
+}
+
+extension EntryChange {
+    /// Nil when it makes no sense.
+    init?(_ body: Components.Schemas.EntryChange) {
+        if let words = body.words, !words.contains(where: { !$0.isWhitespace }) { return nil }
+        words = body.words
+        if let time = body.time {
+            guard let minutes = minutes(onTheClock: time.clock), moment(on: time.day, at: minutes, in: .gmt) != nil
+            else { return nil }
+            self.time = Time(day: time.day, minutes: minutes)
+        }
     }
 }
 

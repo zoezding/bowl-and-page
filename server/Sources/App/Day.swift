@@ -8,6 +8,29 @@ func day(of moment: Date, in timeZone: TimeZone) -> String {
     moment.formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day())
 }
 
+/// The moment when a clock there shows this many minutes after midnight, on a day such as "2026-12-24".
+/// When that isn't over yet, it's the day before. Nil when there is no such day.
+func moment(
+    on day: String, at minutes: Int, in timeZone: TimeZone, noLaterThan limit: Date = .distantFuture
+) -> Date? {
+    let format = Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day()
+    guard let start = try? Date(day, strategy: format), start.formatted(format) == day else { return nil }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    return [0, -1].lazy
+        .compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+        .compactMap { calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: $0) }
+        .first { $0 <= limit }
+}
+
+/// "09:05" as minutes after midnight. Nil when no clock shows this.
+func minutes(onTheClock time: String) -> Int? {
+    guard let match = time.wholeMatch(of: /([01][0-9]|2[0-3]):([0-5][0-9])/),
+        let hour = Int(match.1), let minute = Int(match.2)
+    else { return nil }
+    return hour * 60 + minute
+}
+
 /// The time on the clock there, such as "9:05".
 func time(of moment: Date, in timeZone: TimeZone) -> String {
     var calendar = Calendar(identifier: .gregorian)

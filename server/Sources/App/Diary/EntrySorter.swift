@@ -110,7 +110,7 @@ struct EntrySorter: Sendable {
               next_try_at = \(now.addingTimeInterval(Self.claimSeconds)),
               give_up_at = coalesce(give_up_at, \(now.addingTimeInterval(Self.secondsUntilGivingUp)))
             WHERE id = \(id) AND state = 'waiting' AND next_try_at <= \(now)
-            RETURNING user_id, words, ate_it, written_at, time_zone, tries, give_up_at
+            RETURNING user_id, coalesce(edited_words, words), ate_it, written_at, time_zone, tries, give_up_at
             """,
             logger: logger
         ).collect().first
@@ -168,11 +168,22 @@ struct EntrySorter: Sendable {
                   safety = \(reading.safety.rawValue), prompt_version = \(reader.version)
                 WHERE id = \(entry.id) AND user_id = \(entry.person)
                   AND state = 'waiting' AND tries = \(entry.tries)
-                RETURNING 1
+                RETURNING badge IS NOT NULL, chosen_at, chosen_day::text
                 """,
                 logger: logger
-            ).collect()
-            guard !stillOurs.isEmpty else { return false }
+            ).collect().first
+            guard let stillOurs else { return false }
+            let (hasBadge, chosenAt, chosenDay) = try stillOurs.decode((Bool, Date?, String?).self)
+            // They changed the words, so what the old ones said goes.
+            for table in ["meals", "feelings", "claims", "health_notes"] {
+                try await connection.query(
+                    """
+                    DELETE FROM \(unescaped: table) USING entries
+                    WHERE entries.id = entry_id AND entry_id = \(entry.id) AND user_id = \(entry.person)
+                    """,
+                    logger: logger
+                )
+            }
             if reading.safety == .restricting {
                 try await connection.query(
                     """
@@ -193,7 +204,12 @@ struct EntrySorter: Sendable {
                 earlierMeals: try await mealsBefore(entry, on: connection)
             )
             try await save(found, for: entry, on: connection)
-            if reading.safety == .allClear, !areBadgesStopped {
+            if let chosenAt, let chosenDay {
+                try await connection.moveFirst(
+                    of: entry.id, on: chosenDay, of: entry.person, to: chosenAt, on: chosenDay, logger: logger
+                )
+            }
+            if reading.safety == .allClear, !areBadgesStopped, !hasBadge {
                 try await saveBadge(for: found, of: entry, isInEnglish: reading.inEnglish, on: connection)
             }
             return true
@@ -335,6 +351,34 @@ struct EntrySorter: Sendable {
         case let error as PSQLError: "PostgreSQL error \(error.serverInfo?[.sqlState] ?? "without a code")"
         default: "\(type(of: error))"
         }
+    }
+}
+
+extension PostgresConnection {
+    /// Gives a new time to the first thing an entry says about this day, or to the first of all when it
+    /// says nothing about this day. Whatever was at the same moment goes along, such as "felt great".
+    func moveFirst(
+        of entry: UUID, on day: String, of person: UUID, to moment: Date, on newDay: String, logger: Logger
+    ) async throws {
+        try await query(
+            """
+            WITH first AS (
+              SELECT moment FROM (
+                SELECT eaten_at AS moment, meals.day FROM meals JOIN entries ON entries.id = entry_id
+                WHERE entry_id = \(entry) AND user_id = \(person)
+                UNION ALL
+                SELECT felt_at, feelings.day FROM feelings JOIN entries ON entries.id = entry_id
+                WHERE entry_id = \(entry) AND user_id = \(person)
+              ) AS found ORDER BY day = \(day)::date DESC, moment LIMIT 1
+            ), eaten AS (
+              UPDATE meals SET eaten_at = \(moment), day = \(newDay)::date
+              FROM first WHERE entry_id = \(entry) AND eaten_at = first.moment
+            )
+            UPDATE feelings SET felt_at = \(moment), day = \(newDay)::date
+            FROM first WHERE entry_id = \(entry) AND felt_at = first.moment
+            """,
+            logger: logger
+        )
     }
 }
 

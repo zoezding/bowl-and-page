@@ -65,6 +65,30 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Refusal" }
   /api/entries/{id}:
+    patch:
+      operationId: editEntry
+      summary: |
+        Change what an entry says, or when it was. The first version of the words stays in the database. Claude sorts new
+        words like a new entry, and until then the old result stands.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EntryChange" }
+      responses:
+        "204":
+          description: It's changed. `GET /api/days` says whether Claude is still at it.
+        "400":
+          description: Words without a letter, or no such time.
+        "404":
+          description: The diary of this browser has no such entry.
+        "422":
+          description: More than 500 characters.
     delete:
       operationId: undoEntry
       summary: Undo an entry. Its words and everything Claude found in them are gone right away.
@@ -342,6 +366,24 @@ components:
         timeZone:
           description: Where the browser is, such as America/Toronto.
           type: string
+    EntryChange:
+      description: Whatever is left out stays as it is.
+      type: object
+      properties:
+        words: { type: string }
+        time:
+          description: |
+            The new time of the first thing it says about this day. It's never in the future, so a time that isn't over
+            yet is the one of the day before.
+          type: object
+          required: [day, clock]
+          properties:
+            day:
+              description: The day they see it on, such as 2026-12-24.
+              type: string
+            clock:
+              description: Such as 19:30, where they were.
+              type: string
     WrittenEntry:
       description: Someone who is signed in has no `left` and no `keptUntil`.
       type: object
@@ -411,6 +453,9 @@ components:
             The fixed message when it sounds serious, from `content/`. In it, ** stands around what is bold, and
             [name](address) is a link. The next day it's gone.
           type: string
+        isVague:
+          description: Only for a meal without a word about what was in it, such as "Leftovers".
+          type: boolean
         badge: { $ref: "#/components/schemas/EntryBadge" }
     EntryBadge:
       description: The badge that an entry brought. While badges are stopped, no entry has one.

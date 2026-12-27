@@ -81,14 +81,8 @@ extension Mealtimes {
 
     /// From times such as "08:00".
     init?(_ times: Components.Schemas.Mealtimes) {
-        func minutes(_ time: String) -> Int? {
-            guard let match = time.wholeMatch(of: /([01][0-9]|2[0-3]):([0-5][0-9])/),
-                let hour = Int(match.1), let minute = Int(match.2)
-            else { return nil }
-            return hour * 60 + minute
-        }
-        guard let breakfast = minutes(times.breakfast), let lunch = minutes(times.lunch),
-            let dinner = minutes(times.dinner)
+        guard let breakfast = minutes(onTheClock: times.breakfast), let lunch = minutes(onTheClock: times.lunch),
+            let dinner = minutes(onTheClock: times.dinner)
         else { return nil }
         self.init(breakfast: breakfast, lunch: lunch, dinner: dinner)
     }

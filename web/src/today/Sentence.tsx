@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import { type ReactNode, type Ref, useEffect, useRef } from "react";
 import type { Schemas } from "../api/server";
 import { drawingOf } from "../badges/drawings";
 import { timingOf } from "./motion";
@@ -18,14 +18,23 @@ interface Props {
   isColouring: boolean;
   /** Its badge is on the right page. */
   isOpen: boolean;
+  /** They just wrote it. */
+  isNew: boolean;
+  /** Its form was here until now, so the keyboard goes on from here. */
+  wasEdited: boolean;
   onOpen: () => void;
   onUndo: () => void;
+  onEdit: () => void;
   end?: Ref<HTMLSpanElement>;
 }
 
 /** An entry as it was written, with its badge behind it. */
-export function Sentence({ entry, tapping, isArriving, isColouring, isOpen, onOpen, onUndo, end }: Props) {
+export function Sentence({ entry, tapping, isArriving, isColouring, isOpen, isNew, wasEdited, end, ...events }: Props) {
   const { words, badge, time } = entry;
+  const edit = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (wasEdited) edit.current?.focus({ preventScroll: true });
+  }, []);
   const { firstWord, step } = timingOf(words);
 
   let count = 0;
@@ -79,15 +88,26 @@ export function Sentence({ entry, tapping, isArriving, isColouring, isOpen, onOp
           <button
             type="button"
             className={styles.sticker}
-            onClick={onOpen}
+            onClick={events.onOpen}
             aria-label={badge.coloured ? badge.name : `${badge.name}, not coloured in yet`}
           >
             <img src={drawingOf(badge.id, badge.coloured ? "colour" : "outline")} alt="" />
           </button>
         )}{" "}
-        {!isArriving && (
-          <button type="button" className={styles.undo} aria-label={`Undo “${words}”`} onClick={onUndo}>
+        {!isArriving && isNew && (
+          <button type="button" className={styles.change} aria-label={`Undo “${words}”`} onClick={events.onUndo}>
             Undo
+          </button>
+        )}{" "}
+        {!isArriving && (
+          <button
+            ref={edit}
+            type="button"
+            className={styles.change}
+            aria-label={`Edit “${words}”`}
+            onClick={events.onEdit}
+          >
+            Edit
           </button>
         )}
       </span>{" "}

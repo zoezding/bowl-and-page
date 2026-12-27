@@ -51,6 +51,9 @@ struct EmptyDiary: Diary {
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func edit(
+        _ entry: UUID, making change: EntryChange, in browser: SessionToken, at now: Date
+    ) async throws -> Bool? { nil }
     func ownQuestion(
         for badge: String, of entry: UUID, in browser: SessionToken, at now: Date
     ) async throws -> Question? { nil }
@@ -72,6 +75,9 @@ struct AlwaysWritten: Diary {
     func signOut(_ browser: SessionToken) async throws -> Bool { false }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func edit(
+        _ entry: UUID, making change: EntryChange, in browser: SessionToken, at now: Date
+    ) async throws -> Bool? { nil }
     func ownQuestion(
         for badge: String, of entry: UUID, in browser: SessionToken, at now: Date
     ) async throws -> Question? { nil }

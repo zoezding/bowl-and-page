@@ -197,6 +197,54 @@ struct DatabaseDiary: Diary {
         }
     }
 
+    func edit(
+        _ entry: UUID, making change: EntryChange, in browser: SessionToken, at now: Date
+    ) async throws -> Bool? {
+        try await postgres.withTransaction(logger: logger) { connection -> Bool? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection) else { return nil }
+            let row = try await connection.query(
+                """
+                SELECT time_zone, coalesce(edited_words, words), state = 'waiting' FROM entries
+                WHERE id = \(entry) AND user_id = \(person.id) FOR UPDATE
+                """,
+                logger: logger
+            ).collect().first
+            guard let row else { return nil }
+            var (zone, words, isWaiting) = try row.decode((String, String, Bool).self)
+
+            if let new = change.words, new != words {
+                // A higher number, so whoever is still sorting the old words changes nothing. The question
+                // about their own words goes, because it knows where the old ones stood.
+                try await connection.query(
+                    """
+                    UPDATE entries SET edited_words = nullif(\(new), words), own_question = NULL,
+                      state = 'waiting', tries = tries + 1, next_try_at = \(now), give_up_at = NULL
+                    WHERE id = \(entry) AND user_id = \(person.id)
+                    """,
+                    logger: logger
+                )
+                isWaiting = true
+            }
+            if let time = change.time {
+                let timeZone = TimeZone(identifier: zone) ?? .gmt
+                guard let chosen = moment(on: time.day, at: time.minutes, in: timeZone, noLaterThan: now)
+                else { return nil }
+                let chosenDay = day(of: chosen, in: timeZone)
+                try await connection.query(
+                    """
+                    UPDATE entries SET chosen_at = \(chosen), chosen_day = \(chosenDay)::date
+                    WHERE id = \(entry) AND user_id = \(person.id)
+                    """,
+                    logger: logger
+                )
+                try await connection.moveFirst(
+                    of: entry, on: time.day, of: person.id, to: chosen, on: chosenDay, logger: logger
+                )
+            }
+            return !isWaiting
+        }
+    }
+
     func ownQuestion(
         for badge: String, of entry: UUID, in browser: SessionToken, at now: Date
     ) async throws -> Question? {
@@ -263,13 +311,19 @@ struct DatabaseDiary: Diary {
                   SELECT entry_id, feelings.day, felt_at
                   FROM feelings JOIN entries ON entries.id = entry_id WHERE user_id = \(person.id)
                 ), placed AS (
-                  -- Without a meal or a feeling, or before it's sorted, an entry is on the day they wrote it.
-                  SELECT id, coalesce(found.day, entries.day) AS stands_on, coalesce(min(moment), written_at) AS moment
+                  -- Without a meal or a feeling, or before it's sorted, an entry is on the day they wrote it,
+                  -- unless they chose another time.
+                  SELECT id, coalesce(found.day, chosen_day, entries.day) AS stands_on,
+                    coalesce(min(moment), chosen_at, written_at) AS moment
                   FROM entries LEFT JOIN found ON entry_id = id
                   WHERE user_id = \(person.id) GROUP BY id, found.day
                 )
-                SELECT entries.id, entries.words, moment, time_zone, least(stands_on, \(today)::date)::text,
-                  least(entries.day, \(today)::date)::text, state, safety, sorted_at,
+                SELECT entries.id, coalesce(edited_words, entries.words), moment, time_zone,
+                  least(stands_on, \(today)::date)::text, least(entries.day, \(today)::date)::text,
+                  state, safety, sorted_at,
+                  EXISTS (SELECT FROM meals WHERE entry_id = entries.id) AND NOT EXISTS (
+                    SELECT FROM meals JOIN meal_foods ON meal_id = meals.id WHERE entry_id = entries.id
+                  ),
                   entries.badge, brought.starts_at, brought.words, user_badges.day::text, own_question
                 FROM placed JOIN entries ON entries.id = placed.id
                 LEFT JOIN user_badges
@@ -293,10 +347,11 @@ struct DatabaseDiary: Diary {
             )
             var days = [Day(date: today, entries: [])]
             for try await (
-                id, words, moment, zone, date, writtenOn, state, safety, sortedAt, badge, start, food, colouredOn, own
+                id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, badge, start, food,
+                colouredOn, own
             ) in rows.decode(
                 (
-                    UUID, String, Date, String, String, String, String, String?, Date?, String?, Int?, String?,
+                    UUID, String, Date, String, String, String, String, String?, Date?, Bool, String?, Int?, String?,
                     String?, Question?
                 ).self
             ) {
@@ -310,6 +365,7 @@ struct DatabaseDiary: Diary {
                         // The database only takes these three.
                         state: .init(rawValue: state) ?? .waiting,
                         safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
+                        isVague: isVague,
                         badge: badge.map { badge in
                             var brought = EntryBadge(
                                 id: badge, colouredOn: colouredOn, ownQuestion: own, answers: answers[id] ?? []
