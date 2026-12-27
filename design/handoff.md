@@ -119,9 +119,9 @@ It moves in four ways.
 
 The whole page beside the contents is the cover, one sheet without a fold. On a phone it fills the first screen, and the top of the contents shows under it.
 
-- **At the top left** is the title, and under it how many stickers there are. When a meal brought a question that is still open, a link under that says "Still waiting: Taking a dish apart". Without a single sticker, the first page to read stands there with its button.
+- **At the top left** is the title, and under it how many stickers there are. When a meal brought a question that is still open, a link under that says "Still waiting: Taking a dish apart". Without a single sticker and with nothing waiting, the first page to read stands there with its button.
 - **The pile** takes about the lower half. With a few stickers they are up to 150 pixels wide, and with 100 they are about 64. On a phone they go down to 36.
-- **Tap a sticker,** and it glides to the top right and lies on the left edge of a white slip. Its date is pressed on when it is there. The slip has the name, one line, the meal that brought it, and "Open its page". For a food it is "Look it up in Foods", and for a hidden badge "Put it back".
+- **Tap a sticker,** and it glides to the top right and lies on the left edge of a white slip. Its date is pressed on when it is there. The slip has the name, one line, the meal that brought it, and "Open its page". Their words are cut off after four lines. For a food it is "Look it up in Foods", and for a hidden badge "Put it back".
 - **It falls back** when they tap anywhere else, press Escape, tap another one, or drag it away.
 - **The slip is over the pile, and the lifted sticker is over the slip.** On a small phone the pile can reach under the slip, but never over its button.
 - **The line about signing in** is under the cover on the right, and on a phone between the cover and the contents.

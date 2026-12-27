@@ -12,7 +12,7 @@ They are JSON, like `badges.json`, so the server can read them without another l
 | `example` | The text. Everyone reads this one |
 | `own` | `fits` says in words which entries bring this badge, and which one the line in the margin names. The rest is [for later](../../product/food-almanac.md#later-told-with-your-own-meals): the same lesson told with the reader's own meal. `text` has the blanks, and `blanks` an example for each |
 | `keep` | Words that have to stay in both texts, whatever else changes |
-| `exampleOnlyFor` | People who have mentioned one of these are only asked about the example, and the margin doesn't quote their meals |
+| `exampleOnlyFor` | People who have mentioned one of these are only asked about the example, and the book doesn't quote their meals there |
 | `mats` | What stands on the page while someone reads. Each mat has a `name` and the things it `holds`. The sentence with that `word` in it is the one that belongs to the thing: point at one, and the other lights up. When the text uses other words, they are under `says`. `picture` is a drawing in `web/src/pictures/`, and without one it is a small card. `share` is how wide a mat is next to the others, and `beside` puts it next to the row. Something with `practice` only comes in when things are put back |
 | `crowd` | In place of mats, for *Big or small risk*: ten thousand dots, and how many of them stand out |
 | `tryIt` | What to do with that crowd, in place of putting things back |

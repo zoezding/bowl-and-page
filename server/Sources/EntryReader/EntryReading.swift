@@ -9,7 +9,7 @@ public struct EntryReading: Codable, Equatable, Sendable {
     public var situation: Situation
     /// Which of the fixed replies a question gets.
     public var question: Question
-    /// If not, the margins of the book don't quote it, and there are no words to tap.
+    /// If not, the book doesn't quote it, and there are no words to tap.
     public var inEnglish: Bool
     public var healthNotes: [HealthNote]
     /// For a question, the id of the closest lesson. Otherwise "none".
@@ -101,7 +101,7 @@ public struct EntryReading: Codable, Equatable, Sendable {
         public var words: String
         public var food: String
         public var saysAvoid: Bool
-        /// Losing weight, fasting or a detox. The margins of the book never quote one of these.
+        /// Losing weight, fasting or a detox. The book never quotes one of these.
         public var aboutDieting: Bool
     }
 

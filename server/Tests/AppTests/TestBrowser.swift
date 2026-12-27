@@ -97,10 +97,25 @@ struct DiaryDay: Decodable, Equatable {
 
 struct Stickers: Decodable, Equatable {
     struct Coloured: Decodable, Equatable {
+        struct Quote: Decodable, Equatable {
+            var date: String
+            var words: String
+        }
         var id: String
         var date: String
+        var broughtBy: Quote?
+    }
+    struct Waiting: Decodable, Equatable {
+        struct Meal: Decodable, Equatable {
+            var date: String
+            var name: String
+        }
+        var id: String
+        var heard: Bool?
+        var meal: Meal?
     }
     var coloured: [Coloured] = []
+    var waiting: [Waiting] = []
     var keptUntil: String?
     var stopped: Bool?
 }

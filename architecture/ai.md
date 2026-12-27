@@ -40,7 +40,7 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 | `health_notes` | Any of pregnancy, allergy, diabetes, kidney disease, medicine for blood sugar, medicine for blood pressure, and blood thinners |
 | `situation` | `log`, `unrelated`, `gibberish`, `question`, `not_eaten` or `maybe_not_eaten` |
 | `question` | When they ask something, which kind it is: `what_to_eat`, `with_medicine` (whether a food and a medicine go together), `allergy` (whether they can eat it with one), `something_they_heard` (whether it is true) or `other`. Otherwise `none`. [The first four](../product/safety-messages.md#other-fixed-replies) each have their own reply |
-| `in_english` | Whether it's written in English. If not, the margins of the book don't quote it, and questions use three buttons |
+| `in_english` | Whether it's written in English. If not, the book doesn't quote it, and questions use three buttons |
 | `about_section` | When they ask something, the closest of the 47 sections. Code turns it into a link |
 | `meals`, `feelings`, `claims` | Three lists: the meals they had, how they felt, and what they heard. Empty when there are none |
 
@@ -48,7 +48,7 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 
 **A feeling** has its words, a kind such as `full`, `hungry`, `slept_badly`, `stressed` or `moved`, a time, and which meal in this entry it belongs to. `0` means it stands alone.
 
-**A claim** has its words and the food it is about. It also says whether it tells people to avoid something, and whether it's about losing weight, fasting or a detox. The margins of the book quote neither of those two kinds.
+**A claim** has its words and the food it is about. It also says whether it tells people to avoid something, and whether it's about losing weight, fasting or a detox. The book [quotes neither of those two kinds](../product/food-almanac.md#the-margin).
 
 **For step 2**, we add two more: the ingredients and percentages copied from a package, and whether a food was frozen, canned, dried or left over. A few rows of [the badge list](../product/badge-rules.md#then-what-people-rarely-write) need them. Then the sentences are tested again.
 

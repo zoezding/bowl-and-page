@@ -188,14 +188,42 @@ struct Badges: Equatable, Sendable {
         var id: String
         /// On its stamp, such as "2026-12-24".
         var date: String
+        var broughtBy: Quote?
+    }
+
+    struct Waiting: Equatable, Sendable {
+        var id: String
+        /// Nil without a meal, and when we don't quote the entry.
+        var meal: Meal?
+    }
+
+    /// What someone wrote, letter for letter. There is none of an entry that isn't in English, that says to
+    /// avoid a food or is about losing weight, nor from a day on which something may be serious.
+    struct Quote: Equatable, Sendable {
+        /// The day it is about, such as "2026-12-24".
+        var date: String
+        var words: String
+    }
+
+    struct Meal: Equatable, Sendable {
+        /// The day they ate it, such as "2026-12-24".
+        var date: String
+        /// What they called it. Empty when they only listed foods.
+        var dish: String
+        /// Their word for the food that brought the badge.
+        var food: String?
     }
 
     /// The latest one last.
     var coloured: [Coloured] = []
+    /// Those that an entry brought and that are still in pencil, the latest one first.
+    var waiting: [Waiting] = []
     /// The day all of them are deleted, such as "2026-12-31". Nil for whoever is signed in.
     var keptUntil: String?
     /// Since they wrote about barely eating.
     var areStopped = false
+    /// Everything they mentioned in any entry they still have.
+    var healthNotes: Set<EntryReading.HealthNote> = []
 }
 
 /// What becomes of a right answer in the book.

@@ -8,7 +8,8 @@ import { Bowl } from "./Bowl";
 import { addressOfChapter, addressOfSection, type Chapter } from "./book";
 import { Figure } from "./Figure";
 import { Paper } from "./Paper";
-import { dateOf, useStickers } from "./stickers";
+import { dateOf, today, useStickers, useWaiting } from "./stickers";
+import { whereFrom } from "./where";
 
 interface Props {
   chapter: Chapter;
@@ -31,7 +32,9 @@ export function ChapterPage({ chapter, following, names }: Props) {
   const { sections, bowl, figure } = chapter;
   const played = bowl ?? figure;
   const count = sections.filter(({ id }) => stickers[id]).length;
-  const next = sections.find(({ id }) => !stickers[id]);
+  // The latest one an entry brought, or else the next one in the chapter.
+  const waiting = useWaiting().find(({ id }) => sections.some((section) => section.id === id));
+  const next = sections.find(({ id }) => (waiting ? id === waiting.id : !stickers[id]));
 
   return (
     <main className={styles.book} data-playing={isPlaying}>
@@ -94,7 +97,10 @@ export function ChapterPage({ chapter, following, names }: Props) {
         {next ? (
           <div className={styles.then}>
             <p>
-              <strong>Next, {next.name}.</strong>
+              <strong>
+                {waiting ? whereFrom(waiting, today()) : "Next, "}
+                {next.name}.
+              </strong>
             </p>
             <Link className={styles.main} to={addressOfSection(next.id)}>
               Open that page

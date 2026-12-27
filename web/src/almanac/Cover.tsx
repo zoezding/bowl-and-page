@@ -6,7 +6,8 @@ import { useHeading } from "../frame/heading";
 import styles from "./Almanac.module.css";
 import { addressOfSection, useSection, type Chapter } from "./book";
 import { Pile } from "./pile";
-import { dateOf, useStickers } from "./stickers";
+import { dateOf, useBadges, useStickers, useWaiting } from "./stickers";
+import { onTheSlip } from "./where";
 
 /** The cover: every coloured badge is a sticker on it. A tap lifts one out, and a slip says what it is. */
 export function Cover({ chapters }: { chapters: Chapter[] }) {
@@ -19,6 +20,7 @@ export function Cover({ chapters }: { chapters: Chapter[] }) {
     () => Object.keys(stickers).flatMap((id) => sections.filter((section) => section.id === id)),
     [stickers, sections],
   );
+  const [latest] = useWaiting().flatMap(({ id }) => sections.filter((section) => section.id === id));
   const [pickedId, setPicked] = useState<string>();
   const picked = mine.find(({ id }) => id === pickedId);
   const pile = useRef<Pile>(null);
@@ -51,7 +53,12 @@ export function Cover({ chapters }: { chapters: Chapter[] }) {
             ? "Stickers land here as you learn."
             : `${mine.length} ${mine.length === 1 ? "sticker" : "stickers"} so far. Tap one, or throw it.`}
         </p>
-        {mine.length === 0 && (
+        {latest && (
+          <Link className={styles.waiting} to={addressOfSection(latest.id)}>
+            Still waiting: {latest.name}
+          </Link>
+        )}
+        {mine.length === 0 && !latest && (
           <div className={styles.first}>
             <strong>Next, {sections[0]!.name}.</strong>
             <Link className={styles.main} to={addressOfSection(sections[0]!.id)}>
@@ -130,11 +137,17 @@ interface SlipProps {
 /** What the lifted sticker is about. The sticker itself goes to the slot, on its left edge. */
 function Slip({ id, name, slot }: SlipProps) {
   const { page: section } = useSection(id);
+  const from = useBadges().data?.coloured.find((badge) => badge.id === id)?.broughtBy;
   return (
     <div className={styles.lifted} data-slip>
       <div className={styles.about} aria-live="polite">
         <h2>{name}</h2>
         <p>{section?.summary}</p>
+        {from && (
+          <p className={styles.from}>
+            {onTheSlip(from.date)} “{from.words}”
+          </p>
+        )}
         <Link className={styles.main} to={addressOfSection(id)}>
           Open its page
         </Link>
