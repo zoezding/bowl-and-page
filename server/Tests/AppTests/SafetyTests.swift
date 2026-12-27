@@ -119,6 +119,43 @@ struct SafetyTests {
         }
     }
 
+    /// They mention a condition or a medicine. It isn't serious, so only one line asks them to see a doctor.
+    @Test
+    func whoeverMentionsAConditionIsSentToADoctor() async throws {
+        let line = try SafetyMessages(folder: contentFolder).aboutAHealthNote
+        let page = try String(contentsOf: repository.appending(path: "product/safety-messages.md"), encoding: .utf8)
+        #expect(page.contains("> \(line)\n"))
+        let reader = StandIn { words in
+            var reading = EntryReading.serious(words.contains("dizzy") ? .dizzyOrShaky : .allClear)
+            if words.contains("Pregnant") { reading.healthNotes = [.pregnancy] }
+            return reading
+        }
+        try await withSite(reader: reader) { client, config in
+            var ming = Browser(invite: try await newCode(["Ming"], config: config))
+            ming.session = try await ming.write("Pregnant, and pickles", start: Start(), in: client).session
+            _ = try await ming.write("Pickles", in: client)
+            _ = try await ming.write("Pregnant and dizzy", in: client)
+            func lines() async throws -> [String: String?] {
+                let entries = try #require(try await ming.days(in: client)).flatMap(\.entries)
+                return Dictionary(uniqueKeysWithValues: entries.map { ($0.words, $0.askADoctor) })
+            }
+            // The message about feeling dizzy says enough.
+            let first: [String: String?] = ["Pregnant, and pickles": line, "Pickles": nil, "Pregnant and dizzy": nil]
+            #expect(try await lines() == first)
+
+            // Nobody gets advice in a hard time.
+            try await run("UPDATE users SET badges_stopped_at = now()", config: config)
+            #expect(try await lines().values.allSatisfy { $0 == nil })
+            try await run("UPDATE users SET badges_stopped_at = NULL", config: config)
+            #expect(try await lines() == first)
+
+            // The next day it's gone.
+            try await run(
+                "UPDATE entries SET day = day - 1, sorted_at = sorted_at - interval '1 day'", config: config)
+            #expect(try await lines().values.allSatisfy { $0 == nil })
+        }
+    }
+
     /// Someone else on the same invite goes on as before.
     @Test
     func stoppingIsOnlyForThemselves() async throws {

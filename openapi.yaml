@@ -643,6 +643,11 @@ components:
             The fixed message when it sounds serious, from `content/`. In it, ** stands around what is bold, and
             [name](address) is a link. The next day it's gone.
           type: string
+        askADoctor:
+          description: |
+            One line for someone who mentioned a condition or a medicine, from `content/`. The next day it's gone, and
+            so it is once they make us forget it. It never comes together with `help`, or while badges are stopped.
+          type: string
         isVague:
           description: Only for a meal without a word about what was in it, such as "Leftovers".
           type: boolean
