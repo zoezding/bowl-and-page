@@ -6,8 +6,8 @@
 - Tests run on every push. After a merge into `main`, App Platform builds the image and puts it online by itself. Its builds get [8 cores, 15 GB of memory and up to an hour](https://docs.digitalocean.com/products/app-platform/details/limits/), which is enough to compile Swift.
 - **The image** is built in this order: the page, the rules, then the server. The result goes into `swift:6.4.4-slim`.
 - **The settings of the site** are in `.do/app.yaml`: Toronto, 512 MB, one server, checked at `/health`, connected to the database. Keys are typed into App Platform and encrypted there.
-- **`/health`** asks the database something and only answers `200` if it replies. Until task 0.8 adds the database, the server also starts without `DATABASE_HOST`, writes a line in its log about it, and answers `200`.
-- **Only the app may reach the database.** That also means [a build can't](https://docs.digitalocean.com/products/app-platform/details/limits/), so tables are changed when the server starts.
+- **`/health`** asks the database something and only answers `200` if it replies. Without its database, the server doesn't even start.
+- **Only the app may reach the database.** That also means [a build can't](https://docs.digitalocean.com/products/app-platform/details/limits/), so [tables are changed](data.md#changing-the-tables) when the server starts.
 - **Everything between the app and the database is encrypted,** and the server checks that it reached ours: DigitalOcean gives each database a certificate for that. Without the certificate, the server only takes a database on its own computer, and otherwise doesn't start.
 - **The smallest database takes [22 connections](https://docs.digitalocean.com/products/databases/postgresql/details/limits/).** Each server uses at most 8, so two fit during a deploy.
 - **Nothing is kept on the server's disk.** A restart empties it.
@@ -21,19 +21,19 @@ Once, in this order. Zoe does what needs her password, her card or her yes. Corr
 
 1. **DigitalOcean.** Make an account and add a way to pay. The server costs [US$5 a month](https://docs.digitalocean.com/products/app-platform/details/pricing/).
 2. **The app.** Create an app from the GitHub repo `zoezding/bowl-and-page`, branch `main`. Give DigitalOcean access to this one repo only.
-3. **The database.** Create a PostgreSQL database in Toronto with the name `bowl-and-page`. Take version 17, because our tests use it. Take [Standard Edition](https://docs.digitalocean.com/products/databases/postgresql/how-to/create/), Basic, with 1 GB of memory, for [US$15.15 a month](limits-and-costs.md). The edition can't be changed later, and Advanced starts at US$130 a month.
-4. **Its settings.** Under Settings, App Spec, upload `.do/app.yaml`. Do the same whenever that file changes, because App Platform keeps its own copy.
-5. **Only the app.** In the database, under Network Access, the app has to be the only trusted source.
-6. **Look at it** at the address that ends in `ondigitalocean.app`. `/health` answers `200`, and the log doesn't say "No DATABASE_HOST, so running without a database".
+3. **The database.** Create a PostgreSQL database in Toronto with the name `bowl-and-page`. Take version 17, because our tests use it. Take [Standard Edition](https://docs.digitalocean.com/products/databases/postgresql/how-to/create/), Basic, with 1 GB of memory, for [US$15.15 a month](limits-and-costs.md). The edition can't be changed later, and Advanced starts at US$130 a month. Turn off "Enable Storage Autoscaling", which is on at first, or the price can rise without anyone deciding it.
+4. **Only the app.** In the database, under Network Access, add the app as the only trusted source. Until then, it takes connections from anywhere.
+5. **The app's settings.** In the app, under Settings, App Spec, upload `.do/app.yaml`. Do the same whenever that file changes, because App Platform keeps its own copy.
+6. **Look at it** at the address that ends in `ondigitalocean.app`. `/health` answers `200`.
 7. **The domain, at Cloudflare.** Two `CNAME` records, `@` and `www`, both to that address. Set them to "DNS only". DNSSEC has to be off, because [App Platform doesn't support it](https://docs.digitalocean.com/products/app-platform/how-to/manage-domains/). App Platform gets the certificate by itself.
 
 - **When a build fails,** the version before stays online, and Zoe gets an email.
-- **To go back,** choose an earlier version under Activity in App Platform, or revert the pull request.
+- **To go back,** choose an earlier version under Activity in App Platform, or revert the pull request. App Platform doesn't offer versions with other database settings, so none from before the database.
 - **If building Swift takes App Platform too long or too much memory,** build the image on GitHub, which already does so for every pull request, and let App Platform fetch it.
 
 ## Settings and keys
 
-The server reads them from environment variables only. `.env.example` lists them, and no key is ever in the repo. [Why not from the command line](versions.md#held-back-on-purpose).
+The server reads them from environment variables only. `.env.example` lists them, and no key is ever in the repo. The image already knows its own port, and that links of invites start with https://bowlandpage.com. [Why not from the command line](versions.md#held-back-on-purpose).
 
 ## What the browser may do
 
@@ -61,6 +61,6 @@ The server sends these with every page:
 
 ## Hearing about errors
 
-- **The log** has a request number, the method, the shape of the address such as `/invite/{code}`, the status and how long it took. Never what someone wrote. It is our own, because Hummingbird's writes the whole address, with invite codes and Google's one-time codes in it.
+- **The log** has a request number, the method, the shape of the address such as `/invite/{code}`, the status and how long it took. Never what someone wrote. It is our own, because Hummingbird's writes the whole address, with invite codes and Google's one-time codes in it. The price is that it can't tell one page from another: they are all `/**`, and an address that is missing is too.
 - **The test bot tells Zoe** when something fails, when the AI suddenly costs a lot more, and when an entry couldn't be sorted for 24 hours. A message has the kind of error, the address it happened at and the request number, and nothing anyone wrote. The same error is sent at most once an hour.
 - **A free outside service** opens `/health` every 5 minutes and tells her when the site is down.

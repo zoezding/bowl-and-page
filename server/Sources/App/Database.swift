@@ -3,11 +3,8 @@ import Logging
 import NIOSSL
 import PostgresNIO
 
-/// Nil without a `DATABASE_HOST`. The live site has none yet, because it saves nothing.
-func databaseConfiguration(from config: ConfigReader) throws -> PostgresClient.Configuration? {
-    guard let host = config.string(forKey: "host") else {
-        return nil
-    }
+func databaseConfiguration(from config: ConfigReader) throws -> PostgresClient.Configuration {
+    let host = try config.requiredString(forKey: "host")
     var configuration = PostgresClient.Configuration(
         host: host,
         port: config.int(forKey: "port", default: 5432),
@@ -43,6 +40,13 @@ struct MissingCertificate: Error, CustomStringConvertible {
     let description = """
         DATABASE_HOST is not on this computer, so the connection has to be encrypted. \
         Set DATABASE_CA_CERT to the certificate of the database.
+        """
+}
+
+struct DatabaseNotThere: Error, CustomStringConvertible {
+    let description = """
+        The server needs its database, and can't reach it. On your own computer, start it with \
+        "docker compose up -d --wait db".
         """
 }
 

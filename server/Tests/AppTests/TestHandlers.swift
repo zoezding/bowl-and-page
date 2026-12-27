@@ -5,19 +5,18 @@ import Foundation
 
 extension Handlers {
     /// What the tests ask: the real `content/` and badge rules, and no database.
-    static func forTests(firstBadge: Bool = false, isDatabaseUp: Bool = true) throws -> Handlers {
-        let content = URL(filePath: #filePath)
-            .deletingLastPathComponent()  // AppTests
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // server
-            .deletingLastPathComponent()
-            .appending(path: "content")
-        let book = try Book(folder: content)
+    static func forTests(
+        firstBadge: Bool = false,
+        isDatabaseUp: Bool = true,
+        findInvite: @escaping FindInvite = { _ in nil }
+    ) throws -> Handlers {
+        let book = try Book(folder: contentFolder)
         return Handlers(
             book: book,
-            firstBadge: try firstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
+            firstBadge: try firstBadge ? FirstBadgeContent(folder: contentFolder, book: book) : nil,
             trialBadge: askTheRules,
-            isDatabaseUp: { isDatabaseUp }
+            isDatabaseUp: { isDatabaseUp },
+            findInvite: findInvite
         )
     }
 }
@@ -28,13 +27,14 @@ func askTheRules(for entry: EntryFacts) async throws -> BroughtBadge? {
     try await sharedRules.value.trialBadge(for: entry)
 }
 
-private let sharedRules = Task {
-    try await BadgeRules(
-        compiledRules: URL(filePath: #filePath)
-            .deletingLastPathComponent()  // AppTests
-            .deletingLastPathComponent()  // Tests
-            .deletingLastPathComponent()  // server
-            .deletingLastPathComponent()
-            .appending(path: "build/policy")
-    )
-}
+private let sharedRules = Task { try await BadgeRules(compiledRules: compiledRules) }
+
+let compiledRules = repository.appending(path: "build/policy")
+let contentFolder = repository.appending(path: "content")
+
+/// The top folder of the repo.
+let repository = URL(filePath: #filePath)
+    .deletingLastPathComponent()  // AppTests
+    .deletingLastPathComponent()  // Tests
+    .deletingLastPathComponent()  // server
+    .deletingLastPathComponent()

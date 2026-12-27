@@ -83,12 +83,12 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
   - Done when: `localhost:8080` shows Home, and reloading `/settings` still works.
 - [x] **0.6 Checks before merging.** The image builds and three checks run already. Add PostgreSQL to the server check, so tests can use a real one. Zoe turns on protection for `main`.
   - Done when: a pull request with a failing test can't be merged.
-- [ ] **0.7 The live site.** The [settings](deployment.md#going-live) in `.do/app.yaml`, the managed database over TLS with its own certificate, and bowlandpage.com. The home page for people without an invite can go online before the database is there, and it has. The database costs money every month, so Zoe creates it once 0.8 is ready, and 0.8 ticks this box.
+- [x] **0.7 The live site.** The [settings](deployment.md#going-live) in `.do/app.yaml`, the managed database over TLS with its own certificate, and bowlandpage.com. The home page for people without an invite went online first, before the database was there.
   - Done when: merging to `main` changes https://bowlandpage.com without anyone doing anything else.
 
 ### Data and invites
 
-- [ ] **0.8 Four tables.** [`invites`, `users`, `sessions` and `entries`](data.md#the-first-four-tables), made when the server starts. Only one server at a time may do this. From here on, the server doesn't start without a database.
+- [x] **0.8 Four tables.** [`invites`, `users`, `sessions` and `entries`](data.md#the-first-four-tables), made when the server starts. Only one server at a time may do this. From here on, the server doesn't start without a database.
   - Done when: starting twice, or two servers at once, gives the same tables and no error. An entry written at 23:30 in Toronto counts for that day.
 - [ ] **0.9 Invite links.** The command that makes one, the address that opens it, and [our own request log](deployment.md#hearing-about-errors).
   - Done when: a link posted in a chat shows "Ming, Zoe saved you a seat" and is still unused. The invite code is nowhere in the log.

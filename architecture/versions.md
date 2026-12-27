@@ -8,6 +8,8 @@ What we looked up on 24 December 2026. `server/Package.resolved` and `web/packag
 | Hummingbird | 2.28.1 |
 | hummingbird-postgres | 1.1 |
 | postgres-nio | 1.33 |
+| postgres-migrations | 1.2 |
+| swift-crypto | 5.4 |
 | swift-nio-ssl | 2.39 |
 | jwt-kit | 5.9 |
 | swift-openapi-generator | 1.14 |
@@ -36,6 +38,7 @@ A new one gets a line here in the pull request that adds it.
 | Hummingbird, with hummingbird-postgres and postgres-nio | The server itself, and talking to PostgreSQL |
 | [postgres-migrations](https://github.com/hummingbird-project/postgres-migrations) | Changes the tables when the server starts, and remembers what it did |
 | [swift-nio-ssl](https://github.com/apple/swift-nio-ssl) | Checks the certificate of the database. postgres-nio needs it anyway |
+| [swift-crypto](https://github.com/apple/swift-crypto) | Hashes the codes of invites, and later the sign-in cookies. postgres-nio needs it anyway |
 | swift-openapi-generator, with its runtime and swift-openapi-hummingbird | Swift types and routes from `openapi.yaml` |
 | jwt-kit | Checks that a sign-in really comes from Google |
 | [AsyncHTTPClient](https://github.com/swift-server/async-http-client) | Calls Claude, Google and Telegram |

@@ -19,7 +19,9 @@ let package = Package(
         // Don't add traits here. In Swift 6.4.4 they make `swift run` hang about one time in four:
         // https://github.com/swiftlang/swift-package-manager/issues/10955
         .package(url: "https://github.com/apple/swift-configuration.git", from: "1.6.0"),
+        .package(url: "https://github.com/hummingbird-project/postgres-migrations.git", from: "1.2.0"),
         .package(url: "https://github.com/vapor/postgres-nio.git", from: "1.33.0"),
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "5.4.0"),
         .package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.39.0"),
         // Not at 1.0 yet, so any new version may break us. Run the badge tests before raising it.
         .package(url: "https://github.com/open-policy-agent/swift-opa.git", exact: "0.0.13", traits: []),
@@ -42,8 +44,10 @@ let package = Package(
                 "API",
                 "BadgeRules",
                 .product(name: "Configuration", package: "swift-configuration"),
+                .product(name: "Crypto", package: "swift-crypto"),
                 .product(name: "Hummingbird", package: "hummingbird"),
                 .product(name: "NIOSSL", package: "swift-nio-ssl"),
+                .product(name: "PostgresMigrations", package: "postgres-migrations"),
                 .product(name: "PostgresNIO", package: "postgres-nio"),
             ]
         ),

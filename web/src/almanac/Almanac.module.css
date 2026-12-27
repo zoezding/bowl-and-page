@@ -1561,7 +1561,8 @@
   }
 
   .section .mat {
-    min-width: 0;
+    /* Never narrower than the widest thing on it */
+    min-width: min-content;
   }
 
   /* A card gets smaller too, but its words never less than 14px */
@@ -2153,7 +2154,13 @@
   }
 
   .section {
+    /* The lines are short here, so the text needs the height that larger letters would take */
+    --u: clamp(0.7px, 100dvh / 1080, 1.12px);
     --words: calc(330 * var(--u));
+  }
+
+  .section .mats:has(> :nth-child(5)) .card {
+    padding-inline: 4px;
   }
 
   .section .mats {

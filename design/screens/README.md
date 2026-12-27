@@ -27,7 +27,6 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `link-preview` | The preview picture. Every friend gets the same one | [picture](invite/link-preview.webp) |  |
 | `name-tag` | Opened: a name tag on the table | [picture](invite/name-tag-web.webp) | [picture](invite/name-tag-phone.webp) |
 | `name-tag-night` | Opened at night: a lamp follows the pointer | [picture](invite/name-tag-night-web.webp) | [picture](invite/name-tag-night-phone.webp) |
-| `no-name` | An invite without a name seats itself after two seconds | [picture](invite/no-name-web.webp) |  |
 | `seated` | Sit down: the table lies flat, the food stands up | [picture](invite/seated-web.webp) | [picture](invite/seated-phone.webp) |
 | `taken` | The seat is taken | [picture](invite/taken-web.webp) | [picture](invite/taken-phone.webp) |
 | `in-chat-app` | Opened inside a chat app: asks for a browser first |  | [picture](invite/in-chat-app-phone.webp) |

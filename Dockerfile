@@ -10,6 +10,7 @@ COPY design/palette.css /src/design/palette.css
 COPY design/canvas/pictures/window-light-web.webp /src/design/canvas/pictures/window-light-web.webp
 COPY content/food-facts /src/content/food-facts
 COPY content/badges /src/content/badges
+COPY content/table.json /src/content/table.json
 RUN npm run build
 
 # Compile the badge rules
@@ -39,6 +40,7 @@ COPY --from=web --chown=bowl:bowl /src/web/dist ./web/dist
 COPY --from=policy --chown=bowl:bowl /src/build/policy ./build/policy
 COPY --chown=bowl:bowl content/ ./content/
 USER bowl
-ENV HTTP_HOST=0.0.0.0 HTTP_PORT=8080
+# Where the links of invites lead
+ENV HTTP_HOST=0.0.0.0 HTTP_PORT=8080 SITE_ADDRESS=https://bowlandpage.com
 EXPOSE 8080
 ENTRYPOINT ["./App"]

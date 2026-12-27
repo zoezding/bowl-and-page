@@ -1,4 +1,5 @@
 import Configuration
+import Foundation
 
 @main
 struct App {
@@ -8,6 +9,16 @@ struct App {
             EnvironmentVariablesProvider(),
             EnvironmentVariablesProvider(environmentFilePath: ".env", allowMissing: true),
         ])
+        let arguments = CommandLine.arguments.dropFirst()
+        if arguments.first == "invite" {
+            do {
+                print(try await makeInvite(Array(arguments.dropFirst()), config: config))
+                return
+            } catch {
+                print(error)
+                exit(1)
+            }
+        }
         let app = try await buildApplication(config: config)
         try await app.runService()
     }
