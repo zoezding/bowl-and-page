@@ -18,8 +18,16 @@ function read(): Draft {
   return { words: "" };
 }
 
+export function forgetDraft() {
+  try {
+    sessionStorage.removeItem(place);
+  } catch {
+    // Then nothing was kept.
+  }
+}
+
 /**
- * Keeps the box through a reload. The id stays with the words, so when our answer gets lost and
+ * Keeps the box through a reload, and while they sign in with Google. The id stays with the words, so when our answer gets lost and
  * they press again, the entry is still saved once.
  */
 export function useDraft() {

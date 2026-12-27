@@ -7,8 +7,10 @@ import { useSession } from "../api/session";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
 import { Top } from "../frame/Top";
+import { useFromGoogle } from "../signIn/fromGoogle";
 import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
+import { type Day, dayAndMonth, inNumbers, inWords } from "./days";
 import { useDraft } from "./draft";
 import { Letters } from "./Letters";
 import { flyBird, timingOf } from "./motion";
@@ -19,7 +21,6 @@ import { Sentence } from "./Sentence";
 import styles from "./Today.module.css";
 import { TwoTicks } from "./TwoTicks";
 
-type Day = Schemas["Day"];
 type Entry = Schemas["Entry"];
 
 const LONGEST = 500;
@@ -31,23 +32,32 @@ const LONG_DAY = 160;
 const ASK_EVERY = 3_000;
 const ASK_FOR = 60_000;
 
-/** The diary of whoever has an invite. Everyone else goes home. */
+/** The diary of whoever has an invite or an account. Everyone else goes home. */
 export function Today() {
   const { data: session, isPending } = useSession();
   if (isPending) return null;
-  if (session?.who !== "guest" && session?.who !== "trial") return <Navigate to="/" replace />;
-  return <Book isNew={session.who === "guest"} left={session.left ?? 0} keptUntil={session.keptUntil} />;
+  switch (session?.who) {
+    case "guest":
+    case "trial":
+      return <Book {...session} isNew={session.who === "guest"} left={session.left ?? 0} />;
+    case "member":
+      return <Book isNew={session.needsTicks ?? false} />;
+    default:
+      return <Navigate to="/" replace />;
+  }
 }
 
 interface Props {
   /** They haven't written anything yet, so the two ticks come first. */
   isNew: boolean;
-  left: number;
+  /** Without a number, they are signed in and write as much as they like. */
+  left?: number;
   keptUntil?: string;
+  canSignIn?: boolean;
 }
 
 /** On the left what they wrote today, on the right the badge it brought. Earlier days are below. */
-function Book({ isNew, left, keptUntil }: Props) {
+function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const heading = useHeading("Today");
   const queries = useQueryClient();
   const desk = useRef<HTMLDivElement>(null);
@@ -57,6 +67,7 @@ function Book({ isNew, left, keptUntil }: Props) {
   const badgeSpot = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  const ending = useFromGoogle();
 
   const [draft, setDraft] = useDraft();
   const [isAsking, setAsking] = useState(false);
@@ -64,6 +75,8 @@ function Book({ isNew, left, keptUntil }: Props) {
   const [notSaved, setNotSaved] = useState<Schemas["NotSaved"]>();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Then they know how signing in ended. */
+  const [hasWritten, setHasWritten] = useState(false);
   /** The entry they just wrote, or whose badge they tapped. */
   const [openId, setOpenId] = useState<string>();
   /** The entry that is being written on the page right now, word by word. */
@@ -186,14 +199,20 @@ function Book({ isNew, left, keptUntil }: Props) {
       // Without an entry, their words stay in the box.
       if (!written.notSaved) {
         setDraft({ words: "" });
+        setHasWritten(true);
         turnTo(id);
         setArrivingId(id);
         putKeyboardAway();
       }
       setAsking(false);
       askUntil.current = Date.now() + ASK_FOR;
-      const session: Schemas["Session"] = { who: "trial", left: written.left, keptUntil: written.keptUntil };
-      queries.setQueryData(["session"], session);
+      const { left, keptUntil } = written;
+      queries.setQueryData<Schemas["Session"]>(["session"], (before) => ({
+        who: keptUntil ? "trial" : "member",
+        left,
+        keptUntil,
+        canSignIn: before?.canSignIn,
+      }));
       await queries.invalidateQueries({ queryKey: ["days"] });
     } catch (error) {
       setNote(whatWentWrong(error));
@@ -325,6 +344,8 @@ function Book({ isNew, left, keptUntil }: Props) {
     </section>
   ));
 
+  const theirs = inNumbers(data ?? []);
+  const news = hasWritten ? undefined : newsFrom(ending, newest.length);
   const letterCount = today?.entries.reduce((sum, { words }) => sum + words.length, 0) ?? 0;
   const placeholder = today?.entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
   /** They did something, so on a phone the right page comes into view. */
@@ -340,6 +361,11 @@ function Book({ isNew, left, keptUntil }: Props) {
               {inWords(date, { weekday: "long" })}
             </h1>
             <p className={styles.date}>{inWords(date, { dateStyle: "long" })}</p>
+            {news && !isLoading && (
+              <p className={styles.news} data-good={ending === "welcome"} role="status">
+                {news}
+              </p>
+            )}
 
             {today && today.entries.length > 0 && (
               <p
@@ -355,14 +381,32 @@ function Book({ isNew, left, keptUntil }: Props) {
 
             {left === 0 ? (
               // In a hard time nobody is asked to come back and sign in.
-              !isLoading && !isHard && (
-                <p className={styles.closed}>
-                  <strong>Sign-ups open later.</strong>{" "}
-                  {keptUntil && `What you wrote is kept until ${dayAndMonth(keptUntil)}.`}
-                </p>
+              !isLoading &&
+              !isHard && (
+                <div className={styles.closed}>
+                  <h2>{canSignIn && theirs ? `Keep your ${theirs}` : "Sign-ups open later."}</h2>
+                  {canSignIn && theirs ? (
+                    <>
+                      <p>
+                        Sign in to keep writing.{" "}
+                        {keptUntil && `Without an account, this page is deleted on ${dayAndMonth(keptUntil)}.`}
+                      </p>
+                      <Link className={styles.write} to="/sign-in">
+                        Sign in
+                      </Link>
+                    </>
+                  ) : (
+                    keptUntil && <p>What you wrote is kept until {dayAndMonth(keptUntil)}.</p>
+                  )}
+                </div>
               )
             ) : isAsking ? (
-              <TwoTicks busy={busy} onWrite={(start) => write({ start })} onBack={() => setAsking(false)} />
+              <TwoTicks
+                isMember={left === undefined}
+                busy={busy}
+                onWrite={(start) => write({ start })}
+                onBack={() => setAsking(false)}
+              />
             ) : (
               <>
                 <form
@@ -421,7 +465,7 @@ function Book({ isNew, left, keptUntil }: Props) {
             <BadgePage
               entry={open}
               asked={askedOpen}
-              canWrite={left > 0}
+              canWrite={left !== 0}
               isArriving={arriving !== undefined || isLoading}
               isColouring={open !== undefined && open.id === colouringId}
               follows={follows}
@@ -473,9 +517,22 @@ function Book({ isNew, left, keptUntil }: Props) {
 const isSorting = (days?: Day[]) =>
   days?.some((day) => day.entries.some((entry) => entry.state === "waiting")) ?? false;
 
-function howMuchIsLeft(over: number, isNew: boolean, left: number) {
+/** How signing in ended. The words are in `product/home-and-sign-in.md`. */
+function newsFrom(ending: string | null, entries: number) {
+  switch (ending) {
+    case "welcome":
+      return entries === 1 ? "Your entry is here." : entries > 1 && `Your ${entries} entries are here.`;
+    case "cancelled":
+      return "You’re not signed in yet. Everything you wrote is still here.";
+    case "taken":
+      return "This seat is taken. Ask Zoe for one of your own.";
+  }
+}
+
+function howMuchIsLeft(over: number, isNew: boolean, left?: number) {
   if (over > 0) return `That’s ${over} ${over === 1 ? "character" : "characters"} over. Try one meal at a time.`;
   if (LONGEST + over > NEAR) return `${-over} ${over === -1 ? "character" : "characters"} left.`;
+  if (left === undefined) return "";
   if (isNew && left === 3) return "Three to try, no account needed.";
   return `${left} ${left === 1 ? "entry" : "entries"} left to try.`;
 }
@@ -486,10 +543,3 @@ function whatWentWrong(error: unknown) {
   if (error.why === "trial_full" || error.why === "ticks_missing") return "Not saved.";
   return "Not saved. Try again in a moment.";
 }
-
-/** For a day of the server, such as "2027-01-03". */
-const inWords = (date: string, format: Intl.DateTimeFormatOptions) =>
-  new Date(date).toLocaleDateString("en-US", { ...format, timeZone: "UTC" });
-
-/** "January 3" stays on one line. */
-const dayAndMonth = (date: string) => inWords(date, { month: "long", day: "numeric" }).replace(" ", "\u00a0");

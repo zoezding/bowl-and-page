@@ -22,12 +22,16 @@ How someone gets from a link in a chat to a diary of their own. What they see is
 
 ## Signing in with Google
 
+- **It is closed until the server has both values from Google,** `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Until then, the site says "Sign-ups open later."
 - "Continue with Google" is standard OpenID Connect, with `state`, `nonce` and PKCE. We only ask for `openid` and `email`.
 - When they come back, the server checks the signature with jwt-kit and Google's public keys, that the answer is meant for us, and that it hasn't run out. Then it checks that no other account used the invite.
-- **The three secrets of one sign-in** sit in a cookie for ten minutes. The page to come back to is chosen from a fixed list, never taken from the address.
+- **The three secrets of one sign-in** sit in a cookie for ten minutes, and work once. The page to come back to is chosen from a fixed list, never taken from the address.
+- **How it ended** stands behind that page's address as one word, such as `/today?google=cancelled`. The page says it once, and takes the word out of the address.
 - **Google may take ten seconds.** After that we show the page that says it isn't answering.
-- **The first time:** the Google account goes into the `User` they already have, and the date to expire goes away.
+- **The first time:** the Google account goes into the `User` they already have, and the date to expire goes away. Without a trial, the invite is enough for a new `User`. The two ticks and the time zone come with their first entry.
 - **They have been here before:** the trial's entries join their old `User`. A badge that is coloured in on either side stays coloured in, with the earlier date. If badges were stopped on either side, they stay stopped, and every `HealthNote` stays. Then the trial's `User` is deleted. All of it is one transaction.
+- **Every sign-in gives the browser a new key,** and the one from before opens nothing any more.
+- **Signing out** deletes the key of this one browser. Someone on trial can't sign out, because the key is the only way to what they wrote.
 - **We throw Google's tokens away** after use, and never read anything else of theirs.
 
 Google needs a project in Google Cloud for this button and nothing else. [It gives us the client ID and secret](https://developers.google.com/identity/openid-connect/openid-connect). The site itself doesn't run there.

@@ -10,6 +10,8 @@ struct Handlers: APIProtocol {
     var isDatabaseUp: @Sendable () async -> Bool
     var findInvite: FindInvite
     var diary: any Diary
+    /// Nil until Zoe has set the two values from Google.
+    var google: Google? = nil
     var safety: SafetyMessages
     var replies: Replies
     /// Lets Claude sort an entry that is saved. It asks the second closure before it deletes one.
@@ -21,20 +23,26 @@ struct Handlers: APIProtocol {
         await isDatabaseUp() ? .ok : .serviceUnavailable
     }
 
-    /// Signing in brings the last answer, `member`.
     func getSession(_ input: Operations.GetSession.Input) async throws -> Operations.GetSession.Output {
-        if let browser = Visitor.current.browser, let trial = try await diary.trial(in: browser, at: .now) {
-            return .ok(.init(body: .json(.init(who: .trial, left: trial.left, keptUntil: trial.keptUntil))))
+        var session = try await session()
+        // Left out until then, so the page says "Sign-ups open later."
+        session.canSignIn = google == nil ? nil : true
+        return .ok(.init(body: .json(session)))
+    }
+
+    private func session() async throws -> Components.Schemas.Session {
+        if let browser = Visitor.current.browser, let owner = try await diary.owner(in: browser, at: .now) {
+            switch owner {
+            case .onTrial(let trial): return .init(who: .trial, left: trial.left, keptUntil: trial.keptUntil)
+            case .member(let hasTicked): return .init(who: .member, needsTicks: hasTicked ? nil : true)
+            }
         }
         guard let code = Visitor.current.invite, let invite = try await findInvite(code) else {
-            return .ok(.init(body: .json(.init(who: .stranger))))
+            return .init(who: .stranger)
         }
         // Without the name: this may be someone else who has the link.
-        guard !invite.isTaken else {
-            return .ok(.init(body: .json(.init(who: .taken))))
-        }
+        guard !invite.isTaken else { return .init(who: .taken) }
         let seat = Components.Schemas.Seat(name: invite.name, line: invite.line, foods: invite.foods)
-        let left = try await diary.left(with: code, at: .now)
-        return .ok(.init(body: .json(.init(who: .guest, seat: seat, left: left))))
+        return .init(who: .guest, seat: seat, left: try await diary.left(with: code, at: .now))
     }
 }

@@ -19,7 +19,9 @@ struct App {
                 exit(1)
             }
         }
-        let app = try await buildApplication(config: config, reader: entryReader(from: config))
+        let app = try await buildApplication(
+            config: config, reader: entryReader(from: config), google: google(from: config)
+        )
         try await app.runService()
     }
 }

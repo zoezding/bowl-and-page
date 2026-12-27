@@ -2,9 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { useSession } from "./api/session";
-import { EmptyPage } from "./frame/EmptyPage";
 import { Home } from "./home/Home";
 import { HealthData, PrivacyPolicy } from "./privacy/Privacy";
+import { Settings } from "./settings/Settings";
+import { SignIn } from "./signIn/SignIn";
 import { isInsideAnApp } from "./today/chatApp";
 import { OpenInBrowser } from "./today/OpenInBrowser";
 import { Today } from "./today/Today";
@@ -21,7 +22,7 @@ function Start() {
   const { data: session, isPending } = useSession();
   if (isPending) return null;
   const hasDiary = session?.who === "trial" || session?.who === "member";
-  return hasDiary ? <Navigate to="/today" replace /> : <Home seat={session?.seat} />;
+  return hasDiary ? <Navigate to="/today" replace /> : <Home session={session} />;
 }
 
 /** An invite link. Inside a chat app, a friend who hasn't written yet is asked for a real browser. */
@@ -39,10 +40,10 @@ export const App = () => (
       <Suspense>
         <Routes>
           <Route path="/almanac/*" element={<Almanac />} />
-          <Route path="/sign-in" element={<EmptyPage title="Sign in" />} />
+          <Route path="/sign-in" element={<SignIn />} />
           <Route path="/today" element={<Today />} />
           <Route path="/invite/:code" element={<Invited />} />
-          <Route path="/settings" element={<EmptyPage title="Settings" />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/health-data" element={<HealthData />} />
           <Route path="*" element={<Start />} />

@@ -11,6 +11,7 @@ import { Link, useNavigate } from "react-router";
 import type { Schemas } from "../api/server";
 import { GitHubLink } from "../frame/GitHubLink";
 import { pictureOf } from "../pictures";
+import { useFromGoogle } from "../signIn/fromGoogle";
 import { foods, type FoodId } from "./foods";
 import styles from "./Home.module.css";
 import { calm, Light } from "./light";
@@ -40,16 +41,33 @@ function hourNow() {
  * The table of food. Without an invite, nobody can write yet, but they can pick a food. With one,
  * there is a seat with their name on it, and sitting down leads to the diary.
  */
-export function Home({ seat }: { seat?: Schemas["Seat"] }) {
+export function Home({ session }: { session?: Schemas["Session"] }) {
+  const ending = useFromGoogle();
   // A phone has other foods in other places, so it gets a table of its own.
-  return useSmallScreen() ? (
-    <TableOfFood key="phone" size={phone} seat={seat} />
-  ) : (
-    <TableOfFood key="web" size={web} seat={seat} />
+  const isSmall = useSmallScreen();
+  return (
+    <TableOfFood
+      key={isSmall ? "phone" : "web"}
+      size={isSmall ? phone : web}
+      seat={session?.seat}
+      isTaken={session?.who === "taken"}
+      canSignIn={session?.canSignIn ?? false}
+      hasNoInvite={ending === "no-invite"}
+    />
   );
 }
 
-function TableOfFood({ size, seat }: { size: Places; seat?: Schemas["Seat"] }) {
+interface Props {
+  size: Places;
+  seat?: Schemas["Seat"];
+  /** The invite of this browser belongs to an account. */
+  isTaken: boolean;
+  canSignIn: boolean;
+  /** They just tried to sign in. */
+  hasNoInvite: boolean;
+}
+
+function TableOfFood({ size, seat, isTaken, canSignIn, hasNoInvite }: Props) {
   const isWide = size === web;
   const places = useMemo(
     () => withFavourites(size, (seat?.foods ?? []).filter((food): food is FoodId => food in foods)),
@@ -111,10 +129,10 @@ function TableOfFood({ size, seat }: { size: Places; seat?: Schemas["Seat"] }) {
   useEffect(() => table.current?.riseFrom(hourNow() > 19 ? 17.6 : 6.4), [places]);
 
   useEffect(() => {
-    if (isSeated || seat) return;
+    if (isSeated || seat || isTaken) return;
     const sit = setTimeout(() => setSeated(true), 1900);
     return () => clearTimeout(sit);
-  }, [isSeated, seat]);
+  }, [isSeated, seat, isTaken]);
 
   // Now and then a food rocks a little, until something is picked.
   useEffect(() => {
@@ -124,9 +142,11 @@ function TableOfFood({ size, seat }: { size: Places; seat?: Schemas["Seat"] }) {
     return () => clearInterval(rock);
   }, [isWide, served]);
 
-  // Whoever has a seat sits down, whichever food they touch.
-  const serve = (food: FoodId) =>
-    seat ? navigate("/today") : setServed((now) => (now === food ? null : food));
+  // Whoever has a seat sits down, whichever food they touch. On a taken one, the plate stays as it is.
+  const serve = (food: FoodId) => {
+    if (seat) navigate("/today");
+    else if (!isTaken) setServed((now) => (now === food ? null : food));
+  };
   const hold = (event: PointerEvent, i: number, food: FoodId) =>
     table.current?.hold(event.nativeEvent, i, () => serve(food));
 
@@ -148,6 +168,7 @@ function TableOfFood({ size, seat }: { size: Places; seat?: Schemas["Seat"] }) {
         <div className={styles.links}>
           <nav aria-label="Pages">
             <Link to="/almanac">Almanac</Link>
+            {canSignIn && <Link to="/sign-in">Sign in</Link>}
           </nav>
           <GitHubLink />
         </div>
@@ -172,7 +193,8 @@ function TableOfFood({ size, seat }: { size: Places; seat?: Schemas["Seat"] }) {
 
           <div className={styles.words}>
             {seat && <NameTag seat={seat} />}
-            {!seat && !served && (
+            {isTaken && <TakenSeat canSignIn={canSignIn} />}
+            {!seat && !isTaken && !served && (
               <>
                 <h1 className={styles.title}>
                   Every bowl <br />
@@ -180,6 +202,7 @@ function TableOfFood({ size, seat }: { size: Places; seat?: Schemas["Seat"] }) {
                 </h1>
                 <p className={styles.about}>A food diary that explains what’s on your plate.</p>
                 <p className={styles.pick}>Pick anything on the table.</p>
+                {hasNoInvite && <p className={styles.later}>Sign-ups open later.</p>}
               </>
             )}
             <div aria-live="polite">
@@ -218,7 +241,7 @@ function TableOfFood({ size, seat }: { size: Places; seat?: Schemas["Seat"] }) {
         </main>
         <footer className={styles.note}>
           <span>
-            {!seat && "We’re testing with a few friends right now. "}
+            {!seat && !isTaken && "We’re testing with a few friends right now. "}
             General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.
           </span>
           <Link to="/privacy">Privacy policy</Link>
@@ -242,6 +265,19 @@ const NameTag = ({ seat: { name, line } }: { seat: Schemas["Seat"] }) => (
     <div className={styles.sit}>
       <h1>Every bowl has a page</h1>
       <Link to="/today">Sit down</Link>
+    </div>
+  </>
+);
+
+/** An account came with this invite before. It can be theirs, so it doesn't say the name. */
+const TakenSeat = ({ canSignIn }: { canSignIn: boolean }) => (
+  <>
+    <div className={styles.tag} data-taken="true">
+      <h1>This seat is taken.</h1>
+    </div>
+    <div className={styles.taken}>
+      <p>Ask Zoe for one of your own.</p>
+      {canSignIn && <Link to="/sign-in">Is it yours? Sign in</Link>}
     </div>
   </>
 );

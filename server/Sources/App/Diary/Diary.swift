@@ -4,8 +4,8 @@ import Foundation
 
 /// Where people and what they wrote are kept. Tests that need no database have an empty one.
 protocol Diary: Sendable {
-    /// How the trial of this browser stands, or nil when it has none. Coming back counts as a visit.
-    func trial(in browser: SessionToken, at now: Date) async throws -> Trial?
+    /// Whose diary this browser opens, or nil when it has none. Coming back counts as a visit.
+    func owner(in browser: SessionToken, at now: Date) async throws -> DiaryOwner?
 
     /// How many entries can still be written with an invite.
     func left(with invite: InviteCode, at now: Date) async throws -> Int
@@ -27,6 +27,30 @@ protocol Diary: Sendable {
 
     /// Nil without a diary.
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays?
+
+    /// Opens the diary of a Google account in this browser. The first time, the trial of this browser
+    /// becomes that diary, and without a trial the invite is enough.
+    func signIn(
+        _ account: GoogleAccount, in browser: SessionToken?, with invite: InviteCode?, at now: Date
+    ) async throws -> SignedIn
+
+    /// Only for this browser. False when nobody was signed in here, so a trial keeps its key.
+    func signOut(_ browser: SessionToken) async throws -> Bool
+}
+
+enum DiaryOwner: Equatable, Sendable {
+    case onTrial(Trial)
+    /// Signed in, without a limit or an end. Without a trial, they haven't ticked anything yet.
+    case member(hasTicked: Bool)
+}
+
+enum SignedIn: Equatable, Sendable {
+    /// `entries` are the ones of the trial that became their diary.
+    case signedIn(SessionToken, entries: Int)
+    /// A new account without an invite. We keep nothing about it.
+    case noInvite
+    /// Another account came with this invite before.
+    case seatTaken
 }
 
 struct Trial: Equatable, Sendable {
@@ -42,16 +66,17 @@ struct Writing: Sendable {
     var words: String
     var browser: SessionToken?
     var invite: InviteCode?
-    /// Where they are, once both boxes are ticked. Only the first entry needs it.
+    /// Where they are, once both boxes are ticked. Only their first entry needs it.
     var tickedIn: TimeZone?
     /// What they tapped after "Not saved".
     var saveAs: Components.Schemas.SaveAs?
 }
 
 enum Saved: Equatable, Sendable {
-    /// `newBrowser` is there when this browser couldn't open the diary before. One that is sent again
-    /// may be sorted by now, and "Save it anyway" needs no sorting.
-    case written(Trial, newBrowser: SessionToken?, isSorted: Bool)
+    /// There is no trial once someone is signed in. `newBrowser` is there when this browser couldn't open
+    /// the diary before. One that is sent again may be sorted by now, and "Save it anyway" needs no
+    /// sorting.
+    case written(Trial?, newBrowser: SessionToken?, isSorted: Bool)
     case refused(Components.Schemas.RefusalReason)
     /// An entry of someone else has this id.
     case idIsTaken

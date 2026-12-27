@@ -47,7 +47,7 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 | Nowhere, straight to signing in | The cover of the diary, with foods to pick up and throw | A card standing up, with no name on it yet |
 | The Food Almanac | The cover of the diary, with the stickers they have so far | "Keep your 4 stickers", and the same card without a name |
 
-Someone without an invite reads "Sign-ups open later" instead.
+Someone without an invite may have a diary already, so they get the button too. In place of "If you're new, this makes your account", they read "No account yet? Sign-ups open later."
 
 ## Today
 

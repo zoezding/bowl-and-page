@@ -1,0 +1,33 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 556px;
+  margin-top: 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.row h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--text);
+  background: none;
+  font-weight: 600;
+}
+
+.button:hover {
+  background: var(--text);
+  color: var(--paper);
+}
+
+.note {
+  margin-top: 10px;
+  color: var(--wine);
+}

@@ -15,6 +15,7 @@ let fromOurPage: HTTPFields = [.init("Sec-Fetch-Site")!: "same-origin"]
 /// The whole server, with an empty database and the page before Vite builds it.
 func withSite(
     reader: (any EntryReader)? = StandIn(),
+    google: Google? = nil,
     _ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void
 ) async throws {
     try await withEmptyDatabase { name in
@@ -24,7 +25,7 @@ func withSite(
             "page.folder": ConfigValue(.string(repository.appending(path: "web").path()), isSecret: false),
             "site.address": ConfigValue(.string("https://bowlandpage.test"), isSecret: false),
         ])
-        try await buildApplication(config: config, reader: reader).test(.router) { client in
+        try await buildApplication(config: config, reader: reader, google: google).test(.router) { client in
             try await test(client, config)
         }
     }
@@ -50,6 +51,18 @@ func withDiary(_ test: (DatabaseDiary, InviteCode) async throws -> Void) async t
             try await postgres.save(Invite(name: "Ming"), under: code, logger: logger)
             try await test(DatabaseDiary(postgres: postgres, logger: logger, entriesPerInvite: 20), code)
         }
+    }
+}
+
+/// Does the same thing several times at the same moment, like someone who presses twice.
+func together<Answer: Sendable>(
+    _ times: Int, _ work: @escaping @Sendable (Int) async throws -> Answer
+) async throws -> [Answer] {
+    try await withThrowingTaskGroup(of: Answer.self) { group in
+        for number in 1...times {
+            group.addTask { try await work(number) }
+        }
+        return try await group.reduce(into: []) { $0.append($1) }
     }
 }
 

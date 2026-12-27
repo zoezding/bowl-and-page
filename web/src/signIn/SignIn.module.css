@@ -1,0 +1,50 @@
+.ending {
+  max-width: 34em;
+  margin-top: 18px;
+  padding-left: 14px;
+  border-left: 3px solid var(--wine);
+  color: var(--wine);
+}
+
+.google {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 0 24px;
+  background: var(--ink-wash);
+  color: var(--paper);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 52px;
+  text-decoration: none;
+}
+
+.google:hover {
+  background: var(--text);
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 48px;
+  margin-top: 30px;
+}
+
+.notes section {
+  flex: 1 1 280px;
+  max-width: 28em;
+}
+
+.notes h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.links {
+  margin-top: 24px;
+}
+
+.links a {
+  display: inline-block;
+  margin-right: 18px;
+  line-height: 40px;
+}

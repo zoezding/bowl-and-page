@@ -6,7 +6,8 @@ import styles from "./Top.module.css";
 /** Our name, the tabs and the way to our code, at the top of every page but Home. */
 export function Top() {
   const { data: session } = useSession();
-  const canWrite = session?.who === "guest" || session?.who === "trial";
+  const isMember = session?.who === "member";
+  const canWrite = isMember || session?.who === "guest" || session?.who === "trial";
   return (
     <header className={styles.top}>
       <Link className={styles.name} to="/">
@@ -22,6 +23,17 @@ export function Top() {
           <NavLink className={styles.tab} to="/almanac">
             Almanac
           </NavLink>
+          {isMember ? (
+            <NavLink className={styles.tab} to="/settings">
+              Settings
+            </NavLink>
+          ) : (
+            session?.canSignIn && (
+              <NavLink className={styles.tab} to="/sign-in">
+                Sign in
+              </NavLink>
+            )
+          )}
         </nav>
         <GitHubLink />
       </div>

@@ -43,7 +43,11 @@ extension EntrySorter {
 
 /// Nobody has written anything, and nobody can.
 struct EmptyDiary: Diary {
-    func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
+    func owner(in browser: SessionToken, at now: Date) async throws -> DiaryOwner? { nil }
+    func signIn(
+        _ account: GoogleAccount, in browser: SessionToken?, with invite: InviteCode?, at now: Date
+    ) async throws -> SignedIn { .noInvite }
+    func signOut(_ browser: SessionToken) async throws -> Bool { false }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
@@ -56,7 +60,11 @@ struct EmptyDiary: Diary {
 
 /// Says that everything is saved, without a database.
 struct AlwaysWritten: Diary {
-    func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
+    func owner(in browser: SessionToken, at now: Date) async throws -> DiaryOwner? { nil }
+    func signIn(
+        _ account: GoogleAccount, in browser: SessionToken?, with invite: InviteCode?, at now: Date
+    ) async throws -> SignedIn { .noInvite }
+    func signOut(_ browser: SessionToken) async throws -> Bool { false }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func ownQuestion(
