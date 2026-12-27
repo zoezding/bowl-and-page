@@ -95,6 +95,16 @@ protocol Diary: Sendable {
     /// Marks a food “I don’t eat this”, or takes that back.
     func leaveOut(_ food: String, _ isLeftOut: Bool, in browser: SessionToken, at now: Date) async throws -> Bool
 
+    /// Their own margin of a section. Nil unless they are signed in.
+    ///
+    /// - Parameter aboutMeals: whether it's a meal that brings the badge of this section.
+    func margin(
+        of section: String, aboutMeals: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> Margin?
+
+    /// Saves what they wrote in a margin. False while the badge is still in pencil.
+    func write(_ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date) async throws -> Bool
+
     /// Every record we have about them, as JSON.
     func everything(in browser: SessionToken, at now: Date) async throws -> String?
 
@@ -218,6 +228,20 @@ struct Entry: Equatable, Sendable {
     var moreToLearn: Int?
     /// Written today, or only sorted today. From the next day on, its message doesn't show any more.
     var isFromToday = true
+}
+
+/// What is only theirs on a page of the book.
+struct Margin: Equatable, Sendable {
+    /// The latest entry that fits the section. Nil when there is none, and when we never quote it.
+    var latest: Badges.Quote?
+    /// `latest` is about something they had. Otherwise it's about how they felt, or something they heard.
+    var isMeal = false
+    /// The day in Today that has `latest` on it. What they wrote about last night is on yesterday.
+    var day: String?
+    /// What they wrote there. Nil while they can't, because the badge is still in pencil.
+    var note: String?
+    /// We remember them, because some sections never quote whoever has one of these.
+    var healthNotes: Set<EntryReading.HealthNote> = []
 }
 
 struct Badges: Equatable, Sendable {

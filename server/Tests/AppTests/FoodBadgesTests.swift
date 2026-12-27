@@ -434,7 +434,10 @@ struct FoodBadgesTests {
             let bowl = Writing(words: "Beef noodle broth", invite: invite, tickedIn: .gmt)
             let browser = try newBrowser(await diary.save(bowl, at: Self.start))
             let ming = Ming(diary, in: browser)
-            ming.everyBadge = { $0.meals == [["tea"]] ? ["water"] : ["iron", "water", "fats", "bones"] }
+            ming.everyBadge = { entry in
+                (entry.meals == [["tea"]] ? ["water"] : ["iron", "water", "fats", "bones", "iron"])
+                    .map { .init(badge: $0, food: nil) }
+            }
             ming.pickBadge = { _ in BroughtBadge(badge: "iron", food: "beef") }
             // One of the four is coloured in, and one just came.
             _ = try await diary.colour("bones", in: browser, from: .gmt, at: Self.start)
@@ -458,7 +461,7 @@ struct FoodBadgesTests {
             let hello = Writing(words: "Hello", invite: invite, tickedIn: .gmt)
             let browser = try newBrowser(await diary.save(hello, at: Self.start))
             let ming = Ming(diary, in: browser)
-            ming.everyBadge = { _ in ["iron"] }
+            ming.everyBadge = { _ in [.init(badge: "iron", food: nil)] }
             try await ming.sort(hello.id)
             #expect(try await ming.entry(hello.id)?.moreToLearn == 0)
         }

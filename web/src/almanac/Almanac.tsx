@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Navigate, useLocation, useMatch, useNavigationType } from "react-router";
+import { useSession } from "../api/session";
 import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
 import { forgetPage } from "../signIn/wayBack";
@@ -31,9 +32,10 @@ export function Almanac() {
   // Every page needs them, because the contents show the first two they wrote.
   const foods = useFoods();
   const tryAgain = () => [chapters, foods].forEach((part) => part.hasFailed && part.tryAgain());
-  // Whether it opens at the cover, and which pages are still in pencil, depends on them. Without an answer
-  // it opens all the same. `isPending` would be true again with each new try, and close it.
-  const { isFetched } = useBadges();
+  // Whether it opens at the cover, which pages are still in pencil, and who has margins depends on these.
+  // Without an answer it opens all the same. `isPending` would be true again with each new try, and close it.
+  const badges = useBadges();
+  const session = useSession();
   const { pathname } = useLocation();
   const howWeCame = useNavigationType();
 
@@ -49,7 +51,7 @@ export function Almanac() {
     <div className={styles.desk}>
       <Top />
 
-      {chapters.page && foods.page && isFetched ? (
+      {chapters.page && foods.page && badges.isFetched && session.isFetched ? (
         <Book chapters={chapters.page} foods={foods.page} />
       ) : (
         <main className={styles.book} aria-busy={!chapters.hasFailed && !foods.hasFailed}>

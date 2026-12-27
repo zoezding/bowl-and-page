@@ -269,9 +269,19 @@ struct Lesson: Decodable, Sendable {
     /// Whoever mentioned one of these is only asked about the example.
     var exampleOnlyFor: [String]?
     var words: [Word]?
+    var margin: Margin?
     var card: Card?
     var animation: Animation
     var sources: [Source]
+
+    /// Something to think about.
+    struct Margin: Codable, Sendable {
+        var text: String
+        var when: String
+
+        /// The others are about days they wrote on. Those are for later.
+        var comesWithTheBadge: Bool { when == "Once the badge is coloured in" }
+    }
 
     struct Mat: Codable, Sendable {
         var name: String

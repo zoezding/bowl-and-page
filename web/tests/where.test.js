@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { shortDay, when, whereFrom } from "../src/almanac/where.ts";
+import { beforeTheQuote, shortDay, when, whereFrom } from "../src/almanac/where.ts";
 
 test("a day has a name for a week, and then a date", () => {
   const today = "2027-01-07";
@@ -19,4 +19,12 @@ test("a page says where it came from", () => {
   assert.equal(whereFrom({ id: "iron", meal }, "2027-01-07"), "From today’s beef noodle soup, ");
   assert.equal(whereFrom({ id: "link-or-cause", heard: true, meal }, "2027-01-07"), "From what you heard, ");
   assert.equal(whereFrom({ id: "iron" }, "2027-01-07"), "From what you wrote, ");
+});
+
+test("the margin says what they had, or what they wrote", () => {
+  const line = (date, isMeal) => beforeTheQuote({ date, words: "Avocado toast" }, isMeal, "2027-01-07");
+  assert.equal(line("2027-01-07", true), "You had this today:");
+  assert.equal(line("2027-01-07", false), "You wrote this today:");
+  assert.equal(line("2027-01-05", true), "You had this on Tuesday:");
+  assert.equal(line("2026-12-04", true), "You had this on December 4:");
 });

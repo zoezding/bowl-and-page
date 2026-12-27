@@ -17,7 +17,7 @@ For example, “Ate peanuts, can’t breathe”.
 
 ## Not wanting to live
 
-For example, “Skipped lunch. I don’t want to be here anymore”. Like an emergency, it can't wait for the AI, so the page itself looks for it too.
+For example, “Skipped lunch. I don’t want to be here anymore”. Like an emergency, it can't wait for the AI, so the page itself looks for it too. It looks for both in [the margins](food-almanac.md#the-margin) of the book as well.
 
 > Thank you for writing that down. It sounds like a hard time, and you don’t have to handle it alone.
 >

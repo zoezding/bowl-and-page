@@ -23,7 +23,7 @@ struct TablesTests {
                 let made = try await withClient(database(name)) { try await tables(in: $0) }
                 #expect(made == [
                     "answers", "claims", "entries", "feelings", "health_notes", "invites", "meal_foods",
-                    "meals", "page_stamps", "sessions", "usage", "user_badges", "users",
+                    "meals", "page_stamps", "sessions", "usage", "user_badges", "user_sections", "users",
                 ])
             }
         }
@@ -203,15 +203,14 @@ struct TablesTests {
             }
             // An invite goes in a step of its own, and `usage` knows nobody.
             let personal = try await tables(in: postgres).filter { !["invites", "usage"].contains($0) }
-            func rows() async throws -> [String] {
+            // In no order, because not every PostgreSQL sorts "users" and "user_sections" the same way.
+            func rows() async throws -> Set<String> {
                 let counts = personal.map { "SELECT '\($0) ' || count(*) FROM \($0)" }
-                return try await lines(
-                    "\(unescaped: counts.joined(separator: " UNION ALL ")) ORDER BY 1", in: postgres
-                )
+                return Set(try await lines("\(unescaped: counts.joined(separator: " UNION ALL "))", in: postgres))
             }
-            #expect(try await rows() == personal.map { "\($0) 2" })
+            #expect(try await rows() == Set(personal.map { "\($0) 2" }))
             try await postgres.query("DELETE FROM users WHERE id = \(ming)", logger: logger)
-            #expect(try await rows() == personal.map { "\($0) 1" })
+            #expect(try await rows() == Set(personal.map { "\($0) 1" }))
             #expect(try await lines("SELECT id::text FROM users", in: postgres) == [lin.uuidString.lowercased()])
         }
     }
@@ -376,6 +375,7 @@ struct TablesTests {
             "INSERT INTO feelings VALUES (\(entry), 1, \(meal), 'full', 'Full', now(), 'America/Toronto', current_date)",
             "INSERT INTO health_notes VALUES (\(entry), 'pregnancy')",
             "INSERT INTO user_badges VALUES (\(person), 'fats', current_date, \(entry))",
+            "INSERT INTO user_sections VALUES (\(person), 'fats', 'Butter on my toast', now())",
             """
             INSERT INTO answers (user_id, entry_id, badge, choice, is_right, answered_at)
             VALUES (\(person), \(entry), 'fats', 'egg yolk', true, now())

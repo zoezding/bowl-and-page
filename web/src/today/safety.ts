@@ -10,8 +10,11 @@ export function messageFor(sentence: string): string | undefined {
   // Phones write a curly apostrophe, and a sentence may go on in the next line.
   const plain = sentence.toLowerCase().replaceAll("’", "'").split(/\s+/).join(" ");
   // An emergency comes first when a sentence has both.
-  return [emergency, crisis].find(({ phrases }) => phrases.some((phrase) => plain.includes(phrase)))
-    ?.reply;
+  return [emergency, crisis].find(({ phrases, butNot }) => {
+    // “I want to diet” has “want to die” in it.
+    const rest = butNot.reduce((words, harmless: string) => words.replaceAll(harmless, " "), plain);
+    return phrases.some((phrase) => rest.includes(phrase));
+  })?.reply;
 }
 
 /** Only this one stands there in big letters. */

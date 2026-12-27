@@ -25,10 +25,16 @@ struct PrivacyTests {
             logger: log.logger
         )
         try await app.test(.live) { client in
-            // The words where a list should be, and no JSON at all.
-            for text in [#"{"id": "1", "words": "\#(sentence)", "start": "\#(sentence)"}"#, sentence] {
+            // The words where a list should be or in one, and no JSON at all.
+            let entry = #"{"id": "1", "words": "\#(sentence)", "start": "\#(sentence)"}"#
+            let note = #"{"note": ["\#(sentence)"]}"#
+            let wrong: [(HTTPRequest.Method, String, String)] = [
+                (.post, "/api/entries", entry), (.post, "/api/entries", sentence),
+                (.patch, "/api/margins/water", note), (.patch, "/api/margins/water", sentence),
+            ]
+            for (method, address, text) in wrong {
                 let body = ByteBuffer(string: text)
-                try await client.execute(uri: "/api/entries", method: .post, headers: fromOurPage, body: body) { response in
+                try await client.execute(uri: address, method: method, headers: fromOurPage, body: body) { response in
                     #expect(response.status == .badRequest)
                     #expect(!String(buffer: response.body).contains(sentence))
                 }

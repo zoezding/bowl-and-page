@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
 import { DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
@@ -8,11 +9,13 @@ import { BadgePage } from "./BadgePage";
 import { addressOfChapter, addressOfSection, useSection, type Chapter } from "./book";
 import { Crowd } from "./Crowd";
 import { Green } from "./Green";
+import { useMargin } from "./Margin";
 import { Failed, Paper } from "./Paper";
 import { EmptyMats, Tray, usePutBack } from "./PutBack";
 import { crowdAt, isAboutOrder } from "./reading";
 import { makeRoom, Mats, standingIn } from "./Stage";
-import { dateOf, useStickers } from "./stickers";
+import { dateOf, today, useStickers } from "./stickers";
+import { beforeTheQuote } from "./where";
 import { Links, PaperSlip, Sentence, type Slip } from "./Words";
 
 interface Props {
@@ -26,6 +29,7 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   const name = chapter.sections.find((section) => section.id === id)!.name;
   const { page: section, hasFailed, tryAgain } = useSection(id);
   const stickers = useStickers();
+  const { data: margin } = useMargin(id);
   const heading = useHeading(name);
   const words = useRef<HTMLDivElement>(null);
   const badgePage = useRef<HTMLElement>(null);
@@ -167,6 +171,12 @@ export function SectionPage({ chapters, chapter, id }: Props) {
               </>
             ) : (
               <Tray state={putBack} isAboutOrder={isAboutOrder(section.mats)} />
+            )}
+            {margin?.latest && !isPractising && (
+              <p className={styles.latest}>
+                {beforeTheQuote(margin.latest, margin.isMeal === true, today())}{" "}
+                <Link to={`/today/${margin.day}`}>“{margin.latest.words}”</Link>
+              </p>
             )}
 
             <div className={styles.more}>

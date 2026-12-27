@@ -276,6 +276,38 @@ paths:
               schema: { $ref: "#/components/schemas/Section" }
         "404":
           description: There is no such section.
+  /api/margins/{section}:
+    parameters:
+      - name: section
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getMargin
+      summary: Their own margin of a section.
+      responses:
+        "200":
+          description: Empty for whoever isn’t signed in.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Margin" }
+        "404":
+          description: There is no such section.
+    patch:
+      operationId: changeMargin
+      summary: Saves what they wrote there. Without any words, nothing stays.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MarginChange" }
+      responses:
+        "204":
+          description: It's saved.
+        "404":
+          description: There is no such section, nobody is signed in here, or its badge is still in pencil.
+        "422":
+          description: More than 500 characters.
   /api/animations/{section}:
     get:
       operationId: getAnimation
@@ -909,6 +941,9 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Choice" }
         card: { $ref: "#/components/schemas/Card" }
+        margin:
+          description: Something to think about once the badge is coloured in. Missing when the section has nothing.
+          type: string
         sources:
           type: array
           items: { $ref: "#/components/schemas/Source" }
@@ -1111,6 +1146,28 @@ components:
         leftOut:
           description: Whether they don't eat it.
           type: boolean
+    Margin:
+      type: object
+      properties:
+        latest: { $ref: "#/components/schemas/Quote" }
+        isMeal:
+          description: Whether they had what `latest` says. Otherwise it is about how they felt, or something they heard.
+          type: boolean
+        day:
+          description: |
+            The day in Today that has `latest` on it. What they wrote about last night is on yesterday, so it can be
+            another one than its date.
+          type: string
+        note:
+          description: What they wrote there, or nothing yet. Missing while they can't, because the badge is still in pencil.
+          type: string
+    MarginChange:
+      type: object
+      required: [note]
+      properties:
+        note:
+          type: string
+          maxLength: 500
     ColouredBadge:
       type: object
       required: [id, date]
