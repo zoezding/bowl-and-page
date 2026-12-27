@@ -1,6 +1,6 @@
-import { type ReactNode, type Ref, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, type Ref, useEffect, useRef } from "react";
 import type { Schemas } from "../api/server";
-import { drawingOf } from "../badges/drawings";
+import { BadgePicture } from "./BadgePicture";
 import { timingOf } from "./motion";
 import styles from "./Today.module.css";
 
@@ -14,22 +14,28 @@ interface Props {
     onTap: (choice: string) => void;
   };
   /** Its words are appearing one by one. */
-  isArriving: boolean;
+  isArriving?: boolean;
   /** Its badge stands behind it, and not on the right page. */
-  hasSticker: boolean;
+  hasSticker?: boolean;
   /** They just wrote it. */
-  isNew: boolean;
+  isNew?: boolean;
   /** Its form was here until now, so the keyboard goes on from here. */
-  wasEdited: boolean;
-  onOpen: () => void;
-  onUndo: () => void;
-  onEdit: () => void;
-  onPoint: () => void;
+  wasEdited?: boolean;
+  onOpen?: () => void;
+  onUndo?: () => void;
+  onEdit?: () => void;
+  onPoint?: () => void;
   end?: Ref<HTMLSpanElement>;
 }
 
-/** An entry as it was written, with its badge behind it. */
-export function Sentence({ entry, tapping, isArriving, hasSticker, isNew, wasEdited, end, ...events }: Props) {
+/** The longer the day, the smaller its words. */
+export const sizeFor = (entries: Schemas["Entry"][]) =>
+  ({ "--letters": entries.reduce((sum, { words }) => sum + words.length, 0) }) as CSSProperties;
+
+/** An entry as it was written, with its badge behind it. The page for signing in only shows it. */
+export function Sentence({
+  entry, tapping, isArriving = false, hasSticker = true, isNew = false, wasEdited = false, end, ...events
+}: Props) {
   const { words, badge, time } = entry;
   const edit = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -77,29 +83,20 @@ export function Sentence({ entry, tapping, isArriving, hasSticker, isNew, wasEdi
   const pieces = withMarks(words, marks, appearing);
   return (
     // A finger only passes by, and is gone again at once.
-    <span className={styles.entry} onPointerEnter={({ pointerType }) => pointerType === "mouse" && events.onPoint()}>
+    <span className={styles.entry} onPointerEnter={({ pointerType }) => pointerType === "mouse" && events.onPoint?.()}>
       <time className={styles.time}>{time}</time>
       {pieces.slice(0, -1)}
       {/* What comes after the last word stays with it. */}
       <span className={styles.tail}>
         {pieces.at(-1)}
         <span ref={end} />
-        {badge && !isArriving && hasSticker && (
-          <button
-            type="button"
-            className={styles.sticker}
-            onClick={events.onOpen}
-            aria-label={badge.coloured ? badge.name : `${badge.name}, not coloured in yet`}
-          >
-            <img src={drawingOf(badge.id, badge.coloured ? "colour" : "outline")} alt="" />
-          </button>
-        )}{" "}
+        {badge && !isArriving && hasSticker && <Sticker badge={badge} onOpen={events.onOpen} />}{" "}
         {!isArriving && isNew && (
           <button type="button" className={styles.change} aria-label={`Undo “${words}”`} onClick={events.onUndo}>
             Undo
           </button>
         )}{" "}
-        {!isArriving && (
+        {!isArriving && events.onEdit && (
           <button
             ref={edit}
             type="button"
@@ -112,6 +109,17 @@ export function Sentence({ entry, tapping, isArriving, hasSticker, isNew, wasEdi
         )}
       </span>{" "}
     </span>
+  );
+}
+
+function Sticker({ badge, onOpen }: { badge: Schemas["EntryBadge"] } & Pick<Props, "onOpen">) {
+  const picture = <BadgePicture {...badge} />;
+  return onOpen ? (
+    <button type="button" className={styles.sticker} onClick={onOpen}>
+      {picture}
+    </button>
+  ) : (
+    <span className={styles.sticker}>{picture}</span>
   );
 }
 

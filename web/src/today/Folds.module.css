@@ -152,6 +152,27 @@
   padding: 24px 34px 30px;
 }
 
+/* All that came along when they signed in, without names. It stands in the wall itself */
+.standing {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: flex-end;
+  min-width: 0;
+  padding: 0 28px;
+}
+
+.standing img {
+  flex: 0 1 calc(var(--wall) * 0.36);
+  min-width: 0;
+  margin: 0 -3px;
+  translate: 0 4px;
+}
+
+.standing img:nth-child(even) {
+  translate: 0 10px;
+}
+
 /* After a hard day they are only here once someone asks for them */
 .shut {
   margin-top: 28px;

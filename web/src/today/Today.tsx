@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type CSSProperties, type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { keep, today as dayHere } from "../almanac/stickers";
 import { answerQuestion, get, patch, Refused, remove, type Schemas } from "../api/server";
@@ -10,8 +10,9 @@ import { Top } from "../frame/Top";
 import { useFromGoogle } from "../signIn/fromGoogle";
 import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
+import { CameAlong } from "./CameAlong";
 import { DayBadges } from "./DayBadges";
-import { type Day, dayAndMonth, inNumbers, inWords, opensAt, weekdayAndDate } from "./days";
+import { badgesIn, type Day, dayAndMonth, entriesIn, inNumbers, inWords, opensAt, weekdayAndDate } from "./days";
 import { EntryForm } from "./EntryForm";
 import { Folds } from "./Folds";
 import folds from "./Folds.module.css";
@@ -21,7 +22,7 @@ import { flyBird, timingOf } from "./motion";
 import { NotSaved } from "./NotSaved";
 import { isAboutTheirWords, OwnQuestion } from "./OwnQuestion";
 import { messageFor } from "./safety";
-import { Sentence } from "./Sentence";
+import { Sentence, sizeFor } from "./Sentence";
 import styles from "./Today.module.css";
 import { TwoTicks } from "./TwoTicks";
 import { LONGEST, tooLong, useWriting, whatWentWrong } from "./writing";
@@ -154,9 +155,13 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   const date = day?.date ?? dayHere();
   const newest = [...(day?.entries ?? [])].reverse();
   const latest = newest.find(({ badge, state }) => badge || state === "waiting") ?? newest[0];
+  const news = last || turnedTo ? undefined : newsFrom(fromGoogle);
+  // Right after the first time they sign in, everything in the book is from the trial.
+  const isFirstTime = news !== undefined && fromGoogle.ending === "welcome" && entriesIn(days) === fromGoogle.entries;
+  const cameAlong = isFirstTime && !openId ? badgesIn(days) : [];
   // On an earlier day, all of its badges stand there until they press one.
-  const open = newest.find(({ id }) => id === openId) ?? (isPast ? undefined : latest);
-  const isShelf = isPast && !open;
+  const open = newest.find(({ id }) => id === openId) ?? (isPast || cameAlong.length > 0 ? undefined : latest);
+  const isShelf = isPast && !open && cameAlong.length === 0;
   const arriving = newest.find(({ id }) => id === arrivingId);
   const edited = newest.find(({ id }) => id === editedId);
   const askedOpen = open && asked[open.id];
@@ -376,8 +381,6 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
   ));
 
   const theirs = inNumbers(data ?? []);
-  const news = last || turnedTo ? undefined : newsFrom(fromGoogle);
-  const letterCount = day?.entries.reduce((sum, { words }) => sum + words.length, 0) ?? 0;
   const placeholder = today?.entries.length ? "What else?" : "Beef noodle soup with an egg and bok choy";
   /** Then the foods of that example stand there faintly, unless they have no entry left to write. */
   const isEmpty = day?.entries.length === 0 && !isPast && left !== 0;
@@ -414,7 +417,7 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
               <div
                 ref={text}
                 className={styles.entries}
-                style={{ "--letters": letterCount } as CSSProperties}
+                style={sizeFor(day.entries)}
                 data-asking={isTapping}
                 onPointerLeave={() => setPointedAt(undefined)}
               >
@@ -512,6 +515,8 @@ function Book({ isNew, left, keptUntil, canSignIn }: Props) {
           {/* Where to get help comes before everything, on an earlier day too. They can edit it into something serious. */}
           {isHard ? (
             <Letters {...{ letters, stopped, follows, onBack }} isMember={left === undefined} />
+          ) : cameAlong.length > 0 ? (
+            <CameAlong badges={cameAlong} onBack={onBack} />
           ) : isShelf ? (
             <DayBadges day={day!} onOpen={turnTo} onBack={backToToday} />
           ) : (

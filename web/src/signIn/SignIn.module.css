@@ -1,20 +1,142 @@
+/* After design/screens/sign-in/. The book is the one of Today. */
+
+/* Their day on the left */
+.halves {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* The cover on the left */
+.closed {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+}
+
+.cover {
+  position: relative;
+  grid-area: 1 / 1;
+  padding: clamp(22px, 4.4dvh, 40px) 44px;
+  background: url("../home/pictures/paper.webp") 0 0 / 320px 320px, var(--cover);
+  background-blend-mode: multiply;
+  clip-path: polygon(0 0, 100% 14px, 100% calc(100% - 14px), 0 100%);
+  font-size: 20px;
+}
+
+.name {
+  font-size: clamp(48px, 5.6vw, 72px);
+  letter-spacing: -0.028em;
+  line-height: 1.06;
+}
+
+/* Only the foods take a hand */
+.pit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pit span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  will-change: transform;
+}
+
+.pit span:active {
+  cursor: grabbing;
+}
+
+.pit img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* The title is on the wall, and the badges stand in front of it. A long title makes it higher */
+.wall {
+  flex-flow: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 14px;
+  height: auto;
+  min-height: var(--wall);
+  padding-top: clamp(18px, 3.3dvh, 30px);
+}
+
+.wall h1 {
+  padding: 0 34px;
+  font-size: clamp(28px, 4.6dvh, 40px);
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  line-height: 1.1;
+  outline: none;
+  text-wrap: balance;
+}
+
+/* When something is hard, the paper lies flat */
+[data-flat="true"] .wall {
+  min-height: 0;
+  background: none;
+}
+
+/* It stands a little in front of the wall */
+.card {
+  position: relative;
+  width: 17.4em;
+  height: 8.3em;
+  margin: 0 auto -8px 34px;
+  padding: 1.5em 1.6em;
+  outline: 1.5px solid var(--text);
+  outline-offset: -7px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rule), 3px 5px 6px rgb(38 36 33 / 0.18);
+  /* As high as half of the wall */
+  font-size: clamp(12px, var(--wall) * 0.058, 19px);
+  line-height: 1.35;
+}
+
+/* The line for a name */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: auto 5em 2.1em 1.6em;
+  border-bottom: 2px solid var(--text);
+}
+
+.card img {
+  position: absolute;
+  right: 1.2em;
+  bottom: 1.2em;
+  height: 3.3em;
+}
+
+.below {
+  position: relative;
+  padding: clamp(16px, 3.2dvh, 28px) 34px 24px;
+}
+
 .ending {
   max-width: 34em;
-  margin-top: 18px;
+  margin-bottom: 14px;
   padding-left: 14px;
-  border-left: 3px solid var(--wine);
+  border-left: 4px solid var(--wine);
   color: var(--wine);
 }
 
 .google {
   display: inline-block;
-  margin-top: 22px;
-  padding: 0 24px;
+  padding: 0 28px;
   background: var(--ink-wash);
   color: var(--paper);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 52px;
+  line-height: 56px;
   text-decoration: none;
 }
 
@@ -23,28 +145,80 @@
 }
 
 .notes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px 48px;
-  margin-top: 30px;
-}
-
-.notes section {
-  flex: 1 1 280px;
-  max-width: 28em;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 32px;
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 1.45;
 }
 
 .notes h2 {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .links {
-  margin-top: 24px;
+  margin-top: 14px;
+  font-size: 16px;
 }
 
 .links a {
   display: inline-block;
   margin-right: 18px;
   line-height: 40px;
+}
+
+/* On a computer the book is as high as the window */
+@media (min-width: 861px) and (min-height: 540px) {
+  .below {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .cover {
+    height: clamp(240px, 32dvh, 300px);
+    padding: 20px 22px;
+    clip-path: polygon(0 0, 100% 6px, 100% calc(100% - 6px), 0 100%);
+    font-size: 18px;
+  }
+
+  .name {
+    font-size: clamp(34px, 10.4vw, 46px);
+  }
+
+  .pit span:nth-child(n + 8) {
+    display: none;
+  }
+
+  .wall h1 {
+    padding: 0 20px;
+    font-size: 30px;
+  }
+
+  .card {
+    margin-left: 20px;
+  }
+
+  .below {
+    padding-inline: 20px;
+  }
+
+  /* It fits on one line, on the smallest phone too */
+  .google {
+    padding: 0 22px;
+    font-size: 18.5px;
+  }
+
+  .notes {
+    grid-template-columns: 1fr;
+    font-size: 16.5px;
+  }
+
+  .notes h2 {
+    font-size: 17px;
+  }
 }
