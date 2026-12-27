@@ -10,6 +10,9 @@ import { useStickers } from "./stickers";
 /** This many sections show their names. The others are only their badges. */
 const NAMED = 3;
 
+/** Keeps the last two words together: “Beans / and lentils”, and “Leafy greens” on one line. */
+const inTwoLines = (name: string) => name.replace(/ (?=\S+$)/, "\u00a0");
+
 /** The back of the book: 36 foods in alphabetical order. */
 export function Foods({ chapters }: { chapters: Chapter[] }) {
   const { page: foods, hasFailed, tryAgain } = useFoods();
@@ -45,7 +48,7 @@ export function Foods({ chapters }: { chapters: Chapter[] }) {
                 aria-current={id === food.id ? "true" : undefined}
               >
                 <img src={pictureOf(id)} alt="" style={{ "--width": widthOf(id) } as CSSProperties} />
-                <span>{name}</span>
+                <span>{inTwoLines(name)}</span>
               </Link>
             ))}
           </nav>

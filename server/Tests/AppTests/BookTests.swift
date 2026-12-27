@@ -1,3 +1,4 @@
+import API
 import Foundation
 import Hummingbird
 import HummingbirdTesting
@@ -151,6 +152,68 @@ struct BookTests {
         }
     }
 
+    /// What a figure points at has to be there: its foods, their drawings and the section that tells more.
+    @Test
+    func everyFigureFindsWhatItNames() throws {
+        for figure in book.chapters.compactMap(\.figure) {
+            let words = Set(figure.foods.map(\.word))
+            for food in figure.foods {
+                let picture = repository.appending(path: "web/src/pictures/\(food.picture).webp")
+                #expect(FileManager.default.fileExists(atPath: picture.path(percentEncoded: false)), "\(food.word)")
+            }
+            for ask in figure.asks {
+                #expect(!ask.says.isEmpty, "\(ask.name)")
+                let named = (ask.strong ?? []) + (ask.light ?? []) + (ask.taken ?? [])
+                #expect(words.isSuperset(of: named), "\(ask.name)")
+                if let brings = ask.brings {
+                    // The glass lies over the food it is named after.
+                    #expect(words.contains(ask.name) && (1...3).contains(brings.count), "\(ask.name)")
+                }
+                if let shows = ask.shows {
+                    let written = (figure.package?.words ?? []) + [figure.headline?.text].compactMap { $0 }
+                    let places = written.filter { $0.contains(shows) }
+                    #expect(places.count == 1, "\(ask.name)")
+                }
+                if let at = ask.at {
+                    #expect(at.count == figure.foods.count, "\(ask.name)")
+                    #expect(at.allSatisfy { (figure.places ?? []).indices.contains($0) }, "\(ask.name)")
+                }
+                if let section = ask.leadsTo {
+                    #expect(book.section(section) != nil, "\(section)")
+                }
+            }
+        }
+    }
+
+    /// Whoever changes an amount on the made-up package has to change its percentage too.
+    @Test
+    func thePercentagesOfThePackageAreRight() throws {
+        let package = try #require(book.chapters.compactMap(\.figure?.package).first)
+        // Canada's Daily Values, in grams and for sodium in milligrams.
+        let dailyValues = ["Fibre": 28.0, "Sugars": 100, "Sodium": 2300]
+        for row in package.table {
+            let amount = try #require(row.amount.split(separator: " ").first.flatMap { Double($0) })
+            let dailyValue = try #require(dailyValues[row.name])
+            #expect(row.percent == "\(Int((amount / dailyValue * 100).rounded()))%", "\(row.name)")
+        }
+    }
+
+    /// The handlers copy it field by field, so a forgotten one would go missing without an error.
+    @Test
+    func theApiSendsTheWholePicture() throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        for chapter in book.chapters {
+            let sent = Components.Schemas.Chapter(chapter, in: book)
+            let sentFigure = try encoder.encode(sent.figure)
+            let ownFigure = try encoder.encode(chapter.figure)
+            #expect(sentFigure == ownFigure, "\(chapter.name)")
+            let sentBowl = try encoder.encode(sent.bowl)
+            let ownBowl = try encoder.encode(chapter.bowl)
+            #expect(sentBowl == ownBowl, "\(chapter.name)")
+        }
+    }
+
     // MARK: Badges that act
 
     /// Each scene asks for its words by their number, so it has to find as many as it asks for.
@@ -204,9 +267,7 @@ struct BookTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         try Data("<h1>Bowl & Page</h1>".utf8).write(to: folder.appending(path: "index.html"))
 
-        let router = buildRouter(pageFolder: folder.path()) { true }
-        addBookRoutes(to: router, book: book)
-        addBookPages(to: router, book: book, pageFolder: folder.path())
+        let router = try buildRouter(handlers: .forTests(), pageFolder: folder.path())
         try await Application(router: router).test(.router) { client in
             try await test(client)
         }

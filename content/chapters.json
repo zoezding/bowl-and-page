@@ -99,6 +99,97 @@
         ]
       }
     },
+    "figure": {
+      "kind": "nutrients",
+      "title": "See what each part of the bowl brings",
+      "start": "Tap a nutrient. The foods that bring it get their colour.",
+      "foods": [
+        {
+          "word": "Noodles",
+          "picture": "noodles"
+        },
+        {
+          "word": "Beef",
+          "picture": "meat"
+        },
+        {
+          "word": "Egg",
+          "picture": "eggs"
+        },
+        {
+          "word": "Bok choy",
+          "picture": "leafy-greens"
+        }
+      ],
+      "asks": [
+        {
+          "name": "Carbohydrate",
+          "says": [
+            "Carbohydrate: mostly the noodles, as starch, and a little from the bok choy."
+          ],
+          "leadsTo": "carbohydrates",
+          "strong": [
+            "Noodles"
+          ],
+          "light": [
+            "Bok choy"
+          ]
+        },
+        {
+          "name": "Fibre",
+          "says": [
+            "Fibre: some from the bok choy and some from the noodles. Meat and eggs don’t bring any."
+          ],
+          "leadsTo": "fibre",
+          "strong": [],
+          "light": [
+            "Noodles",
+            "Bok choy"
+          ]
+        },
+        {
+          "name": "Protein",
+          "says": [
+            "Protein: mostly the beef and egg, and a little from the noodles."
+          ],
+          "leadsTo": "protein",
+          "strong": [
+            "Beef",
+            "Egg"
+          ],
+          "light": [
+            "Noodles"
+          ]
+        },
+        {
+          "name": "Fat",
+          "says": [
+            "Fat: mostly the beef and egg. In the egg, it’s tucked inside."
+          ],
+          "leadsTo": "fats",
+          "strong": [
+            "Beef",
+            "Egg"
+          ],
+          "light": []
+        },
+        {
+          "name": "Water",
+          "says": [
+            "Water: the bok choy most of all, and some from everything else. Food brings water too, not only drinks."
+          ],
+          "leadsTo": "water",
+          "strong": [
+            "Bok choy"
+          ],
+          "light": [
+            "Noodles",
+            "Beef",
+            "Egg"
+          ]
+        }
+      ]
+    },
     "closing": [
       "You now know what the parts of a meal bring.",
       "The next chapter follows them inside, and asks why some meals leave you full and others don’t."
@@ -140,6 +231,119 @@
           "The meal has a starch, a protein food, and a vegetable or fruit with fibre. If one isn’t there, use the example, and don’t say what is missing."
         ]
       }
+    },
+    "figure": {
+      "kind": "hours",
+      "title": "Move the time and follow the bowl",
+      "note": "The times are rough. They differ from person to person and from meal to meal.",
+      "foods": [
+        {
+          "word": "Noodles",
+          "picture": "noodles"
+        },
+        {
+          "word": "Beef",
+          "picture": "meat"
+        },
+        {
+          "word": "Bok choy",
+          "picture": "leafy-greens"
+        }
+      ],
+      "places": [
+        "Mouth",
+        "Stomach",
+        "Small intestine",
+        "Large intestine"
+      ],
+      "asks": [
+        {
+          "name": "The first bite",
+          "says": [
+            "Noodles: your teeth and saliva start the work.",
+            "Beef: chewed into small pieces, and that’s all so far.",
+            "Bok choy: chewed small too.",
+            "Blood glucose: where it was before the meal."
+          ],
+          "leadsTo": "the-route",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "taken": []
+        },
+        {
+          "name": "One hour",
+          "says": [
+            "Noodles: the first of them have left the stomach. Their starch is turning into glucose.",
+            "Beef: still being churned.",
+            "Bok choy: still being churned.",
+            "Blood glucose: in most people, about at its highest. That rise is normal."
+          ],
+          "leadsTo": "carbs-become-glucose",
+          "at": [
+            2,
+            1,
+            1
+          ],
+          "taken": []
+        },
+        {
+          "name": "Three hours",
+          "says": [
+            "Noodles: more of their glucose passes into your blood.",
+            "Beef: it took longer. Now its protein is taken apart into amino acids.",
+            "Bok choy: its vitamins pass into your body. Its fibre stays whole and moves on.",
+            "Blood glucose: drifting back down, and maybe not all the way yet."
+          ],
+          "leadsTo": "the-route",
+          "at": [
+            2,
+            2,
+            2
+          ],
+          "taken": []
+        },
+        {
+          "name": "Eight hours",
+          "says": [
+            "Noodles: taken in. Your cells used some of the glucose and stored some.",
+            "Beef: taken in, mostly as amino acids and fat.",
+            "Bok choy: its fibre is in the large intestine, where it feeds some of the bacteria.",
+            "Blood glucose: about where it began, unless you’ve eaten since."
+          ],
+          "leadsTo": "insulin",
+          "at": [
+            2,
+            2,
+            3
+          ],
+          "taken": [
+            "Noodles",
+            "Beef"
+          ]
+        },
+        {
+          "name": "The next day",
+          "says": [
+            "Noodles: between meals, your liver lets some of the stored glucose back out.",
+            "Beef: some of its amino acids are part of you now, in muscle and skin.",
+            "Bok choy: what’s left of its fibre is on its way out.",
+            "Blood glucose: it has gone up and down with other meals since."
+          ],
+          "leadsTo": "the-route",
+          "at": [
+            2,
+            2,
+            3
+          ],
+          "taken": [
+            "Noodles",
+            "Beef"
+          ]
+        }
+      ]
     },
     "closing": [
       "You’ve followed a meal from the first bite to the last of the fibre, and seen that food is only part of how you feel.",
@@ -183,6 +387,90 @@
         "pregnancy"
       ]
     },
+    "figure": {
+      "kind": "glass",
+      "title": "Put the bowl under a magnifying glass",
+      "start": "Tap a food, and see what’s too small to see.",
+      "foods": [
+        {
+          "word": "Noodles",
+          "picture": "noodles"
+        },
+        {
+          "word": "Beef",
+          "picture": "meat"
+        },
+        {
+          "word": "Egg",
+          "picture": "eggs"
+        },
+        {
+          "word": "Bok choy",
+          "picture": "leafy-greens"
+        },
+        {
+          "word": "Soy sauce",
+          "picture": "soy-sauce"
+        }
+      ],
+      "asks": [
+        {
+          "name": "Noodles",
+          "says": [
+            "Noodles: in Canada, white flour has iron and a few B vitamins added back."
+          ],
+          "leadsTo": "whole-and-refined-grains",
+          "brings": [
+            "Iron",
+            "B vitamins"
+          ]
+        },
+        {
+          "name": "Beef",
+          "says": [
+            "Beef: some of its iron is heme iron, a form your body absorbs more easily."
+          ],
+          "leadsTo": "iron",
+          "brings": [
+            "Iron",
+            "Zinc",
+            "B vitamins"
+          ]
+        },
+        {
+          "name": "Egg",
+          "says": [
+            "Egg: one of its B vitamins, B12, is found naturally only in animal foods."
+          ],
+          "leadsTo": "energy-helpers",
+          "brings": [
+            "B vitamins"
+          ]
+        },
+        {
+          "name": "Bok choy",
+          "says": [
+            "Bok choy: its calcium counts. Spinach has calcium too, but your body can use very little of that."
+          ],
+          "leadsTo": "bones",
+          "brings": [
+            "Calcium",
+            "Vitamin C",
+            "Vitamin K"
+          ]
+        },
+        {
+          "name": "Soy sauce",
+          "says": [
+            "Soy sauce: most of the sodium people eat comes from salt added before the food reaches them."
+          ],
+          "leadsTo": "sodium-and-potassium",
+          "brings": [
+            "Sodium"
+          ]
+        }
+      ]
+    },
     "closing": [
       "You’ve gone from a whole plate down to things too small to see.",
       "The next chapter goes to the store and the kitchen, and asks what a label can tell you."
@@ -214,6 +502,89 @@
           "We don’t know what its label says. Only ask them to look."
         ]
       }
+    },
+    "figure": {
+      "kind": "package",
+      "title": "Read this cup of noodles",
+      "start": "Six places on it can be tapped.",
+      "note": "A made-up product, and only a part of its label.",
+      "foods": [],
+      "package": {
+        "name": "Cup of noodles",
+        "claim": "Multigrain",
+        "symbol": "High in sodium",
+        "serving": "Per 1 cup (65 g)",
+        "table": [
+          {
+            "name": "Fibre",
+            "amount": "2 g",
+            "percent": "7%"
+          },
+          {
+            "name": "Sugars",
+            "amount": "4 g",
+            "percent": "4%"
+          },
+          {
+            "name": "Sodium",
+            "amount": "1150 mg",
+            "percent": "50%"
+          }
+        ],
+        "rule": "5% or less is a little, 15% or more is a lot",
+        "ingredients": "Wheat flour, canola oil, rye flour, salt, sugars (sugar, molasses), dried carrots, spices.",
+        "allergens": "Contains: Wheat, Rye."
+      },
+      "asks": [
+        {
+          "name": "Serving size",
+          "says": [
+            "Every number below it is for this amount. It isn’t advice about how much to eat."
+          ],
+          "leadsTo": "serving-size",
+          "shows": "Per 1 cup (65 g)"
+        },
+        {
+          "name": "% Daily Value",
+          "says": [
+            "One cup brings half of the daily amount set for labels. In Canada, 15% or more is a lot."
+          ],
+          "leadsTo": "daily-value",
+          "shows": "50%"
+        },
+        {
+          "name": "The first ingredient",
+          "says": [
+            "It comes first, so there’s more of it than of anything else in the cup."
+          ],
+          "leadsTo": "ingredient-order",
+          "shows": "Wheat flour"
+        },
+        {
+          "name": "Sugars",
+          "says": [
+            "The sugars that were added are gathered in these brackets. Molasses is one of them."
+          ],
+          "leadsTo": "sugars-other-names",
+          "shows": "sugars (sugar, molasses)"
+        },
+        {
+          "name": "The symbol",
+          "says": [
+            "It saves you turning the cup around. It covers only saturated fat, sugars and sodium."
+          ],
+          "leadsTo": "the-high-in-symbol",
+          "shows": "High in sodium"
+        },
+        {
+          "name": "The claim",
+          "says": [
+            "It means more than one grain, here wheat and rye. It doesn’t promise whole grain."
+          ],
+          "leadsTo": "front-of-package-claims",
+          "shows": "Multigrain"
+        }
+      ]
     },
     "closing": [
       "You can now read a package, front and back, and keep what you cook safe.",
@@ -261,6 +632,63 @@
         "pregnancy",
         "diabetes",
         "kidney_disease"
+      ]
+    },
+    "figure": {
+      "kind": "headline",
+      "title": "Question a headline",
+      "start": "Ask a question, and see which words don’t hold.",
+      "note": "The study and the headline are made up.",
+      "foods": [],
+      "headline": {
+        "text": "Proven: soup cuts your colds by a third",
+        "after": "In one office, 12 in 100 soup eaters caught a cold, and 18 in 100 of the others.",
+        "groups": [
+          {
+            "name": "without soup caught a cold",
+            "count": 18,
+            "of": 100
+          },
+          {
+            "name": "with soup caught a cold",
+            "count": 12,
+            "of": 100
+          }
+        ]
+      },
+      "asks": [
+        {
+          "name": "What kind of study was it?",
+          "says": [
+            "It watched people for one winter. A study like that can notice a link, but it rarely settles the cause alone."
+          ],
+          "leadsTo": "kinds-of-studies",
+          "shows": "Proven:"
+        },
+        {
+          "name": "Who was in it?",
+          "says": [
+            "200 adults who work in one office. It can tell us about them, and you may not be like them."
+          ],
+          "leadsTo": "who-was-studied",
+          "shows": "your"
+        },
+        {
+          "name": "How big was the difference?",
+          "says": [
+            "18 people in 100 had a cold without soup, and 12 in 100 with it. That’s a third less, and it’s six people."
+          ],
+          "leadsTo": "big-or-small-risk",
+          "shows": "by a third"
+        },
+        {
+          "name": "What else could explain it?",
+          "says": [
+            "People who eat soup most days may also sleep more, or meet fewer people with a cold."
+          ],
+          "leadsTo": "link-or-cause",
+          "shows": "cuts"
+        }
       ]
     },
     "closing": [

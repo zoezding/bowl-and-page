@@ -39,7 +39,8 @@ struct Book: Sendable {
                     opening: text.opening.example,
                     closing: text.closing,
                     sections: own.map(\.id),
-                    bowl: text.bowl
+                    bowl: text.bowl,
+                    figure: text.figure
                 )
             )
         }
@@ -87,6 +88,7 @@ struct Book: Sendable {
         var opening: Opening
         var closing: [String]
         var bowl: Bowl?
+        var figure: Figure?
 
         struct Opening: Decodable {
             var example: [String]
@@ -121,6 +123,93 @@ struct BookChapter: Sendable {
     var sections: [String]
     /// The picture to play with in the first chapter.
     var bowl: Bowl?
+    /// The picture to play with in the other chapters.
+    var figure: Figure?
+}
+
+/// A picture where every tap brings one answer.
+struct Figure: Codable, Sendable {
+    /// Which picture it is. The page knows how to draw each.
+    var kind: Kind
+    var title: String
+    /// What it says before anything is tapped. Without it, the first answer is open.
+    var start: String?
+    /// A line that always stays, such as that the times are rough.
+    var note: String?
+    var foods: [Food]
+    /// Where the foods can be.
+    var places: [String]?
+    var package: Package?
+    var headline: Headline?
+    var asks: [Ask]
+
+    enum Kind: String, Codable, Sendable {
+        case nutrients, hours, glass, package, headline
+    }
+
+    struct Food: Codable, Sendable {
+        var word: String
+        var picture: String
+    }
+
+    /// Something to tap, and what it says.
+    struct Ask: Codable, Sendable {
+        var name: String
+        /// The same as the picture shows, in words.
+        var says: [String]
+        /// The section that tells more.
+        var leadsTo: String?
+        /// The foods that bring a lot of it, and those that bring some.
+        var strong: [String]?
+        var light: [String]?
+        /// Where each food is, in the order of the foods. Places are counted from 0.
+        var at: [Int]?
+        /// The foods that the body has taken in.
+        var taken: [String]?
+        /// What the magnifying glass shows. At most three.
+        var brings: [String]?
+        /// The words on the package that are tapped, or those that drop out of the headline.
+        var shows: String?
+    }
+
+    /// A made-up headline about a made-up study.
+    struct Headline: Codable, Sendable {
+        var text: String
+        /// The same news in a sentence that is accurate. It comes once every question was asked.
+        var after: String
+        var groups: [Group]
+
+        /// The people of the study, drawn as one dot each.
+        struct Group: Codable, Sendable {
+            var name: String
+            var count: Int
+            var of: Int
+        }
+    }
+
+    /// The words on a made-up package.
+    struct Package: Codable, Sendable {
+        var name: String
+        var claim: String
+        var symbol: String
+        var serving: String
+        var table: [Row]
+        var rule: String
+        var ingredients: String
+        var allergens: String
+
+        struct Row: Codable, Sendable {
+            var name: String
+            var amount: String
+            var percent: String
+        }
+
+        /// Everything that is written on it.
+        var words: [String] {
+            [name, claim, symbol, serving] + table.flatMap { [$0.name, $0.amount, $0.percent] }
+                + [rule, ingredients, allergens]
+        }
+    }
 }
 
 /// A bowl to take apart: its foods, and the mats they belong on.

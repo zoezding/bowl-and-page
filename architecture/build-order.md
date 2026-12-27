@@ -77,7 +77,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
 
 ### An empty site, live
 
-- [ ] **0.4 One description of the API.** Write the `/api` addresses of step 0 in `openapi.yaml`, and generate the Swift types and routes from it, as TypeScript already does. Start with `GET /api/session`, which answers `stranger` for now.
+- [x] **0.4 One description of the API.** Generate the Swift types and routes from `openapi.yaml`, as TypeScript already does, for every address in it. Add `GET /api/session`, which answers `stranger` for now. Each of the other addresses comes with the task that builds it.
   - Done when: changing one field name in the YAML stops both sides from compiling.
 - [ ] **0.5 The page's frame.** React Router and TanStack Query, with empty pages for Home, Sign in, Today, Settings and the two privacy pages. Our own copy of the font, and the colours in `design/palette.css`. The server sends the built page, answers unknown addresses with `index.html` and unknown `/api` addresses with `404`, and adds the [security headers](deployment.md#what-the-browser-may-do).
   - Done when: `localhost:8080` shows Home, and reloading `/settings` still works.
@@ -201,7 +201,7 @@ It needs no account, no database and no AI, so it can go first. Every page says 
 - [ ] **2.3 Put it back.** A game under the text, with the two sections that are about an order, “Try it” in *Big or small risk*, and the numbers to practise with in *% Daily Value*.
   - Done when: all 47 can be done by dragging, by tapping and from the keyboard, and “Back to the text” always works.
 - [ ] **2.3b The lesson and its question side by side.** No more steps and no Next. The whole lesson is there from the start on the left, and its badge with the question on the right. On a phone the question comes right under the text.
-  - Done when: all 47 fit in a window of 1280 by 700 without scrolling, the lesson stays the same through a wrong and a right answer, and Zoe has answered one on her computer and one on her phone.
+  - Done when: all 47 fit in a window of 1000 by 636 without scrolling, the lesson stays the same through a wrong and a right answer, and Zoe has answered one on her computer and one on her phone.
 - [ ] **2.4 The cover.** Stickers to pick up and throw, and the page beside them that says where each came from.
   - Done when: 100 stickers fit and still move well on Zoe's phone, and the drawing stops when nothing moves.
 - [ ] **2.5 Foods, A to Z.** The 36 foods, each with its small fact and the sections it turns up in. None has a colour yet, because that takes a diary.
@@ -210,8 +210,8 @@ It needs no account, no database and no AI, so it can go first. Every page says 
   - Done when: it runs well on Zoe's phone, and with motion turned off the page changes at once.
 - [ ] **2.7a The picture of the first chapter.** [Take a bowl apart](../content/food-almanac/0-whats-on-the-plate.md#opening-picture-take-a-bowl-apart). Its words are in `content/chapters.json`.
   - Done when: it works from the keyboard, and what the picture shows is also there in words.
-- [ ] **2.7b The picture of the second chapter.** [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). It isn't drawn, so design first. Its words move into `content/`.
-  - Done when: the same as 2.7a.
+- [ ] **2.7b The picture of the second chapter.** [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). It had no picture in the design, so its pull request is also the first look at one. Its words are in `content/chapters.json`.
+  - Done when: the same as 2.7a, and Zoe has said yes to how it looks.
 - [ ] **2.8 The badges act.** All 47, one file each, [loaded only with their section](movement.md#the-badge-that-acts-by-itself). The scenes of the last four chapters came over from the design together with the first 15, because they all stand on the same stage.
   - Done when: each has played on a real phone, and with motion turned off its last picture shows at once.
 
@@ -240,7 +240,7 @@ After signing in works.
 
 ## Step 3, what moves in the last four chapters
 
-One task for each chapter: its picture. The badges of these chapters act since 2.8. The pictures are described in `content/`, but not drawn, so design first.
+One task for each chapter: its picture. The badges of these chapters act since 2.8. The pictures are described in `content/`, but had no picture in the design, so each pull request is also the first look at one. Their words are in `content/chapters.json`.
 
 *Done when* the chapters each have a picture to play with.
 
@@ -249,7 +249,7 @@ One task for each chapter: its picture. The badges of these chapters act since 2
 - [ ] **3.3 Shop and cook.** Its picture: [tap this cup of noodles](../content/food-almanac/4-shop-and-cook.md#opening-picture-tap-this-cup-of-noodles).
 Chapter 6 has no task here. Its picture is the headline of 6.2.
 
-Each is done when the picture works from the keyboard and says the same in words, and with motion turned off the end shows at once.
+Each is done when the picture works from the keyboard and says the same in words, with motion turned off the end shows at once, and Zoe has said yes to how it looks.
 
 ## Step 4, Telegram
 
@@ -291,8 +291,8 @@ Each is done when the picture works from the keyboard and says the same in words
 
 - [ ] **6.1 Twelve headlines.** Write the six that are missing, all in `content/headlines.json`. One shows in each weekly summary and says it is made up. The hidden badge Headline hunter.
   - Done when: `headline` has a matching page, and seeing through one brings the badge.
-- [ ] **6.2 The opening of the last chapter.** [Question a headline](../content/food-almanac/5-weigh-the-evidence.md#opening-picture-question-a-headline): each of the four questions makes one word drop out. Design first.
-  - Done when: it works from the keyboard, and with motion turned off the rewritten sentence shows at once.
+- [ ] **6.2 The opening of the last chapter.** [Question a headline](../content/food-almanac/5-weigh-the-evidence.md#opening-picture-question-a-headline): each of the four questions makes one word drop out. It came early, together with the pictures of the other chapters, and doesn't need `headlines.json`. Its words are in `content/chapters.json`.
+  - Done when: it works from the keyboard, and with motion turned off the rewritten sentence shows at once, and Zoe has said yes to how it looks.
 - [ ] **6.3 The last page of the book.** Tap the bowl until it is the last full stop. Design first.
   - Done when: the whole ending can also be read without tapping anything.
 

@@ -5,11 +5,19 @@ import { DateStamp } from "../badges/Badge";
 import styles from "./Almanac.module.css";
 import { Bowl } from "./Bowl";
 import { addressOfChapter, addressOfSection, type Chapter } from "./book";
+import { Figure } from "./Figure";
 import { Paper, useHeading } from "./Paper";
 import { dateOf, useStickers } from "./stickers";
 
+interface Props {
+  chapter: Chapter;
+  following?: Chapter;
+  /** Every section of the book, by its id. */
+  names: Map<string, string>;
+}
+
 /** How a chapter opens. Its badges are its contents. */
-export function ChapterPage({ chapter, following }: { chapter: Chapter; following?: Chapter }) {
+export function ChapterPage({ chapter, following, names }: Props) {
   const stickers = useStickers();
   const heading = useHeading(chapter.name);
   /** They play with the picture of this chapter. */
@@ -19,7 +27,8 @@ export function ChapterPage({ chapter, following }: { chapter: Chapter; followin
     // On a phone the button is far below the picture.
     window.scrollTo(0, 0);
   };
-  const { sections, bowl } = chapter;
+  const { sections, bowl, figure } = chapter;
+  const played = bowl ?? figure;
   const count = sections.filter(({ id }) => stickers[id]).length;
   const next = sections.find(({ id }) => !stickers[id]);
 
@@ -41,6 +50,8 @@ export function ChapterPage({ chapter, following }: { chapter: Chapter; followin
 
       {bowl && isPlaying ? (
         <Bowl bowl={bowl} onClose={() => setPlaying(false)} />
+      ) : figure && isPlaying ? (
+        <Figure drawn={figure} names={names} onClose={() => setPlaying(false)} />
       ) : (
         <>
           <nav className={styles.shelf} aria-label="Contents">
@@ -60,7 +71,7 @@ export function ChapterPage({ chapter, following }: { chapter: Chapter; followin
 
           <div className={styles.said}>
             <p className={styles.text}>{chapter.opening.join(" ")}</p>
-            {bowl && (
+            {played && (
               <div className={styles.more}>
                 <button
                   type="button"
@@ -68,7 +79,7 @@ export function ChapterPage({ chapter, following }: { chapter: Chapter; followin
                   autoFocus={isPlaying === false}
                   onClick={play}
                 >
-                  {bowl.title}
+                  {played.title}
                 </button>
               </div>
             )}

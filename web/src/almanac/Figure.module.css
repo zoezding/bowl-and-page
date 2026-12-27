@@ -1,0 +1,787 @@
+/*
+  The pictures to play with at the start of a chapter. Like the rest of the book:
+  first a phone, and a computer at the end.
+*/
+
+.stage {
+  padding: 0 8px;
+}
+
+.foods {
+  --tall: clamp(64px, min(13svh, 21vw), 96px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  gap: 4px;
+  margin: 0;
+  padding: 18px 0 6px;
+  list-style: none;
+}
+
+/* Pencil, then a light colour, then all of it */
+
+.foods img {
+  transition: opacity 0.3s, filter 0.3s;
+}
+
+.foods [data-brings="none"] img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.foods [data-brings="some"] img {
+  opacity: 0.8;
+  filter: saturate(0.5);
+}
+
+.foods [data-brings="a lot"] img {
+  filter: saturate(1.1) drop-shadow(2px 4px 3px rgb(38 36 33 / 0.26));
+}
+
+.foods li > * {
+  translate: none !important;
+}
+
+/* The mat with everything that can be tapped */
+
+.asks {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 2px 14px;
+  padding: 14px 18px 12px;
+}
+
+.asks::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(38 36 33 / 0.1), rgb(38 36 33 / 0) 40%), #dcd8ce;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+}
+
+.asks button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.asks button[aria-pressed="false"]:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.asks button[aria-pressed="true"] {
+  background: linear-gradient(var(--wine) 0 0) 50% / 100% 26px no-repeat;
+  color: var(--paper);
+}
+
+/* On its way through the body. On a phone each food has a lane of its own */
+
+.way {
+  --tall: 46px;
+  --lane: 54px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
+  height: calc(var(--lane) * 3 + 50px);
+}
+
+.way > :not(.travelling) {
+  min-width: 0;
+}
+
+.way > :not(.travelling)::before {
+  inset: 26px 0 0;
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 100%, 0 100%);
+}
+
+.way > :not(.travelling) p {
+  min-height: 50px;
+  padding-inline: 2px;
+  font-size: 15px;
+}
+
+.travelling {
+  position: absolute;
+  width: max-content;
+  top: calc(var(--turn) * var(--lane));
+  left: calc((var(--at) + 0.5) * 25%);
+  height: var(--lane);
+  justify-content: flex-end;
+  translate: -50%;
+  transition: left 0.8s cubic-bezier(0.4, 0.1, 0.2, 1) calc(var(--turn) * 0.08s);
+}
+
+.travelling > * {
+  translate: none !important;
+  transition: opacity 0.5s, filter 0.5s;
+}
+
+/* The body has it now */
+.travelling[data-taken="true"] img {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+/* A phone has no room for the names. The sentences below begin with them */
+.travelling span {
+  display: none;
+}
+
+/* Five moments on one line */
+
+.time {
+  padding-top: 12px;
+}
+
+.time input {
+  display: block;
+  width: 80%;
+  height: 34px;
+  margin: 0 auto;
+  background: linear-gradient(var(--text) 0 0) 50% / 100% 2px no-repeat;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: grab;
+}
+
+.time input::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  border: 4px solid var(--paper);
+  border-radius: 50%;
+  background: var(--wine);
+  box-shadow: 0 0 0 2px var(--wine);
+  -webkit-appearance: none;
+}
+
+.time input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 4px solid var(--paper);
+  border-radius: 50%;
+  background: var(--wine);
+  box-shadow: 0 0 0 2px var(--wine);
+}
+
+.moments {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  font-size: 15px;
+  line-height: 18px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.moments span {
+  padding: 2px 0 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.moments span[data-now="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* A magnifying glass over the foods */
+
+.table {
+  --size: 142px;
+  position: relative;
+  padding-top: calc(var(--size) + 16px);
+}
+
+.under {
+  --tall: 52px;
+  justify-content: stretch;
+  gap: 0;
+  padding: 0 0 6px;
+}
+
+.under span {
+  font-size: 14px;
+}
+
+.under button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.glass {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  /* Over the food, but never over the edge of the page */
+  left: clamp(
+    0px,
+    calc((var(--place) + 0.5) * 100% / var(--foods) - var(--size) / 2),
+    calc(100% - var(--size))
+  );
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fdfcf9;
+  box-shadow: 3px 7px 12px rgb(38 36 33 / 0.24);
+  pointer-events: none;
+  transition: left 0.5s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+/* Until someone taps, it lies there and shows nothing */
+.glass[data-over="false"] {
+  left: calc(50% - var(--size) / 2);
+  background: rgb(253 252 249 / 0.55);
+}
+
+.glass svg {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 150%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 5;
+}
+
+.glass path {
+  stroke: var(--wine);
+  stroke-linecap: round;
+  stroke-width: 9;
+  rotate: -32deg;
+  transform-origin: 50px 50px;
+}
+
+.seen {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.seen img {
+  position: absolute;
+  width: 150%;
+  max-width: none;
+  opacity: 0.2;
+}
+
+.seen span {
+  position: relative;
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A cup of noodles, front and back */
+
+.package {
+  display: grid;
+  grid-template-columns: clamp(116px, 31vw, 124px) minmax(0, 1fr);
+  gap: 10px;
+  padding: 4px 6px 0;
+}
+
+.place {
+  /* Easier to hit than the line is high */
+  margin: -3px -1px;
+  padding: 3px 1px;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.place:hover {
+  background: var(--fold-1);
+}
+
+.place[aria-pressed="true"] {
+  background: var(--wine);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.cup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 12px 12px;
+  background: linear-gradient(90deg, #e6e2d8, #fdfcf9 28%, #fdfcf9 66%, #dcd8ce);
+  clip-path: polygon(0 0, 100% 0, 100% 9px, 96% 9px, 87% 100%, 13% 100%, 4% 9px, 0 9px);
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Its lid */
+.cup::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9px;
+  background: var(--fold-4);
+}
+
+.product {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cup img {
+  height: 58px;
+  margin: 6px 0;
+}
+
+.symbol {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 88px;
+  margin-top: auto;
+  padding: 3px 5px;
+  border: 1.5px solid #1a1a1a;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.symbol svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #1a1a1a;
+  stroke-width: 2.6;
+}
+
+.label {
+  align-self: start;
+  padding: 7px 10px 9px;
+  border: 1.5px solid var(--text);
+  background: #fdfcf9;
+  box-shadow: 3px 4px 6px rgb(38 36 33 / 0.16);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.labelTitle {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.label table {
+  width: 100%;
+  margin-top: 4px;
+  border-top: 5px solid var(--text);
+  border-collapse: collapse;
+}
+
+.label :is(th, td) {
+  padding: 2px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+}
+
+.label thead th {
+  font-size: 14px;
+}
+
+.label tr > :last-child {
+  padding-right: 3px;
+  text-align: right;
+}
+
+.label td {
+  font-weight: 600;
+}
+
+.label tbody th {
+  white-space: nowrap;
+}
+
+.rule {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.label[data-list="true"] {
+  grid-column: 1 / -1;
+}
+
+/* A headline that loses the words that don't hold */
+
+.news {
+  display: grid;
+  gap: 14px;
+  padding: 2px 8px 14px;
+}
+
+.clipping {
+  display: grid;
+  align-items: center;
+  min-height: 116px;
+  padding: 12px 18px 14px;
+  background: #fdfcf9;
+  box-shadow: 4px 6px 9px rgb(38 36 33 / 0.2);
+  overflow: hidden;
+  rotate: -0.8deg;
+}
+
+.headline {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  line-height: 1.25;
+}
+
+.after {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.35;
+  animation: written 0.5s ease-out 0.5s backwards;
+}
+
+@keyframes written {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The gap stays, so the rest doesn't move */
+.hole {
+  display: inline-block;
+  border-bottom: 3px solid transparent;
+  line-height: 1.12;
+  transition: border-color 0.3s 0.2s;
+}
+
+.hole[data-out="true"] {
+  border-color: var(--fold-3);
+}
+
+.hole > span {
+  display: inline-block;
+}
+
+.hole[data-out="true"] > span {
+  opacity: 0;
+  animation: drop 0.7s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+@keyframes drop {
+  from {
+    opacity: 1;
+  }
+  25% {
+    transform: rotate(5deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(90px) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+.people {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.dots {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 2px;
+  margin-bottom: 5px;
+}
+
+.dots i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fold-4);
+}
+
+.dots i[data-on="true"] {
+  background: var(--wine);
+}
+
+/* Whole questions, which take a line each on a phone */
+.asks[data-long="true"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 8px 24px;
+}
+
+.asks[data-long="true"] button {
+  min-height: 38px;
+}
+
+/* The same in words */
+
+.says {
+  min-height: 3.9em;
+  font-size: 20px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.says[data-many="true"] {
+  display: grid;
+  gap: 7px;
+  font-size: 17px;
+}
+
+.note {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* A computer */
+
+@media (min-width: 861px) and (min-height: 540px) {
+  .stage {
+    grid-area: 2 / 1 / auto / span 2;
+    align-self: end;
+    padding: 0 38px calc(15 * var(--u));
+  }
+
+  .foods {
+    --tall: calc(150 * var(--u));
+    padding: 0 90px calc(12 * var(--u));
+  }
+
+  .asks {
+    padding: calc(6 * var(--u)) 60px;
+  }
+
+  .way {
+    --tall: calc(84 * var(--u));
+    gap: 16px;
+    height: calc(var(--tall) + 24px + 48 * var(--u));
+  }
+
+  .way > :not(.travelling)::before {
+    inset: auto 0 0;
+    height: calc(52 * var(--u) + 24px);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+  }
+
+  .way > :not(.travelling) p {
+    min-height: 0;
+    padding-bottom: calc(8 * var(--u));
+    font-size: 16px;
+  }
+
+  .travelling {
+    top: 0;
+    /* Side by side, so that all three fit on one mat */
+    margin-left: calc((var(--turn) - 1) * 84px);
+    height: auto;
+  }
+
+  .travelling span {
+    display: block;
+  }
+
+  .travelling[data-taken="true"] span {
+    color: var(--text-muted);
+  }
+
+  .time {
+    padding-top: calc(8 * var(--u));
+  }
+
+  .time input {
+    height: 30px;
+  }
+
+  .moments {
+    font-size: 16px;
+  }
+
+  .moments span {
+    padding-bottom: 0;
+  }
+
+  .table {
+    --size: calc(190 * var(--u));
+    /* Beside the title, so that the glass never lies on it */
+    padding: calc(var(--size) - 20 * var(--u)) 40px 0 29%;
+  }
+
+  .under {
+    --tall: calc(110 * var(--u));
+    padding: 0 0 calc(4 * var(--u));
+  }
+
+  .glass {
+    top: calc(-14 * var(--u));
+    left: calc(29% + (var(--place) + 0.5) * (71% - 40px) / var(--foods) - var(--size) / 2);
+  }
+
+  .glass[data-over="false"] {
+    left: calc(29% + (71% - 40px) / 2 - var(--size) / 2);
+  }
+
+  .under span {
+    font-size: 15px;
+  }
+
+  .seen {
+    font-size: calc(24 * var(--u));
+  }
+
+  .news {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 40px;
+    padding: 0 10px calc(24 * var(--u)) 32%;
+  }
+
+  .clipping {
+    min-height: calc(190 * var(--u));
+    padding: 14px 26px;
+  }
+
+  .headline {
+    font-size: calc(44 * var(--u));
+  }
+
+  .after {
+    font-size: calc(33 * var(--u));
+  }
+
+  .people {
+    grid-template-columns: 1fr;
+    gap: calc(22 * var(--u));
+  }
+
+  .dots {
+    grid-template-columns: repeat(25, 1fr);
+    gap: 3px;
+  }
+
+  .asks[data-long="true"] {
+    flex-direction: row;
+    padding: calc(6 * var(--u)) 40px;
+  }
+
+  .package {
+    grid-template-columns: calc(180 * var(--u)) minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 26px;
+    padding: 0 8px 0 30%;
+  }
+
+  .cup {
+    height: calc(290 * var(--u));
+  }
+
+  .cup img {
+    height: calc(92 * var(--u));
+    margin: auto 0;
+  }
+
+  .symbol {
+    width: 100px;
+    margin-top: 0;
+  }
+
+  .label {
+    align-self: end;
+  }
+
+  .label[data-list="true"] {
+    grid-column: auto;
+  }
+
+  .says {
+    min-height: 0;
+    font-size: calc(28 * var(--u));
+  }
+
+  .says[data-many="true"] {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 30px;
+    font-size: max(16px, calc(20 * var(--u)));
+  }
+
+  .note {
+    margin-top: 6px;
+  }
+}
+
+/* A small window, where the title makes room */
+
+@media (min-width: 861px) and (min-height: 540px) and (max-width: 1100px) {
+  .table {
+    padding-left: 40px;
+  }
+
+  .glass {
+    left: calc(40px + (var(--place) + 0.5) * (100% - 80px) / var(--foods) - var(--size) / 2);
+  }
+
+  .glass[data-over="false"] {
+    left: calc(50% - var(--size) / 2);
+  }
+
+  .package {
+    padding-left: 8px;
+  }
+
+  .news {
+    padding-left: 10px;
+  }
+
+  .asks[data-long="true"] {
+    padding-inline: 20px;
+  }
+
+  .asks[data-long="true"] button {
+    padding: 0 2px;
+  }
+}

@@ -339,11 +339,19 @@ struct Chapter: Decodable {
     let closing: [String]
     let closingWithOwnMeals: [String]?
     let bowl: Bowl?
+    let figure: Figure?
 
     var shown: [String] {
         var texts = opening.example + opening.own.text + closing + (closingWithOwnMeals ?? [])
         if let bowl {
             texts += [bowl.title, bowl.done] + bowl.mats + bowl.foods.flatMap { [$0.word, $0.hint] }
+        }
+        if let figure {
+            texts += [figure.title, figure.start, figure.note].compactMap { $0 }
+            texts += figure.foods.map(\.word) + (figure.places ?? [])
+            texts += figure.asks.flatMap { [$0.name] + $0.says + ($0.brings ?? []) }
+            texts += figure.package?.shown ?? []
+            texts += figure.headline?.shown ?? []
         }
         return texts
     }
@@ -358,6 +366,60 @@ struct Chapter: Decodable {
             let word: String
             let mat: Int
             let hint: String
+        }
+    }
+
+    struct Figure: Decodable {
+        let title: String
+        let start: String?
+        let note: String?
+        let foods: [Food]
+        let places: [String]?
+        let package: Package?
+        let headline: Headline?
+        let asks: [Ask]
+
+        struct Food: Decodable {
+            let word: String
+        }
+
+        struct Ask: Decodable {
+            let name: String
+            let says: [String]
+            let brings: [String]?
+        }
+
+        struct Headline: Decodable {
+            let text: String
+            let after: String
+            let groups: [Group]
+
+            struct Group: Decodable {
+                let name: String
+            }
+
+            var shown: [String] {
+                [text, after] + groups.map(\.name)
+            }
+        }
+
+        struct Package: Decodable {
+            let name: String
+            let claim: String
+            let symbol: String
+            let serving: String
+            let table: [Row]
+            let rule: String
+            let ingredients: String
+            let allergens: String
+
+            struct Row: Decodable {
+                let name: String
+            }
+
+            var shown: [String] {
+                [name, claim, symbol, serving] + table.map(\.name) + [rule, ingredients, allergens]
+            }
         }
     }
 

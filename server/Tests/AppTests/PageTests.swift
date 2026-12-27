@@ -18,7 +18,9 @@ struct PageTests {
         try Data("<h1>Bowl & Page</h1>".utf8).write(to: folder.appending(path: "index.html"))
         try Data("1".utf8).write(to: folder.appending(path: "assets/index-abc.js"))
 
-        let app = Application(router: buildRouter(pageFolder: folder.path()) { true })
+        let app = Application(
+            router: try buildRouter(handlers: .forTests(), pageFolder: folder.path())
+        )
         try await app.test(.router) { client in
             try await test(client)
         }

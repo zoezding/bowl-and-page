@@ -45,10 +45,12 @@ Section 2 builds on 1, section 3 on 2, and section 8 on 7. Sections 4, 5 and 6 s
 
 ### Opening picture: question a headline
 
-- Four questions, each opening to a one-sentence answer. They match sections 1 to 4, and tapping an answer goes there.
-- Once all four are open, the headline below is rewritten as an accurate sentence.
-- On the right are two groups of dots, one dot for each person. From 18 to 12 is exactly a third less, but only six people.
+- The headline is “Proven: soup cuts your colds by a third”. Under it are the four questions of the opening text.
+- Each question opens to a short answer, and the words of the headline that it takes away drop out: Proven, your, by a third, cuts. The questions match sections 1 to 4, and a link under the answer goes there.
+- Once all four were asked, the headline is written again as an accurate sentence.
+- Beside it are two groups of dots, one dot for each person. From 18 to 12 is exactly a third less, but only six people.
 - The study and the headline are invented, and the picture says so. Don't rewrite real news, so that it doesn't seem to mock anyone.
+- The headline, the answers and the numbers are in [`chapters.json`](../chapters.json), under `figure`.
 - This picture isn't replaced with their meals.
 
 ## 1. Link or cause
