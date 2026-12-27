@@ -140,6 +140,7 @@ struct BookMargin: Decodable, Equatable {
     var latest: Stickers.Coloured.Quote?
     var isMeal: Bool?
     var day: String?
+    var time: String?
     var note: String?
 }
 

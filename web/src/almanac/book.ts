@@ -35,6 +35,10 @@ export const addressOfFood = (id: string) => `/almanac/foods/${id}`;
 export const readAhead = (chapter: Chapter) =>
   chapter.sections.forEach(({ id }) => read(`/api/sections/${id}`).catch(() => {}));
 
+/** The same for what every page of the book needs. */
+export const readContentsAhead = () =>
+  ["/api/chapters", "/api/foods"].forEach((address) => read(address).catch(() => {}));
+
 export const useChapters = () => usePage<Chapter[]>("/api/chapters");
 /** What a badge says while it acts, and what is written in its picture. */
 export const useAnimation = (id: string) =>

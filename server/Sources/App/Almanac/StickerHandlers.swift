@@ -67,6 +67,7 @@ extension Handlers {
                         latest: latest.map { .init($0) },
                         isMeal: latest.map { _ in margin.isMeal },
                         day: latest.flatMap { _ in margin.day },
+                        time: latest.flatMap { _ in margin.time },
                         note: margin.note
                     ))))
     }

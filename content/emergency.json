@@ -27,6 +27,7 @@
     "fell unconscious",
     "went unconscious"
   ],
+  "butNot": [],
   "shouldMatch": [
     "Ate peanuts, can’t breathe",
     "Shrimp for dinner and now my throat is closing",

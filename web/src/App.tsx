@@ -1,8 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
+import { readContentsAhead } from "./almanac/book";
 import { useSession } from "./api/session";
+import { LongSheet } from "./frame/LongSheet";
 import { PageLight } from "./frame/PageLight";
+import { tabAt } from "./frame/tabs";
 import { Home } from "./home/Home";
 import { HealthData, PrivacyPolicy } from "./privacy/Privacy";
 import { Settings } from "./settings/Settings";
@@ -10,9 +13,22 @@ import { SignIn } from "./signIn/SignIn";
 import { isInsideAnApp } from "./today/chatApp";
 import { Today } from "./today/Today";
 
-const Almanac = lazy(() =>
-  import("./almanac/Almanac").then(({ Almanac }) => ({ default: Almanac })),
-);
+const fetchAlmanac = () => import("./almanac/Almanac").then(({ Almanac }) => ({ default: Almanac }));
+const Almanac = lazy(fetchAlmanac);
+
+/** Fetches the Food Almanac once another tab is open and quiet, so the paper turns to it at once. */
+function AlmanacAhead() {
+  const hasTabs = tabAt(useLocation().pathname) !== undefined;
+  useEffect(() => {
+    if (!hasTabs) return;
+    const timer = setTimeout(() => {
+      fetchAlmanac().catch(() => {});
+      readContentsAhead();
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [hasTabs]);
+  return null;
+}
 
 /**
  * Someone with a diary goes on to Today. Everyone else sees Home, also when the server doesn't
@@ -38,18 +54,21 @@ export const App = () => (
   <QueryClientProvider client={queries}>
     <PageLight />
     <BrowserRouter>
-      <Suspense>
-        <Routes>
-          <Route path="/almanac/*" element={<Almanac />} />
-          <Route path="/sign-in" element={<SignIn />} />
-          <Route path="/today/:date?" element={<Today />} />
-          <Route path="/invite/:code" element={<Invited />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/privacy" element={<PrivacyPolicy />} />
-          <Route path="/health-data" element={<HealthData />} />
-          <Route path="*" element={<Start />} />
-        </Routes>
-      </Suspense>
+      <AlmanacAhead />
+      <LongSheet>
+        <Suspense>
+          <Routes>
+            <Route path="/almanac/*" element={<Almanac />} />
+            <Route path="/sign-in" element={<SignIn />} />
+            <Route path="/today/:date?" element={<Today />} />
+            <Route path="/invite/:code" element={<Invited />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/health-data" element={<HealthData />} />
+            <Route path="*" element={<Start />} />
+          </Routes>
+        </Suspense>
+      </LongSheet>
     </BrowserRouter>
   </QueryClientProvider>
 );
