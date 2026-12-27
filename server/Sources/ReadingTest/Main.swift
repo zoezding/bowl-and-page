@@ -23,12 +23,7 @@ struct Main {
         let runs = config.int(forKey: "reading.runs", default: 10)
 
         let entries = try load([ExpectedReading].self, from: "server/TestData/entries.json")
-        let reader = ClaudeEntryReader(
-            apiKey: apiKey,
-            model: model,
-            foods: try load([KnownFood].self, from: "content/foods.json"),
-            sections: try load([Badge].self, from: "content/badges/badges.json").filter { $0.kind == "knowledge" }.map(\.id)
-        )
+        let reader = try ClaudeEntryReader(apiKey: apiKey, model: model, content: URL(filePath: "content"))
 
         print("Reading \(entries.count) entries \(runs) times each with \(model).")
         let results = await readAll(entries, runs: runs, with: reader)
@@ -38,11 +33,6 @@ struct Main {
         try report.markdown(date: today()).write(toFile: path, atomically: true, encoding: .utf8)
         print(report.summary)
         print("The whole report is in \(path)")
-    }
-
-    private struct Badge: Decodable {
-        var id: String
-        var kind: String
     }
 
     private static func load<Value: Decodable>(_ type: Value.Type, from path: String) throws -> Value {
