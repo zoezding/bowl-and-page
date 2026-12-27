@@ -54,13 +54,17 @@ func buildApplication(config: ConfigReader) async throws -> some ApplicationProt
         configuration: ApplicationConfiguration(reader: config.scoped(to: "http")),
         logger: logger
     )
-    app.addServices(postgres)
+    app.addServices(
+        postgres,
+        Job(every: .seconds(60 * 60)) { await deleteWhatRanOut(in: postgres, logger: quietLogger) }
+    )
     app.beforeServerStarts {
         // Without this check it would wait a whole minute before it says that something is wrong.
         guard await canReach(postgres, logger: quietLogger) else {
             throw DatabaseNotThere()
         }
         try await setUpTables(in: postgres, logger: quietLogger)
+        await deleteWhatRanOut(in: postgres, logger: quietLogger)
     }
     return app
 }
