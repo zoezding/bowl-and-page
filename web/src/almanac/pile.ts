@@ -67,6 +67,8 @@ export class Pile {
     addEventListener("pointerup", () => this.letGo(true), { signal });
     addEventListener("pointercancel", () => this.letGo(false), { signal });
 
+    // At once, so the first picture of the cover already has them in their places.
+    this.settle();
     this.sizes = new ResizeObserver(() => this.settle());
     this.sizes.observe(room);
     if (!prefersStillness()) this.hello = window.setTimeout(() => this.hop(330), 500);

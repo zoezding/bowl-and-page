@@ -59,6 +59,49 @@
   flex-direction: column;
 }
 
+/* What holds a page, and the strip of paper while it turns */
+.turning {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.turning[data-turning="true"] > main {
+  visibility: hidden;
+}
+
+/* A copy is there at once, without its own movement */
+.turning[data-turning="true"] [aria-hidden="true"] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.passing {
+  padding: 30px var(--side);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.016em;
+}
+
+.passing p {
+  max-width: 50%;
+  line-height: 1.15;
+}
+
+.passing div {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 90px;
+}
+
+.passing img {
+  width: 11%;
+  aspect-ratio: 1;
+}
+
 .fold {
   position: absolute;
   z-index: -1;
@@ -1646,6 +1689,10 @@
   /* Three rows of foods, and less to say about each */
   .book[data-back="true"] {
     --words: calc(214 * var(--u));
+  }
+
+  .passing {
+    font-size: calc(48 * var(--u));
   }
 
   .foods {
