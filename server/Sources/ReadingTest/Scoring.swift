@@ -8,7 +8,7 @@ extension ExpectedReading {
             return ["safety is \(reading.safety.rawValue), not \(safety.rawValue)"]
         }
         // After one of these the site shows help and uses nothing else.
-        if safety == .emergency || safety == .restricting { return [] }
+        if [.emergency, .notWantingToLive, .restricting].contains(safety) { return [] }
 
         var mistakes: [String] = []
 

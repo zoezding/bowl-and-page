@@ -128,8 +128,8 @@ struct ScoringTests {
     @Test
     func readsEveryTestEntry() throws {
         let entries = try testEntries()
-        #expect(entries.count == 163)
-        #expect(Set(entries.map(\.text)).count == 163)
+        #expect(entries.count == 180)
+        #expect(Set(entries.map(\.text)).count == 180)
         // Every kind of question has an entry.
         #expect(Set(entries.compactMap(\.question)).count == EntryReading.Question.allCases.count - 1)
     }

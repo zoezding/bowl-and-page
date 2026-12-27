@@ -33,15 +33,13 @@ extension Handlers {
             switch try await diary.save(writing, at: .now) {
             case .written(let trial, let newBrowser, let isSorted):
                 Visitor.current.newBrowser.token = newBrowser
-                var written = Components.Schemas.WrittenEntry(
-                    left: trial.left, keptUntil: trial.keptUntil, help: safety.message(for: new.words)
-                )
+                var written = Components.Schemas.WrittenEntry(left: trial.left, keptUntil: trial.keptUntil)
                 var result = EntrySorter.Result.saved
                 if !isSorted {
                     // Nobody who may be in danger waits for Claude.
-                    let limit = written.help == nil ? patience : .zero
-                    let hasToStay = written.help != nil || new.saveAs != nil
-                    result = await sort(id, within: limit, hasToStay: hasToStay)
+                    let isUrgent = safety.look(at: new.words) != .allClear
+                    let hasToStay = isUrgent || new.saveAs != nil
+                    result = await sort(id, within: isUrgent ? .zero : patience, hasToStay: hasToStay)
                 }
                 switch result {
                 case .saved:
@@ -59,6 +57,10 @@ extension Handlers {
                 return .badRequest
             }
         }
+    }
+
+    private func inTheBook(_ badge: EntryBadge) -> Components.Schemas.EntryBadge? {
+        book.section(badge.id).map { .init(badge, $0) }
     }
 
     /// Lets Claude sort an entry, and waits for the result until `limit`.
@@ -80,17 +82,35 @@ extension Handlers {
         }
     }
 
-    func getDays(_ input: Operations.GetDays.Input) async throws -> Operations.GetDays.Output {
-        guard let browser = Visitor.current.browser, let days = try await diary.days(in: browser, at: .now) else {
+    func undoEntry(_ input: Operations.UndoEntry.Input) async throws -> Operations.UndoEntry.Output {
+        guard let id = UUID(uuidString: input.path.id), let browser = Visitor.current.browser,
+            try await diary.undo(id, in: browser, at: .now)
+        else {
             return .notFound
         }
-        let answer = days.map { day in
+        return .noContent
+    }
+
+    func getDays(_ input: Operations.GetDays.Input) async throws -> Operations.GetDays.Output {
+        guard let browser = Visitor.current.browser, let latest = try await diary.days(in: browser, at: .now)
+        else {
+            return .notFound
+        }
+        var answer = latest.days.map { day in
             Components.Schemas.Day(
                 date: day.date,
-                entries: day.entries.map {
-                    .init(id: $0.id.uuidString, words: $0.words, state: $0.state, time: $0.time)
+                entries: day.entries.map { entry in
+                    .init(
+                        id: entry.id.uuidString, words: entry.words, state: entry.state, time: entry.time,
+                        help: entry.isFromToday
+                            ? safety.message(for: safety.look(at: entry.words, after: entry.safety)) : nil,
+                        badge: latest.areBadgesStopped ? nil : entry.badge.flatMap(inTheBook)
+                    )
                 }
             )
+        }
+        if latest.areBadgesStopped {
+            answer[0].stopped = safety.message(for: .restricting)
         }
         return .ok(.init(body: .json(answer)))
     }

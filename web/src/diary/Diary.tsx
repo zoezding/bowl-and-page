@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, type ReactNode, useRef, useState } from "react";
+import { type FormEvent, Fragment, type ReactNode, useRef, useState } from "react";
 import { Link, Navigate } from "react-router";
-import { get, post, Refused, type Schemas } from "../api/server";
+import { get, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
 import { Top } from "../frame/Top";
 import styles from "./Diary.module.css";
 import { useDraft } from "./draft";
-import { messageFor } from "./safety";
+import { isEmergency, messageFor, piecesOf } from "./safety";
 
 const LONGEST = 500;
 /** From here on, the box says how many characters are left. */
@@ -43,12 +43,18 @@ function Today({ isNew, left, keptUntil }: Props) {
   const [busy, setBusy] = useState(false);
 
   const askUntil = useRef(Date.now() + ASK_FOR);
-  const { data: days } = useQuery({
+  const { data: days, isLoading } = useQuery({
     queryKey: ["days"],
     queryFn: () => get<Schemas["Day"][]>("/api/days"),
     enabled: !isNew,
     refetchInterval: ({ state }) => isSorting(state.data) && Date.now() < askUntil.current && ASK_EVERY,
   });
+
+  const [today, ...past] = days ?? [];
+  // Whatever sounded serious today, the latest first. Two entries can have the same message.
+  const messages = new Set(days?.flatMap((day) => day.entries.flatMap(({ help }) => help ?? []).reverse()));
+  const stopped = today?.stopped;
+  const isHard = messages.size > 0 || stopped !== undefined;
 
   const over = draft.words.trim().length - LONGEST;
 
@@ -91,11 +97,35 @@ function Today({ isNew, left, keptUntil }: Props) {
     }
   }
 
+  async function undo(id: string) {
+    setNote("");
+    try {
+      await remove(`/api/entries/${id}`, AbortSignal.timeout(15_000));
+    } catch (error) {
+      // Another tab may have been faster. Then it's gone, as they wanted.
+      if (!(error instanceof Refused && error.status === 404)) {
+        setNote(`Not undone. ${error instanceof Refused ? "Try again in a moment." : "Check your connection and try again."}`);
+        return;
+      }
+    }
+    // The button they pressed goes away, and the keyboard needs a place to go on from.
+    heading.current?.focus({ preventScroll: true });
+    await Promise.all(["session", "days"].map((key) => queries.invalidateQueries({ queryKey: [key] })));
+  }
+
   let page: ReactNode;
   if (help) {
-    page = <Help message={help} onBack={() => setHelp("")} />;
-  } else if (left === 0) {
     page = (
+      <section className={styles.help} role="alert">
+        <Message words={help} />
+        <button className={styles.back} type="button" onClick={() => setHelp("")}>
+          Go back to what I wrote
+        </button>
+      </section>
+    );
+  } else if (left === 0) {
+    // In a hard time nobody is asked to come back and sign in.
+    page = !isLoading && !isHard && (
       <p className={styles.closed}>
         Sign-ups open later. {keptUntil && `What you wrote is kept until ${dayAndMonth(keptUntil)}.`}
       </p>
@@ -161,7 +191,33 @@ function Today({ isNew, left, keptUntil }: Props) {
         <p className={styles.sorting} role="status">
           {!help && isSorting(days) && "Saved. Still sorting it out."}
         </p>
-        {!help && days?.map((day, i) => <OneDay key={day.date} day={day} isToday={i === 0} />)}
+        {!help && (
+          <>
+            {[...messages].map((words) => (
+              <section key={words} className={styles.help} role="alert">
+                <Message words={words} />
+              </section>
+            ))}
+            {stopped && !messages.has(stopped) && (
+              <details className={styles.fold}>
+                <summary>See the phone numbers again</summary>
+                <section className={styles.help}>
+                  <Message words={stopped} />
+                </section>
+              </details>
+            )}
+            {today && <OneDay day={today} isToday onUndo={undo} />}
+            {isHard && past.length > 0 ? (
+              // What they wrote then isn't left in front of them.
+              <details className={styles.fold}>
+                <summary>Open the last few days</summary>
+                {past.map((day) => <OneDay key={day.date} day={day} onUndo={undo} />)}
+              </details>
+            ) : (
+              past.map((day) => <OneDay key={day.date} day={day} onUndo={undo} />)
+            )}
+          </>
+        )}
         {left > 0 && keptUntil && days?.some((day) => day.entries.length > 0) && (
           <p className={styles.small}>What you wrote is kept until {dayAndMonth(keptUntil)}.</p>
         )}
@@ -258,34 +314,30 @@ function TwoTicks({ busy, onWrite, onBack }: {
   );
 }
 
-/** The message comes from `content/`. Its phone numbers can be tapped. */
-function Help({ message, onBack }: { message: string; onBack: () => void }) {
-  const [first = "", ...rest] = message.split("\n\n");
+/** A fixed message from `content/`, set like a letter. */
+function Message({ words }: { words: string }) {
+  const [first = "", ...rest] = words.split("\n\n");
   return (
-    <section className={styles.help} role="alert">
-      <h2 data-short={rest.length === 0}>{withNumbers(first)}</h2>
-      {rest.map((words) => (
-        <p key={words}>{withNumbers(words)}</p>
+    <>
+      <h2 data-emergency={isEmergency(words)}>{withLinks(first)}</h2>
+      {rest.map((paragraph) => (
+        <p key={paragraph}>{withLinks(paragraph)}</p>
       ))}
-      <button className={styles.back} type="button" onClick={onBack}>
-        Go back to what I wrote
-      </button>
-    </section>
+    </>
   );
 }
 
-const withNumbers = (words: string) =>
-  words.split(/\b(911|988)\b/).map((part, i) =>
-    i % 2 ? (
-      <a key={i} href={`tel:${part}`}>
-        {part}
-      </a>
-    ) : (
-      part
-    ),
-  );
+const withLinks = (paragraph: string) =>
+  piecesOf(paragraph).map(({ words, isBold, to }, i) => {
+    const piece = to ? <a href={to}>{words}</a> : words;
+    return isBold ? <strong key={i}>{piece}</strong> : <Fragment key={i}>{piece}</Fragment>;
+  });
 
-function OneDay({ day, isToday }: { day: Schemas["Day"]; isToday: boolean }) {
+function OneDay({ day, isToday = false, onUndo }: {
+  day: Schemas["Day"];
+  isToday?: boolean;
+  onUndo: (id: string) => void;
+}) {
   if (day.entries.length === 0) return null;
   return (
     <section className={styles.day} aria-label={isToday ? "Today" : dayAndMonth(day.date)}>
@@ -293,7 +345,12 @@ function OneDay({ day, isToday }: { day: Schemas["Day"]; isToday: boolean }) {
       <ul>
         {day.entries.map(({ id, words, time }) => (
           <li key={id}>
-            <span className={styles.time}>{time}</span> {words}
+            <p>
+              <span className={styles.time}>{time}</span> {words}
+            </p>
+            <button className={styles.back} type="button" aria-label={`Undo “${words}”`} onClick={() => onUndo(id)}>
+              Undo
+            </button>
           </li>
         ))}
       </ul>

@@ -18,6 +18,7 @@ Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one p
 - If Zoe invited you: your name, the line she wrote for you and up to four foods she picked. Anyone who has your invite link can see these.
 - What we work out from it: the foods in each meal, your badges, your answers and your weekly summary.
 - Health details you mention: pregnancy, an allergy, diabetes, kidney disease, or medicine for blood sugar, blood pressure or blood clots. We note these so some questions stick to general examples. You can see and delete them in Settings.
+- Whether an entry sounded serious, such as barely eating. Then we show where to get help, and may stop badges, questions and reminders.
 - Your Google email address and account ID. We don’t ask Google for anything else.
 - Your time zone, usual meal times and reminder choices.
 - Your Telegram chat number, only if you connect Telegram. Your IP address, for a short time, to prevent abuse.

@@ -34,8 +34,8 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 1.4 | Claude sorts what they write |
 | 0.13 and 0.15a | Nobody sees anyone else's things, and seven days are seven days |
 | 1.6 and 1.7 | An answer to the unexpected, and to something serious |
-| S.2, S.3 and S.4 | The badge that their meal brings, its question, and colouring it in |
-| 1.8, only “Undo” | They can delete an entry, as the privacy page says |
+| S.2 and S.4 | The badge that their meal brings, its question, and colouring it in |
+| 1.8, only “Undo”. Done | They can delete an entry, as the privacy page says |
 | 0.14a, only the way in. Done | The invite shows their name and Zoe's line, and “Sit down” leads to the diary |
 | 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
 
@@ -47,6 +47,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 0.16 | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
 | Editing, from 1.8 | They undo an entry and write it again |
+| S.3 | Each badge asks the question of its page in the book |
 | 1.9 | One plain line that says what Claude understood |
 | 1.10 | The monthly limit at Claude |
 
@@ -187,7 +188,7 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
   - Done when: “Dinner at 7”, written at noon, is 7 last night. An emoji before a food doesn't shift its place. Tests cross midnight and a change of time zone.
 - [x] **1.6 A fixed answer for every case.** `content/replies.json`, with the words from [Entries](../product/entries.md#when-an-entry-is-something-unexpected) and [Other fixed replies](../product/safety-messages.md#other-fixed-replies), “Save it anyway”, and “Did you eat this?”.
   - Done when: each case gives what the table says, and what the site calls “not saved” is in no table.
-- [ ] **1.7 When an entry sounds serious.** The seven [safety messages](../product/safety-messages.md), stopping badges and questions, and what Today shows from the next day on. The row in Settings that turns them back on comes with 0.14c. Claude learns to notice [not wanting to live](../product/safety-messages.md#not-wanting-to-live), so that it works in every language, and the reading test gets sentences for it.
+- [x] **1.7 When an entry sounds serious.** The seven [safety messages](../product/safety-messages.md), stopping badges and questions, and what Today shows from the next day on. The row in Settings that turns them back on comes with 0.14c, and so do the words about it for someone signed in. Claude learns to notice [not wanting to live](../product/safety-messages.md#not-wanting-to-live), so that it works in every language, and the reading test gets sentences for it.
   - Done when: each message is word for word the one in `product/`, in Today and on trial. Barely eating never leads to a question or to signing in. 911 can be tapped.
 - [ ] **1.8 Undo and edit.** `GET`, `PATCH` and `DELETE /api/entries/{id}`, and “Add what was in it”.
   - Done when: undoing an entry takes its meals and feelings with it, editing never changes the original words, and 0.13 covers the three addresses.
@@ -204,7 +205,7 @@ Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges
 
 - [ ] **S.1 The badge rules run in the server.** The image compiles the Rego rules, the server asks them, and `TrialBadge.swift` goes.
   - Done when: the image brings Iron for beef noodle soup, and Zoe has looked at how much memory the live server uses.
-- [ ] **S.2 Badges and answers are saved.** `UserBadge`, `Answer` and `POST /api/answers`. Picking a badge and saving it is [one transaction](entry-flow.md#rules).
+- [x] **S.2 Badges and answers are saved.** `UserBadge`, `Answer` and `POST /api/answers`. Picking a badge and saving it is [one transaction](entry-flow.md#rules).
   - Done when: two entries sent at the same moment never bring the same badge, and no question comes with its answer.
 - [ ] **S.3 A question about their own words.** Code fills the blanks. The answer is a word they tapped, or one of three buttons. Someone who left without the right one gets a spare question next time. A `HealthNote` keeps the question on the example.
   - The first half is done: the server works out the question, by [these rules](../content/food-almanac/foods.md#asking-about-their-own-words). The second half waits for S.2 and S.4: tapping words on Today, and saving which question came.

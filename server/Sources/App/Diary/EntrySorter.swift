@@ -1,3 +1,4 @@
+import BadgeRules
 import EntryReader
 import Foundation
 import Logging
@@ -20,6 +21,8 @@ struct EntrySorter: Sendable {
 
     var postgres: PostgresClient
     var reader: any EntryReader
+    var safety: SafetyMessages
+    var pickBadge: PickBadge
     var logger: Logger
     /// Tests have a clock of their own.
     var now: @Sendable () -> Date = { .now }
@@ -39,7 +42,8 @@ struct EntrySorter: Sendable {
         do {
             guard let entry = try await claim(id) else { return .waits }
             do {
-                let reading = try await ask(about: entry)
+                var reading = try await ask(about: entry)
+                reading.safety = safety.look(at: entry.words, after: reading.safety)
                 let isToDelete = !reading.isToKeep && mayDelete()
                 let isStillOurs = isToDelete ? try await delete(entry) : try await save(reading, for: entry)
                 guard isStillOurs else { return .waits }
@@ -140,9 +144,17 @@ struct EntrySorter: Sendable {
     /// changes nothing and is false, like `delete`.
     private func save(_ reading: EntryReading, for entry: Claimed) async throws -> Bool {
         try await postgres.withTransaction(logger: logger) { connection -> Bool in
+            // Only one entry of a person at a time, or two could bring the same badge. "NO KEY" still
+            // lets another browser of theirs in, which may be waiting for the entry itself.
+            let person = try await connection.query(
+                "SELECT badges_stopped_at IS NOT NULL FROM users WHERE id = \(entry.person) FOR NO KEY UPDATE",
+                logger: logger
+            ).collect().first
+            guard let areBadgesStopped = try person?.decode(Bool.self) else { return false }
+
             let stillOurs = try await connection.query(
                 """
-                UPDATE entries SET state = 'sorted', in_english = \(reading.inEnglish),
+                UPDATE entries SET state = 'sorted', sorted_at = \(now()), in_english = \(reading.inEnglish),
                   safety = \(reading.safety.rawValue), prompt_version = \(reader.version)
                 WHERE id = \(entry.id) AND user_id = \(entry.person)
                   AND state = 'waiting' AND tries = \(entry.tries)
@@ -151,6 +163,15 @@ struct EntrySorter: Sendable {
                 logger: logger
             ).collect()
             guard !stillOurs.isEmpty else { return false }
+            if reading.safety == .restricting {
+                try await connection.query(
+                    """
+                    UPDATE users SET badges_stopped_at = coalesce(badges_stopped_at, \(now()))
+                    WHERE id = \(entry.person)
+                    """,
+                    logger: logger
+                )
+            }
             // Then nothing but the words is kept.
             guard reading.situation == .log else { return true }
 
@@ -161,8 +182,38 @@ struct EntrySorter: Sendable {
                 earlierMeals: try await mealsBefore(entry, on: connection)
             )
             try await save(found, for: entry, on: connection)
+            if reading.safety == .allClear, !areBadgesStopped {
+                try await saveBadge(for: found, of: entry, on: connection)
+            }
             return true
         }
+    }
+
+    /// The badge this entry brings, in pencil. Never one that they have, or that another entry brought.
+    private func saveBadge(
+        for found: CheckedReading, of entry: Claimed, on connection: PostgresConnection
+    ) async throws {
+        let before = try await connection.query(
+            """
+            SELECT badge FROM entries WHERE user_id = \(entry.person) AND badge IS NOT NULL
+            UNION SELECT badge FROM user_badges WHERE user_id = \(entry.person)
+            """,
+            logger: logger
+        ).collect().map { try $0.decode(String.self) }
+        let facts = EntryFacts(
+            foods: found.meals.flatMap(\.foods).map(\.food),
+            feelings: found.feelings.map(\.kind.rawValue),
+            hasClaim: !found.claims.isEmpty,
+            found: before
+        )
+        guard let brought = try await pickBadge(facts) else { return }
+        try await connection.query(
+            """
+            UPDATE entries SET badge = \(brought.badge), badge_food = \(brought.food)
+            WHERE id = \(entry.id) AND user_id = \(entry.person)
+            """,
+            logger: logger
+        )
     }
 
     private func save(
