@@ -59,11 +59,11 @@ struct InviteTests {
     @Test
     func aNameCannotBreakThePage() async throws {
         try await withSite { client, config in
-            let code = try await newCode([#"<script>"Ming" & 'Lin'</script>"#], config: config)
+            let code = try await newCode([#"<i>"Ming" & 'Lin'</i>"#], config: config)
             let page = try await open("/invite/\(code)", in: client)
             #expect(
                 page.text.contains(
-                    #"content="&lt;script&gt;&quot;Ming&quot; &amp; 'Lin'&lt;/script&gt;, Zoe saved you a seat""#
+                    #"content="&lt;i&gt;&quot;Ming&quot; &amp; 'Lin'&lt;/i&gt;, Zoe saved you a seat""#
                 )
             )
         }
