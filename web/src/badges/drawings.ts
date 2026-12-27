@@ -12,16 +12,25 @@ export type Side = "outline" | "colour";
 export const drawingOf = (badge: string, side: Side) =>
   files[`../../../content/badges/${side}/${badge}.svg`];
 
+type Drawings = Record<Side, string>;
+
+/** Those that are here already show at once, also while the paper turns to them. */
+const arrived = new Map<string, Drawings>();
+
 /** Both drawings of a badge as SVG text, or null until they are here. */
 export function useDrawings(badge: string) {
-  const [drawings, setDrawings] = useState<Record<Side, string> | null>(null);
+  const [drawings, setDrawings] = useState<Drawings | null>(() => arrived.get(badge) ?? null);
 
   useEffect(() => {
     let wanted = true;
-    setDrawings(null);
+    setDrawings(arrived.get(badge) ?? null);
+    if (arrived.has(badge)) return;
     const read = (side: Side) => fetch(drawingOf(badge, side)!).then((file) => file.text());
     Promise.all([read("outline"), read("colour")]).then(
-      ([outline, colour]) => wanted && setDrawings({ outline, colour }),
+      ([outline, colour]) => {
+        arrived.set(badge, { outline, colour });
+        if (wanted) setDrawings({ outline, colour });
+      },
       () => {}, // Without its drawing, the page still asks its question.
     );
     return () => {

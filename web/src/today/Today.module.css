@@ -31,11 +31,6 @@
   pointer-events: none;
 }
 
-/* The foods wait until the paper lies, and then they stand up */
-.turning[data-turning="true"] > :first-child * {
-  animation-play-state: paused !important;
-}
-
 /* A copy is there at once, without its own movement */
 .turning[data-turning="true"] [aria-hidden="true"] * {
   animation: none !important;

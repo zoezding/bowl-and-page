@@ -37,7 +37,7 @@ export function ChallengePage({ chapter, isWaiting }: { chapter: Chapter; isWait
     return <Asking chapter={chapter} challenge={challenge} />;
   }
   return (
-    <main className={styles.book}>
+    <main className={styles.book} aria-busy={isPending}>
       <Paper />
       {hasFailed && <Failed tryAgain={tryAgain} />}
       {!isPending && !hasFailed && <Navigate to={addressOfChapter(chapter.number)} replace />}

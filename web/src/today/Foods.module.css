@@ -36,9 +36,13 @@
   --near: 8px;
 }
 
-/* While the paper turns to this day, nothing stands on it yet */
+/* While the paper turns to this day, nothing stands on it yet. Once it lies, they stand up */
 [data-next="true"] .foods {
   visibility: hidden;
+}
+
+[data-turning="true"] .food {
+  animation-play-state: paused;
 }
 
 /* Between two meals */

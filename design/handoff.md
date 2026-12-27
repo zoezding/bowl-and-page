@@ -15,6 +15,15 @@ The [pictures](screens/README.md) show the layout, and the [boards](canvas/READM
 - **If someone turned motion off, show the end at once.** That includes the name tag, turning paper, the foods that stand up and the stamp.
 - **Leave the moment after writing a meal alone.** The sentence appears, the outline flies out, the question comes. Zoe settled it as it is, so its layout, words and order stay, whatever changes around it.
 
+### Changing tabs
+
+The site is one long sheet of paper, with the tabs beside each other in their order. Our name and the tabs stay where they are, and the paper under them turns fold by fold. It takes as long as [changing chapters](#changing-chapters). A tab in between goes by as an empty page with its name.
+
+- **On a phone, a finger turns the page.** The page follows the finger. Let go after a third of the way, or with a quick flick, and it turns. Otherwise it goes back. While the finger holds it, the next page only has its name.
+- **What can be dragged keeps the finger for itself,** such as a sticker, a food or the stamp. So does a field to write in, and a row that scrolls sideways. Within 24 pixels of the edge the finger belongs to the browser, which goes back.
+- **Whoever holds still first** wants to select a word, so the page stays.
+- **"Step back"** is beside our name on a computer, for whoever has a diary. It shows all pages as one folded sheet, with their names below. Click one to open it. "Back to the page" or Escape goes back. A page nobody has opened since the site was opened is still empty.
+
 ### When to use which colour
 
 The colours and what they mean are in the [design guide](README.md#colours), and their values in [`palette.css`](palette.css).
