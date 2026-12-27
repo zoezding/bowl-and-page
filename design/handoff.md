@@ -65,7 +65,7 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 
 - **The left page is today.** What you ate stands along the fold from morning to evening, with the sentences below. Point at a sentence and its meal gets bigger.
 - **The right page is the badge this entry brought.** It stands up too, and the page turns butter after a right answer.
-- **No badge left to bring:** the new food badge stands there with its small fact. Without one, it's the pencil outline of the next page in the book, with "Open that page" and "Not now".
+- **No badge left to bring:** the new food badge stands there with its small fact, or else a hidden badge with what it was for. Without either, it's the pencil outline of the next page in the book, with "Open that page" and "Not now".
 - **Nothing written yet:** the foods of the example sentence stand there faintly.
 - **The name tag** is on the first day with an entry, once they are signed in. Without an entry, that is today. A tap opens it, another one closes it.
 - **The three trial entries** use this same page.
@@ -132,7 +132,7 @@ The whole page beside the contents is the cover, one sheet without a fold. On a 
 
 - **At the top left** is the title, and under it how many stickers there are. When a meal brought a question that is still open, a link under that says "Still waiting: Taking a dish apart". Without a single sticker and with nothing waiting, the first page to read stands there with its button.
 - **The pile** takes about the lower half. With a few stickers they are up to 150 pixels wide, and with 100 they are about 64. On a phone they go down to 36.
-- **Tap a sticker,** and it glides to the top right and lies on the left edge of a white slip. Its date is pressed on when it is there. The slip has the name, one line, the meal that brought it, and "Open its page". Their words are cut off after four lines. For a food it is "Look it up in Foods", and for a hidden badge "Put it back".
+- **Tap a sticker,** and it glides to the top right and lies on the left edge of a white slip. Its date is pressed on when it is there. The slip has the name, one line, the meal that brought it, and "Open its page". Their words are cut off after four lines. For a food it is "Look it up in Foods", and for a hidden badge "Put it back". A hidden badge has no date and no meal.
 - **It falls back** when they tap anywhere else, press Escape, tap another one, or drag it away.
 - **The slip is over the pile, and the lifted sticker is over the slip.** On a small phone the pile can reach under the slip, but never over its button.
 - **The line about signing in** is under the cover on the right, and on a phone between the cover and the contents.

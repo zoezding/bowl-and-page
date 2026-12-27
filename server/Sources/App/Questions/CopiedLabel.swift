@@ -26,6 +26,9 @@ struct CopiedLabel {
         }
     }
 
+    /// Whether they copied the ingredients of something. One alone can be anything.
+    var hasIngredients: Bool { ingredients.compactMap { $0 }.count > 1 }
+
     // MARK: The three questions
 
     /// Which one there is the most of. Only the first three are there to choose from.

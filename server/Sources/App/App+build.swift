@@ -38,12 +38,13 @@ func buildApplication(
     let content = URL(filePath: config.string(forKey: "content.path", default: "content"))
     let book = try Book(folder: content)
     let questions = try QuestionPicker(folder: content, book: book)
+    let hidden = HiddenBadges(book: book)
     let safety = try SafetyMessages(folder: content)
     let sorter = reader.map {
         EntrySorter(
             postgres: postgres, reader: $0, safety: safety,
             pickBadge: { try await rules.badge(for: $0) }, everyBadge: { try await rules.everyBadge(for: $0) },
-            questions: questions, logger: quietLogger
+            questions: questions, hidden: hidden, logger: quietLogger
         )
     }
     let newReaders = NewReaders(perAddress: config.int(forKey: "readers.per.address", default: 20))
@@ -57,6 +58,7 @@ func buildApplication(
             postgres: postgres,
             logger: quietLogger,
             table: questions.table,
+            hidden: hidden,
             entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
         ),
         newReaders: newReaders,

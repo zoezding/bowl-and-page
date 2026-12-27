@@ -1,8 +1,8 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import example from "../../../content/example-week.json";
-import { FAILED, get, Refused, type Schemas } from "../api/server";
+import { FAILED, get, post, Refused, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
 import { usePageLight } from "../frame/PageLight";
@@ -68,6 +68,7 @@ const WHOLE: Looking = { hour: NO_TIME };
 function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] }) {
   const { days, weeks, counts, tooFew, notice, stopped } = week;
   const isExample = session?.who !== "member";
+  const end = useEnd(!isExample && counts !== undefined, days[0]!.date);
   const name = isExample ? "An example week" : nameOfWeek(days[0]!.date);
   const heading = useHeading(name);
   const [{ about, hour }, look] = useState(WHOLE);
@@ -176,6 +177,7 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
           </button>
         </section>
       )}
+      <div ref={end} />
       {badges.length > 0 && (
         <section className={styles.coloured} aria-label="Coloured in this week">
           <h2>Coloured in this week</h2>
@@ -192,6 +194,32 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
       </div>
     </>
   );
+}
+
+/** Where the summary ends. Once that was in view for five seconds, they have read it, and the server hears so. */
+function useEnd(isOn: boolean, date: string) {
+  const end = useRef<HTMLDivElement>(null);
+  const queries = useQueryClient();
+  useEffect(() => {
+    if (!isOn) return;
+    let wait: number | undefined;
+    const look = new IntersectionObserver(([place]) => {
+      clearTimeout(wait);
+      if (!place!.isIntersecting) return;
+      wait = window.setTimeout(async () => {
+        look.disconnect();
+        await post(`/api/weeks/${date}`, {}).catch(() => {});
+        // It may bring a hidden badge.
+        queries.invalidateQueries({ queryKey: ["badges"], exact: true });
+      }, 5000);
+    });
+    look.observe(end.current!);
+    return () => {
+      look.disconnect();
+      clearTimeout(wait);
+    };
+  }, [isOn, date, queries]);
+  return end;
 }
 
 interface MenuProps {

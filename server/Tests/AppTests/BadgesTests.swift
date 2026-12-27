@@ -247,7 +247,7 @@ struct BadgesTests {
             } else {
                 _ = try await ming.answerInTheBook("fibre", "beans", in: client)
             }
-            let after = try await ming.stickers(in: client)
+            let after = try await ming.fromTheBook(in: client)
             #expect(after.waiting.map(\.id) == ["the-route"])
             let words = isAnsweredInToday ? "Soup with beef" : "More soup"
             #expect(after.coloured.map(\.id) == ["meat", "fibre"])
@@ -444,7 +444,7 @@ struct BadgesTests {
             // Undoing the entry takes the answers with it, but not a badge that is coloured in.
             #expect(try await ming.ask(.delete, "/api/entries/\(entry)", in: client).status == .noContent)
             #expect(try await count("answers", config: config) == 0)
-            #expect(try await count("user_badges", config: config) == 1)
+            #expect(try await count("user_badges WHERE badge = 'iron'", config: config) == 1)
         }
     }
 
@@ -573,12 +573,12 @@ struct BadgesTests {
             try await bring("water", to: entry, config: config)
             #expect(try await answer("iron", "beef", for: entry, by: ming, in: client).status == .notFound)
             #expect(try await answer("iron", "beef", for: UUID(), by: ming, in: client).status == .notFound)
-            #expect(try await count("user_badges", config: config) == 0)
+            #expect(try await count("user_badges WHERE kind = 'knowledge'", config: config) == 0)
             // In the book it needs no entry. Then the badge is saved, but not what they chose.
             let inTheBook = #"{"badge": "iron", "choice": "beef"}"#
             #expect(try await ming.ask(.post, "/api/answers", body: inTheBook, in: client).status == .ok)
             #expect(try await count("answers", config: config) == 0)
-            #expect(try await count("user_badges", config: config) == 1)
+            #expect(try await count("user_badges WHERE kind = 'knowledge'", config: config) == 1)
         }
     }
 

@@ -39,15 +39,15 @@ export const isHard = (days: Day[]) =>
 /** How many entries there are. One about two days is on both. */
 export const entriesIn = (days: Day[]) => new Set(days.flatMap(({ entries }) => entries.map(({ id }) => id))).size;
 
-/** What an entry brought: the food they wrote for the first time, which has no question, and then its badge. */
-export const badgesOf = ({ newFood, badge }: Entry): Brought[] => [
-  ...(newFood ? [{ ...newFood, coloured: true }] : []),
+/** What an entry brought: a food for the first time or a hidden badge, which have no question, and then its badge. */
+export const badgesOf = ({ newFood, hidden, badge }: Entry): Brought[] => [
+  ...[newFood, hidden].flatMap((one) => (one ? [{ ...one, coloured: true }] : [])),
   ...(badge ? [badge] : []),
 ];
 
 /** When something is hard, nothing stands on the paper, and nobody asks a question. */
 export const withoutBadges = (entry: Entry): Entry => ({
-  ...entry, badge: undefined, newFood: undefined, more: undefined, next: undefined,
+  ...entry, badge: undefined, newFood: undefined, hidden: undefined, more: undefined, next: undefined,
 });
 
 /** Every badge these days brought, the first one first. */

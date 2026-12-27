@@ -30,6 +30,14 @@ extension DatabaseDiary {
         }
     }
 
+    func finishWeek(in browser: SessionToken, at now: Date) async throws {
+        try await postgres.withTransaction(logger: logger) { connection in
+            guard let person = try await findPerson(in: browser, at: now, on: connection) else { return }
+            try await hidden.give(
+                to: person.id, .aWeekInWords, at: now, in: person.timeZone, on: connection, logger: logger)
+        }
+    }
+
     /// An entry stands on the same days as in `days`.
     private static let standing = """
         standing AS (

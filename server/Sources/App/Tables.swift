@@ -291,6 +291,15 @@ let tableChanges = [
             """,
         ]
     ),
+    TableChange(
+        name: "the hidden badges",
+        statements: [
+            """
+            ALTER TABLE user_badges DROP CONSTRAINT known_kind,
+              ADD CONSTRAINT known_kind CHECK (kind IN ('knowledge', 'food', 'hidden'))
+            """
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

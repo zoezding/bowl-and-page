@@ -57,6 +57,7 @@ struct OnlyTheirOwnThingsTests {
             "PATCH /api/margins/{section}": .aboutThemselves("/api/margins/water"),
             // The week A wrote in.
             "GET /api/weeks/{date}": .aboutThemselves("/api/weeks/\(day(of: .now, in: timeZone(ofBrowser: "America/Toronto")))"),
+            "POST /api/weeks/{date}": .aboutThemselves("/api/weeks/\(day(of: .now, in: timeZone(ofBrowser: "America/Toronto")))"),
             // Without an entry, it is a question of the book and names nobody. That is in `StickerTests`.
             "POST /api/answers": .namesSomethingOfA("/api/answers", body: answer),
         ]
@@ -117,7 +118,7 @@ struct OnlyTheirOwnThingsTests {
             }
             // B's tries left nothing behind, and A still has everything.
             #expect(try await a.days(in: client) == diary)
-            let stickers = try await a.stickers(in: client)
+            let stickers = try await a.fromTheBook(in: client)
             #expect(stickers.coloured.map(\.id) == ["water"] && stickers.waiting.map(\.id) == ["the-route"])
             #expect(try await count("entries", config: config) == 3)
             #expect(try await count("users", config: config) == 3)
@@ -158,7 +159,7 @@ struct OnlyTheirOwnThingsTests {
             #expect(keys.allSatisfy { $0 == b.session }, "\(address)")
         }
         // The id of a badge is in the whole book, so it can't be one of the secrets.
-        let stickers = try await b.stickers(in: client)
+        let stickers = try await b.fromTheBook(in: client)
         #expect(stickers.coloured == [] && stickers.waiting == [])
     }
 }

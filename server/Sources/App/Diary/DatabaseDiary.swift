@@ -11,6 +11,7 @@ struct DatabaseDiary: Diary {
     var postgres: PostgresClient
     var logger: Logger
     var table: FoodTable
+    var hidden: HiddenBadges
     /// Three on the live site.
     var entriesPerInvite: Int
 
@@ -274,6 +275,9 @@ struct DatabaseDiary: Diary {
                 try await connection.moveFirst(
                     of: entry, on: time.day, of: person.id, to: chosen, on: chosenDay, logger: logger
                 )
+                // New words are sorted first, and then the sorter does this.
+                try await hidden.give(
+                    to: person.id, for: entry, at: now, in: person.timeZone, on: connection, logger: logger)
             }
             return !isWaiting
         }
@@ -318,6 +322,7 @@ struct DatabaseDiary: Diary {
                 _ = try await colour(
                     answer.badge, broughtBy: answer.entry, for: person, from: person.timeZone, at: now, on: connection)
             }
+            try await hidden.give(to: person.id, at: now, in: person.timeZone, on: connection, logger: logger)
             return true
         }
     }
@@ -330,7 +335,9 @@ struct DatabaseDiary: Diary {
                 return nil
             }
             let theirs = person.hasTicked ? person.timeZone : timeZone
-            return try await colour(badge, for: person, from: theirs, at: now, on: connection)
+            let kept = try await colour(badge, for: person, from: theirs, at: now, on: connection)
+            try await hidden.give(to: person.id, at: now, in: theirs, on: connection, logger: logger)
+            return kept
         }
     }
 
@@ -578,22 +585,28 @@ struct DatabaseDiary: Diary {
         try await postgres.withTransaction(logger: logger) { connection -> Bool in
             guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
             else { return false }
-            let isSaved = try await !connection.query(
+            let today = day(of: now, in: person.timeZone)
+            let cameBack = try await connection.query(
                 """
                 INSERT INTO user_sections (user_id, section, note, changed_at)
                 SELECT user_id, badge, \(note), \(now) FROM user_badges
                 WHERE user_id = \(person.id) AND badge = \(section)
                 ON CONFLICT (user_id, section) DO UPDATE SET note = excluded.note, changed_at = excluded.changed_at
-                RETURNING 1
+                RETURNING (
+                  SELECT day < \(today)::date FROM user_badges WHERE user_id = \(person.id) AND badge = \(section)
+                )
                 """,
                 logger: logger
-            ).collect().isEmpty
+            ).collect().first?.decode(Bool.self)
             if note.allSatisfy(\.isWhitespace) {
                 try await connection.query(
                     "DELETE FROM user_sections WHERE user_id = \(person.id) AND section = \(section)", logger: logger
                 )
+            } else if cameBack == true {
+                try await hidden.give(
+                    to: person.id, .secondLook, at: now, in: person.timeZone, on: connection, logger: logger)
             }
-            return isSaved
+            return cameBack != nil
         }
     }
 
@@ -646,6 +659,9 @@ struct DatabaseDiary: Diary {
                   ),
                   entries.badge, brought.starts_at, brought.words, coloured.day::text, own_question,
                   stands_on = (SELECT min(stands_on) FROM placed), new_food.badge,
+                  (
+                    SELECT badge FROM user_badges WHERE entry_id = entries.id AND kind = 'hidden' ORDER BY badge LIMIT 1
+                  ),
                   CASE WHEN (SELECT count(DISTINCT id) FROM placed) = 1 THEN more_to_learn END
                 FROM placed JOIN entries ON entries.id = placed.id
                 LEFT JOIN user_badges AS coloured
@@ -673,11 +689,11 @@ struct DatabaseDiary: Diary {
             var days = wanted == nil ? [Day(date: today, entries: [])] : []
             for try await (
                 id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, mentionsHealth, foods, badge,
-                start, food, colouredOn, own, isOnFirstDay, newFood, moreToLearn
+                start, food, colouredOn, own, isOnFirstDay, newFood, hidden, moreToLearn
             ) in rows.decode(
                 (
                     UUID, String, Date, String, String, String, String, String?, Date?, Bool, Bool, [String], String?,
-                    Int?, String?, String?, Question?, Bool, String?, Int?
+                    Int?, String?, String?, Question?, Bool, String?, String?, Int?
                 ).self
             ) {
                 if days.last?.date != date {
@@ -704,6 +720,7 @@ struct DatabaseDiary: Diary {
                             return brought
                         },
                         newFood: newFood,
+                        hidden: hidden,
                         moreToLearn: moreToLearn,
                         isFromToday: writtenOn == today || sortedAt.map { day(of: $0, in: person.timeZone) } == today
                     )

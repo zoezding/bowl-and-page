@@ -109,6 +109,9 @@ protocol Diary: Sendable {
     /// is still going. Nil when it is over and they wrote nothing in it, and unless they are signed in.
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week?
 
+    /// They read one of their weeks to its end.
+    func finishWeek(in browser: SessionToken, at now: Date) async throws
+
     /// Every record we have about them, as JSON.
     func everything(in browser: SessionToken, at now: Date) async throws -> String?
 
@@ -230,6 +233,8 @@ struct Entry: Equatable, Sendable {
     var badge: EntryBadge?
     /// The food badge it brought.
     var newFood: String?
+    /// A hidden badge they have since this entry.
+    var hidden: String?
     /// How many other badges its meal could bring. Only for the only entry they have.
     var moreToLearn: Int?
     /// Written today, or only sorted today. From the next day on, its message doesn't show any more.

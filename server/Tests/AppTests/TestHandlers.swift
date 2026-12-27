@@ -34,10 +34,11 @@ extension EntrySorter {
         everyBadge: @escaping FindBadges = { _ in [] },
         logger: Logger = Logger(label: "tests"), now: @escaping @Sendable () -> Date = { .now }
     ) throws -> EntrySorter {
-        EntrySorter(
+        let book = try Book(folder: contentFolder)
+        return EntrySorter(
             postgres: postgres, reader: reader, safety: try SafetyMessages(folder: contentFolder),
             pickBadge: pickBadge, everyBadge: everyBadge,
-            questions: try QuestionPicker(folder: contentFolder, book: Book(folder: contentFolder)),
+            questions: try QuestionPicker(folder: contentFolder, book: book), hidden: HiddenBadges(book: book),
             logger: logger, now: now
         )
     }
@@ -94,6 +95,7 @@ struct EmptyDiary: Diary {
         _ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date
     ) async throws -> Bool { false }
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
+    func finishWeek(in browser: SessionToken, at now: Date) async throws {}
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
 }
@@ -148,6 +150,7 @@ struct AlwaysWritten: Diary {
         _ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date
     ) async throws -> Bool { false }
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
+    func finishWeek(in browser: SessionToken, at now: Date) async throws {}
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {

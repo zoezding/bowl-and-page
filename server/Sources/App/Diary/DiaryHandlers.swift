@@ -144,11 +144,12 @@ extension Handlers {
         shown.newFood = book.foods.first { $0.id == entry.newFood }
             .map { .init(id: $0.id, name: $0.name, fact: $0.fact) }
         shown.more = entry.moreToLearn == 0 ? nil : entry.moreToLearn
+        guard entry.badge == nil, entry.newFood == nil, entry.state == .sorted, entry.safety == .allClear
+        else { return shown }
+        // The others wait on the cover.
+        shown.hidden = entry.hidden.flatMap(book.hiddenBadge)
         // For a vague one, the page asks what was in it.
-        let broughtNothing = entry.badge == nil && entry.newFood == nil && !entry.isVague
-        if broughtNothing, entry.state == .sorted, entry.safety == .allClear {
-            shown.next = nextPage(without: latest.coloured)
-        }
+        if shown.hidden == nil, !entry.isVague { shown.next = nextPage(without: latest.coloured) }
         return shown
     }
 

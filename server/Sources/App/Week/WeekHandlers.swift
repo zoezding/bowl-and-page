@@ -11,6 +11,18 @@ extension Handlers {
         return .ok(.init(body: .json(shown(week))))
     }
 
+    func finishWeek(_ input: Operations.FinishWeek.Input) async throws -> Operations.FinishWeek.Output {
+        guard let browser = Visitor.current.browser,
+            let week = try await diary.week(with: input.path.date, in: browser, at: .now),
+            // One that goes on, or that has only two days, says nothing yet.
+            shown(week).counts != nil
+        else {
+            return .notFound
+        }
+        try await diary.finishWeek(in: browser, at: .now)
+        return .noContent
+    }
+
     private func shown(_ week: Week) -> Components.Schemas.Week {
         let sentences = WeekSentences(book: book, questions: questions)
         let facts = WeekFacts(week, questions: questions)

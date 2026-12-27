@@ -368,6 +368,20 @@ paths:
               schema: { $ref: "#/components/schemas/Week" }
         "404":
           description: That week is over and they wrote nothing in it, or this browser isn’t signed in.
+    post:
+      operationId: finishWeek
+      summary: They read to the end what code says about this week. The first time, that brings a hidden badge.
+      parameters:
+        - name: date
+          description: Any day of that week, such as 2026-12-24, where they are.
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: We know.
+        "404":
+          description: That week has no `counts`, or this browser isn’t signed in.
   /api/challenges:
     get:
       operationId: getChallenges
@@ -681,6 +695,7 @@ components:
           items: { type: string }
         badge: { $ref: "#/components/schemas/EntryBadge" }
         newFood: { $ref: "#/components/schemas/NewFood" }
+        hidden: { $ref: "#/components/schemas/HiddenBadge" }
         more:
           description: How many other badges its meal could bring. Only the first entry has it, until there is a second one.
           type: integer
@@ -694,6 +709,18 @@ components:
         name: { type: string }
         fact:
           description: One sentence.
+          type: string
+    HiddenBadge:
+      description: |
+        A badge that nobody hears about before they have it. On an entry, it's one they have since then, and only when
+        the entry brought no other badge.
+      type: object
+      required: [id, name, why]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        why:
+          description: What it was for, in one sentence.
           type: string
     NextPage:
       description: |
@@ -1328,6 +1355,7 @@ components:
           description: The day on its stamp, such as 2026-12-24, where they were.
           type: string
         broughtBy: { $ref: "#/components/schemas/Quote" }
+        hidden: { $ref: "#/components/schemas/HiddenBadge" }
     Quote:
       description: |
         An entry of theirs, such as the one that brought a badge. It is missing when none did, and when we don't quote
