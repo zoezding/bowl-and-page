@@ -41,7 +41,6 @@ struct Written: Decodable {
     }
     var left: Int
     var keptUntil: String
-    var help: String?
     var notSaved: NotSaved?
 }
 
@@ -51,9 +50,11 @@ struct DiaryDay: Decodable, Equatable {
         var words: String
         var time: String
         var state: String
+        var help: String?
     }
     var date: String
     var entries: [Entry]
+    var stopped: String?
 }
 
 struct Reply: Sendable {

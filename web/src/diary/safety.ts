@@ -13,3 +13,33 @@ export function messageFor(sentence: string): string | undefined {
   return [emergency, crisis].find(({ phrases }) => phrases.some((phrase) => plain.includes(phrase)))
     ?.reply;
 }
+
+/** Only this one stands there in big letters. */
+export const isEmergency = (message: string) => message === emergency.reply;
+
+interface Piece {
+  words: string;
+  isBold: boolean;
+  /** Where it leads: a website, or a number to call. */
+  to?: string;
+}
+
+/**
+ * The messages have ** around what is bold, and links as [name](address). Every phone number in them
+ * can be tapped.
+ */
+export function piecesOf(message: string): Piece[] {
+  let isBold = false;
+  return message
+    .split(/(\*\*|\[[^\]]+\]\([^)]+\)|\b(?:1-\d{3}-\d{3}-\d{4}|811|911|988)\b)/)
+    .flatMap((words, i) => {
+      if (i % 2 === 0) return words ? { words, isBold } : [];
+      if (words === "**") {
+        isBold = !isBold;
+        return [];
+      }
+      const [, name, address] = /^\[(.+)\]\((.+)\)$/.exec(words) ?? [];
+      if (name) return { words: name, isBold, to: address };
+      return { words, isBold, to: words.startsWith("1-") ? `tel:+${words}` : `tel:${words}` };
+    });
+}

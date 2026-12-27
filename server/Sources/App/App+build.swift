@@ -34,7 +34,8 @@ func buildApplication(
     let book = try Book(folder: content)
     // Off on the live site, because it can't recognise signs of a hard time yet.
     let hasFirstBadge = config.bool(forKey: "first.badge", default: false)
-    let sorter = reader.map { EntrySorter(postgres: postgres, reader: $0, logger: quietLogger) }
+    let safety = try SafetyMessages(folder: content)
+    let sorter = reader.map { EntrySorter(postgres: postgres, reader: $0, safety: safety, logger: quietLogger) }
     let handlers = Handlers(
         book: book,
         firstBadge: try hasFirstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
@@ -46,7 +47,7 @@ func buildApplication(
             logger: quietLogger,
             entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
         ),
-        safety: try SafetyMessages(folder: content),
+        safety: safety,
         replies: try Replies(folder: content, book: book),
         sortEntry: { await sorter?.processEntry($0, mayDelete: $1) ?? .waits }
     )

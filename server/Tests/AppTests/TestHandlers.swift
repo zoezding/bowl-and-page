@@ -1,5 +1,8 @@
 import BadgeRules
+import EntryReader
 import Foundation
+import Logging
+import PostgresNIO
 
 @testable import App
 
@@ -26,19 +29,32 @@ extension Handlers {
     }
 }
 
+extension EntrySorter {
+    /// With the messages of the real `content/`.
+    static func forTests(
+        _ postgres: PostgresClient, reader: any EntryReader, logger: Logger = Logger(label: "tests"),
+        now: @escaping @Sendable () -> Date = { .now }
+    ) throws -> EntrySorter {
+        EntrySorter(
+            postgres: postgres, reader: reader, safety: try SafetyMessages(folder: contentFolder),
+            logger: logger, now: now
+        )
+    }
+}
+
 /// Nobody has written anything, and nobody can.
 struct EmptyDiary: Diary {
     func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }
-    func days(in browser: SessionToken, at now: Date) async throws -> [Day]? { nil }
+    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
 }
 
 /// Says that everything is saved, without a database.
 struct AlwaysWritten: Diary {
     func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
-    func days(in browser: SessionToken, at now: Date) async throws -> [Day]? { nil }
+    func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {
         .written(Trial(left: 2, keptUntil: "2027-01-03"), newBrowser: nil, isSorted: false)
     }

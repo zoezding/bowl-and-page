@@ -20,6 +20,7 @@ struct EntrySorter: Sendable {
 
     var postgres: PostgresClient
     var reader: any EntryReader
+    var safety: SafetyMessages
     var logger: Logger
     /// Tests have a clock of their own.
     var now: @Sendable () -> Date = { .now }
@@ -39,7 +40,8 @@ struct EntrySorter: Sendable {
         do {
             guard let entry = try await claim(id) else { return .waits }
             do {
-                let reading = try await ask(about: entry)
+                var reading = try await ask(about: entry)
+                reading.safety = safety.look(at: entry.words, after: reading.safety)
                 let isToDelete = !reading.isToKeep && mayDelete()
                 let isStillOurs = isToDelete ? try await delete(entry) : try await save(reading, for: entry)
                 guard isStillOurs else { return .waits }
@@ -142,7 +144,7 @@ struct EntrySorter: Sendable {
         try await postgres.withTransaction(logger: logger) { connection -> Bool in
             let stillOurs = try await connection.query(
                 """
-                UPDATE entries SET state = 'sorted', in_english = \(reading.inEnglish),
+                UPDATE entries SET state = 'sorted', sorted_at = \(now()), in_english = \(reading.inEnglish),
                   safety = \(reading.safety.rawValue), prompt_version = \(reader.version)
                 WHERE id = \(entry.id) AND user_id = \(entry.person)
                   AND state = 'waiting' AND tries = \(entry.tries)
@@ -151,6 +153,15 @@ struct EntrySorter: Sendable {
                 logger: logger
             ).collect()
             guard !stillOurs.isEmpty else { return false }
+            if reading.safety == .restricting {
+                try await connection.query(
+                    """
+                    UPDATE users SET badges_stopped_at = coalesce(badges_stopped_at, \(now()))
+                    WHERE id = \(entry.person)
+                    """,
+                    logger: logger
+                )
+            }
             // Then nothing but the words is kept.
             guard reading.situation == .log else { return true }
 
