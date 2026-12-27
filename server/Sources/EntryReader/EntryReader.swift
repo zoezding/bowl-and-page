@@ -5,7 +5,14 @@ public protocol EntryReader: Sendable {
     /// Which model reads with which instructions. We save it with every entry.
     var version: String { get }
 
-    func read(_ entry: String) async throws -> EntryReading
+    /// `spent` hears what an answer cost, in millionths of a US dollar, also when it's of no use to us.
+    func read(_ entry: String, spent: @Sendable (Int) async -> Void) async throws -> EntryReading
+}
+
+extension EntryReader {
+    public func read(_ entry: String) async throws -> EntryReading {
+        try await read(entry, spent: { _ in })
+    }
 }
 
 /// One line of `content/foods.json`.

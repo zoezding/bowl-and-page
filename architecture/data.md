@@ -59,7 +59,7 @@ Step 1 makes these, for what Claude finds in an entry.
 | `feelings` | `entry_id`, `position`, `meal_id`, `kind`, `words`, `felt_at`, `time_zone`, `day` |
 | `claims` | `entry_id`, `position`, `food`, `words`, `says_avoid`, `about_dieting` |
 | `health_notes` | `entry_id`, `kind` |
-| `usage` | `day`, `calls`, `microdollars` |
+| `usage` | `day`, `calls`, `microdollars`, `looked_at` |
 
 `entries` becomes the queue. It gets `state`, `tries`, `next_try_at` and `give_up_at`, and what Claude says about the whole entry: `in_english`, `safety` and `prompt_version`.
 
@@ -73,6 +73,7 @@ Step 1 makes these, for what Claude finds in an entry.
 - **`badges_stopped_at` in `users`** is when someone first wrote about barely eating. While it holds a time, nothing brings a badge or a question. Settings empties it, and "Undo" there puts the same time back.
 - **`breakfast`, `lunch` and `dinner` in `users`** are empty until someone changes them in Settings. Then ["lunch"](../product/entries.md) without a time is that time. Task 0.14c added them.
 - **A health detail is there once for each entry that mentions it.** It goes when the last of them goes.
+- **A `day` in `usage` ends at midnight in UTC,** like on Claude's bill. `microdollars` are millionths of a US dollar, worked out from the tokens of each answer. `looked_at` is when the server [looked at that day](jobs.md). Task 1.10 added it.
 - **`day` is the day it was eaten or felt.** The one in `entries` is the day it was written.
 
 ## Badges and answers

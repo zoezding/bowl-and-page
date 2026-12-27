@@ -46,7 +46,6 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | The rest of 0.14a, 0.14b, and the pictures of 0.14c | Plain pages that work |
 | The bot of 0.16, which only Zoe can make | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
-| 1.10 | The monthly limit at Claude |
 
 ## The steps at a glance
 
@@ -192,7 +191,7 @@ One sentence becomes a meal, a feeling or a claim, and every unexpected one gets
   - Done when: undoing an entry takes its meals and feelings with it, editing never changes the original words, and 0.13 covers both addresses.
 - [x] **1.9 Today shows what it understood.** The result with its time, one tap to undo or edit, and the eleven [pictures](../design/screens/README.md#today) from `vague` to `dizzy`.
   - Done when: each of the eleven has a matching page, on the web and on a phone.
-- [ ] **1.10 What it costs, and what it doesn't know.** `Usage`, the daily look at the cost, and a command that lists the undecided foods for Zoe, by word and how often.
+- [x] **1.10 What it costs, and what it doesn't know.** `Usage`, the daily look at the cost, and a command that lists the undecided foods for Zoe, by word and how often.
   - Done when: with the month's money used up, entries are still saved, and sorted once there is money again. The list shows no whole entry and no name.
 
 ## The small slice

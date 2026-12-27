@@ -38,8 +38,44 @@ func deleteWhatRanOut(in postgres: PostgresClient, at now: Date = .now, logger: 
             metadata: ["users": "\(users.count)", "sessions": "\(sessions.count)"]
         )
     } catch {
-        // PostgreSQL's own error can quote a whole row, so the log only gets its code.
-        let code = (error as? PSQLError)?.serverInfo?[.sqlState] ?? "none"
-        logger.error("Could not delete what ran out", metadata: ["code": "\(code)"])
+        logger.error("Could not delete what ran out", metadata: ["code": "\(code(of: error))"])
     }
+}
+
+/// Tells Zoe when Claude cost a lot more yesterday than on the seven days before. She hears it because it
+/// is an error in the log.
+///
+/// It looks every hour and at every start, and only whoever marks the day tells her. A day ends at
+/// midnight in UTC, like on Claude's bill.
+func lookAtTheCost(in postgres: PostgresClient, at now: Date = .now, logger: Logger) async {
+    let yesterday = day(of: now.addingTimeInterval(-24 * 60 * 60), in: .gmt)
+    do {
+        let row = try await postgres.query(
+            """
+            UPDATE usage SET looked_at = \(now) WHERE day = \(yesterday)::date AND looked_at IS NULL
+            RETURNING microdollars, (
+              SELECT coalesce(sum(microdollars) / 7, 0)::bigint FROM usage AS before
+              WHERE before.day BETWEEN usage.day - 7 AND usage.day - 1
+            )
+            """,
+            logger: logger
+        ).collect().first
+        guard let (cost, usual) = try row?.decode((Int, Int).self) else { return }
+        // Below ten cents a day, it stays far away from the limit of the month.
+        guard cost > 3 * usual, cost > 100_000 else { return }
+        func dollars(_ millionths: Int) -> String {
+            String(format: "US$%.2f", Double(millionths) / 1_000_000)
+        }
+        logger.error(
+            "Claude cost a lot more than usual",
+            metadata: ["day": "\(yesterday)", "cost": "\(dollars(cost))", "usual": "\(dollars(usual))"]
+        )
+    } catch {
+        logger.error("Could not look at what Claude cost", metadata: ["code": "\(code(of: error))"])
+    }
+}
+
+/// PostgreSQL's own error can quote a whole row, so the log only gets its code.
+private func code(of error: any Error) -> String {
+    (error as? PSQLError)?.serverInfo?[.sqlState] ?? "none"
 }

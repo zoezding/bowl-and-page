@@ -78,10 +78,11 @@ func buildApplication(
     } else {
         logger.warning("Without TEST_BOT_TOKEN and TEST_BOT_CHAT, Zoe doesn't hear about errors")
     }
-    app.addServices(
-        postgres,
-        Job(every: .seconds(60 * 60)) { await deleteWhatRanOut(in: postgres, logger: quietLogger) }
-    )
+    let everyHour: @Sendable () async -> Void = {
+        await deleteWhatRanOut(in: postgres, logger: quietLogger)
+        await lookAtTheCost(in: postgres, logger: quietLogger)
+    }
+    app.addServices(postgres, Job(every: .seconds(60 * 60), work: everyHour))
     if let sorter {
         app.addServices(Job(every: .seconds(5)) { await sorter.sortWhatIsDue() })
     } else {
@@ -93,7 +94,7 @@ func buildApplication(
             throw DatabaseNotThere()
         }
         try await setUpTables(in: postgres, logger: quietLogger)
-        await deleteWhatRanOut(in: postgres, logger: quietLogger)
+        await everyHour()
     }
     return app
 }

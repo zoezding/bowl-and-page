@@ -17,22 +17,7 @@ func makeInvite(_ arguments: [String], config: ConfigReader) async throws -> Str
     let invite = try Invite(arguments: arguments, table: table.map(\.id))
     let code = InviteCode()
 
-    let logger = {
-        var logger = Logger(label: "bowl-and-page")
-        logger.logLevel = .warning
-        return logger
-    }()
-    let postgres = PostgresClient(
-        configuration: try databaseConfiguration(from: config.scoped(to: "database")),
-        backgroundLogger: logger
-    )
-    try await withThrowingTaskGroup(of: Void.self) { group in
-        group.addTask { await postgres.run() }
-        defer { group.cancelAll() }
-        guard await canReach(postgres, logger: logger) else {
-            throw DatabaseNotThere()
-        }
-        try await setUpTables(in: postgres, logger: logger)
+    try await withDatabase(from: config) { postgres, logger in
         try await postgres.save(invite, under: code, logger: logger)
     }
 

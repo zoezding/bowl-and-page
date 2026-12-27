@@ -82,9 +82,12 @@ private struct NotWritten: Error {}
 struct StandIn: EntryReader {
     let version = "stand-in"
     var reads: @Sendable (String) async throws -> EntryReading = { _ in .nothing }
+    /// What each answer costs, in millionths of a US dollar.
+    var price = 0
 
-    func read(_ entry: String) async throws -> EntryReading {
-        try await reads(entry)
+    func read(_ entry: String, spent: @Sendable (Int) async -> Void) async throws -> EntryReading {
+        await spent(price)
+        return try await reads(entry)
     }
 }
 
