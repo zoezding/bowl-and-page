@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link, useNavigate } from "react-router";
+import type { Schemas } from "../api/server";
 import { DateStamp } from "../badges/Badge";
 import { drawingOf } from "../badges/drawings";
 import { useHeading } from "../frame/heading";
@@ -9,21 +10,24 @@ import { Pile } from "./pile";
 import { dateOf, useBadges, useStickers, useWaiting } from "./stickers";
 import { shortDay } from "./where";
 
-type Badge = Chapter["sections"][number] | Food;
+type WithPage = Chapter["sections"][number] | Food;
+type Badge = WithPage | Schemas["HiddenBadge"];
 
-const addressOf = (badge: Badge) => ("fact" in badge ? addressOfFood : addressOfSection)(badge.id);
+const addressOf = (badge: WithPage) => ("fact" in badge ? addressOfFood : addressOfSection)(badge.id);
 
 /** The cover: every coloured badge is a sticker on it. A tap lifts one out, and a slip says what it is. */
 export function Cover({ chapters, foods }: { chapters: Chapter[]; foods: Food[] }) {
   const stickers = useStickers();
+  const { data: badges } = useBadges();
   const navigate = useNavigate();
   const heading = useHeading("Food Almanac");
   const sections = useMemo(() => chapters.flatMap(({ sections }) => sections), [chapters]);
   // In the order they came.
-  const mine = useMemo(
-    () => Object.keys(stickers).flatMap((id) => [...sections, ...foods].filter((badge) => badge.id === id)),
-    [stickers, sections, foods],
-  );
+  const mine = useMemo(() => {
+    const hidden = badges?.coloured.flatMap(({ hidden }) => hidden ?? []) ?? [];
+    const all: Badge[] = [...sections, ...foods, ...hidden];
+    return Object.keys(stickers).flatMap((id) => all.filter((badge) => badge.id === id));
+  }, [stickers, badges, sections, foods]);
   const [latest] = useWaiting().flatMap(({ id }) => sections.filter((section) => section.id === id));
   const [pickedId, setPicked] = useState<string>();
   const picked = mine.find(({ id }) => id === pickedId);
@@ -33,9 +37,10 @@ export function Cover({ chapters, foods }: { chapters: Chapter[]; foods: Food[] 
   useLayoutEffect(() => pile.current?.lift(picked?.id, slot.current), [picked?.id, mine]);
 
   const tap = (id: string) => {
+    if (id !== picked?.id) setPicked(id);
     // Tap it again to turn to its page.
-    if (id === picked?.id) navigate(addressOf(picked));
-    else setPicked(id);
+    else if ("why" in picked) setPicked(undefined);
+    else navigate(addressOf(picked));
   };
 
   return (
@@ -78,7 +83,7 @@ export function Cover({ chapters, foods }: { chapters: Chapter[]; foods: Food[] 
           onTap={tap}
           onPull={() => setPicked(undefined)}
         />
-        {picked && <Slip key={picked.id} badge={picked} slot={slot} />}
+        {picked && <Slip key={picked.id} badge={picked} slot={slot} onPutBack={() => setPicked(undefined)} />}
       </section>
     </main>
   );
@@ -114,18 +119,18 @@ function Stickers({ mine, days, picked, pile, onTap, onPull }: StickersProps) {
 
   return (
     <div ref={room} className={styles.pile}>
-      {mine.map(({ id, name }) => (
+      {mine.map((badge) => (
         <button
-          key={id}
+          key={badge.id}
           type="button"
-          data-id={id}
-          aria-label={name}
-          aria-pressed={id === picked}
+          data-id={badge.id}
+          aria-label={badge.name}
+          aria-pressed={badge.id === picked}
           // The pile deals with a mouse and a finger, so this is the keyboard.
-          onClick={(event) => event.detail === 0 && onTap(id)}
+          onClick={(event) => event.detail === 0 && onTap(badge.id)}
         >
-          <img src={drawingOf(id, "colour")} alt="" draggable={false} />
-          {id === picked && <DateStamp date={dateOf(days[id]!)} />}
+          <img src={drawingOf(badge.id, "colour")} alt="" draggable={false} />
+          {badge.id === picked && !("why" in badge) && <DateStamp date={dateOf(days[badge.id]!)} />}
         </button>
       ))}
     </div>
@@ -135,25 +140,42 @@ function Stickers({ mine, days, picked, pile, onTap, onPull }: StickersProps) {
 interface SlipProps {
   badge: Badge;
   slot: RefObject<HTMLDivElement | null>;
+  onPutBack: () => void;
 }
 
 /** What the lifted sticker is about. The sticker itself goes to the slot, on its left edge. */
-function Slip({ badge, slot }: SlipProps) {
+function Slip({ badge, slot, onPutBack }: SlipProps) {
   const from = useBadges().data?.coloured.find(({ id }) => id === badge.id)?.broughtBy;
   const isFood = "fact" in badge;
+  const isHidden = "why" in badge;
   return (
     <div className={styles.lifted} data-slip>
       <div className={styles.about} aria-live="polite">
         <h2>{badge.name}</h2>
-        <p>{isFood ? badge.fact : <Summary id={badge.id} />}</p>
+        <p>{isHidden ? badge.why : isFood ? badge.fact : <Summary id={badge.id} />}</p>
         {from && (
           <p className={styles.from}>
             {shortDay(from.date)}. “{from.words}”
           </p>
         )}
-        <Link className={styles.main} to={addressOf(badge)}>
-          {isFood ? "Look it up in Foods" : "Open its page"}
-        </Link>
+        {isHidden ? (
+          <button
+            type="button"
+            className={styles.main}
+            onClick={({ currentTarget }) => {
+              onPutBack();
+              // This button goes with the slip, so the keyboard goes on from the sticker.
+              const cover = currentTarget.closest("section")!;
+              cover.querySelector<HTMLElement>(`[data-id="${badge.id}"]`)!.focus({ preventScroll: true });
+            }}
+          >
+            Put it back
+          </button>
+        ) : (
+          <Link className={styles.main} to={addressOf(badge)}>
+            {isFood ? "Look it up in Foods" : "Open its page"}
+          </Link>
+        )}
       </div>
       <div ref={slot} className={styles.slot} />
     </div>

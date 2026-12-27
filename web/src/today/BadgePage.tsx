@@ -48,10 +48,11 @@ export function BadgePage({
   entry, asked, canWrite, isArriving, isColouring, follows, wasPressed, spot, onBack, ...events
 }: Props) {
   const page = useRef<HTMLElement>(null);
-  const { badge, newFood } = entry ?? {};
+  const { badge, newFood, hidden } = entry ?? {};
   const { isSkipped = false } = asked ?? {};
   const next = isSkipped ? undefined : entry?.next;
-  const picture = badge ?? newFood ?? next;
+  const inColour = newFood ?? hidden;
+  const picture = badge ?? inColour ?? next;
   const isAnswered = badge?.coloured !== undefined && !asked?.isAgain;
   // Then a phone has to show the sentence, and the question under it.
   const isLeft = badge !== undefined && isAboutTheirWords(badge.question) && !isAnswered && !isSkipped;
@@ -69,7 +70,7 @@ export function BadgePage({
               key={`${entry?.id} ${picture.id}`}
               id={picture.id}
               name={picture.name}
-              coloured={picture !== newFood && !badge?.coloured ? "no" : isColouring ? "now" : "already"}
+              coloured={picture !== inColour && !badge?.coloured ? "no" : isColouring ? "now" : "already"}
               date={badge?.coloured && dateOf(badge.coloured.date)}
               onColoured={events.onColoured}
             />
@@ -82,10 +83,10 @@ export function BadgePage({
       <div className={styles.words} aria-live="polite">
         {isArriving ? null : badge ? (
           <Words key={entry?.id} badge={badge} {...{ asked, isAnswered, isColouring, wasPressed }} {...events} />
-        ) : newFood ? (
+        ) : inColour ? (
           <>
-            <h2>{newFood.name}</h2>
-            <p className={styles.lesson}>New food. {newFood.fact}</p>
+            <h2>{inColour.name}</h2>
+            <p className={styles.lesson}>{newFood ? `New food. ${newFood.fact}` : hidden!.why}</p>
           </>
         ) : (
           <NoBadge key={entry?.id} state={entry?.state} {...{ next, isSkipped, canWrite }} onSkip={events.onSkip} />

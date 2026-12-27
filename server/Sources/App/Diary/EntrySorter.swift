@@ -30,6 +30,7 @@ struct EntrySorter: Sendable {
     /// Every badge that fits an entry, by the same rules.
     var everyBadge: FindBadges
     var questions: QuestionPicker
+    var hidden: HiddenBadges
     var logger: Logger
     /// Tests have a clock of their own.
     var now: @Sendable () -> Date = { .now }
@@ -250,6 +251,9 @@ struct EntrySorter: Sendable {
             if isFirst {
                 try await saveWhatIsLeft(of: fitting, for: entry, after: brought, knowing: facts, on: connection)
             }
+            try await hidden.give(
+                to: entry.person, for: entry.id, CopiedLabel(words: entry.words).hasIngredients ? .readTheLabel : nil,
+                at: now(), in: entry.timeZone, on: connection, logger: logger)
             return true
         }
     }

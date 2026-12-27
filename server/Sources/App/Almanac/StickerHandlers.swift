@@ -15,7 +15,8 @@ extension Handlers {
         .init(
             coloured: badges.coloured.map { badge in
                 let quote = mayQuote(for: badge.id, in: badges) ? badge.broughtBy : nil
-                return .init(id: badge.id, date: badge.date, broughtBy: quote.map { .init($0) })
+                return .init(
+                    id: badge.id, date: badge.date, broughtBy: quote.map { .init($0) }, hidden: book.hiddenBadge(badge.id))
             },
             waiting: badges.waiting.map { badge in
                 let isNamed = questions.isAboutMeal(badge.id) && mayQuote(for: badge.id, in: badges)
@@ -116,6 +117,13 @@ extension Handlers {
         let (browser, kept) = try await diary.addReader(colouring: badge, from: timeZone, at: .now)
         visitor.newBrowser.token = browser
         return kept
+    }
+}
+
+extension Book {
+    /// Only for someone who has it.
+    func hiddenBadge(_ id: String) -> Components.Schemas.HiddenBadge? {
+        hidden[id].map { .init(id: id, name: $0.name, why: $0.why) }
     }
 }
 

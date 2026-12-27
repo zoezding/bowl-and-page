@@ -38,6 +38,8 @@ function useSave(section: string) {
     // An older answer that is still on its way doesn't know this note.
     await queries.cancelQueries({ queryKey: keyOf(section) });
     queries.setQueryData<Margin>(keyOf(section), (margin) => margin && { ...margin, note });
+    // It may bring a hidden badge. The next page asks, so not every pause does.
+    queries.invalidateQueries({ queryKey: ["badges"], exact: true, refetchType: "none" });
   };
 }
 

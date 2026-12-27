@@ -63,6 +63,7 @@ struct DiaryDay: Decodable, Equatable {
         var foods: [String]?
         var badge: Badge?
         var newFood: NewFood?
+        var hidden: HiddenBadge?
         var more: Int?
         var next: NextPage?
     }
@@ -109,6 +110,12 @@ struct DiaryDay: Decodable, Equatable {
     var stopped: String?
 }
 
+struct HiddenBadge: Decodable, Equatable {
+    var id: String
+    var name: String
+    var why: String
+}
+
 struct Stickers: Decodable, Equatable {
     struct Coloured: Decodable, Equatable {
         struct Quote: Decodable, Equatable {
@@ -118,6 +125,7 @@ struct Stickers: Decodable, Equatable {
         var id: String
         var date: String
         var broughtBy: Quote?
+        var hidden: HiddenBadge?
     }
     struct Waiting: Decodable, Equatable {
         struct Meal: Decodable, Equatable {
@@ -261,6 +269,13 @@ struct Browser: Sendable {
         let reply = try await ask(.get, "/api/badges", in: client)
         #expect(reply.status == .ok)
         return try JSONDecoder().decode(Stickers.self, from: Data(reply.text.utf8))
+    }
+
+    /// Without the hidden badges, which come with nearly everything. `HiddenBadgesTests` is about them.
+    func fromTheBook(in client: any TestClientProtocol) async throws -> Stickers {
+        var stickers = try await stickers(in: client)
+        stickers.coloured.removeAll { $0.hidden != nil }
+        return stickers
     }
 
     /// The days with one of the 36 foods, as the back of the book lists them.

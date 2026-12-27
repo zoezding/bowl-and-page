@@ -142,7 +142,7 @@ struct StickerTests {
             }
             let soupOfToday = Stickers.Coloured.Quote(date: today, words: "Noodle soup")
             #expect(
-                try await browser.stickers(in: client).coloured
+                try await browser.fromTheBook(in: client).coloured
                     == [.init(id: "the-route", date: today, broughtBy: soupOfToday)])
 
             // In the book, twice.
@@ -156,11 +156,11 @@ struct StickerTests {
             #expect(entries?.map(\.badge?.coloured?.date) == [today, today])
             #expect(entries?.last?.badge?.coloured?.lesson.isEmpty == false)
 
-            let stickers = try await browser.stickers(in: client)
+            let stickers = try await browser.fromTheBook(in: client)
             #expect(stickers.coloured.map(\.id) == ["the-route", "water"])
             #expect(stickers.coloured.map(\.date) == [today, today] && stickers.keptUntil == onTrial.keptUntil)
             // Each knows the meal that brought it.
-            #expect(try await count("user_badges WHERE entry_id IS NOT NULL", config: config) == 2)
+            #expect(try await count("user_badges WHERE entry_id IS NOT NULL AND kind <> 'hidden'", config: config) == 2)
         }
     }
 
@@ -219,7 +219,7 @@ struct StickerTests {
 
             // In colour it no longer waits, and its slip has what they wrote, letter for letter.
             _ = try await ming.answerInTheBook("iron", "beef", in: client)
-            let after = try await ming.stickers(in: client)
+            let after = try await ming.fromTheBook(in: client)
             #expect(
                 after.waiting.map(\.id) == [
                     "needs-change", "big-or-small-risk", "link-or-cause", "hunger-has-many-causes", "fats",
@@ -229,12 +229,12 @@ struct StickerTests {
             #expect(after.coloured.last?.broughtBy == .init(date: day, words: "🍜Beef noodle soup"))
             let edit = #"{"words": "Beef noodle soup with an egg"}"#
             _ = try await ming.ask(.patch, "/api/entries/\(ids[0])", body: edit, in: client)
-            let edited = try await ming.stickers(in: client).coloured.last?.broughtBy
+            let edited = try await ming.fromTheBook(in: client).coloured.last?.broughtBy
             #expect(edited == .init(date: day, words: "Beef noodle soup with an egg"))
 
             // While badges are stopped, nothing they wrote stands in the book.
             try await run("UPDATE users SET badges_stopped_at = now()", config: config)
-            let stopped = try await ming.stickers(in: client)
+            let stopped = try await ming.fromTheBook(in: client)
             #expect(stopped.waiting == [] && stopped.coloured.map(\.broughtBy) == [nil, nil])
         }
     }
@@ -254,7 +254,7 @@ struct StickerTests {
             try await bring("iron", to: ids[1], config: config)
             _ = try await ming.answerInTheBook("iron", "beef", in: client)
             let days = try #require(try await ming.days(in: client)).map(\.date)
-            let before = try await ming.stickers(in: client)
+            let before = try await ming.fromTheBook(in: client)
             #expect(before.waiting == [.init(id: "fats", meal: .init(date: days[0], name: "walnuts"))])
             let walnuts = Stickers.Coloured.Quote(date: days[0], words: "Walnuts")
             let soup = Stickers.Coloured.Quote(date: days[1], words: "Yesterday beef noodle soup")
@@ -263,7 +263,7 @@ struct StickerTests {
 
             // Then something sounds serious, today. The soup was yesterday, but they wrote it today.
             _ = try await ming.write("Felt dizzy", in: client)
-            let hard = try await ming.stickers(in: client)
+            let hard = try await ming.fromTheBook(in: client)
             #expect(hard.waiting == [.init(id: "fats")])
             #expect(hard.coloured.map(\.broughtBy) == [nil, nil])
             #expect(try await ming.days(with: "nuts", in: client) == [])
@@ -289,7 +289,7 @@ struct StickerTests {
             for (badge, choice) in [("iron", "beef"), ("fats", "K")] {
                 _ = try await ming.answerInTheBook(badge, choice, in: client)
             }
-            let coloured = try await ming.stickers(in: client).coloured
+            let coloured = try await ming.fromTheBook(in: client).coloured
             #expect(coloured.map(\.id) == ["iron", "fats"])
             #expect(coloured.map { $0.broughtBy != nil } == [false, true])
         }
@@ -334,7 +334,7 @@ struct StickerTests {
             try await run(
                 "INSERT INTO user_badges SELECT user_id, badge, day, id FROM entries WHERE badge IS NOT NULL",
                 config: config)
-            #expect(try await ming.stickers(in: client).coloured.map(\.broughtBy) == [nil, nil, nil])
+            #expect(try await ming.fromTheBook(in: client).coloured.map(\.broughtBy) == [nil, nil, nil])
             #expect(try await ming.days(with: "nuts", in: client) == [])
         }
     }
@@ -349,7 +349,7 @@ struct StickerTests {
             try await bring("iron", to: entry, config: config)
             #expect(try await ming.stickers(in: client).waiting == [.init(id: "iron")])
             _ = try await ming.answerInTheBook("iron", "beef", in: client)
-            #expect(try await ming.stickers(in: client).coloured.map(\.broughtBy) == [nil, nil])
+            #expect(try await ming.fromTheBook(in: client).coloured.map(\.broughtBy) == [nil, nil])
             #expect(try await ming.days(with: "nuts", in: client) == [])
         }
     }
@@ -367,7 +367,7 @@ struct StickerTests {
             guest.keep(try #require(try await guest.write("Toast", start: Start(), in: client).cookie))
             let onTrial = try await guest.session(in: client)
             #expect(onTrial.who == "trial" && onTrial.left == 2)
-            let stickers = try await guest.stickers(in: client)
+            let stickers = try await guest.fromTheBook(in: client)
             #expect(stickers.coloured.map(\.id) == ["water"] && stickers.keptUntil == onTrial.keptUntil)
             #expect(try await count("users", config: config) == 1)
             // The key from before opens nothing.
@@ -387,7 +387,7 @@ struct StickerTests {
 
             guest.keep(try #require(try await guest.write("Toast", id: id, start: Start(), in: client).cookie))
             #expect(try await guest.days(in: client)?.first?.entries.map(\.words) == ["Toast"])
-            #expect(try await guest.stickers(in: client).coloured.map(\.id) == ["water"])
+            #expect(try await guest.fromTheBook(in: client).coloured.map(\.id) == ["water"])
             #expect(try await count("users", config: config) == 1)
             #expect(try await count("entries", config: config) == 1)
         }

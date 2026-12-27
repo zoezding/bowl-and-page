@@ -45,6 +45,12 @@ test("a new food counts as a badge, comes first, and is in colour from the start
   assert.deepEqual(badgesOf(withoutBadges(soup)), []);
 });
 
+test("a hidden badge is in colour from the start too, and gone in a hard time", () => {
+  const hello = { id: "hello", hidden: { id: "first-line", name: "First line", why: "You wrote your first line." } };
+  assert.deepEqual(badgesOf(hello).map(({ id, coloured }) => [id, coloured]), [["first-line", true]]);
+  assert.deepEqual(badgesOf(withoutBadges(hello)), []);
+});
+
 test("how much more there is to learn, and from what", () => {
   const more = (words) => moreToLearn({ words, more: 20 });
   assert.equal(more("Beef noodle soup with an egg"), "20 more to learn from this bowl");

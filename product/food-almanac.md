@@ -27,7 +27,7 @@ Badges and lessons are in one book, and the navigation has a single tab for it, 
 
 | Part | It shows | What is on it |
 | --- | --- | --- |
-| Cover | What I collected | Every coloured badge is a sticker you can pick up and throw. The whole page is the cover. Tap a sticker, and it comes out of the pile, with a slip beside it that says what it is and what they wrote when it came, such as “Thu, Jan 7. “Beef noodle soup with an egg and bok choy””. Tap it again to turn to its section, or to the back for a food. Tap anywhere else, and it falls back |
+| Cover | What I collected | Every coloured badge is a sticker you can pick up and throw. The whole page is the cover. Tap a sticker, and it comes out of the pile, with a slip beside it that says what it is and what they wrote when it came, such as “Thu, Jan 7. “Beef noodle soup with an egg and bok choy””. Tap it again to turn to its section, or to the back for a food. A hidden badge has no page, so it falls back. Tap anywhere else, and it falls back too |
 | Six chapters | What there is to learn | A chapter opens with all of its badges, each with the number of its page. They are pencil outlines until they are coloured in. Beside them are the opening text, a picture to play with and the challenge. Tap a badge to turn to its section |
 | Foods, A to Z, at the back | What I ate | 36 foods in alphabetical order. Tap one for its small fact, the latest four days you wrote it, in your own words, and the sections it turns up in, which are those where it stands on a mat |
 

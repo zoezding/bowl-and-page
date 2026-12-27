@@ -7,13 +7,15 @@ struct Book: Sendable {
     private var sections: [String: BookSection] = [:]
     /// The 36 foods at the back, from A to Z.
     private(set) var foods: [BookFood] = []
+    /// Those that only show once someone has them, by their id.
+    private(set) var hidden: [String: HiddenBadge] = [:]
 
     /// Fails if a file is missing or wrong, so a bad build stops when the server
     /// starts and not when someone turns to that page.
     ///
     /// - Parameter folder: the repo's `content/`.
     init(folder: URL) throws {
-        let badges = try readContent("badges/badges.json", in: folder, as: [KnowledgeBadge].self)
+        let badges = try readContent("badges/badges.json", in: folder, as: [DrawnBadge].self)
         let folders = try FileManager.default.contentsOfDirectory(
             atPath: folder.appending(path: "sections").path(percentEncoded: false)
         )
@@ -45,6 +47,9 @@ struct Book: Sendable {
             )
         }
 
+        for badge in badges {
+            if let why = badge.why { hidden[badge.id] = HiddenBadge(name: badge.name, why: why) }
+        }
         foods = try readContent("food-facts/food-facts.json", in: folder, as: [FoodFact].self)
             .map { fact in
                 BookFood(
@@ -85,12 +90,14 @@ struct Book: Sendable {
         var number: Int
     }
 
-    private struct KnowledgeBadge: Decodable {
+    private struct DrawnBadge: Decodable {
         var id: String
         var name: String
         var kind: String
         var page: Int?
         var pageName: String?
+        /// Only a hidden one has it.
+        var why: String?
     }
 
     private struct ChapterText: Decodable {
@@ -104,6 +111,13 @@ struct Book: Sendable {
             var example: [String]
         }
     }
+}
+
+/// A badge that nobody hears about before they have it.
+struct HiddenBadge: Sendable {
+    var name: String
+    /// What it was for, such as "You wrote your first line."
+    var why: String
 }
 
 /// A food at the back of the book.

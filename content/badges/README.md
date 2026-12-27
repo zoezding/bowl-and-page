@@ -4,7 +4,7 @@ The drawings and names of all 100 badges: 47 knowledge badges, 36 food badges an
 
 | File | What it holds |
 | --- | --- |
-| `badges.json` | One entry per badge: `id`, `name`, `kind`, the alt text and its files. Knowledge badges also have the chapter they belong to, as `page` and `pageName` |
+| `badges.json` | One entry per badge: `id`, `name`, `kind`, the alt text and its files. Knowledge badges also have the chapter they belong to, as `page` and `pageName`, and hidden badges what they were for, as `why` |
 | `colour/` | The finished drawing of every badge |
 | `outline/` | The pencil outline of the 47 knowledge badges, which is how each of them starts |
 | `empty-food.svg` | An empty place, for a food nobody has written yet |

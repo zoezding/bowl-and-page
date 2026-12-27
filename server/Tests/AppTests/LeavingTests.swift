@@ -153,7 +153,8 @@ struct LeavingTests {
             "INSERT INTO feelings VALUES (\(entry), 1, \(meal), 'full', \("feeling of \(name)"), now(), 'GMT', now())",
             "INSERT INTO claims VALUES (\(entry), 1, NULL, \("claim of \(name)"), false, false)",
             "INSERT INTO health_notes VALUES (\(entry), \("note of \(name)"))",
-            "INSERT INTO user_badges SELECT user_id, \("badge of \(name)"), now(), id FROM entries WHERE id = \(entry)",
+            // Their first line brought one.
+            "UPDATE user_badges SET badge = \("badge of \(name)") WHERE entry_id = \(entry)",
             "INSERT INTO user_sections SELECT user_id, 'iron', \("margin of \(name)"), now() FROM entries WHERE id = \(entry)",
             """
             INSERT INTO answers (user_id, entry_id, badge, choice, is_right, answered_at)

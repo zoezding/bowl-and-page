@@ -88,9 +88,10 @@ struct FoodBadgesTests {
             try await entry(write(words))?.newFood
         }
 
-        /// The ids of what is on the cover.
-        func stickers() async throws -> [String]? {
-            try await diary.badges(in: browser, at: now)?.coloured.map(\.id)
+        /// What is on the cover, without the hidden badges.
+        func stickers() async throws -> [Badges.Coloured]? {
+            let hidden = try Book(folder: contentFolder).hidden
+            return try await diary.badges(in: browser, at: now)?.coloured.filter { hidden[$0.id] == nil }
         }
 
         /// The days with a food, such as "2026-12-01: Melon".
@@ -225,7 +226,7 @@ struct FoodBadgesTests {
             // Undone, the food goes, and what they coloured in stays.
             #expect(try await ming.diary.undo(beef, in: ming.browser, at: ming.now))
             #expect(try await ming.foods() == [:])
-            #expect(try await ming.stickers() == ["iron"])
+            #expect(try await ming.stickers()?.map(\.id) == ["iron"])
         }
     }
 
@@ -320,7 +321,7 @@ struct FoodBadgesTests {
             #expect(try await ming.foods() == ["melon": "Melon away", "tofu": "Tofu"])
             ming.day = 3
             #expect(try await ming.food("Melon") == nil)
-            #expect(try await ming.stickers() == ["melon", "tofu"])
+            #expect(try await ming.stickers()?.map(\.id) == ["melon", "tofu"])
         }
     }
 
@@ -336,9 +337,8 @@ struct FoodBadgesTests {
             let entry = "Yesterday melon; tofu"
             try await ming.write(entry)
             try await ming.colour("water")
-            let coloured = try await ming.diary.badges(in: ming.browser, at: ming.now)?.coloured
             #expect(
-                coloured == [
+                try await ming.stickers() == [
                     .init(id: "melon", date: "2026-12-01", broughtBy: .init(date: "2026-12-01", words: "Melon")),
                     .init(id: "tofu", date: "2026-12-02", broughtBy: .init(date: "2026-12-02", words: entry)),
                     .init(id: "water", date: "2026-12-02", broughtBy: .init(date: "2026-12-01", words: entry)),
@@ -473,6 +473,10 @@ struct FoodBadgesTests {
             var ming = Browser(invite: try await newCode(["Ming"], config: config))
             ming.session = try await ming.write("Hello", start: Start(), in: client).session
             func latest() async throws -> DiaryDay.Entry? { try await ming.days(in: client)?.first?.entries.last }
+
+            // Their first line brought a hidden badge. When they have that one already, it leads on.
+            #expect(try await latest()?.next == nil)
+            try await run("UPDATE user_badges SET entry_id = NULL", config: config)
 
             #expect(try await latest()?.more == nil)
             var next = try #require(try await latest()?.next)
