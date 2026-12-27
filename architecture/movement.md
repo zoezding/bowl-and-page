@@ -30,7 +30,7 @@ Rows without a step belong to step 2.
 
 ## The badge that acts by itself
 
-After a right answer, the badge acts out what it teaches. The code for all 47 sections is in `design/canvas/Act.dc.html`, drawn on a plain canvas without a library.
+After a right answer, the badge acts out what it teaches, on a card with its words. The picture takes the height that the words on the page leave, and `ActingBadge.tsx` keeps room for the longest words from the start. The code for all 47 sections is in `design/canvas/Act.dc.html`, drawn on a plain canvas without a library.
 
 - On the site it is `web/src/acts/`. `stage.ts` has the pencils, the springs and the hands, and `badge.ts` cuts a badge into pieces.
 - `scenes/` has one short file for each section, and none depends on another. It is only fetched when its badge acts. These files were turned from the design's code into files of their own by a script, so they are plain JavaScript and still have the design's short names.

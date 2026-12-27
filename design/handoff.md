@@ -121,11 +121,14 @@ Two pages side by side, folded at three fifths of the width, like Today. On a ph
 
 - **The left page never changes because of an answer.** Only "Put them back yourself" and the green in *Colours* change it, and both are up to the reader.
 - **A wrong answer** gets a wine line through it, and the hint takes the place of "Tap the answer, or drag it into the line."
-- **A right answer** fills the blank, and the other answers go. The pencil colours the badge in right where it stood, and butter spreads over the right page only. After the date, a copy of it flies to the contents, and then the badge opens into its moving picture. The words under it move down to make room.
+- **A right answer** fills the blank, and the other answers go. The pencil colours the badge in right where it stood, and butter spreads over the right page only. After the date, a copy of it flies to the contents, and then the badge opens into its moving picture. The words under it glide down to make room.
+- **The moving picture is on a card of its own,** with its words under the picture. The card stands on the edge of the table, partly over the wall and partly over the butter, so its words always lie on one colour. It is as high as its longest words from the start, so nothing under it moves while it plays. In a low window the picture gets smaller, never the words.
+- **There is no Stop.** While it plays, only a small × is on the corner of the card. At the end "Start over" stands after the last words, as a link in the text. If they touch the picture first, "Show me" stands there and lets it go on.
+- **"Answer again"** is a link beside "Next page". The answers come back, the page is paper again, and the badge keeps its colour and its date. The line under the answers says "Coloured in on January 11. Answer again, or turn the page." After a second right answer it says "Right again." The pencil doesn't draw and nothing flies, but the butter spreads and the badge acts
 - **The answers are foods only when all of them have a drawing.** Otherwise all of them are cards.
 - **On a phone** the big badge only comes in after a right answer, above the question, so that the question stays right under the text. Until then the outline is in the corner of the lesson, and tapping it goes down to the question.
 - **Every section has its own mats,** with their names on them. A word without a drawing is a small card with the word on it. When there is a lot on the mats, everything gets smaller until it fits above the text, in one row or two.
-- **A finished section** keeps the whole lesson on the left. On the right are the badge with its date, the question to think about, their own notes and "Next page". Tapping the badge plays its picture again.
+- **A finished section** keeps the whole lesson on the left. On the right are the badge with its date, the question to think about, their own notes, "Next page" and "Answer again". Tapping the badge plays its picture again. Without a diary there are no notes, so the question is open right away.
 - **The line about their own meal** is one quiet line under the text, in every section that has one, before and after the answer. It isn't there while they put things back. The light on the page is the hour of that meal.
 
 ### Put them back yourself
@@ -196,6 +199,11 @@ On a computer, all 36 stand in three rows and never cover the title. In a low wi
 | Eight folds lying under the book, and the pages of a chapter as small badges beside its name | It was on the site. Nobody could tell from a row of small circles that a chapter has eight pages, or which one was which. Changed on 27 December 2026 |
 | The pages of a chapter as index tabs along the top edge, and a chapter that opens with a list of them | The chapters stayed under the book, so the contents were in two places |
 | The fold of a chapter opens into a row of its pages, above the row of chapters | Two rows of folds took the height that a section needs |
+
+| Idea for the right page | Why not |
+| --- | --- |
+| The words of the moving picture right on the page, with a Stop button beside them | It was on the site. Long words ran from the grey wall into the butter, and the × already closes the picture. Changed on 27 December 2026 |
+| A finished page with only the date and "Next page" | Half of it was empty, and there was no way to try the question again |
 
 | Idea for the text | Why not |
 | --- | --- |

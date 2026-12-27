@@ -64,8 +64,12 @@ export function SectionPage({ chapters, chapter, id }: Props) {
   const others = [...chapter.sections.slice(place + 1), ...chapter.sections.slice(0, place)];
   const next = others.find((section) => !stickers[section.id]);
   const onward = next
-    ? { address: addressOfSection(next.id), words: "Next page" }
-    : { address: addressOfChapter(chapter.number), words: "Back to the chapter" };
+    ? { address: addressOfSection(next.id), words: "Next page", inSentence: "turn the page" }
+    : {
+        address: addressOfChapter(chapter.number),
+        words: "Back to the chapter",
+        inSentence: "go back to the chapter",
+      };
 
   const hasGreen = section?.rubOff !== undefined && !isFinished && green !== "gone";
   const toPractise = section?.tryIt

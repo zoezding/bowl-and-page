@@ -110,12 +110,18 @@
   inset: 0;
   background: var(--butter);
   clip-path: circle(0% at 50% 0%);
+  transition: clip-path 0.4s ease-out;
 }
 
 .butter[data-on="true"] {
   clip-path: circle(150% at 50% 0%);
   /* It starts while the pencil still draws */
   transition: clip-path 0.8s cubic-bezier(0.2, 0.75, 0.3, 1) 1.5s;
+}
+
+/* The badge is in colour already */
+.badgePage[data-again="true"] .butter {
+  transition-delay: 0s;
 }
 
 /* The top of a page */
@@ -563,50 +569,93 @@
   text-decoration: line-through var(--wine) 3px;
 }
 
-/* The badge that acts. On a phone it lies where the badge was */
+/* The badge that acts, on a card of its own, so its words never lie on two colours.
+   On a phone the card lies where the badge was */
 
 .act {
   position: relative;
   z-index: 5;
-  margin: -12px -4px 14px;
+  margin: -8px -4px 20px;
 }
 
-.act canvas {
-  display: block;
-  width: 100%;
+.photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px 8px 10px;
+  outline: none;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(38 36 33 / 0.18), 0 8px 14px -8px rgb(38 36 33 / 0.4);
+  animation: come 0.3s ease-out;
+}
+
+.picture {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  aspect-ratio: 10 / 7;
+}
+
+.picture canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0 auto;
   aspect-ratio: 10 / 7;
   touch-action: pan-y;
 }
 
 .saying {
-  display: flow-root;
-  min-height: 98px;
-  padding-top: 9px;
-}
-
-.saying p {
+  display: grid;
+  flex: none;
+  padding: 8px 6px 0;
   font-size: 16px;
   line-height: 1.4;
   text-wrap: pretty;
 }
 
-.controls {
-  display: flex;
-  float: right;
-  margin: 0 0 4px 12px;
+.saying p {
+  grid-area: 1 / 1;
 }
 
-.controls button {
-  min-width: 40px;
-  min-height: 40px;
-  background: none;
+.longest {
+  visibility: hidden;
 }
 
-.controls button:last-child {
+.again {
   padding: 0;
   border: 0;
-  font-size: 24px;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+/* It sticks out of the corner, so it covers nothing of the picture */
+.shut {
+  position: absolute;
+  top: -13px;
+  right: -13px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0 0 3px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgb(38 36 33 / 0.45);
+  font-size: 21px;
   line-height: 1;
+}
+
+/* Larger for a finger than it looks */
+.shut::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 
 /* The words */
@@ -747,6 +796,17 @@
 /* After the pencil and the butter */
 .then[data-late="true"] {
   animation: come 0.4s ease-out 1.9s backwards;
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+
+.how a {
+  font-weight: 600;
 }
 
 @keyframes come {
@@ -1530,30 +1590,39 @@
     opacity: 1;
   }
 
-  .act {
-    position: absolute;
-    top: calc(20 * var(--u));
-    right: 40px;
-    left: 34px;
-    margin: 0;
+  /* The card takes what the words under it leave, and stands on the table */
+  .badgePage[data-acting="true"] {
+    display: flex;
+    flex-direction: column;
   }
 
-  /* It opens around the badge */
-  .act canvas {
-    width: min(calc(364 * var(--u)), 100%);
+  .badgePage[data-acting="true"] .spot {
+    position: absolute;
+  }
+
+  .act {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    /* Never above the edge of the table, so the words under it lie on one colour too */
+    min-height: calc(100% - var(--flat));
+    margin: 0;
+    padding: calc(28 * var(--u)) 40px 0 34px;
+  }
+
+  .photo {
+    width: min(100%, calc(380 * var(--u)));
     margin: 0 auto;
-    translate: 3px;
   }
 
   .asking {
     grid-row: 2;
     padding: calc(30 * var(--u)) 40px 0 34px;
-    transition: padding 0.5s cubic-bezier(0.3, 1, 0.4, 1);
   }
 
-  /* The stage opens up, and pushes the words down */
   .badgePage[data-acting="true"] .asking {
-    padding-top: calc(100 * var(--u) + 48px);
+    flex: none;
+    padding-top: calc(22 * var(--u));
   }
 
   .question {
@@ -1844,8 +1913,7 @@
   }
 
   .act {
-    right: 30px;
-    left: 28px;
+    padding-inline: 28px 30px;
   }
 
   .question {
@@ -1875,11 +1943,7 @@
   }
 
   .act {
-    top: 14px;
-  }
-
-  .act canvas {
-    width: min(calc(320 * var(--u)), 100%);
+    padding-top: 20px;
   }
 
   .asking {
@@ -1887,7 +1951,7 @@
   }
 
   .badgePage[data-acting="true"] .asking {
-    padding-top: calc(88 * var(--u) + 43px);
+    padding-top: calc(16 * var(--u));
   }
 
   .asking :is(.how, .hint) {
@@ -1994,8 +2058,7 @@
   }
 
   .act {
-    right: 24px;
-    left: 22px;
+    padding-inline: 20px 20px;
   }
 
   .question {
@@ -2020,7 +2083,7 @@
     font-size: 15px;
   }
 
-  .saying p {
+  .saying {
     font-size: 15px;
   }
 
