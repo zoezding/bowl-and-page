@@ -9,14 +9,19 @@ import PostgresNIO
 typealias AppRequestContext = BasicRequestContext
 
 /// Puts the server together: database, badge rules, routes, and how they start and stop.
-/// Without a reader, entries are saved and wait for one. Without Google, nobody can sign in.
+/// Without a reader, entries are saved and wait for one. Without Google, nobody can sign in. Without the
+/// bot, Zoe hears nothing.
 func buildApplication(
-    config: ConfigReader, reader: (any EntryReader)?, google: Google? = nil
+    config: ConfigReader, reader: (any EntryReader)?, google: Google? = nil, bot: TestBot? = nil
 ) async throws -> some ApplicationProtocol {
-    let logger = {
+    let (logger, zoe) = {
         var logger = Logger(label: "bowl-and-page")
         logger.logLevel = config.string(forKey: "log.level", as: Logger.Level.self, default: .info)
-        return logger
+        let zoe = bot.map { MessagesToZoe(bot: $0, logger: logger) }
+        if let zoe {
+            logger.handler = MultiplexLogHandler([logger.handler, ErrorsToZoe(tell: zoe.send)])
+        }
+        return (logger, zoe)
     }()
 
     let quietLogger = databaseLogger(logger)
@@ -53,7 +58,8 @@ func buildApplication(
         google: google,
         safety: safety,
         replies: try Replies(folder: content, book: book),
-        sortEntry: { await sorter?.processEntry($0, mayDelete: $1) ?? .waits }
+        sortEntry: { await sorter?.processEntry($0, mayDelete: $1) ?? .waits },
+        tellZoe: { zoe?.send($0) }
     )
     let router = try buildRouter(
         handlers: handlers,
@@ -66,6 +72,12 @@ func buildApplication(
         configuration: ApplicationConfiguration(reader: config.scoped(to: "http")),
         logger: logger
     )
+    if let zoe {
+        // The first one stops last, so an error while the others stop still reaches her.
+        app.addServices(zoe)
+    } else {
+        logger.warning("Without TEST_BOT_TOKEN and TEST_BOT_CHAT, Zoe doesn't hear about errors")
+    }
     app.addServices(
         postgres,
         Job(every: .seconds(60 * 60)) { await deleteWhatRanOut(in: postgres, logger: quietLogger) }
@@ -88,24 +100,38 @@ func buildApplication(
 
 /// Claude, or nil without a key.
 func entryReader(from config: ConfigReader) throws -> (any EntryReader)? {
-    // Copying a key easily takes a space or a new line along.
-    let key = config.string(forKey: "anthropic.api.key", isSecret: true, default: "")
-        .trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !key.isEmpty else { return nil }
+    guard let key = copied("anthropic.api.key", from: config) else { return nil }
     let content = config.string(forKey: "content.path", default: "content")
     return try ClaudeEntryReader(apiKey: key, content: URL(filePath: content))
 }
 
 /// Google, or nil without both of its values.
 func google(from config: ConfigReader) -> Google? {
-    let id = config.string(forKey: "google.client.id", default: "")
-        .trimmingCharacters(in: .whitespacesAndNewlines)
-    let secret = config.string(forKey: "google.client.secret", isSecret: true, default: "")
-        .trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !id.isEmpty, !secret.isEmpty else { return nil }
+    guard let id = copied("google.client.id", from: config),
+        let secret = copied("google.client.secret", from: config)
+    else {
+        return nil
+    }
     return Google(
         clientID: id, clientSecret: secret, wayBack: siteAddress(from: config) + "/auth/google/callback"
     )
+}
+
+/// The bot that writes to Zoe, or nil without both of its values.
+func testBot(from config: ConfigReader) -> TestBot? {
+    guard let token = copied("test.bot.token", from: config),
+        let chat = copied("test.bot.chat", from: config)
+    else {
+        return nil
+    }
+    return TestBot(token: token, chat: chat)
+}
+
+/// A value from another website, or nil without one. Copying it easily takes a space or a new line along.
+private func copied(_ key: ConfigKey, from config: ConfigReader) -> String? {
+    let value = config.string(forKey: key, isSecret: true, default: "")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+    return value.isEmpty ? nil : value
 }
 
 /// The addresses of `openapi.yaml`, signing in, the invite links, and the page.

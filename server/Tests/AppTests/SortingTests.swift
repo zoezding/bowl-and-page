@@ -161,6 +161,31 @@ struct SortingTests {
         }
     }
 
+    /// An error in the log reaches Zoe. One that is over a minute later isn't worth that.
+    @Test(arguments: [(529, 3), (429, 3), (401, 1), (400, 1)])
+    func zoeHearsWhenItLasts(status: Int, tries: Int) async throws {
+        let claude = Claude(answers: false, error: ReadingError.refusedRequest(status: status, message: "Odd"))
+        try await withDiary { diary, invite in
+            let clock = TestClock()
+            _ = try await write("toast", at: clock.now, with: invite, in: diary)
+            let messages = Mutex<[String]>([])
+            let logger = Logger(label: "tests") { _ in
+                ErrorsToZoe(tell: { text in messages.withLock { $0.append(text) } }, now: { clock.now })
+            }
+            let sorter = try EntrySorter.forTests(
+                diary.postgres, reader: claude.reader, logger: logger, now: { clock.now }
+            )
+            clock.move(by: EntrySorter.headStart)
+            while messages.withLock({ $0.isEmpty }) {
+                try #require(claude.asked < 10)
+                await sorter.sortWhatIsDue()
+                try await clock.moveToNextTry(in: diary.postgres)
+            }
+            #expect(claude.asked == tries)
+            #expect(messages.withLock { $0 } == ["Could not sort an entry\nwhy: Claude answered \(status)"])
+        }
+    }
+
     /// Without money or with a wrong key, Claude refuses every request, for as long as that takes.
     @Test
     func whileTheMoneyIsUsedUpTheDayStandsStill() async throws {
@@ -454,7 +479,7 @@ private final class Claude: Sendable {
 
 /// Only moves when a test says so. On Linux a clock counts finer than PostgreSQL saves, so this one
 /// does too.
-private final class TestClock: Sendable {
+final class TestClock: Sendable {
     private let moment = Mutex(Date.now + 0.000_000_4)
 
     var now: Date { moment.withLock { $0 } }

@@ -16,6 +16,8 @@ let fromOurPage: HTTPFields = [.init("Sec-Fetch-Site")!: "same-origin"]
 func withSite(
     reader: (any EntryReader)? = StandIn(),
     google: Google? = nil,
+    bot: TestBot? = nil,
+    over setup: TestingSetup = .router,
     _ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void
 ) async throws {
     try await withEmptyDatabase { name in
@@ -25,7 +27,9 @@ func withSite(
             "page.folder": ConfigValue(.string(repository.appending(path: "web").path()), isSecret: false),
             "site.address": ConfigValue(.string("https://bowlandpage.test"), isSecret: false),
         ])
-        try await buildApplication(config: config, reader: reader, google: google).test(.router) { client in
+        try await buildApplication(
+            config: config, reader: reader, google: google, bot: bot
+        ).test(setup) { client in
             try await test(client, config)
         }
     }
@@ -68,7 +72,7 @@ func together<Answer: Sendable>(
 
 /// The key to the diary that a first entry opened.
 func newBrowser(_ saved: Saved) throws -> SessionToken {
-    guard case .written(_, let browser, _) = saved else { throw NotWritten() }
+    guard case .written(_, let browser, _, _) = saved else { throw NotWritten() }
     return try #require(browser)
 }
 

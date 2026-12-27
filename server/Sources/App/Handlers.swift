@@ -16,6 +16,8 @@ struct Handlers: APIProtocol {
     var replies: Replies
     /// Lets Claude sort an entry that is saved. It asks the second closure before it deletes one.
     var sortEntry: @Sendable (UUID, @escaping @Sendable () -> Bool) async -> EntrySorter.Result
+    /// Comes back at once, whether or not it reaches her.
+    var tellZoe: @Sendable (String) -> Void = { _ in }
     /// After this, whoever wrote it hears that it's still being sorted.
     var patience: Duration = .seconds(10)
 

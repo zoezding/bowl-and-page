@@ -134,6 +134,7 @@ struct DatabaseDiary: Diary {
         guard seat.left > 0 else { return .refused(.trialFull) }
 
         var newBrowser: SessionToken?
+        var satDown: String?
         let person: Person
         if let known {
             person = known
@@ -141,10 +142,13 @@ struct DatabaseDiary: Diary {
             guard let timeZone = writing.tickedIn else { return .refused(.ticksMissing) }
             person = try await addPerson(under: invite, in: timeZone, at: now, on: connection)
             newBrowser = try await openDiary(of: person, at: now, on: connection)
+            satDown = try await name(on: invite, on: connection)
         }
 
         let isSorted = try await add(writing, of: person, at: now, on: connection)
-        return .written(person.trial(left: seat.left - 1), newBrowser: newBrowser, isSorted: isSorted)
+        return .written(
+            person.trial(left: seat.left - 1), newBrowser: newBrowser, isSorted: isSorted, satDown: satDown
+        )
     }
 
     /// Whoever is signed in writes as much as they like.
@@ -169,6 +173,7 @@ struct DatabaseDiary: Diary {
         }
 
         var member = member
+        var satDown: String?
         if !member.hasTicked {
             guard let timeZone = writing.tickedIn else { return .refused(.ticksMissing) }
             member.timeZone = timeZone
@@ -179,9 +184,12 @@ struct DatabaseDiary: Diary {
                 """,
                 logger: logger
             )
+            if let invite = member.invite {
+                satDown = try await name(on: invite, on: connection)
+            }
         }
         let isSorted = try await add(writing, of: member, at: now, on: connection)
-        return .written(nil, newBrowser: nil, isSorted: isSorted)
+        return .written(nil, newBrowser: nil, isSorted: isSorted, satDown: satDown)
     }
 
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool {
@@ -794,6 +802,12 @@ struct DatabaseDiary: Diary {
             return nil
         }
         return try await connection.query(query, logger: logger).collect().first?.decode(UUID.self)
+    }
+
+    private func name(on invite: UUID, on connection: PostgresConnection) async throws -> String? {
+        try await connection.query(
+            "SELECT name FROM invites WHERE id = \(invite)", logger: logger
+        ).collect().first?.decode(String.self)
     }
 
     /// How many entries an invite has left, and whether it belongs to a Google account by now. A trial
