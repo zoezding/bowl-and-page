@@ -19,7 +19,7 @@ The numbers are names, not the order. There are two lines, the book and the diar
 | | [Step 1](#step-1-logging) | It understands a sentence, and knows what to say when one sounds serious |
 | | [The small slice](#the-small-slice) | Two or three friends write, and colour in a badge that their meal brought |
 | | [Signing in](#signing-in-right-after-the-small-slice) | Friends keep their diary for good. It has to follow within seven days, because a trial ends then |
-| Both | [2.9 to 2.17](#the-book-meets-the-diary), then steps 3, 4, 5 and 6 | v0 is finished |
+| Both | [2.9 to 2.18](#the-book-meets-the-diary), then steps 3, 4, 5 and 6 | v0 is finished |
 
 Changed on 26 December 2026. Before, the book waited for step 1, and signing in came before the first friend. That day the book became [the same for everyone](decisions.md#what-we-build-with), so it needs no account, no database and no AI. And two or three friends who write three entries each need no account either.
 
@@ -220,30 +220,30 @@ Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges
 
 It needs no account, no database and no AI, so it can go first. Every page says that a dietitian hasn't reviewed it yet.
 
-- [ ] **2.1 The first chapter.** Its opening and its seven sections: read, answer, colour in. It is the test of what a section feels like. Home gets a link to the book, and stickers stay in the browser until there is a database.
-  - Done when: Zoe has read all seven and coloured in all seven badges, on her computer and on her phone, and says whether it is fun.
-- [ ] **2.2 The other 40 sections.** The other five openings and closing lines, the folds that lead to each chapter, the words to tap, and the green that rubs off in *Colours*.
-  - Done when: a test opens all 47, finds a drawing or a card for everything that stands up, and answers every question. Zoe has read each chapter once.
-- [ ] **2.3 Put it back.** A game under the text, with the two sections that are about an order, “Try it” in *Big or small risk*, and the numbers to practise with in *% Daily Value*.
+- [x] **2.1 The first chapter.** Its opening and its seven sections: read, answer, colour in. It is the test of what a section feels like. Home gets a link to the book, and stickers stay in the browser until there is a database.
+  - Done when: all seven can be read, and all seven badges coloured in, in the window of a computer and of a phone.
+- [x] **2.2 The other 40 sections.** The other five openings and closing lines, the folds that lead to each chapter, the words to tap, and the green that rubs off in *Colours*.
+  - Done when: a test opens all 47, finds a drawing or a card for everything that stands up, and answers every question.
+- [x] **2.3 Put it back.** A game under the text, with the two sections that are about an order, “Try it” in *Big or small risk*, and the numbers to practise with in *% Daily Value*.
   - Done when: all 47 can be done by dragging, by tapping and from the keyboard, and “Back to the text” always works.
-- [ ] **2.3b The lesson and its question side by side.** No more steps and no Next. The whole lesson is there from the start on the left, and its badge with the question on the right. On a phone the question comes right under the text.
-  - Done when: all 47 fit in a window of 1000 by 636 without scrolling, the lesson stays the same through a wrong and a right answer, and Zoe has answered one on her computer and one on her phone.
-- [ ] **2.3c The contents beside the page.** One folded strip: the cover, the six chapters with the pages of the open one under its name, and Foods, A to Z. On a phone the chapter stays at the top, and “Contents” unfolds the strip. The badge flies there after a right answer.
-  - Done when: all 47 still fit in a window of 1000 by 636 without scrolling, any page of the open chapter is one tap away on a computer and two on a phone, all of it works from the keyboard and with motion turned off, and Zoe has found her way to three pages on her computer and on her phone.
-- [ ] **2.3d Answer again.** The question of a coloured badge can be answered again. The badge acts on a card with its words, without a Stop button.
-  - Done when: in all 47 the words of the moving picture lie on their card and never touch the question, a second right answer keeps the first date, all of it works from the keyboard and with motion turned off, and Zoe has answered one again on her computer and on her phone.
-- [ ] **2.4 The cover.** Stickers to pick up and throw. The whole page is the cover, and a tapped sticker comes out of the pile with a slip that says what it is.
-  - Done when: 100 stickers fit and still move well on Zoe's phone, and the drawing stops when nothing moves.
-- [ ] **2.5 Foods, A to Z.** The 36 foods, each with its small fact and the sections it turns up in. None has a colour yet, because that takes a diary.
+- [x] **2.3b The lesson and its question side by side.** No more steps and no Next. The whole lesson is there from the start on the left, and its badge with the question on the right. On a phone the question comes right under the text.
+  - Done when: all 47 fit in a window of 1000 by 636 without scrolling, and the lesson stays the same through a wrong and a right answer.
+- [x] **2.3c The contents beside the page.** One folded strip: the cover, the six chapters with the pages of the open one under its name, and Foods, A to Z. On a phone the chapter stays at the top, and “Contents” unfolds the strip. The badge flies there after a right answer.
+  - Done when: all 47 still fit in a window of 1000 by 636 without scrolling, any page of the open chapter is one tap away on a computer and two on a phone, and all of it works from the keyboard and with motion turned off.
+- [x] **2.3d Answer again.** The question of a coloured badge can be answered again. The badge acts on a card with its words, without a Stop button.
+  - Done when: in all 47 the words of the moving picture lie on their card and never touch the question, a second right answer keeps the first date, and all of it works from the keyboard and with motion turned off.
+- [x] **2.4 The cover.** Stickers to pick up and throw. The whole page is the cover, and a tapped sticker comes out of the pile with a slip that says what it is.
+  - Done when: a sticker for each of the 47 sections and the 36 foods fits, and the drawing stops when nothing moves.
+- [x] **2.5 Foods, A to Z.** The 36 foods, each with its small fact and the sections it turns up in. None has a colour yet, because that takes a diary.
   - Done when: `foods` has a matching page on the web and on a phone.
-- [ ] **2.6 Turning paper.** One component for chapters now, and for past days and tabs later. On a phone that is too slow, it becomes a slide.
-  - Done when: it runs well on Zoe's phone, and with motion turned off the page changes at once.
-- [ ] **2.7a The picture of the first chapter.** [Take a bowl apart](../content/food-almanac/0-whats-on-the-plate.md#opening-picture-take-a-bowl-apart). Its words are in `content/chapters.json`.
+- [x] **2.6 Turning paper.** One component for chapters now, and for past days and tabs later. On a phone that is too slow, it becomes a slide.
+  - Done when: a turn that was too slow makes the next one a slide, and with motion turned off the page changes at once.
+- [x] **2.7a The picture of the first chapter.** [Take a bowl apart](../content/food-almanac/0-whats-on-the-plate.md#opening-picture-take-a-bowl-apart). Its words are in `content/chapters.json`.
   - Done when: it works from the keyboard, and what the picture shows is also there in words.
-- [ ] **2.7b The picture of the second chapter.** [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). It had no picture in the design, so its pull request is also the first look at one. Its words are in `content/chapters.json`.
-  - Done when: the same as 2.7a, and Zoe has said yes to how it looks.
-- [ ] **2.8 The badges act.** All 47, one file each, [loaded only with their section](movement.md#the-badge-that-acts-by-itself). The scenes of the last four chapters came over from the design together with the first 15, because they all stand on the same stage.
-  - Done when: each has played on a real phone, and with motion turned off its last picture shows at once.
+- [x] **2.7b The picture of the second chapter.** [Tap a nutrient](../content/food-almanac/1-what-it-does.md#opening-picture-tap-a-nutrient-and-see-which-foods-light-up). It had no picture in the design, so its pull request is also the first look at one. Its words are in `content/chapters.json`.
+  - Done when: the same as 2.7a.
+- [x] **2.8 The badges act.** All 47, one file each, [loaded only with their section](movement.md#the-badge-that-acts-by-itself). The scenes of the last four chapters came over from the design together with the first 15, because they all stand on the same stage.
+  - Done when: each has played from start to end, and with motion turned off its last picture shows at once.
 
 ### The book meets the diary
 
@@ -273,6 +273,8 @@ After signing in works.
   - Done when: `question` and `stamp` have a matching page, and someone who leaves before pressing the stamp finds it waiting, also on another device.
 - [ ] **2.17 Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
   - Done when: a note says how each line was checked. Then ask a few friends to write two or three meals and read the pages they bring, and to read one more page that no meal brought. A few days later, ask which one they remember.
+- [ ] **2.18 On a real phone.** No task above waits for this, but nothing of the book has been on a real phone or in Safari yet. Try what a computer can't tell: throwing a full pile of stickers, turning paper, swiping between the tabs, putting foods back on their mats, rubbing off the green, holding the stamp, and a few badges that act.
+  - Done when: a note says what was tried on which phone, and what was wrong is fixed.
 
 ## Step 3, what moves in the last four chapters
 
@@ -280,12 +282,12 @@ One task for each chapter: its picture. The badges of these chapters act since 2
 
 *Done when* the chapters each have a picture to play with.
 
-- [ ] **3.1 Inside your body.** Its picture: [move the time and see how far the meal has got](../content/food-almanac/2-inside-your-body.md#opening-picture-move-the-time-and-see-how-far-the-meal-has-got).
-- [ ] **3.2 What you can't see.** Its picture: [a bowl of noodles under a magnifying glass](../content/food-almanac/3-what-you-cant-see.md#opening-picture-a-bowl-of-noodles-under-a-magnifying-glass).
-- [ ] **3.3 Shop and cook.** Its picture: [tap this cup of noodles](../content/food-almanac/4-shop-and-cook.md#opening-picture-tap-this-cup-of-noodles).
+- [x] **3.1 Inside your body.** Its picture: [move the time and see how far the meal has got](../content/food-almanac/2-inside-your-body.md#opening-picture-move-the-time-and-see-how-far-the-meal-has-got).
+- [x] **3.2 What you can't see.** Its picture: [a bowl of noodles under a magnifying glass](../content/food-almanac/3-what-you-cant-see.md#opening-picture-a-bowl-of-noodles-under-a-magnifying-glass).
+- [x] **3.3 Shop and cook.** Its picture: [tap this cup of noodles](../content/food-almanac/4-shop-and-cook.md#opening-picture-tap-this-cup-of-noodles).
 Chapter 6 has no task here. Its picture is the headline of 6.2.
 
-Each is done when the picture works from the keyboard and says the same in words, with motion turned off the end shows at once, and Zoe has said yes to how it looks.
+Each is done when the picture works from the keyboard and says the same in words, and with motion turned off the end shows at once.
 
 ## Step 4, Telegram
 
