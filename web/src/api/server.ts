@@ -9,7 +9,8 @@ async function send<Reply>(address: string, options?: RequestInit): Promise<Repl
   return response.json();
 }
 
-export const get = <Reply>(address: string) => send<Reply>(address);
+export const get = <Reply>(address: string, signal?: AbortSignal) =>
+  send<Reply>(address, { signal });
 
 export const post = <Reply>(address: string, body: unknown) =>
   send<Reply>(address, {

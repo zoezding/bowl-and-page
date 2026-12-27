@@ -1,5 +1,8 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { useSession } from "./api/session";
+import { EmptyPage } from "./frame/EmptyPage";
 import { Home } from "./home/Home";
 
 const Almanac = lazy(() =>
@@ -12,14 +15,31 @@ const FirstBadge = import.meta.env.DEV
   ? lazy(() => import("./today/Today").then(({ Today }) => ({ default: Today })))
   : null;
 
+/** Someone with a diary goes on to Today. Everyone else sees Home, also when the server doesn't answer. */
+function Start() {
+  const { data: session, isPending } = useSession();
+  if (isPending) return null;
+  const hasDiary = session?.who === "trial" || session?.who === "member";
+  return hasDiary ? <Navigate to="/today" replace /> : <Home />;
+}
+
+const queries = new QueryClient();
+
 export const App = () => (
-  <BrowserRouter>
-    <Suspense>
-      <Routes>
-        <Route path="/almanac/*" element={<Almanac />} />
-        {FirstBadge && <Route path="/first-badge" element={<FirstBadge />} />}
-        <Route path="*" element={<Home />} />
-      </Routes>
-    </Suspense>
-  </BrowserRouter>
+  <QueryClientProvider client={queries}>
+    <BrowserRouter>
+      <Suspense>
+        <Routes>
+          <Route path="/almanac/*" element={<Almanac />} />
+          <Route path="/sign-in" element={<EmptyPage title="Sign in" />} />
+          <Route path="/today" element={<EmptyPage title="Today" />} />
+          <Route path="/settings" element={<EmptyPage title="Settings" />} />
+          <Route path="/privacy" element={<EmptyPage title="Privacy policy" />} />
+          <Route path="/health-data" element={<EmptyPage title="Your health data" />} />
+          {FirstBadge && <Route path="/first-badge" element={<FirstBadge />} />}
+          <Route path="*" element={<Start />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  </QueryClientProvider>
 );

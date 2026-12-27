@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { drawingOf } from "../badges/drawings";
 import { DateStamp } from "../badges/Badge";
+import { useHeading } from "../frame/heading";
 import styles from "./Almanac.module.css";
 import { Bowl } from "./Bowl";
 import { addressOfChapter, addressOfSection, type Chapter } from "./book";
 import { Figure } from "./Figure";
-import { Paper, useHeading } from "./Paper";
+import { Paper } from "./Paper";
 import { dateOf, useStickers } from "./stickers";
 
 interface Props {
