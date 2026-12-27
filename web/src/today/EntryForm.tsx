@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
 import type { Schemas } from "../api/server";
 import styles from "./Today.module.css";
+import { isPicking } from "./writing";
 
 interface Props {
   entry: Schemas["Entry"];
@@ -36,9 +37,9 @@ export function EntryForm({ entry, note, busy, onSave, onDelete, onClose }: Prop
   }
 
   function onKeyDown(event: KeyboardEvent) {
+    if (isPicking(event)) return;
     if (event.key === "Escape") onClose();
-    // While someone types Chinese or Japanese, Enter picks a word.
-    if (event.target === box.current && event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+    if (event.target === box.current && event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       save();
     }

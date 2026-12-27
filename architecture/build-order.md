@@ -275,7 +275,9 @@ After signing in works.
   - Done when: `question` and `stamp` have a matching page, and someone who leaves before pressing the stamp finds it waiting, also on another device.
 - [x] **2.17 Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
   - Done when: a note says how each line was checked.
-- [ ] **2.18 On a real phone.** No task above waits for this, but nothing of the book has been on a real phone or in Safari yet. Try what a computer can't tell: throwing a full pile of stickers, turning paper, swiping between the tabs, putting foods back on their mats, rubbing off the green, holding the stamp, and a few badges that act.
+- [x] **2.18a In Safari's engine, on a computer.** Every page, every part one can move and every badge that acts, in WebKit, in a wide window and at the size of a phone.
+  - Done when: a note says what was tried, and what was wrong is fixed.
+- [ ] **2.18b On a real phone.** No task above waits for this. Try what a computer can't tell: the keyboard over the page, swiping between the tabs, and with a finger throwing a full pile of stickers, turning paper, putting foods back on their mats, rubbing off the green, holding the stamp, and a few badges that act.
   - Done when: a note says what was tried on which phone, and what was wrong is fixed.
 - [ ] **2.19 Ask a few friends,** after 2.17. They write two or three meals, read the pages those bring, and read one more page that no meal brought. A few days later, Zoe asks which one they remember.
   - Done when: Zoe knows what they remember, and what to change.

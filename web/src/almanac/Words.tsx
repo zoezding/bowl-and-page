@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { Schemas } from "../api/server";
+import { keepMarks } from "../frame/WithMark";
 import styles from "./Almanac.module.css";
 import { addressOfSection, type Section } from "./book";
 
@@ -27,12 +28,7 @@ export function Sentence({ sentence, words, onOpen }: Props) {
     pieces.push(rest.slice(0, start), <Tappable key={word.word} word={word} onOpen={onOpen} />);
     rest = rest.slice(start + word.word.length);
   }
-  return (
-    <>
-      {pieces}
-      {rest}
-    </>
-  );
+  return keepMarks([...pieces, rest]);
 }
 
 function Tappable({ word, onOpen }: { word: Word; onOpen: (word: Word) => void }) {

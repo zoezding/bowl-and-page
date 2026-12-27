@@ -99,8 +99,7 @@ export function useWriting({ isNew, onWritten }: Options) {
     readOnly: busy,
     onChange: (event: ChangeEvent<HTMLTextAreaElement>) => change(event.target.value),
     onKeyDown: (event: KeyboardEvent) => {
-      // While someone types Chinese or Japanese, Enter picks a word.
-      if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      if (event.key === "Enter" && !event.shiftKey && !isPicking(event)) {
         event.preventDefault();
         write();
       }
@@ -112,6 +111,12 @@ export function useWriting({ isNew, onWritten }: Options) {
     isAsking, setAsking, help, setHelp, notSaved, note, setNote, busy, setBusy,
   };
 }
+
+/**
+ * While someone types Chinese or Japanese, Enter picks a word, and Escape puts it away. For Safari that word is
+ * finished before the key is down, so there only the old number of the key tells.
+ */
+export const isPicking = ({ nativeEvent, keyCode }: KeyboardEvent) => nativeEvent.isComposing || keyCode === 229;
 
 export const tooLong = (over: number) =>
   `That’s ${over} ${over === 1 ? "character" : "characters"} over. Try one meal at a time.`;

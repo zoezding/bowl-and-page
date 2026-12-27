@@ -34,12 +34,14 @@ export function Green({ sentence, isGoing, onGone }: Props) {
   useEffect(() => {
     const paper = canvas.current!.parentElement!;
     const draw = () => {
-      lines.current = colourIn(canvas.current!, paper, sentence.current!);
+      // Safari measures the paper once more when its page has just gone.
+      if (!canvas.current || !sentence.current) return;
+      lines.current = colourIn(canvas.current, paper, sentence.current);
       rubbed.current.clear();
     };
     const sizes = new ResizeObserver(draw);
     sizes.observe(paper);
-    document.fonts.ready.then(() => canvas.current && draw());
+    document.fonts.ready.then(draw);
     return () => sizes.disconnect();
   }, [sentence]);
 
