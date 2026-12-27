@@ -243,13 +243,13 @@ components:
         note:
           description: A line that always stays, such as that the times are rough.
           type: string
+        foods:
+          type: array
+          items: { $ref: "#/components/schemas/FigureFood" }
         places:
           description: Where the foods can be.
           type: array
           items: { type: string }
-        foods:
-          type: array
-          items: { $ref: "#/components/schemas/FigureFood" }
         asks:
           type: array
           items: { $ref: "#/components/schemas/Ask" }

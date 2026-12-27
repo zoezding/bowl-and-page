@@ -142,7 +142,7 @@ struct Figure: Codable, Sendable {
     var asks: [Ask]
 
     enum Kind: String, Codable, Sendable {
-        case nutrients
+        case nutrients, hours
     }
 
     struct Food: Codable, Sendable {
