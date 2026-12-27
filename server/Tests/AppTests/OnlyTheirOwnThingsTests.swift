@@ -37,14 +37,11 @@ struct OnlyTheirOwnThingsTests {
             "DELETE /api/entries/{id}": .namesSomethingOfA("/api/entries/\(entryOfA)"),
             "GET /api/days": .aboutThemselves("/api/days"),
             "GET /api/badges": .aboutThemselves("/api/badges"),
-<<<<<<< HEAD
+            "PATCH /api/badges/{id}": .aboutThemselves("/api/badges/noodles"),
             "GET /api/challenges": .aboutThemselves("/api/challenges"),
             "POST /api/challenges/{chapter}": .aboutThemselves("/api/challenges/0"),
             "PATCH /api/challenges/{chapter}": .aboutThemselves("/api/challenges/0"),
             "POST /api/challenges/{chapter}/answers": .aboutThemselves("/api/challenges/0/answers"),
-=======
-            "PATCH /api/badges/{id}": .aboutThemselves("/api/badges/noodles"),
->>>>>>> pr/main
             "GET /api/settings": .aboutThemselves("/api/settings"),
             "PATCH /api/settings": .aboutThemselves("/api/settings"),
             "GET /api/export": .aboutThemselves("/api/export"),

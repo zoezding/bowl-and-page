@@ -245,7 +245,14 @@ let tableChanges = [
         ]
     ),
     TableChange(
-<<<<<<< HEAD
+        name: "foods they don't eat",
+        statements: [
+            // Not in `user_badges`, because a row there is a badge they have. If they write one of these all the
+            // same, they get its badge.
+            "ALTER TABLE users ADD COLUMN foods_left_out text[] NOT NULL DEFAULT '{}'"
+        ]
+    ),
+    TableChange(
         name: "the chapter challenges and their stamps",
         statements: [
             // `questions` are ids. `answers` says for each one they answered whether that was right, and
@@ -266,13 +273,6 @@ let tableChanges = [
                 PRIMARY KEY (user_id, chapter)
             )
             """
-=======
-        name: "foods they don't eat",
-        statements: [
-            // Not in `user_badges`, because a row there is a badge they have. If they write one of these all the
-            // same, they get its badge.
-            "ALTER TABLE users ADD COLUMN foods_left_out text[] NOT NULL DEFAULT '{}'"
->>>>>>> pr/main
         ]
     ),
 ]
