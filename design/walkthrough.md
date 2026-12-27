@@ -179,19 +179,19 @@ The lessons behind the badges make up a book. Its cover is your sticker collecti
 
 Everything in it is open from the start, with or without an account, and it's the same book for everyone. Your meals only show you where to go next.
 
-Each of the 47 sections has three steps. You read, you try it with your hands, and you answer one question. The middle step is usually *Put it back*.
+Each of the 47 sections lies open like Today. The lesson is on the left, and its badge with one question is on the right.
 
-![A section called Taking a dish apart. A wheat wrapper, pork and cabbage stand on mats labelled the grain, the protein food, and the vegetable or fruit](screens/food-almanac/section-read-web.webp)
+![A section called Taking a dish apart. On the left, a wheat wrapper, pork and cabbage stand on their mats above the text. On the right is a burger badge in pencil, and a question with three answers](screens/food-almanac/section-open-web.webp)
 
-**Read.** The text goes a few sentences at a time, and each food steps onto its mat as the text reaches it. The text uses an everyday example, here a pork and cabbage dumpling. One line below it says when you last had something like it.
+The whole text is there from the start, and so is everything it talks about. It uses an everyday example, here a pork and cabbage dumpling. One line below it says when you last had something like it. Point at a sentence, and only its foods stay up.
+
+![The section after a right answer. The lesson is still on the left. The right page is butter yellow, and the burger has come apart into labelled layers](screens/food-almanac/section-right-web.webp)
+
+A wrong answer is crossed out and leaves a hint, and the text is right there to look it up. Get it right and only the right page changes: the badge is coloured in, and then it acts out its own lesson. This burger comes apart into its food groups.
 
 ![The same section with most mats empty and the foods lined up below, waiting to be put back](screens/food-almanac/section-put-back-web.webp)
 
-**Put it back.** The mats empty, and you put each food where it belongs. This is practice, so nothing is scored.
-
-![The section after a right answer. The lower half is butter yellow, and a burger has come apart into labelled layers](screens/food-almanac/section-right-web.webp)
-
-**One question.** Get it right and the badge acts out its own lesson. This burger comes apart into its food groups.
+Want to play? **Put them back yourself** empties the mats, and you put each food where it belongs. This is practice, so nothing is scored.
 
 All 47 badges have a scene like that, and you can play with each one. In *What keeps you full*, juice runs through its hourglass faster than eggs on toast. Turn them over and watch again.
 

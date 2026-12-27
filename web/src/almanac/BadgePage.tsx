@@ -1,0 +1,168 @@
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { Link } from "react-router";
+import { answerQuestion } from "../api/server";
+import { Badge } from "../badges/Badge";
+import { glide, prefersStillness } from "../stillness";
+import { ActingBadge } from "./ActingBadge";
+import styles from "./Almanac.module.css";
+import type { Section } from "./book";
+import { Choices } from "./Stage";
+import { dateOf, keep, useStickers } from "./stickers";
+
+interface Props {
+  section: Section;
+  /** The next page that is still in pencil, or the chapter. */
+  onward: { address: string; words: string };
+  page: RefObject<HTMLElement | null>;
+}
+
+const longDate = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" });
+
+/**
+ * The right page of a section: its badge, and the question that colours it in.
+ * Whatever happens here, the lesson on the left page stays as it is.
+ */
+export function BadgePage({ section, onward, page }: Props) {
+  const { id, name } = section;
+  const day = useStickers()[id];
+
+  const [crossedOut, setCrossedOut] = useState<string[]>([]);
+  const [hint, setHint] = useState("");
+  /** The right answer, once it is given. */
+  const [answer, setAnswer] = useState("");
+  const [isBusy, setBusy] = useState(false);
+  const [isColoured, setColoured] = useState(false);
+  /** The badge acts out its lesson: by itself after a right answer, and later when it is tapped. */
+  const [isActing, setActing] = useState(false);
+  const spot = useRef<HTMLButtonElement>(null);
+  const words = useRef<HTMLDivElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
+
+  // The choices are gone after the right answer, so the keyboard needs a new place.
+  // On a phone the badge comes in above the question, so bring it into view.
+  useEffect(() => {
+    if (!answer) return;
+    words.current?.focus({ preventScroll: true });
+    page.current?.scrollIntoView({ block: "nearest", behavior: glide() });
+  }, [answer, page]);
+
+  useEffect(() => {
+    if (hint) status.current?.scrollIntoView({ block: "nearest", behavior: glide() });
+  }, [hint, crossedOut]);
+
+  // First the stamp comes down, and then the badge begins.
+  useEffect(() => {
+    if (!isColoured) return;
+    const wait = setTimeout(() => setActing(true), prefersStillness() ? 0 : 900);
+    return () => clearTimeout(wait);
+  }, [isColoured]);
+
+  async function choose(choice: string) {
+    if (isBusy) return;
+    setBusy(true);
+    try {
+      const reply = await answerQuestion({ badge: id, choice });
+      if (reply.right) {
+        setAnswer(choice);
+        setHint("");
+        keep(id);
+      } else {
+        setCrossedOut([...crossedOut, choice]);
+        setHint(reply.hint ?? "");
+      }
+    } catch {
+      setHint("The server isn’t answering. Try that answer again in a moment.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section
+      ref={page}
+      className={styles.badgePage}
+      aria-label="Its badge"
+      tabIndex={-1}
+      data-coloured={day !== undefined}
+      data-acting={isActing}
+    >
+      <div className={styles.ground} aria-hidden="true">
+        <div className={styles.butter} data-on={answer !== ""} />
+      </div>
+
+      <button
+        ref={spot}
+        type="button"
+        className={styles.spot}
+        aria-label={day ? `Watch ${name}` : `${name}, still in pencil`}
+        disabled={!day || isActing}
+        onClick={() => setActing(true)}
+      >
+        <Badge
+          id={id}
+          name={name}
+          coloured={!day ? "no" : !answer ? "stamped" : isColoured ? "already" : "now"}
+          date={dateOf(day ?? "")}
+          onColoured={() => setColoured(true)}
+        />
+      </button>
+      {isActing && (
+        <ActingBadge
+          id={id}
+          name={name}
+          round={spot.current!.offsetHeight}
+          onClose={() => setActing(false)}
+        />
+      )}
+
+      <div ref={words} className={styles.asking} tabIndex={-1}>
+        {(!day || answer) && <Question text={section.question} answer={answer} />}
+        {!day ? (
+          <>
+            <Choices section={section} crossedOut={crossedOut} onChoose={choose} />
+            <p ref={status} className={hint ? styles.hint : styles.how} role="status">
+              {hint || "Tap the answer, or drag it into the line."}
+            </p>
+          </>
+        ) : (
+          <div className={styles.then} data-late={answer !== ""}>
+            {answer ? (
+              <p>
+                <strong>Coloured in.</strong> It stays in this browser. Sign-ups open later.
+              </p>
+            ) : (
+              <p>Coloured in on {longDate.format(dateOf(day))}.</p>
+            )}
+            <Link className={styles.main} to={onward.address}>
+              {onward.words}
+            </Link>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** The question, with a gap where the answer goes. */
+function Question({ text, answer }: { text: string; answer: string }) {
+  const [before = "", after = ""] = text.split("____");
+  // The gap stays on one line with the word before it and the full stop after it.
+  const word = before.trimEnd().split(" ").at(-1)!;
+  const start = before.slice(0, before.lastIndexOf(word));
+  const [stop] = /^\S*/.exec(after)!;
+  return (
+    <p className={styles.question}>
+      {start}
+      <span className={answer ? undefined : styles.together}>
+        {word}{" "}
+        {answer ? (
+          <mark>{answer}</mark>
+        ) : (
+          <span className={styles.gap} data-drop="blank" role="img" aria-label="blank" />
+        )}
+        {stop}
+      </span>
+      {after.slice(stop.length)}
+    </p>
+  );
+}

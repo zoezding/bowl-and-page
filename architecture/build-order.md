@@ -198,8 +198,10 @@ It needs no account, no database and no AI, so it can go first. Every page says 
   - Done when: Zoe has read all seven and coloured in all seven badges, on her computer and on her phone, and says whether it is fun.
 - [ ] **2.2 The other 40 sections.** The other five openings and closing lines, the folds that lead to each chapter, the words to tap, and the green that rubs off in *Colours*.
   - Done when: a test opens all 47, finds a drawing or a card for everything that stands up, and answers every question. Zoe has read each chapter once.
-- [ ] **2.3 Put it back.** The second step, with the two sections that are about an order, “Try it” in *Big or small risk*, and the numbers to practise with in *% Daily Value*.
-  - Done when: all 47 can be done by dragging, by tapping and from the keyboard, and “Skip to the question” always works.
+- [ ] **2.3 Put it back.** A game under the text, with the two sections that are about an order, “Try it” in *Big or small risk*, and the numbers to practise with in *% Daily Value*.
+  - Done when: all 47 can be done by dragging, by tapping and from the keyboard, and “Back to the text” always works.
+- [ ] **2.3b The lesson and its question side by side.** No more steps and no Next. The whole lesson is there from the start on the left, and its badge with the question on the right. On a phone the question comes right under the text.
+  - Done when: all 47 fit in a window of 1000 by 636 without scrolling, the lesson stays the same through a wrong and a right answer, and Zoe has answered one on her computer and one on her phone.
 - [ ] **2.4 The cover.** Stickers to pick up and throw, and the page beside them that says where each came from.
   - Done when: 100 stickers fit and still move well on Zoe's phone, and the drawing stops when nothing moves.
 - [ ] **2.5 Foods, A to Z.** The 36 foods, each with its small fact and the sections it turns up in. None has a colour yet, because that takes a diary.
