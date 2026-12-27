@@ -1938,6 +1938,20 @@
   }
 }
 
+/* In a very low window the 36 foods need the room of the title. A screen reader still finds it */
+@media (min-width: 861px) and (min-height: 540px) and (max-height: 599px) {
+  .book[data-back="true"] .head {
+    height: 0;
+    overflow: hidden;
+    padding-block: 0;
+    opacity: 0;
+  }
+
+  .foods {
+    padding-top: 16px;
+  }
+}
+
 /* A narrower window has no room for everything at the top */
 @media (min-width: 861px) and (max-width: 1240px) and (min-height: 540px) {
   .head,
@@ -1970,7 +1984,9 @@
   }
 }
 
+/* Straight to the end of every movement */
 /* In a small window on a computer the picture needs the room of the title. A screen reader still finds it */
+
 @media (min-width: 861px) and (min-height: 540px) and (max-width: 1100px),
   (min-width: 861px) and (min-height: 540px) and (max-height: 599px) {
   .book[data-playing="true"] .head {
@@ -1981,21 +1997,6 @@
   }
 }
 
-/* So do the 36 foods, but only in a very low one */
-@media (min-width: 861px) and (min-height: 540px) and (max-height: 599px) {
-  .book[data-back="true"] .head {
-    height: 0;
-    overflow: hidden;
-    padding-block: 0;
-    opacity: 0;
-  }
-
-  .foods {
-    padding-top: 16px;
-  }
-}
-
-/* Straight to the end of every movement */
 @media (prefers-reduced-motion: reduce) {
   .desk *,
   .desk *::before {
