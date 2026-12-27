@@ -44,6 +44,21 @@ struct PageTests {
     }
 
     @Test
+    func wwwLeadsToTheSamePageWithoutIt() {
+        func right(_ host: String?, _ page: String) -> String? {
+            rightAddress(of: host, page, siteAddress: "https://bowlandpage.test")
+        }
+        #expect(right("www.bowlandpage.test", "/invite/abc?a=b") == "https://bowlandpage.test/invite/abc?a=b")
+        #expect(right("WWW.BowlAndPage.test", "/") == "https://bowlandpage.test/")
+        // Everything else stays where it is, such as the server that asks for `/health`.
+        for host in ["bowlandpage.test", "10.0.0.7:8080", "www.example.com", nil] {
+            #expect(right(host, "/health") == nil)
+        }
+        // This would be a page of someone else.
+        #expect(right("www.bowlandpage.test", "@example.com/") == nil)
+    }
+
+    @Test
     func keepsFilesWithAFingerprint() async throws {
         try await withPage { client in
             try await client.execute(uri: "/assets/index-abc.js", method: .get) { response in
