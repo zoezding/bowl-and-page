@@ -26,7 +26,7 @@ The badge drawings are in [`content/badges/`](../content/badges/README.md), beca
 
 ![Swatches of the palette](palette.svg)
 
-The page is neutral, and only two colours speak. **Butter means you learned something:** the page fills with it after a right answer. **Wine means look here:** a question, the date stamp, the current tab, an error. Any other colour belongs to a badge.
+The page is neutral, and only two colours speak. **Butter means you learned something:** the page with the badge fills with it after a right answer. **Wine means look here:** a question, the date stamp, the current tab, an error. Any other colour belongs to a badge.
 
 `palette.css` is the source. If a colour changes, change it there and redraw the picture.
 

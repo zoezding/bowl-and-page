@@ -1,3 +1,4 @@
+import EntryReader
 import Foundation
 import Testing
 
@@ -10,8 +11,8 @@ struct TrialBadgeTests {
     @Test(arguments: try TrialCase.all())
     func bringsTheSameBadgeAsRego(_ trialCase: TrialCase) async throws {
         let rules = try await BadgeRules(compiledRules: compiledRules)
-        let badge = try await rules.trialBadge(for: trialCase.input)
-        #expect(badge == trialCase.badge)
+        let brought = try await rules.trialBadge(for: trialCase.input)
+        #expect(brought == trialCase.badge.map { BroughtBadge(badge: $0, food: trialCase.food) })
     }
 
     @Test
@@ -25,28 +26,37 @@ struct TrialBadgeTests {
                 hasClaim: false,
                 found: found
             )
-            let badge = try await rules.trialBadge(for: bowl)
-            found.append(try #require(badge))
+            let brought = try await rules.trialBadge(for: bowl)
+            found.append(try #require(brought).badge)
         }
         #expect(found == ["iron", "water", "the-route"])
     }
 
+    /// A name that is spelled wrong in the rules fits nothing, and nobody would notice.
     @Test
-    func everyBadgeHasADrawing() throws {
-        struct Badge: Decodable {
+    func everyNameInTheRulesExists() throws {
+        struct Named: Decodable {
             let id: String
-            let kind: String
+            let kind: String?
         }
-        let file = repository.appending(path: "content/badges/badges.json")
-        let badges = try JSONDecoder().decode([Badge].self, from: Data(contentsOf: file))
-        let knowledge = Set(badges.filter { $0.kind == "knowledge" }.map(\.id))
-        let brought = Set(try TrialCase.all().compactMap(\.badge))
-        #expect(brought.isSubset(of: knowledge))
+        func read(_ path: String) throws -> [Named] {
+            let file = repository.appending(path: path)
+            return try JSONDecoder().decode([Named].self, from: Data(contentsOf: file))
+        }
+        let badges = try read("content/badges/badges.json").filter { $0.kind == "knowledge" }.map(\.id)
+        let foods = try read("content/foods.json").map(\.id)
+        let feelings = EntryReading.Feeling.Kind.allCases.map(\.rawValue)
+
+        // Everything between quotes, except the names of the fields, which a colon follows.
+        let rules = try String(contentsOf: repository.appending(path: "policy/badges.rego"), encoding: .utf8)
+        let names = Set(rules.matches(of: /"([a-z_-]+)"(?!:)/).map { String($0.output.1) })
+        #expect(names.count > 40)
+        #expect(names.subtracting(badges).subtracting(foods).subtracting(feelings) == [])
     }
 
     @Test
     func missingRulesFailAtTheStart() async {
-        await #expect(throws: (any Error).self) {
+        await #expect(throws: BadgeRules.NotCompiled.self) {
             try await BadgeRules(compiledRules: repository.appending(path: "build/nothing-here"))
         }
     }
@@ -57,6 +67,8 @@ struct TrialCase: Decodable, Sendable, CustomTestStringConvertible {
     let name: String
     let input: EntryFacts
     let badge: String?
+    /// The food that brought it, or nil when a feeling, a claim or the whole meal did.
+    let food: String?
 
     var testDescription: String { name }
 

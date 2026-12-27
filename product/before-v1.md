@@ -38,4 +38,4 @@ Zoe hasn't accepted these suggestions yet. The product pages keep the current wo
 | “20 more to learn from this bowl” | Doesn't say which badges count | Count only badges that an entry can already bring. During the small slice, that is 2 for this bowl. Once the whole badge list is in, it’s 20 |
 | Deleting an account | Backups and the provider's records are deleted too | It leaves the site at once, the backups within seven days, and usually the AI provider within 30 days. The [privacy policy](privacy-policy.md) already says this |
 
-Three more were never formally accepted. The settled design already works that way, so the product pages do too: a section has three steps, the challenge is called Chapter challenge, and past days are folds under the book.
+Two more were never formally accepted. The settled design already works that way, so the product pages do too: the challenge is called Chapter challenge, and past days are folds under the book.

@@ -275,9 +275,9 @@ struct Lesson: Decodable, Sendable {
         var word: String
         /// A file in `web/src/pictures/`. Without one, it is a card with the word on it.
         var picture: String?
-        /// The words in the text that make it stand up, when they aren't `word`.
+        /// The words in the text that talk about it, when they aren't `word`.
         var says: String?
-        /// Only there to be put on a mat. It doesn't stand up while someone reads.
+        /// Only there to be put on a mat. It isn't there while someone reads.
         var practice: Bool?
     }
 
