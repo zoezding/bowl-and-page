@@ -1,0 +1,17 @@
+/* The mark is 20 wide, and the space around it makes it big enough for a finger */
+.link {
+  display: block;
+  flex: none;
+  padding: calc(12px / var(--fit, 1));
+}
+
+.link svg {
+  display: block;
+  width: calc(20px / var(--fit, 1));
+  height: calc(20px / var(--fit, 1));
+  fill: currentColor;
+}
+
+.link:hover {
+  color: var(--wine);
+}

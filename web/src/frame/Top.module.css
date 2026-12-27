@@ -16,6 +16,13 @@
   text-decoration: none;
 }
 
+/* The mark itself ends where the page does, not the space around it */
+.links {
+  display: flex;
+  align-items: center;
+  margin-right: -12px;
+}
+
 .tab {
   display: inline-block;
   padding: 0 5px;

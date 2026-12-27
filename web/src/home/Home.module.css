@@ -54,8 +54,10 @@
   pointer-events: none;
 }
 
-/* Like the smallest words, the link keeps its size in a low window */
-.pages {
+/* Like the smallest words, the links keep their size in a low window */
+.links {
+  display: flex;
+  align-items: center;
   position: absolute;
   z-index: 30;
   right: calc(28px / var(--fit));
@@ -64,13 +66,18 @@
   line-height: calc(24px / var(--fit));
 }
 
-.pages a {
+/* As close to GitHub's mark as at the top of the other pages */
+.links nav {
+  margin-right: calc(-8px / var(--fit));
+}
+
+.links nav a {
   display: block;
   padding: calc(10px / var(--fit)) calc(12px / var(--fit));
   text-decoration: none;
 }
 
-.pages a:hover {
+.links nav a:hover {
   text-decoration: underline;
 }
 
@@ -315,7 +322,7 @@
     font-size: 21px;
   }
 
-  .pages {
+  .links {
     right: calc(8px / var(--fit));
     top: calc(32px - 22px / var(--fit));
   }
