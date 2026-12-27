@@ -77,6 +77,7 @@ struct FirstBadgeTests {
         ("Toast with peanut butter", ["bread", "peanut-butter"]),
         ("2 eggs, 1 tomato and some strawberry jam", ["egg", "tomato", "strawberries", "jam"]),
         ("Green curry on a date", []),
+        ("Fruit salad and a fruit yogurt", ["fruit", "flavoured-yogurt"]),
         ("Eggs, then more eggs", ["egg"]),
         ("asdfgh", []),
         ("", []),

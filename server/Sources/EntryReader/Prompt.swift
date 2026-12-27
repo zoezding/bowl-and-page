@@ -71,8 +71,8 @@ func prompt(foods: [KnownFood]) -> String {
       - food: find the line below that has it among its names, and copy the id at the start of that line. \
     The id can be another word: a yam is "sweet-potato". A kind of food without a line of its own takes the line \
     of the plain food: rye crackers are "crackers".
-      - food is "unknown" when no line has it. Words for many foods at once have no line: "fruit", "vegetables", \
-    "meat", "seafood", "dessert" and "snacks" are all "unknown".
+      - food is "unknown" when no line has it. Some words for many foods at once have no line: \
+    "vegetables", "meat", "seafood", "dessert" and "snacks" are all "unknown".
       - Don't guess what is inside a dish. "Jambalaya" is one food, and it is "unknown". But a soup always names \
     broth: "chicken noodle soup" is chicken, noodles and broth.
 
