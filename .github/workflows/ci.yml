@@ -124,6 +124,12 @@ jobs:
           if grep --quiet --ignore-case --regexp "$code" --regexp "$session" --regexp noodle site.log
           then exit 1; fi
           if docker exec site ./App invite Ming --foods pizza; then exit 1; fi
+      - name: Reach Claude, with a wrong key so that it costs nothing. The entry above still waits
+        run: |
+          docker run -d --name wrong-key --network host --env-file database.env -e HTTP_PORT=8083 \
+            -e ANTHROPIC_API_KEY=wrong bowl-and-page
+          timeout 60 sh -c 'until docker logs wrong-key 2>&1 | grep "Claude answered"; do sleep 1; done' ||
+            { docker logs wrong-key; exit 1; }
       - name: Turn the first badge on, and write a meal
         run: |
           docker run -d --name first-badge --network host --env-file database.env -e HTTP_PORT=8082 \
@@ -134,7 +140,7 @@ jobs:
             http://127.0.0.1:8082/api/first-badge | tee reply.json
           jq --exit-status '.badge.id == "iron"' reply.json
           # The live server has 512 MB.
-          docker stats --no-stream --format '{{.Name}} uses {{.MemUsage}}' site first-badge
+          docker stats --no-stream --format '{{.Name}} uses {{.MemUsage}}' site first-badge wrong-key
       - name: Take the database away. A running server says so, and a new one doesn't start
         run: |
           docker compose stop db
