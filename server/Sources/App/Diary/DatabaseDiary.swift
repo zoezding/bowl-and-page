@@ -69,8 +69,8 @@ struct DatabaseDiary: Diary {
         let seat = try await seat(invite, at: now, on: connection)
 
         // They pressed twice, or our answer got lost on the way. Without that answer the browser
-        // can't open the diary yet, so it gets another key.
-        if let author = try await findAuthor(of: writing.id, under: invite, at: now, on: connection) {
+        // can't open the diary yet, so it gets another key. The id alone isn't enough for that.
+        if let author = try await findAuthor(of: writing, under: invite, at: now, on: connection) {
             if let known {
                 return known.id == author.id ? .written(author.trial(left: seat.left), newBrowser: nil) : .idIsTaken
             }
@@ -168,15 +168,16 @@ struct DatabaseDiary: Diary {
         )
     }
 
-    /// Whoever wrote this entry, if it was with the same invite.
+    /// Whoever wrote this entry already, with the same words and the same invite.
     private func findAuthor(
-        of entry: UUID, under invite: UUID, at now: Date, on connection: PostgresConnection
+        of writing: Writing, under invite: UUID, at now: Date, on connection: PostgresConnection
     ) async throws -> Person? {
         try await onePerson(
             """
             SELECT users.id, invite_id, users.time_zone, expires_at
             FROM entries JOIN users ON users.id = user_id
-            WHERE entries.id = \(entry) AND invite_id = \(invite) AND expires_at > \(now)
+            WHERE entries.id = \(writing.id) AND words = \(writing.words)
+              AND invite_id = \(invite) AND expires_at > \(now)
             """,
             on: connection
         )

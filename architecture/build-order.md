@@ -121,7 +121,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
   - Done when: a link posted in a chat shows "Ming, Zoe saved you a seat" and is still unused. The invite code is nowhere in the log.
 - [x] **0.10 Trial entries.** `POST /api/entries` and `GET /api/days`, with the plainest page that works. The two ticks make the person, and nothing is sent before them. Write `content/emergency.json` and check it in the browser and on the server. Zoe reads the list. Notice a chat app's own browser.
   - Done when: pressing twice saves one entry, and a fourth is refused. "Ate peanuts, can't breathe" shows the message with the network turned off, and "Breathing exercises after lunch" doesn't.
-- [ ] **0.13 Nobody sees anyone else's things.**
+- [x] **0.13 Nobody sees anyone else's things.**
   - Done when: a test signed in as B tries every address on everything A has, and gets nothing. Adding an address without adding it to this test fails.
 
 ### The pages
