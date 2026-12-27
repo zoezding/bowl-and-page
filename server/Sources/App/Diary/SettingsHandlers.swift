@@ -28,7 +28,8 @@ extension Handlers {
                 remembered: Components.Schemas.HealthNote.allCases.filter { note in
                     settings.healthNotes.contains { $0.rawValue == note.rawValue }
                 },
-                pausedSince: settings.badgesStoppedAt
+                pausedSince: settings.badgesStoppedAt,
+                telegram: friendsBot?.name.map { _ in settings.isTelegramConnected ? .connected : .notConnected }
             )
         }
     }
@@ -70,6 +71,7 @@ extension SettingsChange {
         } else if let since = body.pausedSince {
             badges = .stopAgain(since: since)
         }
+        closesTelegramLine = body.noTelegramLine == true
     }
 }
 

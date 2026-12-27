@@ -208,16 +208,28 @@ final class StandInTelegram: Sendable {
         case refuses, slow, gone
     }
 
-    static let token = "12:made-up"
-
-    private let trouble: Trouble?
-    private let received = Mutex<[String]>([])
-
-    init(_ trouble: Trouble? = nil) {
-        self.trouble = trouble
+    /// Where a bot wants to have what people write to it.
+    struct Webhook: Decodable, Equatable {
+        var url: String
+        var secret_token: String
+        var allowed_updates: [String]
     }
 
+    static let token = "12:made-up"
+
+    private let state: Mutex<Trouble?>
+    private let received = Mutex<[String]>([])
+    private let registered = Mutex<[Webhook]>([])
+
+    init(_ trouble: Trouble? = nil) {
+        state = Mutex(trouble)
+    }
+
+    private var trouble: Trouble? { state.withLock { $0 } }
     var messages: [String] { received.withLock { $0 } }
+    var webhooks: [Webhook] { registered.withLock { $0 } }
+
+    func recover() { state.withLock { $0 = nil } }
 
     func run(_ test: @Sendable (TestBot) async throws -> Void) async throws {
         try await Application(router: router()).test(.live) { client in
@@ -243,6 +255,16 @@ final class StandInTelegram: Sendable {
             case .gone, nil: break
             }
             if self.trouble == nil { self.received.withLock { $0.append(message.text) } }
+            return .ok
+        }
+        router.post("/bot\(Self.token)/getMe") { _, _ -> Response in
+            guard self.trouble == nil else { throw HTTPError(.unauthorized) }
+            let answer = #"{"ok": true, "result": {"id": 12, "is_bot": true, "username": "bowl_test_bot"}}"#
+            return Response(status: .ok, body: .init(byteBuffer: ByteBuffer(string: answer)))
+        }
+        router.post("/bot\(Self.token)/setWebhook") { request, context -> HTTPResponse.Status in
+            let webhook = try await request.decode(as: Webhook.self, context: context)
+            self.registered.withLock { $0.append(webhook) }
             return .ok
         }
         return router

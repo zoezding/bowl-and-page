@@ -72,6 +72,7 @@ export function useWriting({ isNew, onWritten }: Options) {
         left,
         keptUntil,
         canSignIn: before?.canSignIn,
+        suggestsTelegram: before?.suggestsTelegram,
       }));
       await queries.invalidateQueries({ queryKey: ["days"] });
     } catch (error) {

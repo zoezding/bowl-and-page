@@ -2,8 +2,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { forgetStickers, today } from "../almanac/stickers";
-import { FAILED, get, patch, post, Refused, remove, type Schemas } from "../api/server";
+import { FAILED, patch, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
+import { theirSettings } from "../api/settings";
 import { useHeading } from "../frame/heading";
 import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
@@ -35,14 +36,11 @@ export function Settings() {
   return session?.who === "member" ? <FoldedPaper /> : <Navigate to="/" replace />;
 }
 
-/** The account, what the diary goes by, and the two ways to leave. Telegram comes with step 4. */
+/** The account, what the diary goes by, and the two ways to leave. */
 function FoldedPaper() {
   const heading = useHeading("Settings");
   usePageLight();
-  const { data: settings } = useQuery({
-    queryKey: ["settings"],
-    queryFn: () => get<Schemas["Settings"]>("/api/settings"),
-  });
+  const { data: settings } = useQuery(theirSettings);
   const queries = useQueryClient();
   const navigate = useNavigate();
   const [note, setNote] = useState("");
@@ -59,7 +57,7 @@ function FoldedPaper() {
     setChanging(what);
     try {
       const now = await patch<Schemas["Settings"]>("/api/settings", what, AbortSignal.timeout(15_000));
-      queries.setQueryData(["settings"], now);
+      queries.setQueryData(theirSettings.queryKey, now);
       // Today looks different after most of these.
       queries.removeQueries({ queryKey: ["days"] });
     } catch {
@@ -144,6 +142,13 @@ function FoldedPaper() {
                   zone={changing?.timeZone ?? settings.timeZone}
                   onChange={(timeZone) => change({ timeZone })}
                 />
+              )}
+              {settings?.telegram && (
+                <Row name="Telegram" text={settings.telegram === "connected" ? "Connected." : "Not connected."}>
+                  <Link className={styles.button} to="/settings/telegram">
+                    {settings.telegram === "connected" ? "Open" : "Connect Telegram"}
+                  </Link>
+                </Row>
               )}
               {settings && (
                 <Row name="Mealtimes" text="If you only write “lunch”, this is when it was.">

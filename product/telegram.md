@@ -20,6 +20,19 @@ The link looks like `https://t.me/<bot>?start=<code>`, and [the code can be up t
 - If you don't answer, it doesn't follow up. After three days without an answer it stops by itself and says how to turn it back on. “I didn't eat” is a fine answer. It gets no judgement and no push to eat.
 - Someone without a connected account who finds the bot gets one reply, asking them to sign in on the website first.
 
+**What it answers while connecting**
+
+| When | The bot says |
+| --- | --- |
+| Someone presses Start under a link of ours, or once more in a chat that is connected | “Connected. What did you eat last?” |
+| The chat isn't connected, whatever they write. The same for a link that was used, or is older than ten minutes | “This chat isn’t connected to a diary. Please sign in at bowlandpage.com first, then tap “Connect Telegram” in Settings. The link works once, for ten minutes.” |
+| The chat is connected, and they come with a link of another diary | “This chat is connected to another diary. Send /stop first, then open the link again.” So nobody can move a friend's chat to a diary of their own by sending them a link |
+| They send `/stop` | “Disconnected. Your diary stays at bowlandpage.com, and you can connect again in Settings.” |
+| They write anything else, until [the bot can save it](../architecture/build-order.md) | “Not saved. The bot can’t write things down yet, so please use bowlandpage.com for now.” |
+| It sounds like an emergency, or like someone who doesn't want to live | The same [message](safety-messages.md) as on the website, whether or not they are connected |
+
+A diary has one chat at a time. In a group the bot stays silent, because everyone there could read it.
+
 **Tell people before they connect**
 
 - Chats with the bot aren't end-to-end encrypted, and [Telegram keeps the messages on its servers](https://telegram.org/privacy).

@@ -79,6 +79,38 @@ struct JobsTests {
         }
     }
 
+    /// A chat that is connected has no code any more, so it stays.
+    @Test
+    func aTelegramLinkThatNobodyUsedGoes() async throws {
+        try await withEmptyDatabase { name in
+            var configuration = try testDatabase()
+            configuration.database = name
+            try await withClient(configuration) { postgres in
+                try await setUpTables(in: postgres, logger: logger)
+                try await postgres.query(
+                    "INSERT INTO users (google_id, time_zone) VALUES ('old', 'GMT'), ('new', 'GMT'), ('used', 'GMT')",
+                    logger: logger
+                )
+                try await postgres.query(
+                    """
+                    INSERT INTO telegram_links (user_id, code_hash, code_expires_at, chat)
+                    SELECT id, CASE google_id WHEN 'used' THEN NULL ELSE convert_to(google_id, 'UTF8') END,
+                      CASE google_id WHEN 'old' THEN now() WHEN 'new' THEN now() + interval '1 minute' END,
+                      CASE google_id WHEN 'used' THEN 7 END
+                    FROM users
+                    """,
+                    logger: logger
+                )
+                await deleteWhatRanOut(in: postgres, logger: logger)
+                let without = try await postgres.query(
+                    "SELECT google_id FROM users LEFT JOIN telegram_links ON user_id = id WHERE user_id IS NULL",
+                    logger: logger
+                ).collect().map { try $0.decode(String.self) }
+                #expect(without == ["old"])
+            }
+        }
+    }
+
     /// Without its tables the database refuses. The next round works again, and the log says how many
     /// went, but nothing about them.
     @Test

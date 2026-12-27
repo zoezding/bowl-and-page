@@ -194,6 +194,33 @@ paths:
           description: There is no such time zone, or no such time.
         "404":
           description: Nobody is signed in here.
+  /api/telegram:
+    post:
+      operationId: connectTelegram
+      summary: A link that connects our bot with this diary, once, for ten minutes. It takes the place of the one before.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TelegramStart" }
+      responses:
+        "200":
+          description: The link, or none when it is connected already.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TelegramLink" }
+        "403":
+          description: The two boxes aren't ticked, neither before nor in the body.
+        "404":
+          description: Nobody is signed in here, or there is no bot.
+    delete:
+      operationId: disconnectTelegram
+      summary: The bot stops writing to them, and their diary stays.
+      responses:
+        "204":
+          description: No chat is connected any more.
+        "404":
+          description: Nobody is signed in here.
   /api/export:
     get:
       operationId: exportEverything
@@ -520,6 +547,9 @@ components:
         canSignIn:
           description: Signing in is open. Without it, the site says "Sign-ups open later."
           type: boolean
+        suggestsTelegram:
+          description: Today has a line about our bot. They haven't connected it, and haven't put the line away.
+          type: boolean
     Settings:
       type: object
       required: [entries, mealtimes, remembered]
@@ -545,6 +575,20 @@ components:
           description: Since they wrote about barely eating, nothing brings a badge or a question.
           type: string
           format: date-time
+        telegram:
+          description: Whether our bot is connected. Missing while there is no bot.
+          type: string
+          enum: [connected, not_connected]
+    TelegramStart:
+      type: object
+      properties:
+        start: { $ref: "#/components/schemas/Start" }
+    TelegramLink:
+      type: object
+      properties:
+        link:
+          description: Such as https://t.me/bowl_and_page_bot?start=7k2q9mxw4hptc3vd
+          type: string
     SettingsChange:
       type: object
       properties:
@@ -558,6 +602,9 @@ components:
           description: Takes `badgesOn` back. It is the one that Settings had before.
           type: string
           format: date-time
+        noTelegramLine:
+          description: Only ever true. They pressed “Not now” under the line in Today about our bot.
+          type: boolean
     Mealtimes:
       description: When they usually eat, on a clock with 24 hours. Until they change it, 08:00, 12:00 and 18:00.
       type: object
@@ -610,7 +657,9 @@ components:
       type: string
       enum: [words, meal]
     Start:
-      description: What someone's first entry carries. Without both ticks, nothing is saved.
+      description: |
+        What someone's first entry carries, or their link to our bot if that comes before. Without both ticks,
+        nothing is saved.
       type: object
       required: [adult, ai, timeZone]
       properties:

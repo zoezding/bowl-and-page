@@ -115,6 +115,27 @@ protocol Diary: Sendable {
     /// The hidden badge for what they just did, unless they have it.
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws
 
+    /// The code of a new link to our bot, in place of the one before. Nil unless they are signed in. The time zone
+    /// is where they are, once both boxes are ticked.
+    func linkToTelegram(
+        in browser: SessionToken, tickedIn timeZone: TimeZone?, at now: Date
+    ) async throws -> LinkToTelegram?
+
+    /// False unless they are signed in.
+    func disconnectTelegram(in browser: SessionToken, at now: Date) async throws -> Bool
+
+    // These know someone by the number of their chat with our bot.
+
+    /// They pressed Start, with the code of a link or without one.
+    func connect(_ chat: Int64, with code: TelegramCode?, at now: Date) async throws -> ChatConnection
+
+    /// False when it wasn't connected.
+    func disconnect(_ chat: Int64) async throws -> Bool
+
+    func isConnected(_ chat: Int64) async throws -> Bool
+
+    // And these again for whoever is signed in.
+
     /// Every record we have about them, as JSON.
     func everything(in browser: SessionToken, at now: Date) async throws -> String?
 
@@ -134,6 +155,7 @@ struct DiarySettings: Equatable, Sendable {
     /// Everything they mentioned in any entry they still have.
     var healthNotes: Set<EntryReading.HealthNote> = []
     var badgesStoppedAt: Date?
+    var isTelegramConnected = false
 }
 
 struct SettingsChange: Equatable, Sendable {
@@ -141,6 +163,8 @@ struct SettingsChange: Equatable, Sendable {
     var mealtimes: Mealtimes?
     var forget: EntryReading.HealthNote?
     var badges: Badges?
+    /// “Not now”, under the line in Today about our bot.
+    var closesTelegramLine = false
 
     enum Badges: Equatable, Sendable {
         case turnOn
@@ -152,7 +176,8 @@ struct SettingsChange: Equatable, Sendable {
 enum DiaryOwner: Equatable, Sendable {
     case onTrial(Trial)
     /// Signed in, without a limit or an end. Without a trial, they haven't ticked anything yet.
-    case member(hasTicked: Bool, invite: Invite?)
+    /// `suggestsTelegram` until they connect our bot, or say “Not now”.
+    case member(hasTicked: Bool, invite: Invite?, suggestsTelegram: Bool)
 }
 
 enum SignedIn: Equatable, Sendable {

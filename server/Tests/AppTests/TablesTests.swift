@@ -23,7 +23,7 @@ struct TablesTests {
                 let made = try await withClient(database(name)) { try await tables(in: $0) }
                 #expect(made == [
                     "answers", "claims", "entries", "feelings", "health_notes", "invites", "meal_foods",
-                    "meals", "page_stamps", "sessions", "usage", "user_badges", "user_sections", "users",
+                    "meals", "page_stamps", "sessions", "telegram_links", "usage", "user_badges", "user_sections", "users",
                 ])
             }
         }
@@ -165,6 +165,24 @@ struct TablesTests {
             for person in [newPerson(google: "1", days: 7), newPerson()] {
                 await expectRefusal(of: person, by: "google_account_or_expires", in: postgres)
             }
+        }
+    }
+
+    @Test
+    func aTelegramChatBelongsToOnePerson() async throws {
+        let ming = UUID()
+        let lin = UUID()
+        try await withTables { postgres in
+            for (person, google) in [(ming, "1"), (lin, "2")] {
+                try await postgres.query(newPerson(person, google: google), logger: logger)
+            }
+            try await postgres.query("INSERT INTO telegram_links (user_id, chat) VALUES (\(ming), 7)", logger: logger)
+            await expectRefusal(
+                of: "INSERT INTO telegram_links (user_id, chat) VALUES (\(lin), 7)", by: "telegram_links_chat_key",
+                in: postgres)
+            // It's a link that waits, or a chat.
+            await expectRefusal(
+                of: "INSERT INTO telegram_links (user_id) VALUES (\(lin))", by: "code_or_chat", in: postgres)
         }
     }
 
@@ -381,6 +399,7 @@ struct TablesTests {
             VALUES (\(person), \(entry), 'fats', 'egg yolk', true, now())
             """,
             "INSERT INTO page_stamps VALUES (\(person), 0, '{challenge-0-1}', '{true}')",
+            "INSERT INTO telegram_links VALUES (\(person), sha256(\(person.uuidString)::text::bytea), now())",
         ]
     }
 

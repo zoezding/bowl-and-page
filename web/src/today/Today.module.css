@@ -512,6 +512,8 @@ a.write {
 /* Everything small that can be pressed, but isn't a main button */
 .notSaved button,
 .slip button:not(.write),
+.telegram button,
+.telegram a,
 .ways button,
 .ways a:not(.write) {
   padding: 0;
@@ -529,6 +531,21 @@ a.write {
   margin-right: 14px;
   color: var(--text);
   font-weight: 500;
+}
+
+/* About our bot, under the box */
+.telegram {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 18px;
+  margin-top: 4px;
+  font-size: 16px;
+  text-wrap: pretty;
+}
+
+.telegram button {
+  font-weight: inherit;
 }
 
 .closed {

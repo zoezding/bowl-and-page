@@ -6,12 +6,15 @@ interface Props {
   /** Then nothing runs out, and there is no limit. */
   isMember: boolean;
   busy: boolean;
+  /** What they press then. */
+  button?: string;
   onWrite: (start: Schemas["Start"]) => void;
-  onBack: () => void;
+  /** Without it, the two were there from the start, and not after something they pressed. */
+  onBack?: () => void;
 }
 
 /** Nothing is sent before both are ticked. */
-export function TwoTicks({ isMember, busy, onWrite, onBack }: Props) {
+export function TwoTicks({ isMember, busy, button = "Write it down", onWrite, onBack }: Props) {
   const [adult, setAdult] = useState(false);
   const [ai, setAI] = useState(false);
 
@@ -24,7 +27,12 @@ export function TwoTicks({ isMember, busy, onWrite, onBack }: Props) {
     <form className={styles.slip} onSubmit={submit} aria-labelledby="ticks">
       <h2 id="ticks">Two ticks before your first entry</h2>
       <label>
-        <input type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} autoFocus />
+        <input
+          type="checkbox"
+          checked={adult}
+          onChange={(event) => setAdult(event.target.checked)}
+          autoFocus={onBack !== undefined}
+        />
         I’m 18 or older
       </label>
       <label>
@@ -39,11 +47,13 @@ export function TwoTicks({ isMember, busy, onWrite, onBack }: Props) {
       )}
       <div>
         <button className={styles.write} type="submit" disabled={!adult || !ai || busy}>
-          Write it down
+          {button}
         </button>
-        <button type="button" onClick={onBack}>
-          Go back
-        </button>
+        {onBack && (
+          <button type="button" onClick={onBack}>
+            Go back
+          </button>
+        )}
       </div>
     </form>
   );
