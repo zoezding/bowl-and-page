@@ -59,6 +59,10 @@ extension Handlers {
         }
     }
 
+    private func inTheBook(_ badge: EntryBadge) -> Components.Schemas.EntryBadge? {
+        book.section(badge.id).map { .init(badge, $0) }
+    }
+
     /// Lets Claude sort an entry, and waits for the result until `limit`.
     private func sort(_ id: UUID, within limit: Duration, hasToStay: Bool) async -> EntrySorter.Result {
         let fate = Fate()
@@ -99,7 +103,8 @@ extension Handlers {
                     .init(
                         id: entry.id.uuidString, words: entry.words, state: entry.state, time: entry.time,
                         help: entry.isFromToday
-                            ? safety.message(for: safety.look(at: entry.words, after: entry.safety)) : nil
+                            ? safety.message(for: safety.look(at: entry.words, after: entry.safety)) : nil,
+                        badge: latest.areBadgesStopped ? nil : entry.badge.flatMap(inTheBook)
                     )
                 }
             )

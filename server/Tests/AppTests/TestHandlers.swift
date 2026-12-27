@@ -30,14 +30,14 @@ extension Handlers {
 }
 
 extension EntrySorter {
-    /// With the messages of the real `content/`.
+    /// With the messages of the real `content/`. Without `pickBadge`, no entry brings a badge.
     static func forTests(
-        _ postgres: PostgresClient, reader: any EntryReader, logger: Logger = Logger(label: "tests"),
-        now: @escaping @Sendable () -> Date = { .now }
+        _ postgres: PostgresClient, reader: any EntryReader, pickBadge: @escaping PickBadge = { _ in nil },
+        logger: Logger = Logger(label: "tests"), now: @escaping @Sendable () -> Date = { .now }
     ) throws -> EntrySorter {
         EntrySorter(
             postgres: postgres, reader: reader, safety: try SafetyMessages(folder: contentFolder),
-            logger: logger, now: now
+            pickBadge: pickBadge, logger: logger, now: now
         )
     }
 }
@@ -48,6 +48,7 @@ struct EmptyDiary: Diary {
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
 }
 
@@ -56,6 +57,7 @@ struct AlwaysWritten: Diary {
     func trial(in browser: SessionToken, at now: Date) async throws -> Trial? { nil }
     func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
+    func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? { nil }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {
         .written(Trial(left: 2, keptUntil: "2027-01-03"), newBrowser: nil, isSorted: false)

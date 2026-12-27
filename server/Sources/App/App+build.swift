@@ -35,11 +35,14 @@ func buildApplication(
     // Off on the live site, because it can't recognise signs of a hard time yet.
     let hasFirstBadge = config.bool(forKey: "first.badge", default: false)
     let safety = try SafetyMessages(folder: content)
-    let sorter = reader.map { EntrySorter(postgres: postgres, reader: $0, safety: safety, logger: quietLogger) }
+    let pickBadge: PickBadge = { try await rules.trialBadge(for: $0) }
+    let sorter = reader.map {
+        EntrySorter(postgres: postgres, reader: $0, safety: safety, pickBadge: pickBadge, logger: quietLogger)
+    }
     let handlers = Handlers(
         book: book,
         firstBadge: try hasFirstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
-        trialBadge: { try await rules.trialBadge(for: $0) },
+        trialBadge: pickBadge,
         isDatabaseUp: { await canReach(postgres, logger: quietLogger) },
         findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
         diary: DatabaseDiary(

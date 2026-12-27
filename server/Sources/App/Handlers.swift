@@ -2,6 +2,8 @@ import API
 import BadgeRules
 import Foundation
 
+typealias PickBadge = @Sendable (EntryFacts) async throws -> BroughtBadge?
+
 /// Answers every address in `openapi.yaml`. Without an answer for one of them, this doesn't
 /// compile. The answers of the book, the diary and the first badge are in their own folders.
 struct Handlers: APIProtocol {
@@ -9,7 +11,7 @@ struct Handlers: APIProtocol {
     /// Nil on the live site, because it can't recognise signs of a hard time yet.
     var firstBadge: FirstBadgeContent?
     /// The badge an entry brings, decided by the rules in `policy/`.
-    var trialBadge: @Sendable (EntryFacts) async throws -> BroughtBadge?
+    var trialBadge: PickBadge
     /// Takes the database check as a closure, so tests can run without a database.
     var isDatabaseUp: @Sendable () async -> Bool
     var findInvite: FindInvite

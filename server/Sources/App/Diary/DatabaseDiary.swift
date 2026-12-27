@@ -117,6 +117,36 @@ struct DatabaseDiary: Diary {
         }
     }
 
+    func save(_ answer: Answer, in browser: SessionToken, at now: Date) async throws -> Bool {
+        try await postgres.withTransaction(logger: logger) { connection -> Bool in
+            guard let person = try await findPerson(in: browser, at: now, on: connection) else {
+                return false
+            }
+            let saved = try await connection.query(
+                """
+                INSERT INTO answers (user_id, entry_id, badge, choice, is_right, answered_at)
+                SELECT user_id, id, badge, \(answer.choice), \(answer.isRight), \(now) FROM entries
+                WHERE id = \(answer.entry) AND user_id = \(person.id) AND badge = \(answer.badge)
+                RETURNING 1
+                """,
+                logger: logger
+            ).collect()
+            guard !saved.isEmpty else { return false }
+            if answer.isRight {
+                // Answered right again, it keeps the day of the first time.
+                try await connection.query(
+                    """
+                    INSERT INTO user_badges (user_id, badge, day, entry_id)
+                    VALUES (\(person.id), \(answer.badge), \(day(of: now, in: person.timeZone))::date, \(answer.entry))
+                    ON CONFLICT DO NOTHING
+                    """,
+                    logger: logger
+                )
+            }
+            return true
+        }
+    }
+
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {
         try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {
@@ -125,22 +155,36 @@ struct DatabaseDiary: Diary {
             let today = day(of: now, in: person.timeZone)
             let rows = try await connection.query(
                 """
-                SELECT id, words, written_at, time_zone, day::text, state, safety, sorted_at FROM entries
-                WHERE user_id = \(person.id) AND (
-                  day = \(today)::date
-                  OR day IN (
+                SELECT id, entries.words, written_at, time_zone, entries.day::text, state, safety, sorted_at,
+                  entries.badge, brought.starts_at, brought.words, user_badges.day::text
+                FROM entries
+                LEFT JOIN user_badges
+                  ON user_badges.user_id = entries.user_id AND user_badges.badge = entries.badge
+                LEFT JOIN LATERAL (
+                  SELECT starts_at, meal_foods.words FROM meals JOIN meal_foods ON meal_id = meals.id
+                  WHERE entry_id = entries.id AND food = badge_food AND starts_at IS NOT NULL
+                  ORDER BY meals.position, meal_foods.position LIMIT 1
+                ) brought ON true
+                WHERE entries.user_id = \(person.id) AND (
+                  entries.day = \(today)::date
+                  OR entries.day IN (
                     SELECT DISTINCT day FROM entries
                     WHERE user_id = \(person.id) AND day < \(today)::date
                     ORDER BY day DESC LIMIT 3
                   )
                 )
-                ORDER BY day DESC, written_at
+                ORDER BY entries.day DESC, written_at
                 """,
                 logger: logger
             )
             var days = [Day(date: today, entries: [])]
-            for try await (id, words, writtenAt, zone, date, state, safety, sortedAt) in rows.decode(
-                (UUID, String, Date, String, String, String, String?, Date?).self
+            for try await (
+                id, words, writtenAt, zone, date, state, safety, sortedAt, badge, start, food, colouredOn
+            ) in rows.decode(
+                (
+                    UUID, String, Date, String, String, String, String?, Date?, String?, Int?, String?,
+                    String?
+                ).self
             ) {
                 if days[days.count - 1].date != date {
                     days.append(Day(date: date, entries: []))
@@ -152,6 +196,11 @@ struct DatabaseDiary: Diary {
                         // The database only takes these three.
                         state: .init(rawValue: state) ?? .waiting,
                         safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
+                        badge: badge.map { badge in
+                            var brought = EntryBadge(id: badge, colouredOn: colouredOn)
+                            if let start, let food { brought.broughtBy = .init(start: start, length: food.utf16.count) }
+                            return brought
+                        },
                         isFromToday: date == today || sortedAt.map { day(of: $0, in: person.timeZone) } == today
                     )
                 )

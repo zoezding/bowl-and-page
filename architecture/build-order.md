@@ -34,7 +34,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 1.4 | Claude sorts what they write |
 | 0.13 and 0.15a | Nobody sees anyone else's things, and seven days are seven days |
 | 1.6 and 1.7 | An answer to the unexpected, and to something serious |
-| S.2, S.3 and S.4 | The badge that their meal brings, its question, and colouring it in |
+| S.2 and S.4 | The badge that their meal brings, its question, and colouring it in |
 | 1.8, only “Undo”. Done | They can delete an entry, as the privacy page says |
 | 0.14a, only the way in. Done | The invite shows their name and Zoe's line, and “Sit down” leads to the diary |
 | 0.14d and 0.18 | Zoe has read the privacy pages, and tried the whole way on a phone |
@@ -47,6 +47,7 @@ Changed on 27 December 2026: going live soon matters more than having everything
 | 0.16 | The log, and [one free check](https://docs.digitalocean.com/products/uptime/details/pricing/) at DigitalOcean that emails Zoe when the site is down |
 | 0.17 | Backups that nobody has tried out yet |
 | Editing, from 1.8 | They undo an entry and write it again |
+| S.3 | Each badge asks the question of its page in the book |
 | 1.9 | One plain line that says what Claude understood |
 | 1.10 | The monthly limit at Claude |
 
@@ -204,7 +205,7 @@ Only the [first nine](../product/badge-rules.md#first-nine-that-surprise) badges
 
 - [ ] **S.1 The badge rules run in the server.** The image compiles the Rego rules, the server asks them, and `TrialBadge.swift` goes.
   - Done when: the image brings Iron for beef noodle soup, and Zoe has looked at how much memory the live server uses.
-- [ ] **S.2 Badges and answers are saved.** `UserBadge`, `Answer` and `POST /api/answers`. Picking a badge and saving it is [one transaction](entry-flow.md#rules).
+- [x] **S.2 Badges and answers are saved.** `UserBadge`, `Answer` and `POST /api/answers`. Picking a badge and saving it is [one transaction](entry-flow.md#rules).
   - Done when: two entries sent at the same moment never bring the same badge, and no question comes with its answer.
 - [ ] **S.3 A question about their own words.** Code fills the blanks. The answer is a word they tapped, or one of three buttons. Someone who left without the right one gets a spare question next time. A `HealthNote` keeps the question on the example.
   - Done when: each of the nine has a test for their own words, for three buttons, and for an entry that isn't in English.

@@ -26,6 +26,9 @@ struct OnlyTheirOwnThingsTests {
         let entry = """
             {"id": "\(entryOfA)", "words": "Toast", "start": {"adult": true, "ai": true, "timeZone": "GMT"}}
             """
+        let answer = """
+            {"badge": "the-route", "choice": "small intestine", "entry": "\(entryOfA)"}
+            """
         return [
             "GET /health": .sameForEveryone("/health"),
             "GET /api/session": .aboutThemselves("/api/session"),
@@ -37,7 +40,8 @@ struct OnlyTheirOwnThingsTests {
             "GET /api/foods": .sameForEveryone("/api/foods"),
             "GET /api/sections/{section}": .sameForEveryone("/api/sections/grain-foods"),
             "GET /api/animations/{section}": .sameForEveryone("/api/animations/grain-foods"),
-            "POST /api/answers": .sameForEveryone("/api/answers", body: #"{"badge": "grain-foods", "choice": "Rice"}"#),
+            // Without an entry, it is a question of the book, and the same for everyone.
+            "POST /api/answers": .namesSomethingOfA("/api/answers", body: answer),
         ]
     }
 
@@ -64,6 +68,7 @@ struct OnlyTheirOwnThingsTests {
             let link = try await newCode(["Ming", "--line", "You always get the noodles."], config: config)
             var a = Browser(invite: link)
             a.session = try await a.write(words, id: entry, start: Start(), in: client).session
+            try await bring("the-route", to: entry, config: config)
             let diary = try #require(try await a.days(in: client))
             #expect(diary.first?.entries.map(\.id) == [entry.uuidString])
 
@@ -86,11 +91,10 @@ struct OnlyTheirOwnThingsTests {
             #expect(try await a.days(in: client) == diary)
             #expect(try await count("entries", config: config) == 3)
             #expect(try await count("users", config: config) == 3)
+            #expect(try await count("answers", config: config) == 0)
 
             // After the seven days, A's own cookie opens nothing either.
-            _ = try await withClient(databaseConfiguration(from: config.scoped(to: "database"))) { postgres in
-                try await postgres.query("UPDATE users SET expires_at = now()", logger: Logger(label: "tests"))
-            }
+            try await run("UPDATE users SET expires_at = now()", config: config)
             let tooLate = Browser(session: a.session)
             try await expectNothing(of: a, saying: allOfA, entry: entry, for: tooLate, in: client)
         }

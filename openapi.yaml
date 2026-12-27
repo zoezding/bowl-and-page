@@ -186,7 +186,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AnswerReply" }
         "404":
-          description: There is no such badge.
+          description: There is no such badge, or this browser's diary has no such entry that brought it.
         "422":
           description: The question has no such choice.
 components:
@@ -318,6 +318,47 @@ components:
             The fixed message when it sounds serious, from `content/`. In it, ** stands around what is bold, and
             [name](address) is a link. The next day it's gone.
           type: string
+        badge: { $ref: "#/components/schemas/EntryBadge" }
+    EntryBadge:
+      description: The badge that an entry brought. While badges are stopped, no entry has one.
+      type: object
+      required: [id, name, summary, question, choices]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        summary:
+          description: The section in one sentence.
+          type: string
+        question:
+          description: With ____ where the answer goes. Which choice is right only comes from `/api/answers`.
+          type: string
+        choices:
+          type: array
+          items: { type: string }
+        broughtBy: { $ref: "#/components/schemas/Place" }
+        coloured: { $ref: "#/components/schemas/Coloured" }
+    Place:
+      description: The words that brought the badge, counted in UTF-16 like in the browser. Missing when a feeling, a claim or the whole meal did.
+      type: object
+      required: [start, length]
+      properties:
+        start: { type: integer }
+        length: { type: integer }
+    Coloured:
+      description: Since the question was answered right.
+      type: object
+      required: [date, lesson, sources]
+      properties:
+        date:
+          description: Such as 2026-12-24, where they were.
+          type: string
+        lesson:
+          description: One sentence each.
+          type: array
+          items: { type: string }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/Source" }
     FirstBadgeEntry:
       type: object
       required: [words, found]
@@ -691,6 +732,9 @@ components:
       properties:
         badge: { type: string }
         choice: { type: string }
+        entry:
+          description: The id of the entry that brought the badge. Then the answer is saved, and a right one colours the badge in. Without it, as in the book, nothing is saved.
+          type: string
     AnswerReply:
       type: object
       required: [right]
