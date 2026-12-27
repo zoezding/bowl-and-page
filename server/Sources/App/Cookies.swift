@@ -46,17 +46,12 @@ struct ReadCookies: RouterMiddleware {
         var response = try await Visitor.$current.withValue(visitor) {
             try await next(request, context)
         }
-        // These are only for this one browser. The book is the same for everyone.
+        // The book is the same for everyone. Any other answer is only for this one browser.
         let path = request.uri.path
-        let areTheirs = [
-            "/api/session", "/api/days", "/api/entries", "/api/answers", "/api/badges", "/api/settings", "/api/export",
-            "/api/account",
-        ].contains(path)
-        // The days with a food are theirs too, but not the 36 foods.
-        let begin = [
-            "/auth/", "/api/badges/", "/api/days/", "/api/foods/", "/api/challenges", "/api/margins/",
-        ]
-        if areTheirs || begin.contains(where: path.hasPrefix) {
+        let isBook =
+            ["/api/chapters", "/api/foods"].contains(path)
+            || ["/api/sections/", "/api/animations/"].contains(where: path.hasPrefix)
+        if !isBook, ["/api/", "/auth/"].contains(where: path.hasPrefix) {
             response.headers[.cacheControl] = "private, no-store"
         }
         if path == "/api/session" {

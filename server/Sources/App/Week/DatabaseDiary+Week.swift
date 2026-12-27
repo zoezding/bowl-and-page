@@ -1,0 +1,166 @@
+import EntryReader
+import Foundation
+import PostgresNIO
+
+/// A week of a diary, read fresh each time.
+extension DatabaseDiary {
+    func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? {
+        try await postgres.withTransaction(logger: logger) { connection -> Week? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
+            else { return nil }
+            let today = day(of: now, in: person.timeZone)
+            guard let running = daysOfWeek(with: today) else { return nil }
+            let written = try await connection.query(
+                """
+                WITH theirs AS (SELECT * FROM entries WHERE user_id = \(person.id)), \(unescaped: Self.standing)
+                SELECT DISTINCT day::text FROM standing WHERE day < \(running[0])::date
+                """,
+                logger: logger
+            ).collect().map { try $0.decode(String.self) }
+            let weeks = Set(written.compactMap { daysOfWeek(with: $0)?[0] }).sorted(by: >)
+
+            guard let dates = daysOfWeek(with: date ?? weeks.first ?? today),
+                dates == running || weeks.contains(dates[0])
+            else { return nil }
+            return Week(
+                days: try await days(dates, of: person, on: connection),
+                isOver: dates != running, weeks: weeks, areBadgesStopped: person.areBadgesStopped,
+                healthNotes: try await healthNotes(of: person, on: connection)
+            )
+        }
+    }
+
+    /// An entry stands on the same days as in `days`.
+    private static let standing = """
+        standing AS (
+          SELECT theirs.id, coalesce(found.day, chosen_day, theirs.day) AS day,
+            coalesce(min(moment), chosen_at, written_at) AS moment
+          FROM theirs LEFT JOIN (
+            SELECT entry_id, meals.day, eaten_at AS moment FROM meals JOIN theirs ON theirs.id = entry_id
+            UNION ALL
+            SELECT entry_id, feelings.day, felt_at FROM feelings JOIN theirs ON theirs.id = entry_id
+          ) AS found ON entry_id = theirs.id
+          GROUP BY theirs.id, found.day, chosen_day, theirs.day, chosen_at, written_at
+        )
+        """
+
+    /// An entry on one of the days it is about.
+    private struct Place: Hashable {
+        var entry: UUID
+        var day: String
+    }
+
+    private func days(
+        _ dates: [String], of person: Person, on connection: PostgresConnection
+    ) async throws -> [Week.Day] {
+        let hard: [EntryReading.Safety] = [.emergency, .notWantingToLive, .restricting]
+        let rows = try await connection.query(
+            """
+            WITH theirs AS (SELECT * FROM entries WHERE user_id = \(person.id)),
+              \(unescaped: Self.standing), \(unescaped: Self.quotable)
+            SELECT theirs.id, standing.day::text, coalesce(edited_words, words), moment, time_zone,
+              state = 'sorted' AND coalesce(safety <> ALL (\(hard.map(\.rawValue))), true),
+              theirs.id IN (SELECT id FROM quotable)
+            FROM standing JOIN theirs ON theirs.id = standing.id
+            WHERE standing.day BETWEEN \(dates[0])::date AND \(dates[6])::date
+            ORDER BY moment, written_at
+            """,
+            logger: logger
+        ).collect().map { try $0.decode((UUID, String, String, Date, String, Bool, Bool).self) }
+
+        // In a hard time, only their words.
+        let isCalm = !person.areBadgesStopped
+        let meals = isCalm ? try await meals(on: dates, of: person, on: connection) : [:]
+        let feelings = isCalm ? try await feelings(on: dates, of: person, on: connection) : [:]
+        let badges = isCalm ? try await colouredIn(on: dates, by: person, on: connection) : [:]
+        return dates.map { date in
+            Week.Day(
+                date: date, badges: badges[date] ?? [],
+                entries: rows.filter { $0.1 == date }.map { id, _, words, moment, zone, canBeCounted, canBeQuoted in
+                    let place = Place(entry: id, day: date)
+                    return Week.Entry(
+                        words: words, time: time(of: moment, in: TimeZone(identifier: zone) ?? .gmt),
+                        canBeCounted: canBeCounted, canBeQuoted: canBeQuoted,
+                        meals: meals[place] ?? [], feelings: feelings[place] ?? [])
+                })
+        }
+    }
+
+    private func meals(
+        on dates: [String], of person: Person, on connection: PostgresConnection
+    ) async throws -> [Place: [Week.Meal]] {
+        let rows = try await connection.query(
+            """
+            SELECT entry_id, meals.day::text, dish, eaten_at, meals.time_zone,
+              ARRAY(
+                SELECT food FROM meal_foods WHERE meal_id = meals.id AND food IS NOT NULL ORDER BY position
+              ),
+              ARRAY(
+                SELECT CASE WHEN starts_at IS NULL THEN '' ELSE words END
+                FROM meal_foods WHERE meal_id = meals.id AND food IS NOT NULL ORDER BY position
+              ),
+              EXISTS (
+                SELECT FROM feelings
+                WHERE meal_id = meals.id AND kind = \(EntryReading.Feeling.Kind.full.rawValue)
+                  AND felt_at >= eaten_at + interval '2 hours'
+              )
+            FROM meals JOIN entries ON entries.id = entry_id
+            WHERE user_id = \(person.id) AND meals.day BETWEEN \(dates[0])::date AND \(dates[6])::date
+            ORDER BY eaten_at, meals.position
+            """,
+            logger: logger
+        ).collect()
+        var meals: [Place: [Week.Meal]] = [:]
+        for row in rows {
+            let (entry, date, dish, moment, zone, foods, words, keptThemFull) = try row.decode(
+                (UUID, String, String, Date, String, [String], [String], Bool).self)
+            meals[Place(entry: entry, day: date), default: []].append(
+                Week.Meal(
+                    dish: dish, time: time(of: moment, in: TimeZone(identifier: zone) ?? .gmt),
+                    foods: zip(foods, words).map { .init(id: $0, words: $1) }, keptThemFull: keptThemFull))
+        }
+        return meals
+    }
+
+    private func feelings(
+        on dates: [String], of person: Person, on connection: PostgresConnection
+    ) async throws -> [Place: [Week.Feeling]] {
+        let rows = try await connection.query(
+            """
+            SELECT feelings.entry_id, feelings.day::text, feelings.words, felt_at, feelings.time_zone, dish, (
+              SELECT words FROM meal_foods WHERE meal_id = meals.id AND starts_at IS NOT NULL ORDER BY position LIMIT 1
+            )
+            FROM feelings JOIN entries ON entries.id = feelings.entry_id LEFT JOIN meals ON meals.id = meal_id
+            WHERE user_id = \(person.id) AND feelings.words <> ''
+              AND feelings.day BETWEEN \(dates[0])::date AND \(dates[6])::date
+            ORDER BY felt_at, feelings.position
+            """,
+            logger: logger
+        ).collect()
+        var feelings: [Place: [Week.Feeling]] = [:]
+        for row in rows {
+            let (entry, date, words, moment, zone, dish, food) = try row.decode(
+                (UUID, String, String, Date, String, String?, String?).self)
+            feelings[Place(entry: entry, day: date), default: []].append(
+                Week.Feeling(
+                    words: words, time: time(of: moment, in: TimeZone(identifier: zone) ?? .gmt),
+                    meal: dish.map { .init(dish: $0, food: food ?? "") }))
+        }
+        return feelings
+    }
+
+    private func colouredIn(
+        on dates: [String], by person: Person, on connection: PostgresConnection
+    ) async throws -> [String: [String]] {
+        let rows = try await connection.query(
+            """
+            SELECT day::text, badge FROM user_badges
+            WHERE user_id = \(person.id) AND kind = 'knowledge'
+              AND day BETWEEN \(dates[0])::date AND \(dates[6])::date
+            ORDER BY coloured_at, badge
+            """,
+            logger: logger
+        ).collect().map { try $0.decode((String, String).self) }
+        return Dictionary(grouping: rows, by: \.0).mapValues { $0.map(\.1) }
+    }
+}

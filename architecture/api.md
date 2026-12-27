@@ -31,14 +31,14 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `PATCH /api/challenges/{chapter}` | Saves how the big stamp was pressed. Pressing it again uses this too. Before it is earned, `404` | 2 |
 | `POST`, `DELETE /api/telegram` | Gets a code to connect, or disconnects | 4 |
 | `POST /telegram/webhook` | Receives messages from Telegram | 4 |
-| `GET /api/weeks/{date}` | The summary of one week | 5 |
+| `GET /api/weeks/{date}` | The week with this day: what they wrote, the badges they coloured in, [what code says about it](../product/week.md#what-code-says-about-a-week), and which other weeks there are. `latest` is the last week that is over and has an entry. Only for someone who is signed in | 5 |
 | `PATCH /api/weeks/{date}` | Keeps this week's question in Today, or takes it away. After Sunday it goes by itself | 5 |
 
 ## Rules
 
 - **A question never comes with its answer.** The server decides whether a choice is right.
 - **An error never carries what someone wrote.** The generated code puts the whole request into its errors. `QuietErrors` in `server/Sources/API/` answers with the status alone, and only the kind of error goes into the log.
-- **An answer that is only for one browser says `no-store`,** so nobody finds a diary in the cache of a shared computer.
+- **An answer that is only for one browser says `no-store`,** so nobody finds a diary in the cache of a shared computer. `ReadCookies` puts it on everything but the chapters, foods, sections and animations of the book, so a new address has it by itself.
 - **A body has a limit,** 2 MB for now. The generated code has none, so `BodyLimit` reads the body before it.
 - **The generated code doesn't know who is asking.** A middleware finds out and hands it on with a `TaskLocal`. The [README of swift-openapi-hummingbird](https://github.com/hummingbird-project/swift-openapi-hummingbird) shows how.
 - **Every query names its person,** and someone else's id answers `404`. One test signs in as B and tries every address on everything A has. A new address gets a line there.

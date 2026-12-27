@@ -6,10 +6,26 @@ One every Monday morning, looking back at what you ate, how you felt and what yo
 2. **Food groups that came up.** Only which ones were common and which were rare. Never too much or too little.
 3. **Feelings you wrote.** In your own words, with the meal they followed.
 4. **Badges coloured in this week.**
-5. **One thing to notice next week.** It is a question, not a goal, such as “You stayed full after three lunches with beans. Does it happen again?” Tapping “Keep it in Today” keeps the question in Today until Sunday, and you can take it away at any time.
+5. **One thing to notice next week.** It is a question, not a goal, such as “You stayed full after three meals with beans or lentils. Does it happen again?” Tapping “Keep it in Today” keeps the question in Today until Sunday, and you can take it away at any time.
 6. **One made-up food headline.** It says it's made up, and it is there to practise reading the news. The list is with Level 5 of the Food Almanac, and this part arrives in step 6.
 
-**Rules**
+## What code says about a week
+
+Code works it out from the entries each time someone opens the week. So an entry they undo or correct changes it at once.
+
+- **A week goes from Monday to Sunday,** where they are. An entry is on the day it is about, so last night's dinner is on Sunday, also when they write about it on Monday.
+- **What turned up.** “Beans and lentils turned up on four days and bread on three. Grain foods were there on six, protein foods on five, vegetables and fruits on three.” It counts days, and not how often or how much. Up to two foods are named, if they were there on at least three days, and then the food groups, the most common first. A group that didn't turn up isn't mentioned.
+- **Drinks, sauces and sweets are never counted.** “Chips turned up on five days” would sound like a judgement. They still stand on the page.
+- **The question** has one of two patterns behind it. The first one comes first, and without either there is no question.
+  - They were still full two hours or more after at least three meals with the same food. Only a food with a lot of protein, fat or fibre counts here. “You stayed full after three meals with beans or lentils. Does it happen again?”
+  - They wrote about breakfast on at least three mornings, and all of those had the same food, or one of the same two. “Every breakfast you wrote down had bread or oats. How do you feel by mid-morning?” Breakfast is what they ate between 4 and 11. Whoever mentioned diabetes or medicine for blood sugar isn't asked this.
+- **All meals behind the question are listed:** “From Tuesday’s burrito, Thursday’s curry and Saturday’s chili.” It leaves out what [the book never quotes](food-almanac.md#the-margin).
+- **No question is about** being hungry or tired, or an upset stomach. Next to a food, it would sound like a diagnosis.
+- **One or two days:** “Two days on this page. That’s not enough to look for a pattern, so here is what you wrote.”
+- **Nothing is counted or asked** about a week with an emergency, not wanting to live or barely eating in it, or with an entry that isn't sorted yet. It only shows what they wrote.
+- **While badges are stopped,** the days have nothing but words: no foods, no feelings and no badges.
+
+## Rules
 
 - No calories, no scores, no comparison with last week or with other people.
 - To name a pattern, there must be at least three meals behind it, and they are listed.

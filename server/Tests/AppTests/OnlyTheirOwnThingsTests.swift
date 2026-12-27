@@ -55,6 +55,8 @@ struct OnlyTheirOwnThingsTests {
             "GET /api/animations/{section}": .sameForEveryone("/api/animations/grain-foods"),
             "GET /api/margins/{section}": .aboutThemselves("/api/margins/water"),
             "PATCH /api/margins/{section}": .aboutThemselves("/api/margins/water"),
+            // The week A wrote in.
+            "GET /api/weeks/{date}": .aboutThemselves("/api/weeks/\(day(of: .now, in: timeZone(ofBrowser: "America/Toronto")))"),
             // Without an entry, it is a question of the book and names nobody. That is in `StickerTests`.
             "POST /api/answers": .namesSomethingOfA("/api/answers", body: answer),
         ]
@@ -139,6 +141,7 @@ struct OnlyTheirOwnThingsTests {
                 reply = try await b.ask(method, uri, body: body, in: client)
                 let forA = try await a.ask(method, uri, body: body, in: client)
                 #expect(reply.status == forA.status && reply.text == forA.text, "\(address)")
+                #expect(reply.cacheControl != "private, no-store", "\(address)")
             case .aboutThemselves(let uri):
                 reply = try await b.ask(method, uri, in: client)
                 // Nobody in between keeps a copy.

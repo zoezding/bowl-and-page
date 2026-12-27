@@ -29,6 +29,19 @@ func moment(
         .first { $0 <= limit }
 }
 
+/// All seven days of the week that has this day, Monday first. Nil when there is no such day.
+func daysOfWeek(with date: String) -> [String]? {
+    // In GMT, every day has 24 hours.
+    guard let noon = moment(on: date, at: 12 * 60, in: .gmt) else { return nil }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    // Sunday is 1 here.
+    let sinceMonday = (calendar.component(.weekday, from: noon) + 5) % 7
+    return (0..<7).map { place in
+        day(of: noon.addingTimeInterval(Double(place - sinceMonday) * 24 * 60 * 60), in: .gmt)
+    }
+}
+
 /// "09:05" as minutes after midnight. Nil when no clock shows this.
 func minutes(onTheClock time: String) -> Int? {
     guard let match = time.wholeMatch(of: /([01][0-9]|2[0-3]):([0-5][0-9])/),

@@ -88,7 +88,7 @@ struct FoodFacts: Decodable, Sendable {
     var fat: Fat?
     var colour: Colour?
 
-    enum Group: String, Decodable, Sendable {
+    enum Group: String, CaseIterable, Decodable, Sendable {
         case grains, vegetables, fruits, drinks
         case proteinFoods = "protein foods"
         case oils = "oils, sauces and spreads"
