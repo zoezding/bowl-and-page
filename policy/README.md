@@ -2,16 +2,16 @@
 
 Rego rules that pick the next knowledge badge for an entry.
 
-For now there is one rule, `trial_badge`: the [first nine](../product/badge-rules.md#first-nine-that-surprise) of the badge list, which is what the three entries of a trial mostly bring. The rest of [the list](../product/badge-rules.md#the-list) comes in step 2 of the [build order](../architecture/build-order.md), and then one rule serves everyone.
+There is one rule, `badge`, and it is the same for everyone. It goes down [the list](../product/badge-rules.md#the-list), row by row. [Badge engine](../architecture/badge-engine.md) says how it runs.
 
 ## What goes here
 
 | File | What it holds |
 | --- | --- |
-| `badges.rego` | The rules |
+| `badges.rego` | The rules. `row[4]` is number 4 of the list |
 | `badges_test.rego` | Their tests, run with `opa test` |
-| `testdata/` | Entries, the badge each should bring and the food that brought it, used by the Rego tests and the Swift tests |
-| `build.sh` | Compiles the rules into `build/policy/`, which isn't committed |
+| `testdata/list.json` | The list, the 21 bowls, and entries with what they bring. Every row has at least one entry that fits and one that only looks like it. The Rego tests and the Swift tests both read it |
+| `build.sh` | Compiles the rules and the foods into `build/policy/`, which isn't committed |
 
 ## Who decides what
 
@@ -24,21 +24,27 @@ For now there is one rule, `trial_badge`: the [first nine](../product/badge-rule
 
 ## What goes in and out
 
-`trial_badge` gets these facts, and hands back one badge and the food that brought it, such as `{"badge": "iron", "food": "beef"}`. The food is `null` when a feeling, a claim or the whole meal did. When no new badge fits, it hands back nothing.
+`badge` gets these facts, and hands back one badge and the food that brought it, such as `{"badge": "iron", "food": "beef"}`. The food is `null` when a feeling, a claim, a word or the whole meal did. When everything that fits is coloured in, it hands back nothing.
 
 | Fact | What it is |
 | --- | --- |
-| `foods` | The `id` of each food in the entry. A food we don't recognise is `null` |
-| `feelings` | The kind of each feeling, such as `hungry` or `slept_badly` |
-| `has_claim` | Whether they wrote something they heard about food |
-| `found` | The `id` of each badge an entry of theirs has already brought |
+| `meals` | For each meal in the entry, the `id` of each food. A food we don't recognise is `null`, and a meal without foods, such as “lunch”, is empty |
+| `kept` | Which of these foods they wrote as `frozen`, `canned` or `dried`, such as `{"beans": "canned"}` |
+| `same_day` | The `id` of each food in their other entries about the same day |
+| `feelings` | For each one its `kind`, such as `hungry` or `slept_badly`. With `is_light`, it was a walk or something like it, or we can't tell. `minutes_after_a_meal` is 0 when they say so themselves, such as “a walk after dinner”, and missing without a meal before it |
+| `claims` | For each thing they heard about food, `has_percentage`. A name such as 2% milk doesn't count |
+| `wrote` | Which of these are in the entry: `ingredients` with a list after it, `leftovers` or a big pot of something, `multigrain`, `no added sugar`, `superfood`, `whole wheat` |
+| `came_up` | The `id` of each badge they have, or that an entry of theirs has already brought |
+| `coloured` | The `id` of each badge they have |
 
-Step 2 will also need the lessons that are live, and which badges are coloured in.
+What a food brings isn't handed over. The rules read [`content/foods.json`](../content/README.md) themselves, as `data.foods`.
 
 In Swift, `BadgeRules` in `server/` asks the rule. [swift-opa](https://github.com/open-policy-agent/swift-opa) can't read Rego directly, so `build.sh` compiles it first. The server loads the result when it starts, and doesn't start without it.
 
 ## Changing a rule
 
-1. Add or change a case in `testdata/` first, and see `opa test policy` fail.
+1. Add or change an entry in `testdata/list.json` first, and see `opa test policy foods:content/foods.json` fail.
 2. Change the rule until it passes.
 3. Run `policy/build.sh`, then `swift test --package-path server`.
+
+After a change in `content/foods.json`, run `policy/build.sh` too.

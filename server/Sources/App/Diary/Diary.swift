@@ -257,7 +257,7 @@ struct EntryBadge: Equatable, Sendable {
     var colouredOn: String?
     /// The one about their own words.
     var ownQuestion: Question?
-    /// The earliest first.
+    /// All of them to this badge, the earliest first.
     var answers: [Given] = []
 
     struct Given: Equatable, Sendable {
@@ -266,6 +266,8 @@ struct EntryBadge: Equatable, Sendable {
         /// Nil when they skipped it.
         var choice: String?
         var isRight: Bool
+        /// With another entry that brought the same badge.
+        var isElsewhere = false
     }
 
     /// Where something stands in the entry, in UTF-16 code units.

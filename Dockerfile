@@ -19,6 +19,7 @@ FROM swift:6.4.4-slim AS policy
 COPY --from=openpolicyagent/opa:1.23.0-static /opa /usr/local/bin/opa
 WORKDIR /src
 COPY policy/ ./policy/
+COPY content/foods.json ./content/
 RUN policy/build.sh
 
 # Build the server

@@ -35,6 +35,25 @@ export function badgesIn(days: Day[]) {
   return [...new Map(all.map((badge) => [badge.id, badge])).values()];
 }
 
+/**
+ * After a right answer. The same badge can stand beside more than one entry, and only the one they answered
+ * has the word they learned.
+ */
+export const colourIn = (
+  days: Day[],
+  id: string,
+  badge: string,
+  { learned, ...coloured }: NonNullable<Schemas["EntryBadge"]["coloured"]>,
+): Day[] =>
+  days.map((day) => ({
+    ...day,
+    entries: day.entries.map((entry) =>
+      entry.badge?.id === badge
+        ? { ...entry, badge: { ...entry.badge, coloured: entry.id === id ? { ...coloured, learned } : coloured } }
+        : entry,
+    ),
+  }));
+
 /** What someone on trial has, such as "3 entries and 2 badges". Empty without an entry. */
 export const inNumbers = (days: Day[]) =>
   [count(entriesIn(days), "entry", "entries"), count(badgesIn(days).length, "badge", "badges")]

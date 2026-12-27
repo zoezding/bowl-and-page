@@ -235,22 +235,13 @@ struct EntrySorter: Sendable {
     }
 
     /// The badge this entry brings, in pencil, with the question about their own words if it has one.
-    /// Never a badge that they have, or that another entry brought.
+    /// Never a badge that they have.
     private func saveBadge(
         for found: CheckedReading, of entry: Claimed, isInEnglish: Bool, on connection: PostgresConnection
     ) async throws {
-        let before = try await connection.query(
-            """
-            SELECT badge FROM entries WHERE user_id = \(entry.person) AND badge IS NOT NULL
-            UNION SELECT badge FROM user_badges WHERE user_id = \(entry.person)
-            """,
-            logger: logger
-        ).collect().map { try $0.decode(String.self) }
-        let facts = EntryFacts(
-            foods: found.meals.flatMap(\.foods).map(\.food),
-            feelings: found.feelings.map(\.kind.rawValue),
-            hasClaim: !found.claims.isEmpty,
-            found: before
+        let facts = try await facts(
+            about: found, in: entry.id, of: entry.person, words: entry.words, isInEnglish: isInEnglish,
+            on: connection
         )
         guard let brought = try await pickBadge(facts) else { return }
         // Nobody can tap an English word in an entry that has none.

@@ -11,7 +11,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | `table.json` | The foods on the home page: `id`, name, picture, and the words that put it on the plate. One of each is enough, such as `egg`: an s or es at the end counts too | Here now: all 16 |
 | `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Here now, and on the site |
 | `crisis.json` | The same for someone who doesn't want to live | Here now, and on the site |
-| `foods.json` | Every food we recognise, its group, nutrients, food badge and other names | Here now, and on the site |
+| `foods.json` | Every food we recognise, its group, nutrients, food badge, other names and notes | Here now, and on the site |
 | `replies.json` | What the site answers when it doesn't save an entry, and the other five [safety messages](../product/safety-messages.md). In those, `**` stands around what is bold, and `[name](address)` is a link | Here now, and on the site |
 | [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now, and on the site |
 | `chapters.json` | How each of the six chapters opens and closes | Here now, and on the site |

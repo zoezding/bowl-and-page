@@ -70,14 +70,14 @@ To see an entry bring its badge, put your own `ANTHROPIC_API_KEY` into `.env`, a
 
 ```sh
 docker compose up -d --wait db
-opa test policy
+opa test policy foods:content/foods.json
 policy/build.sh
 swift test --package-path server
 npm --prefix web test
 npm --prefix web run build
 ```
 
-Some Swift tests talk to the database, and fail without it. The server and the Swift tests read the badge rules that `policy/build.sh` compiled, so run it again whenever a rule changes.
+Some Swift tests talk to the database, and fail without it. The server and the Swift tests read the badge rules that `policy/build.sh` compiled, so run it again whenever a rule or `content/foods.json` changes.
 
 GitHub runs all of these on every pull request, then builds the image and checks `/health` against a real database.
 

@@ -13,7 +13,9 @@ import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
 import { CameAlong } from "./CameAlong";
 import { DayBadges } from "./DayBadges";
-import { badgesIn, type Day, dayAndMonth, entriesIn, inNumbers, inWords, opensAt, weekdayAndDate } from "./days";
+import {
+  badgesIn, colourIn, type Day, dayAndMonth, entriesIn, inNumbers, inWords, opensAt, weekdayAndDate,
+} from "./days";
 import { EntryForm } from "./EntryForm";
 import { Folds } from "./Folds";
 import folds from "./Folds.module.css";
@@ -275,13 +277,8 @@ function Book({ isNew, left, keptUntil, canSignIn, seat }: Props) {
       ask();
       if (badge.coloured) return;
       const learned = badge.question.choices.find(({ word }) => word === choice)?.place;
-      const coloured = { ...badge, coloured: { date: today?.date ?? dayHere(), lesson, sources, learned } };
-      queries.setQueryData<Day[]>(["days"], (days) =>
-        days?.map((day) => ({
-          ...day,
-          entries: day.entries.map((entry) => (entry.id === id ? { ...entry, badge: coloured } : entry)),
-        })),
-      );
+      const coloured = { date: today?.date ?? dayHere(), lesson, sources, learned };
+      queries.setQueryData<Day[]>(["days"], (days) => days && colourIn(days, id, badge.id, coloured));
       setColouringId(id);
     } catch {
       ask({ crossedOut: [], ...before, hint: "The server isn’t answering. Try that answer again in a moment." });

@@ -8,7 +8,7 @@ import Rego
 /// hands over the facts and reads the answer. Make one when the server starts
 /// and share it: loading is slow, asking is fast.
 public struct BadgeRules: Sendable {
-    private let trialRule: OPA.Engine.PreparedQuery
+    private let rule: OPA.Engine.PreparedQuery
 
     /// Fails if the rules aren't there, so a bad build stops when the server
     /// starts and not when someone writes an entry.
@@ -20,13 +20,13 @@ public struct BadgeRules: Sendable {
         }
         let engine = OPA.Engine(bundlePaths: [.init(name: "badges", url: folder)])
         let rules = try await engine.preparePolicySet()
-        trialRule = try rules.query("data.badges.trial_badge")
+        rule = try rules.query("data.badges.badge")
     }
 
-    /// The badge for one of the three trial entries, or nil when nothing new fits.
-    public func trialBadge(for entry: EntryFacts) async throws -> BroughtBadge? {
+    /// The badge for an entry, or nil when everything that fits is coloured in.
+    public func badge(for entry: EntryFacts) async throws -> BroughtBadge? {
         let input = try RegoValue(jsonData: JSONEncoder().encode(entry))
-        let answers = try await trialRule.evaluate(input: input)
+        let answers = try await rule.evaluate(input: input)
 
         // When no badge fits, the rule has no answer at all.
         guard let answer = answers.first else { return nil }
