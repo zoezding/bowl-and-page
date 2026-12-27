@@ -16,6 +16,8 @@ DerivedData/
 node_modules/
 dist/
 web/src/api/schema.d.ts
+# Screenshots from testing. The page's own pictures are in web/public/ and web/src/
+/web/*.png
 
 # Editors and OS
 .DS_Store

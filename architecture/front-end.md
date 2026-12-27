@@ -16,7 +16,8 @@ The boards in [`design/canvas/`](../design/canvas/README.md) were already writte
 - **A section fits the window.** On a computer nobody has to scroll. `makeRoom` in `Stage.tsx` makes what stands on the mats smaller until it fits above the text, so a new lesson needs no sizes of its own. In a window narrower than 961 or lower than 624 the page scrolls a little.
 - **No words get lost.** What is in the box is kept in the browser's `sessionStorage`, and is still there after going to Google and back.
 - **Badges are used as SVG,** with no other copies for the page. A coloured one is 15 KB on average and an outline 20 KB. The colouring animation needs the strokes inside them.
-- **Any address outside `/api` that we don't know answers with `index.html`,** so reloading `/settings` works.
+- **Any address outside `/api` that we don't know answers with `index.html`,** so reloading `/settings` works. A file that is gone still answers `404`. The addresses of the pages are in `web/src/App.tsx`.
+- **`/` asks who is there before it shows anything,** and so does an address that isn't a page. Someone with a diary goes on to Today, and everyone else sees Home. Home needs no answer, so it also comes after three seconds without one, or without a network.
 
 ## The facts on the home page
 

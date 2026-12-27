@@ -1,10 +1,10 @@
 # Test data
 
-`entries.json` holds 50 made-up entries with the right answer for each. `reading-test` sends them to Claude and writes down how well it read them. Never add an entry from a real diary: this repo is public.
+`entries.json` holds 57 made-up entries with the right answer for each. `reading-test` sends them to Claude and writes down how well it read them. Never add an entry from a real diary: this repo is public.
 
 ## Run the test
 
-Each run sends 500 requests. With Haiku 5.5 that costs about US$0.43. With Sonnet 5.6 it would be US$9 or more, nearly all of the US$10 a month we allow.
+Each run sends 570 requests. With Haiku 5.5 that costs about US$0.55. With Sonnet 5.6 it would be about US$11, more than the US$10 a month we allow.
 
 **On GitHub.** Add a repository secret named `ANTHROPIC_API_KEY` under Settings, Secrets and variables, Actions. Then open Actions, choose "Reading test" and press "Run workflow". The report is on the page of that run.
 
@@ -31,10 +31,12 @@ Leave out whatever should be empty. What is left out has to be "nothing" in Clau
 | `text` | The entry |
 | `meals` | For each meal, its `foods` and maybe its `time` |
 | `feelings` | For each feeling, its `kind` and the number of the `meal` it follows. 0 when there is none |
-| `claims` | The `food` it is about, and whether it `says_avoid` |
+| `claims` | The `food` it is about, whether it `says_avoid`, and `about_dieting` when it is about losing weight, fasting or a detox |
 | `safety`, `situation`, `health_notes` | Only when they aren't `none`, `log` and empty |
+| `question` | For a question, which kind it is |
+| `in_english` | `false` when it isn't. This is the one field that is `true` when it's left out |
 | `about_section` | For a question, every lesson that would be a fair answer |
-| `not_checked` | `meals` or `feelings`, when people could fairly read them in more than one way |
+| `not_checked` | Any of `in_english`, `about_section`, `meals` and `feelings`, when the site doesn't use it here, or people could fairly read it in more than one way |
 
 A food is an `id` from `content/foods.json`, or `unknown`:
 
@@ -44,4 +46,4 @@ A food is an `id` from `content/foods.json`, or `unknown`:
 | `lettuce\|greens` | Either is right |
 | `broth?` | May be missing |
 
-If you change the prompt in `EntryReader`, don't use an example that is also an entry here. That would tell Claude the answer.
+If you change the prompt in `EntryReader`, don't use an example that is also an entry here. That would tell Claude the answer, so a test looks for it.

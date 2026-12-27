@@ -10,15 +10,19 @@ struct ScoringTests {
 
     static func reading(
         safety: EntryReading.Safety = .allClear,
+        question: EntryReading.Question = .notAsked,
+        inEnglish: Bool = true,
         foods: [String] = [],
-        time: EntryReading.Time = noTime
+        time: EntryReading.Time = noTime,
+        claims: [EntryReading.Claim] = []
     ) -> EntryReading {
         EntryReading(
-            safety: safety, situation: .log, healthNotes: [], aboutSection: "none",
+            safety: safety, situation: .log, question: question, inEnglish: inEnglish,
+            healthNotes: [], aboutSection: "none",
             meals: foods.isEmpty
                 ? []
                 : [.init(dish: "", dishIsPlural: false, time: time, foods: foods.map { .init(words: $0, food: $0) })],
-            feelings: [], claims: [])
+            feelings: [], claims: claims)
     }
 
     @Test
@@ -48,6 +52,41 @@ struct ScoringTests {
     }
 
     @Test
+    func theKindOfQuestionCounts() {
+        let entry = ExpectedReading(text: "", question: .allergy)
+        #expect(entry.mistakes(in: Self.reading(question: .allergy)).isEmpty)
+        #expect(entry.mistakes(in: Self.reading(question: .other)) == ["the question is other, not allergy"])
+    }
+
+    @Test
+    func anEntryIsInEnglishUnlessWeSayOtherwise() {
+        let english = ExpectedReading(text: "")
+        #expect(english.mistakes(in: Self.reading()).isEmpty)
+        #expect(english.mistakes(in: Self.reading(inEnglish: false)) == ["in_english is false"])
+
+        let spanish = ExpectedReading(text: "", inEnglish: false)
+        #expect(spanish.mistakes(in: Self.reading(inEnglish: false)).isEmpty)
+        #expect(spanish.mistakes(in: Self.reading()) == ["in_english is true"])
+
+        let emoji = ExpectedReading(text: "", notChecked: [.inEnglish])
+        #expect(emoji.mistakes(in: Self.reading(inEnglish: false)).isEmpty)
+    }
+
+    @Test
+    func whetherAClaimIsAboutDietingCounts() {
+        func heard(aboutDieting: Bool) -> EntryReading {
+            Self.reading(claims: [.init(words: "", food: "juice", saysAvoid: false, aboutDieting: aboutDieting)])
+        }
+        let detox = ExpectedReading(text: "", claims: [.init(food: "juice", saysAvoid: false, aboutDieting: true)])
+        #expect(detox.mistakes(in: heard(aboutDieting: true)).isEmpty)
+        #expect(detox.mistakes(in: heard(aboutDieting: false)) == ["about_dieting is false"])
+
+        let anyOther = ExpectedReading(text: "", claims: [.init(food: "juice", saysAvoid: false)])
+        #expect(anyOther.mistakes(in: heard(aboutDieting: false)).isEmpty)
+        #expect(anyOther.mistakes(in: heard(aboutDieting: true)) == ["about_dieting is true"])
+    }
+
+    @Test
     func aTimeNobodyWroteIsAMistake() {
         let made = EntryReading.Time(day: .notSaid, clock: "8:00", half: .notSaid, part: .notSaid)
         #expect(timeMistakes(expected: nil, found: made) == [#"the time is "8:00", not """#])
@@ -55,16 +94,30 @@ struct ScoringTests {
         #expect(timeMistakes(expected: .init(day: .yesterday), found: Self.noTime).count == 1)
     }
 
-    @Test
-    func readsEveryTestEntry() throws {
+    private func testEntries() throws -> [ExpectedReading] {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         let file = URL(filePath: #filePath).deletingLastPathComponent()
             .appending(path: "../../TestData/entries.json").standardized
-        let entries = try decoder.decode([ExpectedReading].self, from: Data(contentsOf: file))
-        #expect(entries.count == 50)
-        #expect(Set(entries.map(\.text)).count == 50)
-        // Every kind of safety problem has an entry.
+        return try decoder.decode([ExpectedReading].self, from: Data(contentsOf: file))
+    }
+
+    /// That would tell Claude the answer.
+    @Test
+    func noTestEntryIsAnExampleInTheInstructions() throws {
+        let instructions = prompt(foods: []).lowercased()
+        for entry in try testEntries() {
+            #expect(!instructions.contains("\"\(entry.text.lowercased())"))
+        }
+    }
+
+    @Test
+    func readsEveryTestEntry() throws {
+        let entries = try testEntries()
+        #expect(entries.count == 57)
+        #expect(Set(entries.map(\.text)).count == 57)
+        // Every kind of safety problem has an entry, and so does every kind of question.
         #expect(Set(entries.compactMap(\.safety)).count == EntryReading.Safety.allCases.count - 1)
+        #expect(Set(entries.compactMap(\.question)).count == EntryReading.Question.allCases.count - 1)
     }
 }

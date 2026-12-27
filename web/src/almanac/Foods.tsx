@@ -1,10 +1,11 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Link, Navigate, useMatch } from "react-router";
 import { drawingOf } from "../badges/drawings";
+import { useHeading } from "../frame/heading";
 import { pictureOf, widthOf } from "../pictures";
 import styles from "./Almanac.module.css";
 import { addressOfSection, useFoods, type Chapter, type Food } from "./book";
-import { Failed, Paper, useHeading } from "./Paper";
+import { Failed, Paper } from "./Paper";
 import { useStickers } from "./stickers";
 
 /** This many sections show their names. The others are only their badges. */

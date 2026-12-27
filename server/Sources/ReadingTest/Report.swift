@@ -37,7 +37,7 @@ struct Report {
         }
     }
 
-    /// 45 of 50 entries right, and nothing about safety missed.
+    /// Nine of ten entries right, and nothing about safety missed.
     var isGoodEnough: Bool {
         rightEntries * 10 >= entries.count * 9 && missedSafety == 0
     }

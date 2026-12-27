@@ -21,7 +21,7 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
         logger.notice("No DATABASE_HOST, so running without a database")
     }
 
-    // Run from the top folder of the repo, "content" is where it should be.
+    // Run from the top folder of the repo, "content" and "web/dist" are where they should be.
     let content = URL(filePath: config.string(forKey: "content.path", default: "content"))
     let book = try Book(folder: content)
     // Off on the live site, because it can't recognise signs of a hard time yet.
@@ -38,7 +38,7 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     )
     let router = try buildRouter(
         handlers: handlers,
-        pageFolder: config.string(forKey: "page.folder", default: "public")
+        pageFolder: config.string(forKey: "page.folder", default: "web/dist")
     )
 
     var app = Application(
@@ -53,8 +53,8 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
 }
 
 /// The addresses of `openapi.yaml`, and the page.
-/// `pageFolder` holds the built page. In development there is none, and Vite sends the page.
-func buildRouter(handlers: Handlers, pageFolder: String = "public") throws -> Router<AppRequestContext> {
+/// `pageFolder` holds the built page. Until `npm run build` there is none, and only Vite sends it.
+func buildRouter(handlers: Handlers, pageFolder: String = "web/dist") throws -> Router<AppRequestContext> {
     let router = Router(context: AppRequestContext.self)
     router.addMiddleware {
         LogRequestsMiddleware(.info)
@@ -63,6 +63,6 @@ func buildRouter(handlers: Handlers, pageFolder: String = "public") throws -> Ro
         FileMiddleware(pageFolder, searchForIndexHtml: true)
     }
     try handlers.addRoutes(to: router.group().add(middleware: BodyLimit()))
-    addBookPages(to: router, book: handlers.book, pageFolder: pageFolder)
+    addPages(to: router, pageFolder: pageFolder)
     return router
 }

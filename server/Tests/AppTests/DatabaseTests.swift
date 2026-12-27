@@ -21,6 +21,35 @@ struct DatabaseTests {
         #expect(try await !isReachable(testDatabase(overrides: ["database.port": 1])))
     }
 
+    // MARK: The live site's database is on another computer
+
+    @Test
+    func aDatabaseElsewhereNeedsItsCertificate() throws {
+        #expect(throws: MissingCertificate.self) {
+            try testDatabase(overrides: ["database.host": "db.example.com"])
+        }
+        #expect(throws: (any Error).self) {
+            try testDatabase(overrides: ["database.host": "db.example.com", "database.ca.cert": ""])
+        }
+        _ = try testDatabase(
+            overrides: ["database.host": "db.example.com", "database.ca.cert": certificate]
+        )
+    }
+
+    /// The database for the tests doesn't speak TLS, so a server that insists on it can't reach it.
+    /// That it reaches one that does is checked with the finished image, in `ci.yml`.
+    @Test
+    func withACertificateNothingTravelsUnprotected() async throws {
+        #expect(try await isReachable(testDatabase()))
+        #expect(try await !isReachable(testDatabase(overrides: ["database.ca.cert": certificate])))
+    }
+
+    @Test
+    func leavesRoomForASecondServer() throws {
+        // The smallest database at DigitalOcean takes 22 connections.
+        #expect(try testDatabase().options.maximumConnections * 2 <= 22)
+    }
+
     private func isReachable(_ database: PostgresClient.Configuration) async -> Bool {
         let logger = Logger(label: "database-tests")
         var configuration = database
@@ -54,3 +83,18 @@ func testDatabase(
     ])
     return try #require(try databaseConfiguration(from: config.scoped(to: "database")))
 }
+
+/// Made for these tests, and nobody has its key.
+private let certificate: ConfigValue = """
+    -----BEGIN CERTIFICATE-----
+    MIIBjjCCATWgAwIBAgIUFRq+BkWFnbpQOSI5GMYYzs/mrdswCgYIKoZIzj0EAwIw
+    HTEbMBkGA1UEAwwST25seSBmb3IgdGhlIHRlc3RzMB4XDTI2MTIyNzAyMDAxNloX
+    DTM2MTIyNDAyMDAxNlowHTEbMBkGA1UEAwwST25seSBmb3IgdGhlIHRlc3RzMFkw
+    EwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjI1phPpX55CbJVyNuTfhPxlYCCRxDcvt
+    QhyRMHvc/OpiAMk2p0Lq074YviLt9pz6lTjyfuibqBmGmfV94JcwDqNTMFEwHQYD
+    VR0OBBYEFANxBy3bNwdWtV8jZQn3tZ1izPvBMB8GA1UdIwQYMBaAFANxBy3bNwdW
+    tV8jZQn3tZ1izPvBMA8GA1UdEwEB/wQFMAMBAf8wCgYIKoZIzj0EAwIDRwAwRAIg
+    CoUXMOW+XgtSx9hqIyYXQ0+xEJywFizLXqAL9exLrroCIDrPWLA9GrNjmhnKVE6u
+    DTegbP24rgL3mgvl/unmPOi7
+    -----END CERTIFICATE-----
+    """

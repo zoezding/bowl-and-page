@@ -1,5 +1,6 @@
 import Configuration
 import Logging
+import NIOSSL
 import PostgresNIO
 
 /// Nil without a `DATABASE_HOST`. The live site has none yet, because it saves nothing.
@@ -7,16 +8,42 @@ func databaseConfiguration(from config: ConfigReader) throws -> PostgresClient.C
     guard let host = config.string(forKey: "host") else {
         return nil
     }
-    return PostgresClient.Configuration(
+    var configuration = PostgresClient.Configuration(
         host: host,
         port: config.int(forKey: "port", default: 5432),
         username: try config.requiredString(forKey: "user"),
         password: try config.requiredString(forKey: "password", isSecret: true),
         database: try config.requiredString(forKey: "name"),
-        // Local only. The managed database refuses connections without TLS,
-        // so task 0.7 adds TLS and its CA certificate here.
-        tls: .disable
+        tls: try encryption(to: host, certificate: config.string(forKey: "ca.cert"))
     )
+    // The smallest database takes 22, and during a deploy two servers run side by side.
+    configuration.options.maximumConnections = 8
+    return configuration
+}
+
+/// With the certificate, everything is encrypted, and the server checks that it reached our database.
+/// Without it, only a database on this computer will do, so the password never travels unprotected.
+private func encryption(
+    to host: String,
+    certificate: String?
+) throws -> PostgresClient.Configuration.TLS {
+    guard let certificate else {
+        // On GitHub, the database next to the tests is called "db".
+        guard ["127.0.0.1", "localhost", "db"].contains(host) else {
+            throw MissingCertificate()
+        }
+        return .disable
+    }
+    var tls = TLSConfiguration.makeClientConfiguration()
+    tls.trustRoots = .certificates(try NIOSSLCertificate.fromPEMBytes(Array(certificate.utf8)))
+    return .require(tls)
+}
+
+struct MissingCertificate: Error, CustomStringConvertible {
+    let description = """
+        DATABASE_HOST is not on this computer, so the connection has to be encrypted. \
+        Set DATABASE_CA_CERT to the certificate of the database.
+        """
 }
 
 /// Asks the database a trivial question, and gives up after two seconds.
