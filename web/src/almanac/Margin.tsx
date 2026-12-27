@@ -14,6 +14,9 @@ const LONGEST = 500;
 /** It starts like the one of the badges, because a new entry changes both. */
 const keyOf = (section: string) => ["badges", "margin", section];
 
+/** Words that aren't saved yet wait here while they turn the page. Signing out empties it. */
+const unsavedOf = (section: string) => ["unsaved", section];
+
 /** What is only theirs on a page of the book. Without an account there is nothing, so nobody asks. */
 export const useMargin = (section: string) =>
   useQuery({
@@ -28,7 +31,10 @@ export const useMargin = (section: string) =>
 function useSave(section: string) {
   const queries = useQueryClient();
   return async (note: string) => {
+    queries.setQueryDefaults(["unsaved"], { gcTime: Infinity });
+    queries.setQueryData(unsavedOf(section), note);
     await patchOnTheWayOut(`/api/margins/${section}`, { note } satisfies Schemas["MarginChange"]);
+    if (queries.getQueryData(unsavedOf(section)) === note) queries.removeQueries({ queryKey: unsavedOf(section) });
     // An older answer that is still on its way doesn't know this note.
     await queries.cancelQueries({ queryKey: keyOf(section) });
     queries.setQueryData<Margin>(keyOf(section), (margin) => margin && { ...margin, note });
@@ -46,8 +52,9 @@ interface Props {
 /** Room to write in the margin. It saves by itself, and only says so when that doesn't work. */
 export function Note({ section, question, note }: Props) {
   const save = useSave(section);
+  const queries = useQueryClient();
   /** What they wrote since the last time it was saved. */
-  const [draft, setDraft] = useState<string>();
+  const [draft, setDraft] = useState(() => queries.getQueryData<string>(unsavedOf(section)));
   /** On its way to the server. */
   const [sending, setSending] = useState<string>();
   const [failures, setFailures] = useState(0);
@@ -85,11 +92,12 @@ export function Note({ section, question, note }: Props) {
 
   // After a short pause. When it doesn't work, it tries again by itself, and less and less often.
   const sendNow = useEffectEvent(send);
+  const isHere = note !== undefined;
   useEffect(() => {
-    if (draft === undefined || sending !== undefined) return;
+    if (draft === undefined || sending !== undefined || !isHere) return;
     const wait = setTimeout(sendNow, Math.min(800 * 3 ** failures, 60_000));
     return () => clearTimeout(wait);
-  }, [draft, sending, failures]);
+  }, [draft, sending, failures, isHere]);
 
   // They turn the page, or go to another tab and may never come back.
   const leave = useEffectEvent(() => {
@@ -117,7 +125,7 @@ export function Note({ section, question, note }: Props) {
           </label>
         )
       )}
-      <div className={styles.grows} data-words={words} data-waiting={note === undefined}>
+      <div className={styles.grows} data-words={words} data-waiting={!isHere}>
         <textarea
           ref={box}
           id="note"
@@ -127,7 +135,7 @@ export function Note({ section, question, note }: Props) {
           rows={2}
           maxLength={LONGEST}
           value={words}
-          disabled={note === undefined}
+          disabled={!isHere}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={send}
         />

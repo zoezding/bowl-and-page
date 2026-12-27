@@ -23,7 +23,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `GET /api/foods/{id}` | The latest four days they wrote one of those foods, with their words. It leaves out the same things as `GET /api/badges` | 2 |
 | `GET /api/chapters` | The six chapters, each with its opening and closing text and its sections in order. The same for everyone | 2 |
 | `GET /api/sections/{section}` | The text of one section. It is the same for everyone and needs no sign-in, so browsers may keep it. The answer to its question isn't in it | 2 |
-| `GET`, `PATCH /api/margins/{section}` | Their own margin of a section: the latest entry that fits it, and what they wrote there. `PATCH` saves the note | 2 |
+| `GET`, `PATCH /api/margins/{section}` | Their own margin of a section: the latest entry that fits it, with the day it is on, and what they wrote there. It is empty for whoever isn't signed in, and leaves out the same things as `GET /api/badges`. The question to think about is the same for everyone, so it comes with the section. `PATCH` saves the note, once the badge is coloured in | 2 |
 | `GET /api/animations/{section}` | What a badge says while it acts out its lesson. The same for everyone | 2 |
 | `GET /api/challenges` | How far they are with the challenge of each chapter: the question that is up, and which of the ones before were right. Also which stamps they earned, and how they pressed them. Like the next three, only for someone who is signed in | 2 |
 | `POST /api/challenges/{chapter}` | Starts a challenge with five questions, in place of the one before | 2 |
