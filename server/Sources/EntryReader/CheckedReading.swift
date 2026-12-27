@@ -60,7 +60,8 @@ public struct EarlierMeal: Equatable, Sendable {
 }
 
 extension EntryReading {
-    /// `earlierMeals` are theirs, from the days before. A feeling that stands alone can belong to one.
+    /// `earlierMeals` are theirs, from entries before this one. A feeling that stands alone can belong
+    /// to one of them.
     public func checked(
         against entry: String,
         writtenAt: Date,
@@ -71,31 +72,22 @@ extension EntryReading {
         // Then the site shows where to get help, and uses nothing else.
         guard safety != .emergency, safety != .restricting else { return CheckedReading() }
 
-        // The order in which people tell it: a meal, how they felt after it, then the next meal.
-        var times: [Time] = []
-        var placeOfMeal: [Int] = []
-        var placeOfFeeling: [Int: Int] = [:]
-        for (meal, reading) in meals.enumerated() {
-            placeOfMeal.append(times.count)
-            times.append(reading.time)
-            for (feeling, reading) in feelings.enumerated() where reading.meal == meal + 1 {
-                placeOfFeeling[feeling] = times.count
-                times.append(reading.time)
-            }
-        }
         let clock = EntryClock(writtenAt: writtenAt, timeZone: timeZone, mealtimes: mealtimes)
-        let moments = clock.moments(of: times)
+        let mealMoments = clock.moments(
+            of: meals.enumerated().map { meal, reading in
+                (reading.time, feelings.filter { $0.meal == meal + 1 }.map(\.time))
+            })
 
         var checked = CheckedReading(healthNotes: Set(healthNotes))
         var finder = WordFinder(entry)
-        for (meal, reading) in meals.enumerated() {
+        for (reading, eatenAt) in zip(meals, mealMoments) {
             // Claude translates the name of a dish, and could make one up. People only read their own words.
             let isTheirName = entry.range(of: reading.dish, options: .caseInsensitive) != nil
             checked.meals.append(
                 CheckedReading.Meal(
                     dish: isTheirName ? reading.dish : "",
                     dishIsPlural: isTheirName && reading.dishIsPlural,
-                    eatenAt: moments[placeOfMeal[meal]],
+                    eatenAt: eatenAt,
                     foods: reading.foods.map { food in
                         let found = finder.next(food.words)
                         return CheckedReading.Food(
@@ -106,15 +98,14 @@ extension EntryReading {
                     }
                 ))
         }
-        for (feeling, reading) in feelings.enumerated() {
+        for reading in feelings {
             let feltAt: Date
             let meal: CheckedReading.MealItFollowed?
-            if let place = placeOfFeeling[feeling] {
-                let itsMeal = reading.meal - 1
-                feltAt = reading.time.saysNothing ? checked.meals[itsMeal].eatenAt : moments[place]
-                meal = .inThisEntry(itsMeal)
+            if meals.indices.contains(reading.meal - 1) {
+                feltAt = clock.moment(of: reading.time, near: mealMoments[reading.meal - 1])
+                meal = .inThisEntry(reading.meal - 1)
             } else {
-                feltAt = clock.moments(of: [reading.time])[0]
+                feltAt = clock.moment(of: reading.time)
                 meal = reading.kind.comesFromFood ? latest(of: earlierMeals, before: feltAt) : nil
             }
             checked.feelings.append(

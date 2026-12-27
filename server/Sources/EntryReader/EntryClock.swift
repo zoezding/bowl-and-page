@@ -23,30 +23,58 @@ struct EntryClock {
         self.calendar = calendar
     }
 
-    /// For times in the order someone told them. Written in the evening, "eggs at 8, ramen at noon"
-    /// means the 8 o'clock before that noon. So this starts with the last one and goes back.
-    func moments(of times: [EntryReading.Time]) -> [Date] {
+    /// For meals in the order someone told them, each with the times of the feelings that belong to it.
+    ///
+    /// Written in the evening, "eggs at 8, ramen at noon" means the 8 o'clock before that noon. So this
+    /// starts with the last meal and goes back.
+    func moments(of meals: [(time: EntryReading.Time, feelings: [EntryReading.Time])]) -> [Date] {
         var moments: [Date] = []
-        var next: (day: EntryReading.Time.Day, moment: Date)?
-        for time in times.reversed() {
+        var next: (isYesterday: Bool, moment: Date)?
+        for meal in meals.reversed() {
             // "Toast at 8, pizza last night" names two days, and then the order says nothing.
-            let limit = if let next, next.day == time.day { next.moment } else { writtenAt }
-            let moment = moment(of: time, noLaterThan: limit)
-            if !time.saysNothing { next = (time.day, moment) }
+            let isYesterday = meal.time.day == .yesterday
+            let limit = if let next, next.isYesterday == isYesterday { next.moment } else { writtenAt }
+            let moment = moment(of: meal.time, feelings: meal.feelings, noLaterThan: limit)
+            if !meal.time.saysNothing { next = (isYesterday, moment) }
             moments.append(moment)
         }
         return moments.reversed()
     }
 
-    /// `limit` only decides between the morning and the evening.
-    private func moment(of time: EntryReading.Time, noLaterThan limit: Date) -> Date {
+    /// "Toast at 8, starving by 10" can be the morning or the evening. The two that lie closest
+    /// together are meant, and if that fits twice, the later ones.
+    private func moment(
+        of meal: EntryReading.Time, feelings: [EntryReading.Time], noLaterThan limit: Date
+    ) -> Date {
+        var best = (moment: writtenAt, apart: TimeInterval.infinity)
+        for possible in possibleMoments(of: meal, noLaterThan: limit) {
+            let apart = feelings.reduce(0) { $0 + abs(moment(of: $1, near: possible).timeIntervalSince(possible)) }
+            if apart < best.apart { best = (possible, apart) }
+        }
+        return best.moment
+    }
+
+    /// For a feeling that belongs to a meal. Without a time of its own it has the time of the meal.
+    func moment(of feeling: EntryReading.Time, near meal: Date) -> Date {
+        guard !feeling.saysNothing else { return meal }
+        return possibleMoments(of: feeling, noLaterThan: writtenAt)
+            .min { abs($0.timeIntervalSince(meal)) < abs($1.timeIntervalSince(meal)) } ?? writtenAt
+    }
+
+    /// For a feeling that stands alone: the last one that is over.
+    func moment(of feeling: EntryReading.Time) -> Date {
+        possibleMoments(of: feeling, noLaterThan: writtenAt)[0]
+    }
+
+    /// The latest first, and never none. `limit` only decides between the morning and the evening.
+    private func possibleMoments(of time: EntryReading.Time, noLaterThan limit: Date) -> [Date] {
         var times = timesOnTheClock(time)
         let usual = usualTime(of: time.part)
         if let usual {
             // "Dinner at 7" is 19:00, because that is closer to when people have dinner.
             times = [times.min { minutesApart($0, usual) < minutesApart($1, usual) } ?? usual]
         } else if times.isEmpty {
-            guard time.day == .yesterday else { return writtenAt }
+            guard time.day == .yesterday else { return [writtenAt] }
             times = [12 * 60]
         }
 
@@ -57,7 +85,7 @@ struct EntryClock {
             // "Lunch", written at 11:30, is this lunch and not the one of yesterday.
             if time.clock.isEmpty, let usual {
                 let wait = moment(daysBack: 0, usual).timeIntervalSince(writtenAt)
-                if wait > 0, wait <= 3 * 60 * 60 { return writtenAt }
+                if wait > 0, wait <= 3 * 60 * 60 { return [writtenAt] }
             }
         case .yesterday:
             // One o'clock last night was already today.
@@ -69,7 +97,9 @@ struct EntryClock {
 
         let latest = times.count > 1 ? limit : writtenAt
         let possible = daysBack.flatMap { day in times.map { moment(daysBack: day, $0) } }
-        return possible.filter { $0 <= latest }.max() ?? writtenAt
+            .filter { $0 <= latest }
+            .sorted(by: >)
+        return possible.isEmpty ? [writtenAt] : possible
     }
 
     /// In minutes after midnight. "8:00" can be two moments of a day, unless they said am or pm.

@@ -106,6 +106,17 @@ struct CheckedReadingTests {
         #expect(try checked.feelings.map(\.feltAt) == ["2026-12-26T10:00:00-05:00", "2026-12-25T21:00:00-05:00"].map(moment))
     }
 
+    @Test
+    func aFeelingCanComeBeforeItsMeal() throws {
+        let checked = check(
+            reading(
+                meals: [meal([("toast", "bread")], said("8:00"))],
+                feelings: [.init(words: "starving", kind: .hungry, meal: 1, time: said("7:00"))]),
+            "Woke up starving at 7, toast at 8")
+        #expect(try checked.meals.map(\.eatenAt) == [moment("2026-12-26T08:00:00-05:00")])
+        #expect(try checked.feelings.map(\.feltAt) == [moment("2026-12-26T07:00:00-05:00")])
+    }
+
     @Test(arguments: [
         // How long before noon the earlier meals were, in hours, and which one it belongs to.
         (.full, [1.0, 3.0], 1.0), (.upsetStomach, [3.9, 20.0], 3.9), (.tired, [4.0], 4.0),

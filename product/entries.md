@@ -15,7 +15,7 @@ You write one sentence. AI sorts it and it's saved. You fix it only if it's wron
 - The original words of a saved entry are kept for good. An amount that wasn't given isn't guessed.
 - “Last night” and “at 8” use the person's own time zone. It comes from the browser, and Settings can change it. Entries they already have stay on their day. A meal from yesterday that someone adds today goes on yesterday, in the diary and in Week alike. Today answers with one line that says which day it was saved to, and its question still comes up in Today. If one entry covers two days, both days show that line.
 - If they only wrote “lunch”, use the mealtime they set in Settings. If they never set one, it's 8:00, 12:00 or 18:00. Written up to three hours before that, it means now: “Lunch: ramen” at 11:30 is this lunch, not yesterday's.
-- “At 8”, without morning or evening, is the last 8 o'clock that is over. When one entry has several times, they come in the order they were written: “Eggs at 8, ramen at noon” is 8 in the morning, also when it's written at night.
+- “At 8”, without morning or evening, is the last 8 o'clock that is over. When one entry has several meals, they come in the order they were written: “Eggs at 8, ramen at noon” is 8 in the morning, also when it's written at night. A feeling is as close to its meal as it can be: “Toast at 8, starving by 10” is one morning, or one evening.
 - A morning, afternoon, evening or night without a time is 8:00, 15:00, 18:00 or 21:00, and yesterday without anything else is noon.
 - “On Monday” goes on the day it was written. The AI only says that it was another day, not which one.
 - A feeling on its own can bring a badge too.

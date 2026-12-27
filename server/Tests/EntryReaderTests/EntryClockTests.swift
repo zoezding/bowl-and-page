@@ -73,16 +73,32 @@ struct EntryClockTests {
     /// People tell their day in order. Only the last time is the last one that is over.
     @Test(arguments: [
         ("2026-12-26T21:00:00-05:00", [said("8:00"), said("12:00", half: .pm)], ["2026-12-26T08:00:00-05:00", "2026-12-26T12:00:00-05:00"]),
-        ("2026-12-26T21:00:00-05:00", [said("8:00"), said("10:00")], ["2026-12-26T08:00:00-05:00", "2026-12-26T10:00:00-05:00"]),
+        ("2026-12-26T21:00:00-05:00", [said("8:00", day: .today), said("1:00"), said("7:00")], ["2026-12-26T08:00:00-05:00", "2026-12-26T13:00:00-05:00", "2026-12-26T19:00:00-05:00"]),
         ("2026-12-26T22:30:00-05:00", [said("8:00"), said("10:00")], ["2026-12-26T20:00:00-05:00", "2026-12-26T22:00:00-05:00"]),
         // "Toast at 8, pizza last night", and "toast at 8, now tea".
         ("2026-12-26T09:00:00-05:00", [said("8:00"), said(day: .yesterday, part: .night)], ["2026-12-26T08:00:00-05:00", "2026-12-25T21:00:00-05:00"]),
         ("2026-12-26T09:00:00-05:00", [said("8:00"), said()], ["2026-12-26T08:00:00-05:00", "2026-12-26T09:00:00-05:00"]),
     ])
-    func oneAfterTheOther(written: String, times: [EntryReading.Time], expected: [String]) throws {
-        let toronto = try #require(TimeZone(identifier: "America/Toronto"))
-        let clock = EntryClock(writtenAt: try moment(written), timeZone: toronto)
-        #expect(try clock.moments(of: times) == expected.map(moment))
+    func oneMealAfterTheOther(written: String, meals: [EntryReading.Time], expected: [String]) throws {
+        let clock = try clock(written)
+        #expect(try clock.moments(of: meals.map { ($0, []) }) == expected.map(moment))
+    }
+
+    /// Whichever of the two comes first, and in whichever order they are told.
+    @Test(arguments: [
+        ("Toast at 8, starving by 10", "2026-12-26T21:00:00-05:00", "8:00", "10:00", "2026-12-26T08:00:00-05:00", "2026-12-26T10:00:00-05:00"),
+        ("Toast at 8, starving by 10", "2026-12-26T22:30:00-05:00", "8:00", "10:00", "2026-12-26T20:00:00-05:00", "2026-12-26T22:00:00-05:00"),
+        ("Toast at 11, starving by 1", "2026-12-26T14:00:00-05:00", "11:00", "1:00", "2026-12-26T11:00:00-05:00", "2026-12-26T13:00:00-05:00"),
+        ("Woke up starving at 7, toast at 8", "2026-12-26T09:00:00-05:00", "8:00", "7:00", "2026-12-26T08:00:00-05:00", "2026-12-26T07:00:00-05:00"),
+        ("Pizza at 11, still full at 1", "2026-12-26T02:00:00-05:00", "11:00", "1:00", "2026-12-25T23:00:00-05:00", "2026-12-26T01:00:00-05:00"),
+    ])
+    func aFeelingIsCloseToItsMeal(
+        words: String, written: String, meal: String, feeling: String, eatenAt: String, feltAt: String
+    ) throws {
+        let clock = try clock(written)
+        let eaten = clock.moments(of: [(said(meal), [said(feeling)])])
+        #expect(try eaten == [moment(eatenAt)])
+        #expect(try clock.moment(of: said(feeling), near: eaten[0]) == moment(feltAt))
     }
 
     @Test
@@ -92,15 +108,19 @@ struct EntryClockTests {
         let clock = EntryClock(
             writtenAt: try moment("2026-12-26T20:00:00-05:00"),
             timeZone: try #require(TimeZone(identifier: "America/Toronto")), mealtimes: nightShift)
-        let times = [said(part: .breakfast), said("6:00", part: .breakfast)]
-        #expect(try clock.moments(of: [times[0]]) == [moment("2026-12-26T17:00:00-05:00")])
-        #expect(try clock.moments(of: [times[1]]) == [moment("2026-12-26T18:00:00-05:00")])
+        #expect(try clock.moment(of: said(part: .breakfast)) == moment("2026-12-26T17:00:00-05:00"))
+        #expect(try clock.moment(of: said("6:00", part: .breakfast)) == moment("2026-12-26T18:00:00-05:00"))
     }
 
     private func check(_ test: Case, in zone: String) throws {
         let timeZone = try #require(TimeZone(identifier: zone))
         let clock = EntryClock(writtenAt: try moment(test.written), timeZone: timeZone)
-        #expect(try clock.moments(of: [test.time]) == [moment(test.expected)])
+        #expect(try clock.moment(of: test.time) == moment(test.expected))
+        #expect(try clock.moments(of: [(test.time, [])]) == [moment(test.expected)])
+    }
+
+    private func clock(_ written: String) throws -> EntryClock {
+        EntryClock(writtenAt: try moment(written), timeZone: try #require(TimeZone(identifier: "America/Toronto")))
     }
 }
 
