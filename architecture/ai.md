@@ -121,7 +121,7 @@ Of the 14 cases under [When an entry is something unexpected](../product/entries
 
 **What it gets wrong most often:** something they heard, such as "TikTok says…". It often calls that unrelated. And food that cooked all night is a false alarm every time.
 
-**Real sentences will do a little worse.** We improved the instructions with these 163 in mind. 45 of them were new to the version before: it got 28 right and missed one serious one of 19, where someone said politely that they had thrown up. The instructions now have an example like it.
+**Real sentences will do worse.** We improved the instructions with these 163 in mind. 45 of them were new to the version before. Of those it got 28 right, about six in ten, and missed one serious one of 19, where someone said politely that they had thrown up. The instructions now have an example like it.
 
 **Claude remembers the instructions for an hour after each entry.** Together with the food table, they are nearly all of the 9,600 tokens we send. [Remembering them costs double, and reading them again a tenth](https://platform.claude.com/docs/en/build-with-claude/prompt-caching). So most entries cost US$0.0002, and the first after a quiet hour US$0.002. For the 20 friends in [Limits and costs](limits-and-costs.md) that is about US$0.70 a month instead of US$3. If only one person writes, it's about 12 cents more. What someone wrote comes after the instructions, so it's never part of what is remembered.
 
