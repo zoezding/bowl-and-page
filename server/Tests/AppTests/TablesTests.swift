@@ -23,7 +23,7 @@ struct TablesTests {
                 let made = try await withClient(database(name)) { try await tables(in: $0) }
                 #expect(made == [
                     "answers", "claims", "entries", "feelings", "health_notes", "invites", "meal_foods",
-                    "meals", "sessions", "usage", "user_badges", "users",
+                    "meals", "sessions", "usage", "user_badges", "user_sections", "users",
                 ])
             }
         }
@@ -376,6 +376,7 @@ struct TablesTests {
             "INSERT INTO feelings VALUES (\(entry), 1, \(meal), 'full', 'Full', now(), 'America/Toronto', current_date)",
             "INSERT INTO health_notes VALUES (\(entry), 'pregnancy')",
             "INSERT INTO user_badges VALUES (\(person), 'fats', current_date, \(entry))",
+            "INSERT INTO user_sections VALUES (\(person), 'fats', 'Butter on my toast', now())",
             """
             INSERT INTO answers (user_id, entry_id, badge, choice, is_right, answered_at)
             VALUES (\(person), \(entry), 'fats', 'egg yolk', true, now())

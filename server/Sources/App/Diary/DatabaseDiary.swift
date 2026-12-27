@@ -514,6 +514,74 @@ struct DatabaseDiary: Diary {
         ).collect().map { try $0.decode(String.self) }
     }
 
+    func margin(
+        of section: String, aboutMeals: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> Margin? {
+        try await postgres.withTransaction(logger: logger) { connection -> Margin? in
+            guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
+            else { return nil }
+            var margin = Margin(healthNotes: try await healthNotes(of: person, on: connection))
+            margin.note = try await connection.query(
+                """
+                SELECT coalesce(note, '') FROM user_badges LEFT JOIN user_sections AS theirs
+                  ON theirs.user_id = user_badges.user_id AND section = badge
+                WHERE user_badges.user_id = \(person.id) AND badge = \(section)
+                """,
+                logger: logger
+            ).collect().first?.decode(String.self)
+            guard !person.areBadgesStopped else { return margin }
+            let latest = try await connection.query(
+                """
+                WITH theirs AS (
+                  SELECT * FROM entries WHERE user_id = \(person.id)
+                ), \(unescaped: Self.quotable)
+                SELECT coalesce(meal.day, chosen_day, theirs.day)::text AS date, coalesce(edited_words, words),
+                  meal.day IS NOT NULL
+                FROM theirs LEFT JOIN LATERAL (
+                  -- The one with the food that fits, or else the first.
+                  SELECT meals.day
+                  FROM meals LEFT JOIN meal_foods ON meal_id = meals.id AND food = fits ->> \(section)
+                  WHERE entry_id = theirs.id AND \(aboutMeals)
+                  ORDER BY food IS NULL, meals.position LIMIT 1
+                ) AS meal ON true
+                WHERE fits ? \(section) AND theirs.id IN (SELECT id FROM quotable)
+                ORDER BY date DESC, written_at DESC LIMIT 1
+                """,
+                logger: logger
+            ).collect().first?.decode((String, String, Bool).self)
+            if let (date, words, isMeal) = latest {
+                margin.latest = Badges.Quote(date: date, words: words)
+                margin.isMeal = isMeal
+            }
+            return margin
+        }
+    }
+
+    func write(
+        _ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date
+    ) async throws -> Bool {
+        try await postgres.withTransaction(logger: logger) { connection -> Bool in
+            guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
+            else { return false }
+            let isSaved = try await !connection.query(
+                """
+                INSERT INTO user_sections (user_id, section, note, changed_at)
+                SELECT user_id, badge, \(note), \(now) FROM user_badges
+                WHERE user_id = \(person.id) AND badge = \(section)
+                ON CONFLICT (user_id, section) DO UPDATE SET note = excluded.note, changed_at = excluded.changed_at
+                RETURNING 1
+                """,
+                logger: logger
+            ).collect().isEmpty
+            if note.allSatisfy(\.isWhitespace) {
+                try await connection.query(
+                    "DELETE FROM user_sections WHERE user_id = \(person.id) AND section = \(section)", logger: logger
+                )
+            }
+            return isSaved
+        }
+    }
+
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {
         try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
             guard let person = try await findPerson(in: browser, at: now, on: connection), person.hasDiary
@@ -748,6 +816,10 @@ struct DatabaseDiary: Diary {
                   'badges', (
                     SELECT coalesce(jsonb_agg(to_jsonb(user_badges) - 'user_id' ORDER BY day, badge), '[]')
                     FROM user_badges WHERE user_id = users.id
+                  ),
+                  'margins', (
+                    SELECT coalesce(jsonb_agg(to_jsonb(user_sections) - 'user_id' ORDER BY changed_at), '[]')
+                    FROM user_sections WHERE user_id = users.id
                   ),
                   'answers', (
                     SELECT coalesce(jsonb_agg(
@@ -1111,3 +1183,12 @@ struct DatabaseDiary: Diary {
 
 /// `own_question` holds it as JSON.
 extension Question: PostgresCodable {}
+
+/// `fits` holds it as JSON: every badge that fits an entry, and the food that does, if it is one.
+struct WhatFits: Encodable, PostgresEncodable {
+    var foods: [String: String?]
+
+    func encode(to encoder: any Encoder) throws {
+        try foods.encode(to: encoder)
+    }
+}

@@ -252,6 +252,22 @@ let tableChanges = [
             "ALTER TABLE users ADD COLUMN foods_left_out text[] NOT NULL DEFAULT '{}'"
         ]
     ),
+    TableChange(
+        name: "the margin",
+        statements: [
+            // Every badge that fits an entry, with the food that does: `{"iron": "beef", "the-route": null}`.
+            "ALTER TABLE entries ADD COLUMN fits jsonb",
+            """
+            CREATE TABLE user_sections (
+              user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+              section text NOT NULL,
+              note text NOT NULL CONSTRAINT note_at_most_500_characters CHECK (char_length(note) <= 500),
+              changed_at timestamptz NOT NULL,
+              PRIMARY KEY (user_id, section)
+            )
+            """,
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

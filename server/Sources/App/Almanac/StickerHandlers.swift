@@ -50,6 +50,36 @@ extension Handlers {
         return .ok(.init(body: .json(quotes.map { .init($0) })))
     }
 
+    func getMargin(_ input: Operations.GetMargin.Input) async throws -> Operations.GetMargin.Output {
+        let section = input.path.section
+        guard book.section(section) != nil else { return .notFound }
+        var margin: Margin?
+        if let browser = Visitor.current.browser {
+            margin = try await diary.margin(
+                of: section, aboutMeals: questions.isAboutMeal(section), in: browser, at: .now)
+        }
+        guard let margin else { return .ok(.init(body: .json(.init()))) }
+        let latest = questions.staysOnExample(section, with: margin.healthNotes) ? nil : margin.latest
+        return .ok(
+            .init(
+                body: .json(
+                    .init(
+                        latest: latest.map { .init($0) },
+                        isMeal: latest.map { _ in margin.isMeal },
+                        note: margin.note
+                    ))))
+    }
+
+    func changeMargin(_ input: Operations.ChangeMargin.Input) async throws -> Operations.ChangeMargin.Output {
+        guard case .json(let change) = input.body, change.note.utf16.count <= Entry.longest
+        else { return .unprocessableContent }
+        let section = input.path.section
+        guard book.section(section) != nil, let browser = Visitor.current.browser,
+            try await diary.write(change.note, inMarginOf: section, in: browser, at: .now)
+        else { return .notFound }
+        return .noContent
+    }
+
     /// Not when the section matters for something they mentioned, such as a pregnancy. Then it is only
     /// about the example.
     private func mayQuote(for badge: String, in badges: Badges) -> Bool {

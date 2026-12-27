@@ -17,5 +17,12 @@ export function whereFrom({ heard, meal }: Schemas["WaitingBadge"], today: strin
   return meal ? `From ${when(meal.date, today)}’s ${meal.name}, ` : "From what you wrote, ";
 }
 
+/** “You had this on Thursday: “Avocado toast””. What they wrote stays as it is, so it gets no full stop. */
+export function latestLine({ latest, isMeal }: Schemas["Margin"], today: string) {
+  if (!latest) return "";
+  const day = when(latest.date, today);
+  return `You ${isMeal ? "had" : "wrote"} this ${day === "today" ? day : `on ${day}`}: “${latest.words}”`;
+}
+
 /** "Thu, Jan 7" */
 export const shortDay = (day: string) => inWords(day, { weekday: "short", month: "short", day: "numeric" });

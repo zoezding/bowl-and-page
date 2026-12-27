@@ -695,6 +695,20 @@
   font-size: 15px;
 }
 
+/* The latest meal of theirs that has to do with the page */
+.latest {
+  display: -webkit-box;
+  margin-top: 12px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 23px;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
 .sources {
   color: var(--text-muted);
   font-size: 15px;
@@ -753,6 +767,74 @@
   margin-top: 4px;
   color: var(--wine);
   font-size: 18px;
+}
+
+/* Room to write in the margin */
+
+.nudge {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+  text-wrap: pretty;
+}
+
+/* As high as an unseen copy of the words, like the box of Today */
+.grows {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.grows[data-waiting="true"] {
+  visibility: hidden;
+}
+
+.grows::after {
+  content: attr(data-words) " ";
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.grows::after,
+.own {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--text);
+  font-size: 19px;
+  line-height: 27px;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.own {
+  border-radius: 0;
+  background: none;
+  color: var(--wine);
+  overflow-y: auto;
+  resize: none;
+}
+
+.own::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.own:focus-visible {
+  outline: none;
+  border-bottom-color: var(--wine);
+  box-shadow: 0 2px 0 var(--wine);
+}
+
+.unsaved {
+  color: var(--wine);
+  font-size: 16px;
+}
+
+.asking > .ways {
+  margin-top: 16px;
 }
 
 /* What to do next */
@@ -1655,6 +1737,8 @@
     /* What is dragged out of here must not be cut off */
     overflow: visible;
     position: relative;
+    display: flex;
+    flex-direction: column;
     margin: 0;
     padding: 4px 32px 18px var(--side);
   }
@@ -1667,6 +1751,13 @@
   .section .text {
     font-size: max(16px, calc(20 * var(--u)));
     line-height: 1.5;
+  }
+
+  /* At the foot of the page */
+  .section .latest {
+    order: 1;
+    margin-top: auto;
+    padding-top: 12px;
   }
 
   .section[data-practising="true"] .thing[data-standing="false"] {
@@ -1757,6 +1848,25 @@
   .badgePage[data-acting="true"] .asking {
     flex: none;
     padding-top: calc(22 * var(--u));
+  }
+
+  /* The box takes what the question and the buttons leave */
+  .asking[data-margin="true"] {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 26px;
+  }
+
+  .asking[data-margin="true"] > :not(.grows) {
+    flex: none;
+  }
+
+  .asking > .grows {
+    min-height: 64px;
+  }
+
+  .badgePage[data-acting="true"] .grows {
+    max-height: 64px;
   }
 
   .question {
@@ -2278,6 +2388,19 @@
 
   .foods img {
     --tall: min(61 * var(--u), 6vw, (100cqh - 128px - 30 * var(--u)) / 4);
+  }
+}
+
+/* In a small window the foods need the room, and even more where the buttons take two rows */
+@media (min-width: 981px) and (min-height: 540px) and (max-width: 1120px),
+  (min-width: 981px) and (min-height: 540px) and (max-height: 719px) {
+  .section .latest {
+    padding-top: 2px;
+    -webkit-line-clamp: 1;
+  }
+
+  .section .latest:has(+ .more > :nth-child(3)) {
+    display: none;
   }
 }
 

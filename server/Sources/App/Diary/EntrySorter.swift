@@ -5,7 +5,7 @@ import Logging
 import PostgresNIO
 
 typealias PickBadge = @Sendable (EntryFacts) async throws -> BroughtBadge?
-typealias FindBadges = @Sendable (EntryFacts) async throws -> Set<String>
+typealias FindBadges = @Sendable (EntryFacts) async throws -> [BroughtBadge]
 
 /// Lets Claude sort an entry, and saves what code makes of its answer.
 ///
@@ -187,7 +187,7 @@ struct EntrySorter: Sendable {
             let stillOurs = try await connection.query(
                 """
                 UPDATE entries SET state = 'sorted', sorted_at = \(now()), in_english = \(reading.inEnglish),
-                  safety = \(reading.safety.rawValue), prompt_version = \(reader.version)
+                  safety = \(reading.safety.rawValue), prompt_version = \(reader.version), fits = NULL
                 WHERE id = \(entry.id) AND user_id = \(entry.person)
                   AND state = 'waiting' AND tries = \(entry.tries)
                 RETURNING badge, chosen_at, chosen_day::text,
@@ -245,7 +245,11 @@ struct EntrySorter: Sendable {
                     for: found, of: entry, isInEnglish: reading.inEnglish, knowing: facts, on: connection)
             }
             try await saveFoodBadge(for: found, of: entry, on: connection)
-            if isFirst { try await saveWhatIsLeft(for: entry, after: brought, knowing: facts, on: connection) }
+            let fitting = try await everyBadge(facts)
+            try await saveWhatFits(fitting, for: entry, on: connection)
+            if isFirst {
+                try await saveWhatIsLeft(of: fitting, for: entry, after: brought, knowing: facts, on: connection)
+            }
             return true
         }
     }
@@ -294,12 +298,24 @@ struct EntrySorter: Sendable {
         )
     }
 
+    /// The pages of the book that can name this entry in their margin.
+    private func saveWhatFits(
+        _ fitting: [BroughtBadge], for entry: Claimed, on connection: PostgresConnection
+    ) async throws {
+        let foods = Dictionary(fitting.map { ($0.badge, $0.food) }) { first, _ in first }
+        try await connection.query(
+            "UPDATE entries SET fits = \(WhatFits(foods: foods)) WHERE id = \(entry.id) AND user_id = \(entry.person)",
+            logger: logger
+        )
+    }
+
     /// How many other badges this meal could bring. The page says it after the first entry of a diary.
     private func saveWhatIsLeft(
-        for entry: Claimed, after badge: String?, knowing facts: EntryFacts, on connection: PostgresConnection
+        of fitting: [BroughtBadge], for entry: Claimed, after badge: String?, knowing facts: EntryFacts,
+        on connection: PostgresConnection
     ) async throws {
-        let isMeal = !facts.meals.isEmpty
-        let left = isMeal ? try await everyBadge(facts).subtracting(facts.coloured + [badge ?? ""]).count : 0
+        let others = Set(fitting.map(\.badge)).subtracting(facts.coloured + [badge ?? ""])
+        let left = facts.meals.isEmpty ? 0 : others.count
         try await connection.query(
             "UPDATE entries SET more_to_learn = \(left) WHERE id = \(entry.id) AND user_id = \(entry.person)",
             logger: logger

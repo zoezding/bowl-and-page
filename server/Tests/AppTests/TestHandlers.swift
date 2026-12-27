@@ -74,6 +74,12 @@ struct EmptyDiary: Diary {
     func leaveOut(
         _ food: String, _ isLeftOut: Bool, in browser: SessionToken, at now: Date
     ) async throws -> Bool { false }
+    func margin(
+        of section: String, aboutMeals: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> Margin? { nil }
+    func write(
+        _ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date
+    ) async throws -> Bool { false }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
 }
@@ -108,6 +114,12 @@ struct AlwaysWritten: Diary {
     ) async throws -> DiarySettings? { nil }
     func leaveOut(
         _ food: String, _ isLeftOut: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> Bool { false }
+    func margin(
+        of section: String, aboutMeals: Bool, in browser: SessionToken, at now: Date
+    ) async throws -> Margin? { nil }
+    func write(
+        _ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date
     ) async throws -> Bool { false }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }

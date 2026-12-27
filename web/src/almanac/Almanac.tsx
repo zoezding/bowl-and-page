@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Navigate, useLocation, useMatch, useNavigationType } from "react-router";
+import { useSession } from "../api/session";
 import { Top } from "../frame/Top";
 import { forgetPage } from "../signIn/wayBack";
 import styles from "./Almanac.module.css";
@@ -27,8 +28,9 @@ export function Almanac() {
   // Every page needs them, because the contents show the first two they wrote.
   const foods = useFoods();
   const tryAgain = () => [chapters, foods].forEach((part) => part.hasFailed && part.tryAgain());
-  // Whether it opens at the cover, and which pages are still in pencil, depends on them.
-  const { isPending } = useBadges();
+  // Whether it opens at the cover, which pages are still in pencil, and who has margins depends on these.
+  const badges = useBadges();
+  const session = useSession();
   const { pathname } = useLocation();
   const howWeCame = useNavigationType();
 
@@ -44,7 +46,7 @@ export function Almanac() {
     <div className={styles.desk}>
       <Top />
 
-      {chapters.page && foods.page && !isPending ? (
+      {chapters.page && foods.page && !badges.isPending && !session.isPending ? (
         <Book chapters={chapters.page} foods={foods.page} />
       ) : (
         <main className={styles.book}>

@@ -31,12 +31,12 @@ public struct BadgeRules: Sendable {
         try await answer(of: badge, about: entry).map(BroughtBadge.init)
     }
 
-    /// Every badge that fits an entry, coloured in or not.
-    public func everyBadge(for entry: EntryFacts) async throws -> Set<String> {
+    /// Every badge that fits an entry, coloured in or not, from the top of the list. One can be there twice.
+    public func everyBadge(for entry: EntryFacts) async throws -> [BroughtBadge] {
         guard case .array(let all)? = try await answer(of: fitting, about: entry) else {
             throw UnexpectedAnswer()
         }
-        return Set(try all.map { try BroughtBadge($0).badge })
+        return try all.map(BroughtBadge.init)
     }
 
     /// Comes as `{"result": …}`.
