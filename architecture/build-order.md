@@ -266,8 +266,10 @@ After signing in works.
   - Done when: a test for each of those cases finds no quote, and a note is still there on another device.
 - [ ] **2.14 Past days.** Paper that turns to a closed day, older days one at a time, editing a whole day, and foods that shift a little with the pointer.
   - Done when: `past-day` and `past-day-edit` have a matching page, and paper turns with the component of 2.6.
-- [ ] **2.15 One long sheet, in the light of the meal.** Turning from tab to tab, swiping on a phone, “Step back” on a computer, and the light on every page, written once.
-  - Done when: all of it runs well on Zoe's phone, small text keeps a contrast of 4.5 to 1 at any hour, and without WebGL everything else still works.
+- [ ] **2.15a In the light of the meal.** The light of Home on every page, written once: a window by day, a lamp at night. It follows the last meal, and a time they tap.
+  - Done when: small text keeps a contrast of 4.5 to 1 at any hour, and without WebGL everything else still works.
+- [ ] **2.15b One long sheet.** Turning from tab to tab, swiping on a phone, and “Step back” on a computer.
+  - Done when: every tab turns to every other one, on a phone that is too slow it slides, and scrolling and selecting text work as before.
 - [x] **2.16 The chapter challenge.** Five questions from the pool, the stamp they press themselves, and `PageStamp`. The six stamp drawings come into the repo first.
   - Done when: `question` and `stamp` have a matching page, and someone who leaves before pressing the stamp finds it waiting, also on another device.
 - [ ] **2.17 Before more friends come.** Go through [Privacy and safety](../product/privacy-and-safety.md) line by line, everything that isn't marked v1.
