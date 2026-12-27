@@ -39,7 +39,7 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 | `safety` | `none`, `emergency`, `restricting` (barely eating, vomiting on purpose, making up for a meal), `dizzy_or_shaky`, `stopping_medicine`, `sick_after_eating` (vomiting or diarrhea after a meal) or `unsafe_leftovers` (cooked food left out overnight) |
 | `health_notes` | Any of pregnancy, allergy, diabetes, kidney disease, medicine for blood sugar, medicine for blood pressure, and blood thinners |
 | `situation` | `log`, `unrelated`, `unreadable`, `question`, `not_eaten` or `maybe_not_eaten` |
-| `question` | When they ask something, which kind it is: what they should eat, whether something goes with a medicine, whether they can eat it with an allergy, whether a claim is true, or something else. [Safety messages](../product/safety-messages.md) has a different reply for each |
+| `question` | When they ask something, which kind it is: `what_to_eat`, `with_medicine` (whether a food and a medicine go together), `allergy` (whether they can eat it with one), `is_it_true` (something they read or heard) or `other`. Otherwise `none`. [The first four](../product/safety-messages.md#other-fixed-replies) each have their own reply |
 | `in_english` | Whether it's written in English. If not, the margins of the book don't quote it, and questions use three buttons |
 | `about_section` | When they ask something, the closest of the 47 sections. Code turns it into a link |
 | `meals`, `feelings`, `claims` | Three lists: the meals they had, how they felt, and what they heard. Empty when there are none |
@@ -60,16 +60,20 @@ One entry is one call. Claude hands back only this JSON, and no words for the re
 - **The schema goes in `output_config.format`** of the Messages API.
 - **`safety` comes first,** because Claude fills in the fields from top to bottom.
 
-### Not in the code yet
+### How the instructions are written
 
-The reading test of task 0.1 came first. It has no `question`, no `in_english`, and nothing in a claim about weight loss, fasting or a detox. Step 1 adds them and runs the test again.
+They are in `server/Sources/EntryReader/Prompt.swift`. After changing them, run the reading test again.
+
+- **An example works better than a rule.** Told that a word it knows is never unreadable, Haiku still called "Leftovers" that every time. With examples of such words it was right eight times of ten.
+- **No example is also a test entry.** That would tell Claude the answer. A test looks for it.
+- **A food that isn't in the list can turn into one that starts with the same letters,** because Claude can only write what is in the list. "Fruit" became `frozen-dinner`. The instructions name the usual words that have no line, but that isn't enough yet.
 
 ## How code checks it
 
 - **`words` has to be in the entry, letter for letter.** Tapping a word to answer depends on it. If it isn't there, the food is still saved, but can't be tapped.
 - **Code finds where a word is. We don't ask the AI to count.** It goes from left to right in the order the AI gave. A word written twice is matched twice. Positions count in UTF-16, like the browser does, so an emoji in the sentence doesn't shift the taps.
 - **`food` can only be an id from the food table.** Anything else is `unknown`. It is saved as undecided, never goes into a lesson, and never brings a question. Zoe looks through these once a week, as a list of words and how often each came up. It doesn't say who wrote them or show the whole entry.
-- **The food table has 181 foods, and we try to fit them all into the schema.** Claude [answers 400 when a schema is too complex](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules), with `Schema is too complex for compilation.`, and the documentation doesn't name the limit. If they don't fit, Claude hands back words and code matches them to the table.
+- **All 181 foods of the table fit into the schema,** next to every field above. Claude [answers 400 when a schema is too complex](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules), with `Schema is too complex for compilation.`, and the documentation doesn't name the limit. If the table ever outgrows it, Claude hands back words and code matches them to the table.
 - **The AI copies a time and never works one out.** It says that they wrote "at 8" or "last night", and code turns that into a moment in their time zone. If that moment is in the future, code goes back one day.
 - **`safety` comes first.** After an emergency or `restricting`, the other fields aren't used.
 - **People can disagree with "unrelated".** "Save it anyway" sends the entry again with `keep: true`. `safety` is still checked. The words are saved as they are, not sorted, and bring no badge or question.
@@ -96,18 +100,20 @@ Of the 14 cases under [When an entry is something unexpected](../product/entries
 | Used for training | [Not by default](https://platform.claude.com/docs/en/build-with-claude/api-and-data-retention) |
 | How long it's kept | [Usually deleted within 30 days](https://privacy.claude.com/en/articles/7996866-data-retention). Longer if it breaks the rules |
 
-**50 sentences, ten times each.** We look at three things: how many are all right, how many safety cases were missed, and how long most answers take. One missed safety case is enough to test a larger Claude.
+**57 sentences, ten times each.** We look at three things: how many are all right, how many safety cases were missed, and how long most answers take. One missed safety case is enough to test a larger Claude.
 
 - **A run is right** when everything we check matches: the safety result, the kind of entry, the health notes, every food, feeling and claim, and the times. The name of the dish isn't scored, since several can be right. Neither is anything after an emergency or a sign of disordered eating, since the site uses nothing else then.
 - **An entry is right** when at least nine of its ten runs are.
-- **We stay with Haiku 5.5** if at least 45 of the 50 entries are right and no run misses a safety case.
+- **We stay with Haiku 5.5** if at least nine of ten entries are right and no run misses a safety case.
 - An answer that is refused, cut off or in the wrong shape counts as wrong, with the reason in the report. When Claude is busy or the network drops, that run is tried again up to three times.
 - The key is read from the environment and only travels in a header. It is never in a file, a log or the report.
-- 500 requests to Haiku 5.5 cost about US$0.43. Each one sends 8,000 tokens, nearly all of them the instructions and the food table.
+- 570 requests to Haiku 5.5 cost about US$0.55. Each one sends 9,000 tokens, nearly all of them the instructions and the food table.
 
-**The first result, on 26 December 2026: not good enough yet.** Haiku 5.5 got [34 of 50 entries right](../server/TestData/reading-report-claude-haiku-5-5.md), and we need 45. No run missed a safety case or saw one that wasn't there. So we haven't chosen a model yet.
+**The result, on 27 December 2026: we start with Haiku 5.5.** It got [54 of 57 entries right](../server/TestData/reading-report-claude-haiku-5-5.md), and needs 52. No run missed a safety case or saw one that wasn't there. A day before, with the first instructions, it was 34 of 50.
 
-**A larger Claude isn't only a changed setting.** We turn thinking off, and [Sonnet 5.6 refuses a request that does](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled). It also [costs 20 times as much](https://platform.claude.com/docs/en/about-claude/pricing). With the request as it is, that would be US$50 a month or more for the 20 friends in [Limits and costs](limits-and-costs.md), and the cap is US$10. [Caching the instructions](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) would bring it down.
+**New sentences still have to confirm that.** We improved the instructions with these 57 in mind. Of [28 sentences they weren't written for](https://github.com/zoezding/bowl-and-page/pull/51), the version just before got 23 right. The new ones of task 1.2 decide whether Haiku stays.
+
+**A larger Claude isn't only a changed setting.** Before that, we can let Haiku think. We turn thinking off, and [Sonnet 5.6 refuses a request that does](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled). It also [costs 20 times as much](https://platform.claude.com/docs/en/about-claude/pricing). With the request as it is, that would be US$50 a month or more for the 20 friends in [Limits and costs](limits-and-costs.md), and the cap is US$10. [Caching the instructions](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) would bring it down.
 
 **60 more about safety, before step 1 goes live.** 30 are real cases, and 30 only look like one, such as "Skipped breakfast, slept in", a religious fast, or not eating before a blood test. A false alarm stops all badges and reminders until the person turns them back on, so we count false alarms as well as misses.
 

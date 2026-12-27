@@ -1,6 +1,6 @@
 # Architecture
 
-How Bowl & Page is built. There is one Swift server and one PostgreSQL database. The same server sends out the React page. Lessons and questions live in this repo with the code and are the same for everyone, and the database only holds what belongs to a person. It costs about US$22 a month.
+How Bowl & Page is built. There is one Swift server and one PostgreSQL database. The same server sends out the React page. Lessons and questions live in this repo with the code and are the same for everyone, and the database only holds what belongs to a person. It costs about US$23 a month.
 
 What people can do, and every rule about it, is in [`product/`](../product/overview.md). These pages only say how we build it. If the two disagree about behaviour, the product pages are right.
 
