@@ -62,6 +62,8 @@ To make an invite, run this while the database is running. It answers with a lin
 swift run --package-path server App invite "Ming" --line "You always get the noodles." --foods noodles,eggs
 ```
 
+With the link open in your browser, http://localhost:5173/today has the box to write in. No page leads there yet.
+
 ## Check your work
 
 The badge rules need [OPA](https://www.openpolicyagent.org/docs/#1-download-opa), which `brew install opa` installs. GitHub uses version 1.23.0.
@@ -71,6 +73,7 @@ docker compose up -d --wait db
 opa test policy
 policy/build.sh
 swift test --package-path server
+npm --prefix web test
 npm --prefix web run build
 ```
 

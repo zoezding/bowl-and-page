@@ -3,8 +3,6 @@ import API
 /// Answers every address in `openapi.yaml`. Without an answer for one of them, this doesn't
 /// compile. The answers of the book, the diary and the first badge are in their own folders.
 struct Handlers: APIProtocol {
-    /// Without a slash at the end. Whether it is https decides about the cookies.
-    var siteAddress: String
     var book: Book
     /// Nil on the live site, because it can't recognise signs of a hard time yet.
     var firstBadge: FirstBadgeContent?
@@ -20,10 +18,10 @@ struct Handlers: APIProtocol {
 
     /// Signing in brings the last answer, `member`.
     func getSession(_ input: Operations.GetSession.Input) async throws -> Operations.GetSession.Output {
-        if let browser = Visitor.browser, let trial = try await diary.trial(in: browser, at: .now) {
+        if let browser = Visitor.current.browser, let trial = try await diary.trial(in: browser, at: .now) {
             return .ok(.init(body: .json(.init(who: .trial, left: trial.left, keptUntil: trial.keptUntil))))
         }
-        guard let code = Visitor.invite, let invite = try await findInvite(code) else {
+        guard let code = Visitor.current.invite, let invite = try await findInvite(code) else {
             return .ok(.init(body: .json(.init(who: .stranger))))
         }
         // Without the name: this may be someone else who has the link.

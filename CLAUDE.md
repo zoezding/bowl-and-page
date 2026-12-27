@@ -41,6 +41,7 @@ Run these from the top folder.
 | Compile the badge rules | `policy/build.sh` |
 | Test the server | `swift test --package-path server` |
 | Start the page | `npm --prefix web run dev` |
+| Test the page | `npm --prefix web test` |
 | Check and build the page | `npm --prefix web run build` |
 
 ## Things that are easy to get wrong

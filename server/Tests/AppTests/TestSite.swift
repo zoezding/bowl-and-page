@@ -7,7 +7,7 @@ import Testing
 @testable import App
 
 /// What a browser sends along when a page of the site asks for something.
-let fromOurPage: HTTPFields = [.origin: "https://bowlandpage.test"]
+let fromOurPage: HTTPFields = [.init("Sec-Fetch-Site")!: "same-origin"]
 
 /// The whole server, with an empty database and the page before Vite builds it.
 func withSite(_ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void) async throws {

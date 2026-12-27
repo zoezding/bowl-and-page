@@ -9,7 +9,8 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | [`badges/`](badges/README.md) | The drawings and names of the badges | Here now: all 100 |
 | `pages/` | Privacy policy, and how we handle health data | Step 0 |
 | `table.json` | The foods on the home page: `id`, name and picture | Here now: all 16 |
-| `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Step 0 |
+| `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Here now, and on the site |
+| `crisis.json` | The same for someone who doesn't want to live | Here now, and on the site |
 | `foods.json` | Every food we recognise, its group, nutrients and other names | Step 1 |
 | `replies.json` | Every other fixed reply, with the safety messages | Step 1 |
 | [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now, and on the site |

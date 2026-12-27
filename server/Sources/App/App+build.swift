@@ -26,7 +26,6 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     // Off on the live site, because it can't recognise signs of a hard time yet.
     let hasFirstBadge = config.bool(forKey: "first.badge", default: false)
     let handlers = Handlers(
-        siteAddress: siteAddress(from: config),
         book: book,
         firstBadge: try hasFirstBadge ? FirstBadgeContent(folder: content, book: book) : nil,
         isDatabaseUp: { await canReach(postgres, logger: quietLogger) },
@@ -40,6 +39,7 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
     )
     let router = try buildRouter(
         handlers: handlers,
+        siteAddress: siteAddress(from: config),
         pageFolder: config.string(forKey: "page.folder", default: "web/dist")
     )
 
@@ -61,7 +61,11 @@ func buildApplication(config: ConfigReader) throws -> some ApplicationProtocol {
 
 /// The addresses of `openapi.yaml`, the invite links, and the page.
 /// `pageFolder` holds the built page. Until `npm run build` there is none, and only Vite sends it.
-func buildRouter(handlers: Handlers, pageFolder: String = "web/dist") throws -> Router<AppRequestContext> {
+func buildRouter(
+    handlers: Handlers,
+    siteAddress: String = "http://localhost:8080",
+    pageFolder: String = "web/dist"
+) throws -> Router<AppRequestContext> {
     let router = Router(context: AppRequestContext.self)
     router.addMiddleware {
         RequestLog()
@@ -70,13 +74,11 @@ func buildRouter(handlers: Handlers, pageFolder: String = "web/dist") throws -> 
         FileMiddleware(pageFolder, searchForIndexHtml: true)
     }
     let api = router.group()
-        .add(middleware: OwnPagesOnly(siteAddress: handlers.siteAddress))
+        .add(middleware: OwnPagesOnly(siteAddress: siteAddress))
         .add(middleware: BodyLimit())
-        .add(middleware: ReadCookies(siteAddress: handlers.siteAddress))
+        .add(middleware: ReadCookies(siteAddress: siteAddress))
     try handlers.addRoutes(to: api)
-    addInvites(
-        to: router, find: handlers.findInvite, siteAddress: handlers.siteAddress, pageFolder: pageFolder
-    )
+    addInvites(to: router, find: handlers.findInvite, siteAddress: siteAddress, pageFolder: pageFolder)
     addPages(to: router, pageFolder: pageFolder)
     return router
 }

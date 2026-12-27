@@ -23,19 +23,19 @@ extension Handlers {
             let writing = Writing(
                 id: id,
                 words: new.words,
-                browser: Visitor.browser,
-                invite: Visitor.invite,
+                browser: Visitor.current.browser,
+                invite: Visitor.current.invite,
                 tickedIn: tickedIn
             )
             switch try await diary.save(writing, at: .now) {
             case .written(let trial, let newBrowser):
-                let cookie = newBrowser.map { sessionCookie($0, siteAddress: siteAddress).description }
+                Visitor.current.newBrowser.token = newBrowser
                 let answer = Components.Schemas.WrittenEntry(
                     left: trial.left,
                     keptUntil: trial.keptUntil,
                     help: safety.message(for: new.words)
                 )
-                return .ok(.init(headers: .init(setCookie: cookie), body: .json(answer)))
+                return .ok(.init(body: .json(answer)))
             case .refused(let why):
                 return refusal(why)
             case .idIsTaken:
@@ -54,7 +54,7 @@ extension Handlers {
     }
 
     func getDays(_ input: Operations.GetDays.Input) async throws -> Operations.GetDays.Output {
-        guard let browser = Visitor.browser, let days = try await diary.days(in: browser, at: .now) else {
+        guard let browser = Visitor.current.browser, let days = try await diary.days(in: browser, at: .now) else {
             return .notFound
         }
         let answer = days.map { day in

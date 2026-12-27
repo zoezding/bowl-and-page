@@ -1,10 +1,25 @@
 import Hummingbird
+import Synchronization
 
 /// Who is asking. The generated code only hands on what `openapi.yaml` describes, so this
 /// goes past it.
-enum Visitor {
-    @TaskLocal static var invite: InviteCode?
-    @TaskLocal static var browser: SessionToken?
+struct Visitor: Sendable {
+    @TaskLocal static var current = Visitor()
+
+    var invite: InviteCode?
+    var browser: SessionToken?
+    /// Where an answer leaves the key to a diary it just opened, so that `ReadCookies` sends it along.
+    /// The generated code can't: it changes the spaces and semicolons that a cookie needs.
+    let newBrowser = NewBrowser()
+}
+
+final class NewBrowser: Sendable {
+    private let kept = Mutex<SessionToken?>(nil)
+
+    var token: SessionToken? {
+        get { kept.withLock { $0 } }
+        set { kept.withLock { $0 = newValue } }
+    }
 }
 
 /// Reads the two cookies for the answers of the API. The page asks who this browser is on every
@@ -19,24 +34,27 @@ struct ReadCookies: RouterMiddleware {
         context: Context,
         next: (Request, Context) async throws -> Response
     ) async throws -> Response {
-        let invite = request.cookies["invite"].flatMap { InviteCode($0.value) }
-        let browser = request.cookies["session"].flatMap { SessionToken($0.value) }
-        var response = try await Visitor.$invite.withValue(invite) {
-            try await Visitor.$browser.withValue(browser) {
-                try await next(request, context)
-            }
+        let visitor = Visitor(
+            invite: request.cookies["invite"].flatMap { InviteCode($0.value) },
+            browser: request.cookies["session"].flatMap { SessionToken($0.value) }
+        )
+        var response = try await Visitor.$current.withValue(visitor) {
+            try await next(request, context)
         }
         // These are only for this one browser. The book is the same for everyone.
         if ["/api/session", "/api/days", "/api/entries"].contains(request.uri.path) {
             response.headers[.cacheControl] = "private, no-store"
         }
         if request.uri.path == "/api/session" {
-            if let invite {
+            if let invite = visitor.invite {
                 response.setCookie(inviteCookie(invite, siteAddress: siteAddress))
             }
-            if let browser {
+            if let browser = visitor.browser {
                 response.setCookie(sessionCookie(browser, siteAddress: siteAddress))
             }
+        }
+        if let browser = visitor.newBrowser.token {
+            response.setCookie(sessionCookie(browser, siteAddress: siteAddress))
         }
         return response
     }
@@ -48,7 +66,7 @@ func inviteCookie(_ code: InviteCode, siteAddress: String) -> Cookie {
 }
 
 /// Remembers for 30 days that this browser can open a diary.
-func sessionCookie(_ browser: SessionToken, siteAddress: String) -> Cookie {
+private func sessionCookie(_ browser: SessionToken, siteAddress: String) -> Cookie {
     closedCookie("session", browser.text, siteAddress: siteAddress)
 }
 

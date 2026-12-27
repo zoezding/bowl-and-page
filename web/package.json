@@ -9,6 +9,7 @@
     "gen:api": "openapi-typescript ../openapi.yaml -o src/api/schema.d.ts",
     "dev": "npm run gen:api && vite",
     "check": "npm run gen:api && tsc --noEmit",
+    "test": "node --test",
     "build": "npm run check && vite build"
   },
   "dependencies": {

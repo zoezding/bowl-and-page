@@ -17,7 +17,7 @@ All of them are settings, so changing one needs no new code.
 | --- | --- |
 | Length of an entry | 500 characters |
 | Entries for each person each day | No limit in v0. v1 sets one |
-| Trial | 3 entries for each invite |
+| Trial | 3 entries for each invite. `TRIAL_ENTRIES` changes it |
 | Reading and answering without an invite | At most 20 new anonymous records a day for each IP address, so nobody can keep filling our database. This is a suggested number |
 | AI | At most US$10 a month, set at the provider. This is a suggested number |
 

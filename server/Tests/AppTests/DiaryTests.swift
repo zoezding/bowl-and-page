@@ -46,7 +46,7 @@ struct DiaryTests {
     func aTakenSeatIsNoPlaceToWrite() async throws {
         try await withSite { client, config in
             let ming = Browser(invite: try await newCode(["Ming"], config: config))
-            try await withClient(databaseConfiguration(from: config.scoped(to: "database"))) { postgres in
+            _ = try await withClient(databaseConfiguration(from: config.scoped(to: "database"))) { postgres in
                 try await postgres.query(
                     "INSERT INTO users (invite_id, google_id, time_zone) SELECT id, '1', 'GMT' FROM invites",
                     logger: logger
@@ -77,10 +77,15 @@ struct DiaryTests {
             }
             #expect(try await count("entries", config: config) == 0)
 
-            // Vite's own address, on our own computers.
-            let vite: HTTPFields = [.origin: "http://localhost:5173", .init("Sec-Fetch-Site")!: "same-origin"]
-            let reply = try await ming.write("Oatmeal", start: Start(), from: vite, in: client)
-            #expect(reply.status == .ok)
+            // Vite's own address, on our own computers, and then an older browser.
+            let ours: [HTTPFields] = [
+                [.origin: "http://localhost:5173", .init("Sec-Fetch-Site")!: "same-origin"],
+                [.origin: "https://bowlandpage.test"],
+            ]
+            for page in ours {
+                let reply = try await ming.write("Oatmeal", start: Start(), from: page, in: client)
+                #expect(reply.status == .ok)
+            }
         }
     }
 
@@ -98,7 +103,7 @@ struct DiaryTests {
             let cookie = try #require(reply.cookie)
             let parts = Set(cookie.split(separator: "; ").dropFirst().map(String.init))
             #expect(parts == ["Max-Age=2592000", "Path=/", "Secure", "HttpOnly", "SameSite=Lax"])
-            ming.session = try #require(reply.session)
+            ming.session = reply.session
 
             let session = try await ming.session(in: client)
             let toronto = try #require(TimeZone(identifier: "America/Toronto"))
@@ -123,7 +128,7 @@ struct DiaryTests {
             let again = try await ming.write("Oatmeal", id: id, start: Start(), in: client)
             #expect(again.status == .ok)
             #expect(again.written?.left == 2)
-            ming.session = try #require(again.session)
+            ming.session = again.session
 
             let third = try await ming.write("Oatmeal", id: id, in: client)
             #expect(third.status == .ok)
@@ -360,7 +365,7 @@ struct DiaryTests {
                     var ming = Browser(invite: code.text)
                     let reply = try await ming.write(sentence, start: Start(), in: client)
                     #expect(reply.status == .ok)
-                    ming.session = try #require(reply.session)
+                    ming.session = reply.session
                     #expect(try await ming.days(in: client)?.first?.entries.first?.words == sentence)
                     #expect(!log.text.contains(ming.session ?? ""))
 

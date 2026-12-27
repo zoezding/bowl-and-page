@@ -36,11 +36,7 @@ paths:
             schema: { $ref: "#/components/schemas/NewEntry" }
       responses:
         "200":
-          description: It is saved.
-          headers:
-            Set-Cookie:
-              description: With the first entry. From then on, this browser can open the diary.
-              schema: { type: string }
+          description: It is saved. The first entry brings a cookie along, and with it this browser opens the diary.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/WrittenEntry" }

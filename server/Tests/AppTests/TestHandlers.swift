@@ -11,7 +11,6 @@ extension Handlers {
     ) throws -> Handlers {
         let book = try Book(folder: contentFolder)
         return Handlers(
-            siteAddress: "https://bowlandpage.test",
             book: book,
             firstBadge: try firstBadge ? FirstBadgeContent(folder: contentFolder, book: book) : nil,
             isDatabaseUp: { isDatabaseUp },

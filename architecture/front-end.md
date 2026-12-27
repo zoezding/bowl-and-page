@@ -13,7 +13,7 @@ The boards in [`design/canvas/`](../design/canvas/README.md) were already writte
 - **The book is the same for everyone.** A page of it only asks the server for three small things: whether its badge is coloured in, the line for its margin, and their note. Everything else never changes while someone reads, so each page is asked for once, without TanStack Query.
 - **A word you can tap is a real button.** It works with a keyboard and a screen reader. When the right answer or another choice isn't among their own words, there are three buttons instead.
 - **On a phone, the question comes right under the sentence.** The right-hand page moves below the left one there, and a question on it would be out of sight.
-- **No words get lost.** What is in the box is kept in the browser's `sessionStorage`, and is still there after going to Google and back.
+- **No words get lost.** What is in the box is kept in the browser's `sessionStorage`, and is still there after going to Google and back. The `id` of the entry is kept with it, so an entry whose answer got lost can be sent again and is saved once.
 - **Badges are used as SVG,** with no other copies for the page. A coloured one is 15 KB on average and an outline 20 KB. The colouring animation needs the strokes inside them.
 - **Any address outside `/api` that we don't know answers with `index.html`,** so reloading `/settings` works. A file that is gone still answers `404`. The addresses of the pages are in `web/src/App.tsx`.
 - **`/` asks who is there before it shows anything,** and so does an address that isn't a page. Someone with a diary goes on to Today, and everyone else sees Home. Home needs no answer, so it also comes after three seconds without one, or without a network.
