@@ -35,12 +35,13 @@ Run these from the top folder.
 
 | To | Run |
 | --- | --- |
+| Compile the badge rules | `policy/build.sh` |
 | Start the database | `docker compose up -d --wait db` |
 | Start the server | `swift run --package-path server App` |
 | Test the badge rules | `opa test policy` |
-| Compile the badge rules | `policy/build.sh` |
 | Test the server | `swift test --package-path server` |
 | Start the page | `npm --prefix web run dev` |
+| Test the page | `npm --prefix web test` |
 | Check and build the page | `npm --prefix web run build` |
 
 ## Things that are easy to get wrong
@@ -48,7 +49,7 @@ Run these from the top folder.
 - Do not log what a user wrote, or put it in an error message or an alert.
 - Every query on user data names the user it belongs to.
 - `swift test` needs the database running. Start it first, or the database tests fail.
-- `swift test` reads the compiled badge rules. Run `policy/build.sh` again after changing one, or it tests the old rule.
+- The server and `swift test` read the compiled badge rules, and the server doesn't start without them. Run `policy/build.sh` again after changing one, or they use the old rule.
 - `web/src/api/schema.d.ts` and the Swift module `API` are generated from `openapi.yaml` at every build. Change the YAML, not the types.
 - A new address in `openapi.yaml` stops the server from compiling until `Handlers` answers it.
 - TypeScript stays on 5.9: `openapi-typescript` 7.13 fails with TypeScript 7.

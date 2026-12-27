@@ -16,7 +16,8 @@ How someone gets from a link in a chat to a diary of their own. What they see is
 
 ## The trial
 
-- **The two ticks make a `User`** without a Google account, who expires after seven days.
+- **The two ticks make a `User`** without a Google account, who expires after seven days. They travel with the first entry.
+- **If our answer to the first entry gets lost,** the browser has no key to the diary yet. It sends the same entry again, and the server recognises its `id` and the invite, and hands out another key.
 - **Someone who only reads lessons** gets one when they reach a question, with or without an invite. They haven't ticked anything yet, so the two dates can be empty.
 
 ## Signing in with Google

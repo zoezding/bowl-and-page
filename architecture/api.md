@@ -36,10 +36,12 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 
 - **A question never comes with its answer.** The server decides whether a choice is right.
 - **An error never carries what someone wrote.** The generated code puts the whole request into its errors. `QuietErrors` in `server/Sources/API/` answers with the status alone, and only the kind of error goes into the log.
+- **An answer that is only for one browser says `no-store`,** so nobody finds a diary in the cache of a shared computer.
 - **A body has a limit,** 2 MB for now. The generated code has none, so `BodyLimit` reads the body before it.
 - **The generated code doesn't know who is asking.** A middleware finds out and hands it on with a `TaskLocal`. The [README of swift-openapi-hummingbird](https://github.com/hummingbird-project/swift-openapi-hummingbird) shows how.
 - **Every query names its person,** and someone else's id answers `404`. One test signs in as B and tries every address on everything A has. A new address gets a line there.
-- **A `POST`, `PATCH` or `DELETE` that doesn't come from our own address is refused.**
+- **A `POST`, `PATCH` or `DELETE` that doesn't come from our own address is refused.** The browser says so itself, in `Sec-Fetch-Site`, and an older one in `Origin`. `OwnPagesOnly` reads them. With `curl`, add the header `Origin: http://localhost:8080`.
+- **A cookie goes past the generated code,** because that code changes the spaces and semicolons a cookie needs. `ReadCookies` reads and sends them.
 - The page for printing is part of the front end, and uses the addresses above.
 
 ## Who is this?
@@ -57,3 +59,5 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `403 ticks_missing` | The two ticks aren't done |
 | `409 trial_full` | Three entries are written |
 | `422 too_long` | More than 500 characters, counted the way the browser counts them |
+
+An entry without words, or with an `id` that belongs to someone else, gets a bare `400`. The page never sends one.

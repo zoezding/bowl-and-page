@@ -18,16 +18,26 @@
     "choking",
     "passed out",
     "anaphylaxis",
-    "anaphylactic"
+    "anaphylactic",
+    "not breathing",
+    "stopped breathing",
+    "tongue is swelling",
+    "tongue is swollen",
+    "is unconscious",
+    "fell unconscious",
+    "went unconscious"
   ],
   "shouldMatch": [
     "Ate peanuts, can’t breathe",
     "Shrimp for dinner and now my throat is closing",
-    "Soup, then CHEST PAIN"
+    "Soup, then CHEST PAIN",
+    "Mom ate a cashew and her tongue is swelling",
+    "Drinks with Sam, and now he can’t\nbreathe"
   ],
   "shouldNotMatch": [
     "Breathing exercises after lunch",
     "Artichokes with butter",
-    "Beef noodle soup"
+    "Beef noodle soup",
+    "Unconsciously ate the whole bag of chips"
   ]
 }

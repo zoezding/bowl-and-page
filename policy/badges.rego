@@ -54,7 +54,7 @@ drinks := {
 	"matcha", "milk", "oat-milk", "pop", "smoothie", "soy-milk", "sports-drink", "tea", "water",
 }
 
-# The badge for a trial entry. Undefined when nothing new fits.
+# The badge for a trial entry, and the food that brought it. Undefined when nothing new fits.
 #
 # The input:
 #   foods      ids from content/foods.json. A food we don't recognise is null
@@ -64,13 +64,20 @@ drinks := {
 #
 # METADATA
 # entrypoint: true
-trial_badge := new_badges[0]
+trial_badge := {"badge": row.badge, "food": food_for(row)} if {
+	row := new_rows[0]
+}
 
-new_badges := [row.badge |
+new_rows := [row |
 	some row in trial
 	fits(row)
 	not row.badge in input.found
 ]
+
+# The first food they wrote that fits the row. Null when a feeling, a claim or the whole meal did.
+default food_for(_) := null
+
+food_for(row) := [food | some food in input.foods; food in row.foods][0]
 
 fits(row) if {
 	some feeling in input.feelings

@@ -56,7 +56,7 @@ Some of these companies may handle data outside Canada, including in the US. We�
 
 **Cookies**
 
-We use cookies only to remember your invite and keep your diary open for you. Your browser also holds a half-written entry so it isn’t lost, and which badges you coloured in while reading the Food Almanac signed out. That’s all.
+We use cookies only to remember your invite and keep your diary open for you. Your browser also holds a half-written entry so it isn’t lost. That’s all.
 
 **If something goes wrong or changes**
 
