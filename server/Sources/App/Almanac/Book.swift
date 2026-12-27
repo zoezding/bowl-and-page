@@ -129,13 +129,17 @@ struct BookChapter: Sendable {
 
 /// A picture where every tap brings one answer.
 struct Figure: Codable, Sendable {
-    /// Which picture it is, such as `nutrients`. The page knows how to draw each.
-    var kind: String
+    /// Which picture it is. The page knows how to draw each.
+    var kind: Kind
     var title: String
     /// What it says before anything is tapped.
     var start: String
     var foods: [Food]
     var asks: [Ask]
+
+    enum Kind: String, Codable, Sendable {
+        case nutrients
+    }
 
     struct Food: Codable, Sendable {
         var word: String
