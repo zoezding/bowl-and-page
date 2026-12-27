@@ -8,7 +8,7 @@ A small loop in the server looks at the database now and then, and does whatever
 | Try again to sort an entry | After 15 seconds, 1 minute, 5 minutes and 30 minutes, then every hour. After 24 hours it stops and tells Zoe. Time in which the AI refuses everything doesn't count, because the month's budget is used up or the key is wrong. Sorting goes on once that is fixed | 1 |
 | Look at what the AI cost | Once a day, for the day before. Tells Zoe when it was more than three times the average of the seven days before, and more than 10 cents. The server looks every hour and when it starts, and marks the day, so she hears it once | 1 |
 | Questions from the bot | Every 5 minutes, see who is due. If they still have an entry that isn't sorted, wait | 4 |
-| Weekly summaries | Every hour, see for whom it's past 7:00 on Monday morning and last week's isn't made yet. If the server was down for an hour, nobody is missed | 5 |
+| Weekly summaries | Every hour, see for whom it's past 7:00 on Monday morning, and last week's text or message isn't made yet. If the server was down for an hour, nobody is missed. The page doesn't wait for this job, because the facts of a week need no row | 5, from 5.3 or 5.4 on |
 
 ## Two servers at once
 

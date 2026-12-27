@@ -21,7 +21,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | The small slice |
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
-| `WeeklySummary` | Which week, the facts code worked out, the final text, whether it was read, and whether its question stays in Today | 5 |
+| `WeeklySummary` | Which week, the text Claude wrote, whether it was read, and whether its question stays in Today. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5, with whichever of 5.3 and 5.4 comes first |
 | `TelegramLink` | The Telegram chat number, the hash of the one-time code and when it runs out, and how many days in a row they didn't answer | 4 |
 | `BotPrompt` | Which meal we asked about on which day, so each meal is asked about once | 4 |
 | `Usage` | How often we called the AI each day and what it cost. No content | 1 |
@@ -134,7 +134,7 @@ The changes are a list in `server/Sources/App/Tables.swift`. When the server sta
 
 ## Rules
 
-- **Undoing an entry** deletes the `Entry`. Its meals and its feelings go with it, and so does the food badge it brought, unless they have written something since. A coloured badge stays. If a weekly summary used the entry, that summary is made again.
+- **Undoing an entry** deletes the `Entry`. Its meals and its feelings go with it, and so does the food badge it brought, unless they have written something since. A coloured badge stays. The facts of a week aren't saved, so the entry is out of them at once. If Claude's text about that week used it, the text is made again.
 - **"In pencil" is not a row.** A knowledge badge without a row in `UserBadge` is in pencil. Which badges have come up is read from `Entry`.
 - **Editing an entry** never changes the original words. The new ones are in `edited_words`, and everything we sorted out of the old ones goes. `chosen_at` and `chosen_day` are the time they chose. Badges they already have aren't taken back or picked again. If the entry brought no knowledge badge the first time, such as "Lunch", we pick once more after they fill it in. Task 1.8 added the three columns.
 - **A time is saved twice:** the real moment, and the time zone at that moment. After someone moves to another time zone, an old breakfast is still a breakfast. After a flight to the west, an entry can be from tomorrow, and Today shows it until that day has come.

@@ -105,6 +105,10 @@ protocol Diary: Sendable {
     /// Saves what they wrote in a margin. False while the badge is still in pencil.
     func write(_ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date) async throws -> Bool
 
+    /// The week that has this day. Without one, the last week that is over and has an entry, or else the one that
+    /// is still going. Nil when it is over and they wrote nothing in it, and unless they are signed in.
+    func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week?
+
     /// Every record we have about them, as JSON.
     func everything(in browser: SessionToken, at now: Date) async throws -> String?
 

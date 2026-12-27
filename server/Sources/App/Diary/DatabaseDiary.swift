@@ -406,7 +406,7 @@ struct DatabaseDiary: Diary {
     }
 
     /// The part of a query that says which entries of `theirs` can be quoted, as in `product/food-almanac.md`.
-    private static let quotable = """
+    static let quotable = """
         placed AS (
           -- The day they wrote an entry, and every day it is about.
           SELECT id, unnest(ARRAY[day, chosen_day]) AS day FROM theirs
@@ -938,7 +938,7 @@ struct DatabaseDiary: Diary {
         }
     }
 
-    private func healthNotes(
+    func healthNotes(
         of person: Person, on connection: PostgresConnection
     ) async throws -> Set<EntryReading.HealthNote> {
         let kinds = try await connection.query(

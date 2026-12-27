@@ -312,13 +312,13 @@ Each is done when the picture works from the keyboard and says the same in words
 
 *Done when* Zoe has logged for a week, and every sentence in the summary matches an entry.
 
-- [ ] **5.1 The facts of a week.** Code works them out and puts them into fixed sentences. `WeeklySummary`, and the job on Monday morning.
-  - Done when: a made-up week gives the right facts, two days of entries name no pattern, a pattern lists its three meals, and undoing an entry makes the summary again.
+- [x] **5.1 The facts of a week.** Code works them out each time someone asks for a week, and puts them into [fixed sentences](../product/week.md#what-code-says-about-a-week). `GET /api/weeks/{date}`.
+  - Done when: a made-up week gives the right facts, two days of entries name no pattern, a pattern lists its three meals, and an undone entry is out of the facts.
 - [ ] **5.2 The Week page.** Seven folds, the sun to drag, a food to tap, earlier weeks, and the example for someone signed out.
   - Done when: every [Week picture](../design/screens/README.md#week) but `headline` has a matching page.
-- [ ] **5.3 Claude words it.** A better Claude, only from the facts of 5.1, and [checked](ai.md#the-weekly-summary).
-  - Done when: a made-up answer with a wrong number or a wrong quote is thrown away, and the fixed sentences show instead.
-- [ ] **5.4 One thing to notice.** “Keep it in Today” and “Take it out”. The summary also arrives in Telegram, with `/week`.
+- [ ] **5.3 Claude words it.** A better Claude, only from the facts of 5.1, and [checked](ai.md#the-weekly-summary). `WeeklySummary` keeps the text, and the job on Monday morning asks for it.
+  - Done when: a made-up answer with a wrong number or a wrong quote is thrown away, and the fixed sentences show instead. Undoing an entry makes the text again.
+- [ ] **5.4 One thing to notice.** “Keep it in Today” and “Take it out”, in `WeeklySummary`. The summary also arrives in Telegram, with `/week`.
   - Done when: the question is gone after Sunday, steps aside while a badge asks something, and the summary arrives once.
 - [ ] **5.5 On paper.** One page that prints well: a day, a week, everything, and the finished book with its stamps and notes.
   - Done when: “Save as PDF” in Safari and in Chrome gives pages with nothing cut off, and the week is a table.

@@ -1,0 +1,46 @@
+import API
+
+extension Handlers {
+    func getWeek(_ input: Operations.GetWeek.Input) async throws -> Operations.GetWeek.Output {
+        let date = input.path.date == "latest" ? nil : input.path.date
+        guard let browser = Visitor.current.browser,
+            let week = try await diary.week(with: date, in: browser, at: .now)
+        else {
+            return .notFound
+        }
+        return .ok(.init(body: .json(shown(week))))
+    }
+
+    private func shown(_ week: Week) -> Components.Schemas.Week {
+        let sentences = WeekSentences(book: book, questions: questions)
+        let facts = WeekFacts(week, questions: questions)
+        return .init(
+            days: week.days.map { shown($0, with: sentences) },
+            weeks: week.weeks,
+            counts: facts.flatMap(sentences.counts),
+            tooFew: facts.flatMap(sentences.tooFew),
+            notice: facts.flatMap(sentences.notice),
+            stopped: week.areBadgesStopped ? true : nil
+        )
+    }
+
+    private func shown(_ day: Week.Day, with sentences: WeekSentences) -> Components.Schemas.WeekDay {
+        .init(
+            date: day.date,
+            badges: day.badges.compactMap { id in book.section(id).map { .init(id: id, name: $0.name) } },
+            entries: day.entries.map { entry in
+                .init(
+                    words: entry.words, time: entry.time,
+                    meals: entry.meals.map { meal in
+                        .init(
+                            time: meal.time,
+                            foods: meal.foods.compactMap { questions.table[$0.id] }
+                                .filter { $0.badge != nil || $0.group.section != nil }
+                                .map { .init(badge: $0.badge, group: $0.group.section) })
+                    },
+                    feelings: entry.feelings.map {
+                        .init(words: $0.words, time: $0.time, after: $0.meal.flatMap(sentences.name))
+                    })
+            })
+    }
+}

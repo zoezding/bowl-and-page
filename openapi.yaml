@@ -346,6 +346,28 @@ paths:
           description: There is no such badge, or this browser's diary has no such entry that brought it.
         "422":
           description: There is no such question, or it has no such choice.
+  /api/weeks/{date}:
+    get:
+      operationId: getWeek
+      summary: |
+        What they wrote from a Monday to a Sunday, and what code makes of it. Nothing of that is saved, so an entry
+        that is undone is out of it at once.
+      parameters:
+        - name: date
+          description: |
+            Any day of that week, such as 2026-12-24, where they are. Or `latest`, for the last one that is over and has
+            an entry. In their first week, that is the one that is still going.
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The week.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Week" }
+        "404":
+          description: That week is over and they wrote nothing in it, or this browser isn’t signed in.
   /api/challenges:
     get:
       operationId: getChallenges
@@ -1176,6 +1198,122 @@ components:
         note:
           type: string
           maxLength: 500
+    Week:
+      type: object
+      required: [days, weeks]
+      properties:
+        days:
+          description: All seven, Monday first, also those without an entry.
+          type: array
+          items: { $ref: "#/components/schemas/WeekDay" }
+        weeks:
+          description: The Mondays of all weeks that are over and have an entry, the latest first.
+          type: array
+          items: { type: string }
+        counts:
+          description: |
+            On how many days something turned up, as pieces of a sentence. It is only there once the week is over and
+            has three days with entries. A week with something serious in it, or with an entry that isn’t sorted, has
+            neither this nor `notice`.
+          type: array
+          items: { $ref: "#/components/schemas/WeekWords" }
+        tooFew:
+          description: What it says instead of `counts` when they wrote on one or two days.
+          type: string
+        notice: { $ref: "#/components/schemas/WeekNotice" }
+        stopped:
+          description: |
+            Badges are stopped, since they wrote about barely eating. Then the days have their entries in words, and
+            nothing else.
+          type: boolean
+    WeekDay:
+      type: object
+      required: [date, badges, entries]
+      properties:
+        date: { type: string }
+        badges:
+          description: The knowledge badges they coloured in that day.
+          type: array
+          items: { $ref: "#/components/schemas/WeekBadge" }
+        entries:
+          description: From morning to evening. One about two days is on both.
+          type: array
+          items: { $ref: "#/components/schemas/WeekEntry" }
+    WeekBadge:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+    WeekEntry:
+      type: object
+      required: [words, time, meals, feelings]
+      properties:
+        words: { type: string }
+        time:
+          description: |
+            Such as 9:05, where they were. The first of what it says about this day, or else when they wrote it.
+          type: string
+        meals:
+          description: Only those of this day.
+          type: array
+          items: { $ref: "#/components/schemas/WeekMeal" }
+        feelings:
+          description: Only those of this day.
+          type: array
+          items: { $ref: "#/components/schemas/WeekFeeling" }
+    WeekMeal:
+      type: object
+      required: [time, foods]
+      properties:
+        time:
+          description: Such as 9:05, where they were.
+          type: string
+        foods:
+          description: In the order of the sentence.
+          type: array
+          items: { $ref: "#/components/schemas/WeekFood" }
+    WeekFood:
+      type: object
+      properties:
+        badge:
+          description: The food badge it counts for. It can stand up on the page.
+          type: string
+        group:
+          description: The section about its food group, when it belongs to one.
+          type: string
+    WeekFeeling:
+      type: object
+      required: [words, time]
+      properties:
+        words:
+          description: Theirs, such as “still full at 9”.
+          type: string
+        time: { type: string }
+        after:
+          description: The meal it followed, in their words, such as “lentil soup”.
+          type: string
+    WeekWords:
+      type: object
+      required: [words]
+      properties:
+        words: { type: string }
+        about:
+          description: |
+            A food badge, or the section about a food group. Whoever taps these words sees the days it turned up.
+          type: string
+    WeekNotice:
+      description: A question for next week, and never a goal. It has at least three meals behind it.
+      type: object
+      required: [question, from, about]
+      properties:
+        question: { type: string }
+        from:
+          description: All of those meals, with their days.
+          type: string
+        about:
+          description: The food badge it is about, or `mornings`.
+          type: string
     ColouredBadge:
       type: object
       required: [id, date]
