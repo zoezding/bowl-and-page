@@ -282,7 +282,7 @@ In Levels 0 to 3, a food can lead to 28 sections. The conditions are all here, a
 
 ## Asking about their own words
 
-Today asks about the meal someone just wrote, when this table can answer it. For now that works for eight of the first nine badges. Whatever doesn’t fit gets the question from the book.
+Today asks about the meal someone just wrote, when this table can answer it. For now that works for eight of the first nine badges, and for three about packages. Whatever doesn’t fit gets the question from the book.
 
 - **The right answer has a lot of what the question asks for, and the wrong ones have almost none.** A food with some of it can’t be tapped. *The route* asks about fibre, and there “some” is right too.
 - **When a question asks for “the most”, only one food in the meal may have a lot.** And there may be nothing in it that we can’t judge, such as a frozen dinner or a food that is still to be decided.
@@ -292,6 +292,7 @@ Today asks about the meal someone just wrote, when this table can answer it. For
 - **Cooking can add fat.** Fries, fried rice, mashed potatoes and coleslaw are never wrong answers for Fats.
 - **Link or cause needs no table.** It asks about the food in their claim, but not when the claim is about losing weight.
 - **Hunger has many causes asks about several days,** so it always takes the question from the book until someone has written more.
+- **Three sections ask about a package, when they copied something from it.** *Ingredient order* and *Sugar’s other names* need a list: “Ingredients: oats, honey, salt”, or one with sugars and brackets, as in “Granola bar: oats, sugars (honey), salt”. *% Daily Value* needs a percentage next to sodium, potassium, calcium, iron, fibre, sugars or saturated fat. Between 5% and 15% has no name, so nobody is asked about it. Code finds all of it, without Claude.
 
 These foods stay out of a question, whatever their row says:
 
