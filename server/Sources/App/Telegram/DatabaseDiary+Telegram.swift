@@ -1,3 +1,4 @@
+import Crypto
 import Foundation
 import PostgresNIO
 
@@ -21,8 +22,33 @@ enum ChatConnection: Equatable, Sendable {
     case toNone
 }
 
+/// What someone wrote to our bot.
+struct ChatEntry: Sendable {
+    var words: String
+    var chat: Int64
+    /// The same for the same message, so when Telegram sends it twice, it is saved once.
+    var key: String
+    /// The number of their message in the chat, which the bot answers once the entry is sorted. Nil when it has already.
+    var message: Int64?
+    /// They said so after we asked.
+    var ateIt = false
+}
+
+/// What the bot has to say about an entry, and where.
+struct AnswerInChat: Equatable, Sendable {
+    var chat: Int64
+    /// The number of their message.
+    var message: Int64
+    /// The day it is for them now, such as "2026-12-24".
+    var today: String
+    /// The entry on the days it is about, and nothing else on them.
+    var latest: LatestDays
+}
+
 extension DatabaseDiary {
     static let secondsOfALink: Double = 10 * 60
+    /// The server that sorted an entry has this long to say so in the chat. After that it must have stopped.
+    static let secondsToAnswer: Double = 5
 
     func linkToTelegram(
         in browser: SessionToken, tickedIn timeZone: TimeZone?, at now: Date
@@ -112,5 +138,65 @@ extension DatabaseDiary {
     func isConnected(_ chat: Int64) async throws -> Bool {
         try await !postgres.query("SELECT 1 FROM telegram_links WHERE chat = \(chat)", logger: logger)
             .collect().isEmpty
+    }
+
+    func save(_ entry: ChatEntry, at now: Date) async throws -> UUID? {
+        try await postgres.withTransaction(logger: logger) { connection -> UUID? in
+            guard let person = try await findPerson(in: entry.chat, on: connection) else { return nil }
+            // Nobody can tell the person or the chat from it.
+            let id = SHA256.hash(data: Data("\(person.id) \(entry.key)".utf8)).withUnsafeBytes {
+                UUID(uuid: $0.loadUnaligned(as: uuid_t.self))
+            }
+            // The second of two at the same moment waits here until the first is saved.
+            let isNew = try await !connection.query(
+                """
+                INSERT INTO entries (
+                  id, user_id, words, written_at, time_zone, day, next_try_at, ate_it, from_telegram, message_to_answer
+                )
+                VALUES (\(id), \(person.id), \(entry.words), \(now), \(person.timeZone.identifier),
+                  \(day(of: now, in: person.timeZone))::date, \(now), \(entry.ateIt), true, \(entry.message))
+                ON CONFLICT (id) DO NOTHING RETURNING 1
+                """,
+                logger: logger
+            ).collect().isEmpty
+            return isNew ? id : nil
+        }
+    }
+
+    func takeAnswer(about entry: UUID, at now: Date) async throws -> AnswerInChat? {
+        try await postgres.withTransaction(logger: logger) { connection -> AnswerInChat? in
+            let row = try await connection.query(
+                """
+                WITH due AS (
+                  SELECT id, user_id, state, message_to_answer AS message FROM entries
+                  WHERE id = \(entry) AND state <> 'waiting' AND message_to_answer IS NOT NULL FOR UPDATE
+                ), taken AS (
+                  UPDATE entries SET message_to_answer = NULL FROM due WHERE entries.id = due.id
+                )
+                SELECT chat, message FROM due JOIN telegram_links USING (user_id)
+                WHERE state = 'sorted' AND chat IS NOT NULL
+                """,
+                logger: logger
+            ).collect().first
+            guard let (chat, message) = try row?.decode((Int64, Int64).self),
+                let person = try await findPerson(in: chat, on: connection)
+            else { return nil }
+            return AnswerInChat(
+                chat: chat, message: message, today: day(of: now, in: person.timeZone),
+                latest: try await days(of: person, only: entry, at: now, on: connection)
+            )
+        }
+    }
+
+    /// This is for everyone at once and shows nobody anything, so it names no user.
+    func entriesToAnswer(at now: Date) async throws -> [UUID] {
+        try await postgres.query(
+            """
+            SELECT id FROM entries WHERE message_to_answer IS NOT NULL
+              AND (state = 'given_up' OR state = 'sorted' AND sorted_at <= \(now.addingTimeInterval(-Self.secondsToAnswer)))
+            ORDER BY written_at LIMIT 100
+            """,
+            logger: logger
+        ).collect().map { try $0.decode(UUID.self) }
     }
 }

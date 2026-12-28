@@ -130,6 +130,8 @@ Task 4.2 makes `telegram_links`, with a row for each person who has a link or a 
 - **A row has a code or a chat, never both.** Pressing Start puts the number of the chat in the place of the hash, so a code works once.
 - **A chat is there once,** so what someone writes always belongs to one diary. Disconnecting deletes the row.
 - **`telegram_line_closed_at` in `users`** is when the line in Today went away, with “Not now” or because they connected.
+- **`from_telegram` in `entries`** says that it came from the bot. Only the hidden badge Hello, bot asks for that. Task 4.3 added it, and the next one.
+- **`message_to_answer` in `entries`** is the number of their message in the chat, until the bot has said what came of it. Whoever says it takes the number out first, so two servers don't both say it. The export leaves it out.
 
 ## Changing the tables
 

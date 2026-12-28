@@ -611,133 +611,140 @@ struct DatabaseDiary: Diary {
     }
 
     func days(in browser: SessionToken, at now: Date) async throws -> LatestDays? {
-        try await days(in: browser, only: nil, at: now)
+        try await days(in: browser, day: nil, at: now)
     }
 
     func oneDay(_ date: String, in browser: SessionToken, at now: Date) async throws -> LatestDays? {
-        let found = try await days(in: browser, only: date, at: now)
+        let found = try await days(in: browser, day: date, at: now)
         return found?.days.isEmpty == false ? found : nil
     }
 
-    /// - Parameter wanted: one day, which isn't there when they wrote nothing on it. Nil for the latest ones, and
-    ///   then today is always there.
-    private func days(
-        in browser: SessionToken, only wanted: String?, at now: Date
-    ) async throws -> LatestDays? {
+    private func days(in browser: SessionToken, day wanted: String?, at now: Date) async throws -> LatestDays? {
         try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
             guard let person = try await findPerson(in: browser, at: now, on: connection), person.hasDiary
             else { return nil }
-            let today = day(of: now, in: person.timeZone)
-            let answers = try await answers(of: person, on: connection)
-            let rows = try await connection.query(
-                """
-                WITH found AS (
-                  SELECT entry_id, meals.day, eaten_at AS moment
-                  FROM meals JOIN entries ON entries.id = entry_id WHERE user_id = \(person.id)
-                  UNION ALL
-                  SELECT entry_id, feelings.day, felt_at
-                  FROM feelings JOIN entries ON entries.id = entry_id WHERE user_id = \(person.id)
-                ), placed AS (
-                  -- Without a meal or a feeling, or before it's sorted, an entry is on the day they wrote it,
-                  -- unless they chose another time.
-                  SELECT id, coalesce(found.day, chosen_day, entries.day) AS stands_on,
-                    coalesce(min(moment), chosen_at, written_at) AS moment
-                  FROM entries LEFT JOIN found ON entry_id = id
-                  WHERE user_id = \(person.id) GROUP BY id, found.day
-                )
-                SELECT entries.id, coalesce(edited_words, entries.words), moment, time_zone,
-                  least(stands_on, \(today)::date)::text, least(entries.day, \(today)::date)::text,
-                  state, safety, sorted_at,
-                  EXISTS (SELECT FROM meals WHERE entry_id = entries.id) AND NOT EXISTS (
-                    SELECT FROM meals JOIN meal_foods ON meal_id = meals.id WHERE entry_id = entries.id
-                  ),
-                  EXISTS (SELECT FROM health_notes WHERE entry_id = entries.id),
-                  ARRAY(
-                    SELECT food FROM meals JOIN meal_foods ON meal_id = meals.id
-                    WHERE entry_id = entries.id AND meals.day = stands_on AND food IS NOT NULL
-                    ORDER BY meals.position, meal_foods.position
-                  ),
-                  entries.badge, brought.starts_at, brought.words, coloured.day::text, own_question,
-                  stands_on = (SELECT min(stands_on) FROM placed), new_food.badge,
-                  (
-                    SELECT badge FROM user_badges WHERE entry_id = entries.id AND kind = 'hidden' ORDER BY badge LIMIT 1
-                  ),
-                  CASE WHEN (SELECT count(DISTINCT id) FROM placed) = 1 THEN more_to_learn END
-                FROM placed JOIN entries ON entries.id = placed.id
-                LEFT JOIN user_badges AS coloured
-                  ON coloured.user_id = entries.user_id AND coloured.badge = entries.badge
-                LEFT JOIN user_badges AS new_food ON new_food.entry_id = entries.id AND new_food.kind = 'food'
-                LEFT JOIN LATERAL (
-                  SELECT starts_at, meal_foods.words FROM meals JOIN meal_foods ON meal_id = meals.id
-                  WHERE entry_id = entries.id AND food = badge_food AND starts_at IS NOT NULL
-                  ORDER BY meals.position, meal_foods.position LIMIT 1
-                ) brought ON true
-                WHERE entries.user_id = \(person.id) AND CASE
-                  WHEN \(wanted)::text IS NOT NULL
-                    THEN least(stands_on, \(today)::date) = \(wanted)::date
-                  -- After a flight to the west, an entry can be from tomorrow. It waits for its day here.
-                  ELSE stands_on >= \(today)::date
-                    OR stands_on IN (
-                      SELECT DISTINCT stands_on FROM placed WHERE stands_on < \(today)::date
-                      ORDER BY stands_on DESC LIMIT 3
-                    )
-                END
-                ORDER BY least(stands_on, \(today)::date) DESC, moment, written_at
-                """,
-                logger: logger
+            return try await days(of: person, day: wanted, at: now, on: connection)
+        }
+    }
+
+    /// - Parameters:
+    ///   - wanted: one day, which isn't there when they wrote nothing on it. Nil for the latest ones, and then today
+    ///     is always there.
+    ///   - only: one entry, on the days it is about, and nothing else.
+    func days(
+        of person: Person, day wanted: String? = nil, only: UUID? = nil, at now: Date, on connection: PostgresConnection
+    ) async throws -> LatestDays {
+        let today = day(of: now, in: person.timeZone)
+        let answers = try await answers(of: person, on: connection)
+        let rows = try await connection.query(
+            """
+            WITH found AS (
+              SELECT entry_id, meals.day, eaten_at AS moment
+              FROM meals JOIN entries ON entries.id = entry_id WHERE user_id = \(person.id)
+              UNION ALL
+              SELECT entry_id, feelings.day, felt_at
+              FROM feelings JOIN entries ON entries.id = entry_id WHERE user_id = \(person.id)
+            ), placed AS (
+              -- Without a meal or a feeling, or before it's sorted, an entry is on the day they wrote it,
+              -- unless they chose another time.
+              SELECT id, coalesce(found.day, chosen_day, entries.day) AS stands_on,
+                coalesce(min(moment), chosen_at, written_at) AS moment
+              FROM entries LEFT JOIN found ON entry_id = id
+              WHERE user_id = \(person.id) GROUP BY id, found.day
             )
-            var days = wanted == nil ? [Day(date: today, entries: [])] : []
-            for try await (
-                id, words, moment, zone, date, writtenOn, state, safety, sortedAt, isVague, mentionsHealth, foods, badge,
-                start, food, colouredOn, own, isOnFirstDay, newFood, hidden, moreToLearn
-            ) in rows.decode(
-                (
-                    UUID, String, Date, String, String, String, String, String?, Date?, Bool, Bool, [String], String?,
-                    Int?, String?, String?, Question?, Bool, String?, String?, Int?
-                ).self
-            ) {
-                if days.last?.date != date {
-                    days.append(Day(date: date, entries: []))
-                }
-                if isOnFirstDay { days[days.count - 1].isFirst = true }
-                let timeZone = TimeZone(identifier: zone) ?? .gmt
-                days[days.count - 1].entries.append(
-                    Entry(
-                        id: id, words: words, time: time(of: moment, in: timeZone),
-                        // The database only takes these three.
-                        state: .init(rawValue: state) ?? .waiting,
-                        safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
-                        isVague: isVague,
-                        mentionsHealth: mentionsHealth,
-                        foods: foods,
-                        badge: badge.map { badge in
-                            var brought = EntryBadge(id: badge, colouredOn: colouredOn, ownQuestion: own)
-                            for var answer in answers where answer.badge == badge {
-                                answer.given.isElsewhere = answer.entry != id
-                                brought.answers.append(answer.given)
-                            }
-                            if let start, let food { brought.broughtBy = .init(start: start, length: food.utf16.count) }
-                            return brought
-                        },
-                        newFood: newFood,
-                        hidden: hidden,
-                        moreToLearn: moreToLearn,
-                        isFromToday: writtenOn == today || sortedAt.map { day(of: $0, in: person.timeZone) } == today
-                    )
+            SELECT entries.id, coalesce(edited_words, entries.words), moment, moment = written_at, time_zone,
+              least(stands_on, \(today)::date)::text, least(entries.day, \(today)::date)::text,
+              state, safety, sorted_at,
+              EXISTS (SELECT FROM meals WHERE entry_id = entries.id) AND NOT EXISTS (
+                SELECT FROM meals JOIN meal_foods ON meal_id = meals.id WHERE entry_id = entries.id
+              ),
+              EXISTS (SELECT FROM health_notes WHERE entry_id = entries.id),
+              ARRAY(
+                SELECT food FROM meals JOIN meal_foods ON meal_id = meals.id
+                WHERE entry_id = entries.id AND meals.day = stands_on AND food IS NOT NULL
+                ORDER BY meals.position, meal_foods.position
+              ),
+              entries.badge, brought.starts_at, brought.words, coloured.day::text, own_question,
+              stands_on = (SELECT min(stands_on) FROM placed), new_food.badge,
+              (
+                SELECT badge FROM user_badges WHERE entry_id = entries.id AND kind = 'hidden' ORDER BY badge LIMIT 1
+              ),
+              CASE WHEN (SELECT count(DISTINCT id) FROM placed) = 1 THEN more_to_learn END
+            FROM placed JOIN entries ON entries.id = placed.id
+            LEFT JOIN user_badges AS coloured
+              ON coloured.user_id = entries.user_id AND coloured.badge = entries.badge
+            LEFT JOIN user_badges AS new_food ON new_food.entry_id = entries.id AND new_food.kind = 'food'
+            LEFT JOIN LATERAL (
+              SELECT starts_at, meal_foods.words FROM meals JOIN meal_foods ON meal_id = meals.id
+              WHERE entry_id = entries.id AND food = badge_food AND starts_at IS NOT NULL
+              ORDER BY meals.position, meal_foods.position LIMIT 1
+            ) brought ON true
+            WHERE entries.user_id = \(person.id) AND CASE
+              WHEN \(only)::uuid IS NOT NULL THEN entries.id = \(only)
+              WHEN \(wanted)::text IS NOT NULL THEN least(stands_on, \(today)::date) = \(wanted)::date
+              -- After a flight to the west, an entry can be from tomorrow. It waits for its day here.
+              ELSE stands_on >= \(today)::date
+                OR stands_on IN (
+                  SELECT DISTINCT stands_on FROM placed WHERE stands_on < \(today)::date
+                  ORDER BY stands_on DESC LIMIT 3
                 )
+            END
+            ORDER BY least(stands_on, \(today)::date) DESC, moment, written_at
+            """,
+            logger: logger
+        )
+        var days = wanted == nil && only == nil ? [Day(date: today, entries: [])] : []
+        for try await (
+            id, words, moment, isAboutNow, zone, date, writtenOn, state, safety, sortedAt, isVague, mentionsHealth,
+            foods, badge, start, food, colouredOn, own, isOnFirstDay, newFood, hidden, moreToLearn
+        ) in rows.decode(
+            (
+                UUID, String, Date, Bool, String, String, String, String, String?, Date?, Bool, Bool, [String],
+                String?, Int?, String?, String?, Question?, Bool, String?, String?, Int?
+            ).self
+        ) {
+            if days.last?.date != date {
+                days.append(Day(date: date, entries: []))
             }
-            // Any entry would be here, so there is none.
-            if let day = days.first, days.count == 1, day.entries.isEmpty { days[0].isFirst = true }
-            let coloured = try await connection.query(
-                "SELECT badge FROM user_badges WHERE user_id = \(person.id) AND kind = 'knowledge'", logger: logger
-            ).collect().map { try $0.decode(String.self) }
-            let last = try await lastWeek(of: person, at: now, on: connection)
-            return LatestDays(
-                days: days, isMember: person.isMember, areBadgesStopped: person.areBadgesStopped,
-                healthNotes: try await healthNotes(of: person, on: connection), coloured: Set(coloured),
-                weekInToday: last.isInToday ? last.monday : nil
+            if isOnFirstDay { days[days.count - 1].isFirst = true }
+            let timeZone = TimeZone(identifier: zone) ?? .gmt
+            days[days.count - 1].entries.append(
+                Entry(
+                    id: id, words: words, time: time(of: moment, in: timeZone),
+                    // The database only takes these three.
+                    state: .init(rawValue: state) ?? .waiting,
+                    safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
+                    isVague: isVague,
+                    mentionsHealth: mentionsHealth,
+                    foods: foods,
+                    badge: badge.map { badge in
+                        var brought = EntryBadge(id: badge, colouredOn: colouredOn, ownQuestion: own)
+                        for var answer in answers where answer.badge == badge {
+                            answer.given.isElsewhere = answer.entry != id
+                            brought.answers.append(answer.given)
+                        }
+                        if let start, let food { brought.broughtBy = .init(start: start, length: food.utf16.count) }
+                        return brought
+                    },
+                    newFood: newFood,
+                    hidden: hidden,
+                    moreToLearn: moreToLearn,
+                    isFromToday: writtenOn == today || sortedAt.map { day(of: $0, in: person.timeZone) } == today,
+                    isAboutNow: isAboutNow
+                )
             )
         }
+        // Any entry would be here, so there is none.
+        if let day = days.first, days.count == 1, day.entries.isEmpty { days[0].isFirst = true }
+        let coloured = try await connection.query(
+            "SELECT badge FROM user_badges WHERE user_id = \(person.id) AND kind = 'knowledge'", logger: logger
+        ).collect().map { try $0.decode(String.self) }
+        let last = try await lastWeek(of: person, at: now, on: connection)
+        return LatestDays(
+            days: days, isMember: person.isMember, areBadgesStopped: person.areBadgesStopped,
+            healthNotes: try await healthNotes(of: person, on: connection), coloured: Set(coloured),
+            weekInToday: last.isInToday ? last.monday : nil
+        )
     }
 
     func settings(
@@ -833,7 +840,8 @@ struct DatabaseDiary: Diary {
                   ),
                   'entries', (
                     SELECT coalesce(jsonb_agg(
-                      to_jsonb(entries) - '{user_id,tries,next_try_at,give_up_at}'::text[] || jsonb_build_object(
+                      to_jsonb(entries) - '{user_id,tries,next_try_at,give_up_at,message_to_answer}'::text[]
+                        || jsonb_build_object(
                         'meals', (
                           SELECT coalesce(jsonb_agg(
                             to_jsonb(meals) - '{entry_id,position}'::text[] || jsonb_build_object(

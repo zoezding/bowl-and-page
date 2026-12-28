@@ -102,6 +102,16 @@ func buildApplication(
         newReaders.forgetYesterday()
     }
     app.addServices(postgres, Job(every: .seconds(60 * 60), work: everyHour))
+    if friendsBot != nil {
+        app.addServices(
+            Job(every: .seconds(5)) {
+                do {
+                    try await handlers.answerWhatIsDue()
+                } catch where !Task.isCancelled {
+                    logger.error("Could not look for answers in Telegram", metadata: ["why": "\(type(of: error))"])
+                } catch {}
+            })
+    }
     if let sorter {
         app.addServices(Job(every: .seconds(5)) { await sorter.sortWhatIsDue() })
     } else {

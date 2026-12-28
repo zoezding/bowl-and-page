@@ -20,7 +20,7 @@ struct RepliesTests {
     private static let pizza = Written.NotSaved(reply: "Not saved yet. Did you eat this?", offer: "meal")
 
     /// Every case of `product/entries.md` and `product/safety-messages.md`, with its reply.
-    private static let cases: [(words: String, reading: EntryReading, reply: Written.NotSaved)] = [
+    static let cases: [(words: String, reading: EntryReading, reply: Written.NotSaved)] = [
         ("Fix my printer", .of(.unrelated), printer),
         ("asdfgh", .of(.unreadable), .init(reply: "Not saved. That one was hard to read.")),
         ("Want pizza", .of(.notEaten), pizza),

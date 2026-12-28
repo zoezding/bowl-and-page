@@ -134,6 +134,17 @@ protocol Diary: Sendable {
 
     func isConnected(_ chat: Int64) async throws -> Bool
 
+    /// Puts what they wrote in the chat into their diary, and answers with the id of the entry. Nil when it is there
+    /// already, and when the chat isn't connected.
+    func save(_ entry: ChatEntry, at now: Date) async throws -> UUID?
+
+    /// What the bot has to say about an entry that is sorted. Only the first time: whoever asks says it. Nil also
+    /// when they have disconnected since.
+    func takeAnswer(about entry: UUID, at now: Date) async throws -> AnswerInChat?
+
+    /// Everyone's entries that are sorted, while nobody has said so in the chat.
+    func entriesToAnswer(at now: Date) async throws -> [UUID]
+
     /// The same as `week(with: nil, …)`. Nil when the chat isn't connected.
     func latestWeek(in chat: Int64, at now: Date) async throws -> Week?
 
@@ -272,6 +283,8 @@ struct Entry: Equatable, Sendable {
     var moreToLearn: Int?
     /// Written today, or only sorted today. From the next day on, its message doesn't show any more.
     var isFromToday = true
+    /// `time` is the moment they wrote it, and not another one they named.
+    var isAboutNow = true
 }
 
 /// What is only theirs on a page of the book.

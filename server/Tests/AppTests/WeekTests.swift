@@ -705,6 +705,9 @@ struct WeekTests {
             }
             #expect(try await ming.ask(.get, "/api/weeks/latest", in: client).status == .notFound, "No account")
             try await run("UPDATE users SET google_id = '1001', expires_at = NULL", config: config)
+            // At 11:59 they were full yesterday. On a Monday, that is the week before.
+            try await run(
+                "UPDATE feelings SET day = entries.day FROM entries WHERE entries.id = entry_id", config: config)
             struct Answer: Decodable {
                 struct Notice: Decodable { var question, from, about: String }
                 struct Words: Decodable {
@@ -727,8 +730,7 @@ struct WeekTests {
             let running = try await ask("latest")
             #expect(running.days.count == 7 && running.weeks == [] && running.counts == nil && running.stopped == nil)
             #expect(running.headline == nil)
-            // At 11:59 they were full yesterday, which can be in this week too.
-            #expect(running.tooFew?.contains(" on this page so far. ") == true)
+            #expect(running.tooFew?.hasPrefix("One day on this page so far. ") == true)
 
             let week = try await moveToLastWeek(entries, config: config)
             try await run(

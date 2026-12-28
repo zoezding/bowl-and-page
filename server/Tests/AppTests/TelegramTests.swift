@@ -121,7 +121,7 @@ struct TelegramTests {
             let browser = try await site.member(ming, "Ming")
             let webhook = try #require(site.telegram.webhooks.first)
             #expect(webhook.url == "https://bowlandpage.test/telegram/webhook")
-            #expect(webhook.allowed_updates == ["message"])
+            #expect(webhook.allowed_updates == ["message", "callback_query"])
             // Telegram takes 1 to 256 of these characters.
             #expect(webhook.secret_token.wholeMatch(of: /[A-Za-z0-9_-]{32,256}/) != nil)
             #expect(!webhook.secret_token.contains(StandInTelegram.token))
@@ -139,7 +139,11 @@ struct TelegramTests {
     @Test
     func whoeverIsNotConnectedGetsTheOneReply() async throws {
         try await withFriendsBot { site in
-            for text in ["Two eggs", "/start", "/start hello", "/start \(TelegramCode().text)", "/stop", "/today", "/week", nil] {
+            let tooLong = String(repeating: "egg ", count: 200)
+            for text in [
+                "Two eggs", "/start", "/start hello", "/start \(TelegramCode().text)", "/stop", "/today", "/week",
+                tooLong, nil,
+            ] {
                 #expect(try await site.send(text, in: 7) == bot.notConnected, "\(text ?? "a sticker")")
             }
             // In a group, everyone would read it.
@@ -147,7 +151,11 @@ struct TelegramTests {
                 let reply = try await site.post("/start", in: -7, of: type, secret: site.secret)
                 #expect(reply.status == .ok && reply.text.isEmpty)
             }
+            // The same for a button that is still there from before.
+            #expect(try await site.press("yes", in: 7, under: "Want pizza") == nil)
+            try await wait { site.said(in: 7).map(\.text) == [bot.notConnected] }
             // Nothing about any of them is kept.
+            #expect(try await count("entries", config: site.config) == 0)
             #expect(try await count("telegram_links", config: site.config) == 0)
             #expect(try await count("users", config: site.config) == 0)
         }
@@ -185,7 +193,7 @@ struct TelegramTests {
             let codeOfOther = try #require(try await site.code(for: other))
             #expect(try await site.send("/start \(codeOfOther)", in: 8) == bot.connected)
             try await connect()
-            #expect(try await site.send("Two eggs", in: 7) == bot.notYet)
+            #expect(try await site.send(nil, in: 7) == bot.wordsOnly)
             #expect(try await site.send("/stop@bowl_test_bot", in: 7) == bot.stopped)
             #expect(try await site.settings(of: browser) == "not_connected")
             #expect(try await site.send("Two eggs", in: 7) == bot.notConnected)
@@ -251,7 +259,8 @@ struct TelegramTests {
             // Longer than a number of 32 bits, as the numbers of new chats are.
             try await bot.send("December 21 to 27", to: 7_000_000_007)
         }
-        #expect(telegram.messagesToFriends == ["7000000007: December 21 to 27"] && telegram.messages.isEmpty)
+        #expect(telegram.said.map(\.chat_id) == [7_000_000_007] && telegram.messages.isEmpty)
+        #expect(telegram.said.map(\.text) == ["December 21 to 27"])
     }
 
     // MARK: What it says
@@ -265,8 +274,7 @@ struct TelegramTests {
             let crisis = try #require(try await site.send("I want to die", in: 7))
             #expect(crisis.contains("You can call or text 988 at any hour") && !crisis.contains("*"))
             // Under a photo, too.
-            let photo = #"{"message": {"chat": {"id": 7, "type": "private"}, "caption": "chest pain and I can’t breathe"}}"#
-            #expect(try await site.post(raw: photo, secret: site.secret).text.contains("Call 911"))
+            #expect(try await site.send(nil, under: "chest pain and I can’t breathe", in: 7)?.contains("Call 911") == true)
         }
     }
 
@@ -278,12 +286,15 @@ struct TelegramTests {
     @Test
     func itSaysWhatTheProductSays() throws {
         let page = try String(contentsOf: repository.appending(path: "product/telegram.md"), encoding: .utf8)
-        let all = [
-            bot.connected, bot.toAnotherDiary, bot.notConnected, bot.stopped, bot.notYet, bot.toNotice, bot.wholeWeek,
-            bot.noSummary, bot.paused,
-        ]
-        for words in all {
-            #expect(page.contains(words), "\(words)")
+        for words in [
+            bot.connected, bot.toAnotherDiary, bot.notConnected, bot.stopped, bot.saved, bot.stillSorting, bot.question,
+            bot.wordsOnly, bot.yes, bot.no, bot.notSaved, bot.noSummary, bot.paused,
+        ] {
+            #expect(page.contains("“\(words)"), "\(words)")
+        }
+        // These are in the example of a week.
+        for words in [bot.toNotice, bot.wholeWeek] {
+            #expect(page.contains("> \(words)"), "\(words)")
         }
     }
 
@@ -360,94 +371,5 @@ struct TelegramTests {
         guard case .signedIn(let browser, _) = try await diary.signIn(account, in: nil, with: invite, at: now)
         else { throw NoCode() }
         return browser
-    }
-
-    private func withFriendsBot(_ test: @Sendable (Site) async throws -> Void) async throws {
-        let telegram = StandInTelegram()
-        try await telegram.run { zoe in
-            let friends = TelegramBot(token: zoe.token, address: zoe.address)
-            try await withGoogle(bot: zoe, friendsBot: friends) { client, config, google in
-                try await wait { !telegram.webhooks.isEmpty }
-                try await test(Site(client: client, config: config, google: google, telegram: telegram))
-            }
-        }
-    }
-}
-
-/// Looks again and again whether something has happened by itself. The time limit of the suite ends it.
-private func wait(until isDone: () async throws -> Bool) async throws {
-    while try await !isDone() { try await Task.sleep(for: .milliseconds(10)) }
-}
-
-/// The whole server, with a Google and a Telegram of our own.
-private struct Site: Sendable {
-    var client: any TestClientProtocol
-    var config: ConfigReader
-    var google: StandInGoogle
-    var telegram: StandInTelegram
-
-    /// What our server gave Telegram, to show it with every message.
-    var secret: String? { telegram.webhooks.first?.secret_token }
-
-    /// Someone who is signed in and has written something.
-    func member(_ account: GoogleAccount, _ name: String) async throws -> Browser {
-        var browser = Browser(invite: try await newCode([name], config: config))
-        browser.session = try await browser.write("Toast", start: Start(), in: client).session
-        _ = try await browser.signIn(as: account, at: google, in: client)
-        try await untilTheBotIsThere(for: browser)
-        return browser
-    }
-
-    /// The name of the bot arrives a moment after its webhook is set.
-    func untilTheBotIsThere(for browser: Browser) async throws {
-        try await wait { try await settings(of: browser) != nil }
-    }
-
-    /// Whether the bot is connected, as Settings says it.
-    func settings(of browser: Browser) async throws -> String? {
-        struct Settings: Decodable { var telegram: String? }
-        let reply = try await browser.ask(.get, "/api/settings", in: client)
-        return try JSONDecoder().decode(Settings.self, from: Data(reply.text.utf8)).telegram
-    }
-
-    /// Of a new link. Nil when there is none.
-    func code(for browser: Browser) async throws -> String? {
-        struct Answer: Decodable { var link: String? }
-        let reply = try await browser.ask(.post, "/api/telegram", body: "{}", in: client)
-        #expect(reply.status == .ok && reply.cacheControl == "private, no-store")
-        guard let link = try JSONDecoder().decode(Answer.self, from: Data(reply.text.utf8)).link else { return nil }
-        return String(try #require(link.wholeMatch(of: /https:\/\/t\.me\/bowl_test_bot\?start=([a-z0-9]{16})/)).1)
-    }
-
-    /// Someone writes to the bot. This is what it says.
-    func send(_ text: String?, in chat: Int64) async throws -> String? {
-        struct Answer: Decodable {
-            var method: String
-            var chat_id: Int64
-            var text: String
-        }
-        let reply = try await post(text, in: chat, secret: secret)
-        #expect(reply.status == .ok)
-        let answer = try JSONDecoder().decode(Answer.self, from: Data(reply.text.utf8))
-        #expect(answer.method == "sendMessage" && answer.chat_id == chat)
-        return answer.text
-    }
-
-    /// What Telegram sends us then. Without a text, it is a sticker.
-    func post(_ text: String?, in chat: Int64, of type: String = "private", secret: String?) async throws -> Reply {
-        let content = text.map { #""text": "\#($0)""# } ?? #""sticker": {"file_id": "made-up"}"#
-        return try await post(
-            raw: """
-                {"update_id": 1, "message": {"message_id": 2, "date": 1798113600, "from": {"id": 7, "is_bot": false},
-                "chat": {"id": \(chat), "type": "\(type)", "first_name": "Ming"}, \(content)}}
-                """, secret: secret)
-    }
-
-    func post(raw body: String, secret: String?) async throws -> Reply {
-        var headers: HTTPFields = [.contentType: "application/json"]
-        headers[.init("X-Telegram-Bot-Api-Secret-Token")!] = secret
-        return try await client.execute(
-            uri: "/telegram/webhook", method: .post, headers: headers, body: ByteBuffer(string: body)
-        ) { Reply(status: $0.status, text: String(buffer: $0.body), cookies: $0.headers[values: .setCookie]) }
     }
 }

@@ -167,6 +167,10 @@ function FoldedPaper({ state, hasFailed, needsTicks }: Props) {
                 <h2>What you can send</h2>
                 <dl>
                   <div>
+                    <dt>Anything you ate or felt</dt>
+                    <dd>It saves your words and tells you which badge they touched.</dd>
+                  </div>
+                  <div>
                     <dt>/week</dt>
                     <dd>The summary of your last week. It also comes by itself on Monday morning.</dd>
                   </div>

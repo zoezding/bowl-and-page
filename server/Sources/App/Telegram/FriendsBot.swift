@@ -7,6 +7,7 @@ import Synchronization
 /// Our bot for friends. When the server starts, it tells Telegram where to send what people write, and
 /// asks for the name of the bot. Until both have worked, nothing on the site mentions it.
 final class FriendsBot: Service {
+    /// Of our site, for links to it.
     let siteAddress: String
     private let bot: TelegramBot
     private let retry: Duration
@@ -34,9 +35,30 @@ final class FriendsBot: Service {
         SHA256.hash(data: Data((text ?? "").utf8)) == SHA256.hash(data: Data(secret.utf8))
     }
 
-    /// Writes to someone who hasn't just written to us.
+    /// When it fails, it tries once more.
+    func ask(for call: BotCall) async {
+        for isLast in [false, true] {
+            do {
+                try await bot.ask(call.method, call)
+                return
+            } catch TelegramProblem.refused(status: 403) {
+                // They have blocked the bot.
+                return
+            } catch TelegramProblem.refused(status: 400) where call.message_id != nil {
+                // They pressed twice, so the message says that already.
+                return
+            } catch where isLast {
+                logger.error("Could not answer in Telegram", metadata: ["why": "\(TelegramProblem.reason(for: error))"])
+            } catch {
+                try? await Task.sleep(for: min(retry, .seconds(2)))
+            }
+        }
+    }
+
+    /// Writes to someone who hasn't just written to us. An error says why it didn't arrive.
     func send(_ text: String, to chat: Int64) async throws {
-        try await bot.ask("sendMessage", BotMessage(chat_id: chat, text: text))
+        let message = BotCall.say(text, in: chat)
+        try await bot.ask(message.method, message)
     }
 
     func run() async {
@@ -57,7 +79,7 @@ final class FriendsBot: Service {
         struct Webhook: Encodable {
             var url: String
             var secret_token: String
-            var allowed_updates = ["message"]
+            var allowed_updates = ["message", "callback_query"]
         }
         do {
             let answer = try await bot.ask("getMe", [String: String]())
@@ -68,11 +90,4 @@ final class FriendsBot: Service {
             logger.error("Could not set up the bot for friends", metadata: ["why": "\(TelegramProblem.reason(for: error))"])
         }
     }
-}
-
-/// The fields of https://core.telegram.org/bots/api#sendmessage that we use.
-struct BotMessage: Encodable {
-    var chat_id: Int64
-    var text: String
-    var link_preview_options = ["is_disabled": true]
 }

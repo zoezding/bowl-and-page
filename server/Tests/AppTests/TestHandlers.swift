@@ -118,6 +118,9 @@ struct EmptyDiary: Diary {
     func connect(_ chat: Int64, with code: TelegramCode?, at now: Date) async throws -> ChatConnection { .toNone }
     func disconnect(_ chat: Int64) async throws -> Bool { false }
     func isConnected(_ chat: Int64) async throws -> Bool { false }
+    func save(_ entry: ChatEntry, at now: Date) async throws -> UUID? { nil }
+    func takeAnswer(about entry: UUID, at now: Date) async throws -> AnswerInChat? { nil }
+    func entriesToAnswer(at now: Date) async throws -> [UUID] { [] }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
 }
@@ -182,6 +185,9 @@ struct AlwaysWritten: Diary {
     func connect(_ chat: Int64, with code: TelegramCode?, at now: Date) async throws -> ChatConnection { .toNone }
     func disconnect(_ chat: Int64) async throws -> Bool { false }
     func isConnected(_ chat: Int64) async throws -> Bool { false }
+    func save(_ entry: ChatEntry, at now: Date) async throws -> UUID? { nil }
+    func takeAnswer(about entry: UUID, at now: Date) async throws -> AnswerInChat? { nil }
+    func entriesToAnswer(at now: Date) async throws -> [UUID] { [] }
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {

@@ -27,26 +27,135 @@ extension Handlers {
     }
 }
 
-/// What the bot answers.
+/// What we answer Telegram at once, and what takes longer.
+struct BotAnswer: Sendable {
+    var call: BotCall?
+    /// Starts when the answer is on its way.
+    var afterwards: (@Sendable () async throws -> Void)?
+}
+
+/// What the bot does with everything someone sends it. The words of its answers are in `ChatWords.swift`.
 extension Handlers {
-    /// - Parameter chat: Telegram's number of it.
-    func botReply(to text: String, in chat: Int64) async throws -> String {
+    private static let yes = "yes", no = "no"
+
+    func botAnswer(to update: TelegramUpdate) async throws -> BotAnswer {
+        // In a group, everyone would read about someone's diary.
+        if let press = update.callback_query, let question = press.message, question.chat.type == "private" {
+            return try await botAnswer(to: press, under: question)
+        }
+        guard let message = update.message, message.chat.type == "private" else { return BotAnswer() }
+        let chat = message.chat.id, sent = ToTheBot(message.text), words = replies.telegram
+        var entry = ChatEntry(
+            words: message.text ?? "", chat: chat, key: "message \(update.update_id)", message: message.message_id)
+        let sentAt = message.sentAt(now: .now)
+
         // Someone may be in danger, whether or not we know them.
-        if let help = safety.message(for: safety.look(at: text)) { return withoutMarks(help) }
-        let words = replies.telegram
-        switch ToTheBot(text) {
+        if let help = safety.message(for: safety.look(at: message.text ?? message.caption ?? "")) {
+            // This is saved like any other entry, but the message doesn't wait for that. Nothing comes after it.
+            entry.message = nil
+            return BotAnswer(call: .say(withoutMarks(help), in: chat)) { [entry] in
+                if sent == .words { _ = try await diary.save(entry, at: sentAt) }
+            }
+        }
+        switch sent {
         case .start(let code):
             switch try await diary.connect(chat, with: code, at: .now) {
-            case .connected: return words.connected
-            case .toAnotherDiary: return words.toAnotherDiary
-            case .toNone: return words.notConnected
+            case .connected: return BotAnswer(call: .say(words.connected, in: chat))
+            case .toAnotherDiary: return BotAnswer(call: .say(words.toAnotherDiary, in: chat))
+            case .toNone: return BotAnswer(call: .say(words.notConnected, in: chat))
             }
-        case .stop: return try await diary.disconnect(chat) ? words.stopped : words.notConnected
+        case .stop:
+            return BotAnswer(
+                call: .say(try await diary.disconnect(chat) ? words.stopped : words.notConnected, in: chat))
         case .week:
-            guard let bot = friendsBot, let week = try await diary.latestWeek(in: chat, at: .now)
-            else { return words.notConnected }
-            return words.summary(of: shown(week), siteAddress: bot.siteAddress)
-        case .words: return try await diary.isConnected(chat) ? words.notYet : words.notConnected
+            guard let bot = friendsBot, let week = try await diary.latestWeek(in: chat, at: .now) else {
+                return BotAnswer(call: .say(words.notConnected, in: chat))
+            }
+            return BotAnswer(call: .say(words.summary(of: shown(week), siteAddress: bot.siteAddress), in: chat))
+        case .words, .tooLong, .anotherCommand, .noWords:
+            guard try await diary.isConnected(chat) else {
+                return BotAnswer(call: .say(words.notConnected, in: chat))
+            }
+        }
+        switch sent {
+        case .tooLong(let over): return BotAnswer(call: .say(isTooLong(by: over), in: chat, about: message.message_id))
+        case .anotherCommand: return BotAnswer(call: .say(replies.unreadable, in: chat, about: message.message_id))
+        case .noWords: return BotAnswer(call: .say(words.wordsOnly, in: chat, about: message.message_id))
+        case .start, .stop, .week, .words: break
+        }
+        // Telegram sends a message again when our answer got lost.
+        guard let id = try await diary.save(entry, at: sentAt) else { return BotAnswer() }
+        return BotAnswer(call: .isTyping(in: chat)) { try await tell(about: id, in: chat, message.message_id) }
+    }
+
+    /// They pressed a button under “Did you eat this?”. We kept nothing of what they wrote, but Telegram sends it along.
+    private func botAnswer(
+        to press: TelegramUpdate.Press, under question: TelegramUpdate.Message
+    ) async throws -> BotAnswer {
+        let chat = question.chat.id, words = replies.telegram
+        guard press.data == Self.yes else {
+            return BotAnswer(call: .received(press.id)) {
+                guard press.data == Self.no else { return }
+                await friendsBot?.ask(for: .change(question.message_id, in: chat, to: words.notSaved))
+            }
+        }
+        guard let original = question.reply_to_message, let text = original.text else {
+            // They have deleted it.
+            return BotAnswer(call: .received(press.id)) {
+                await friendsBot?.ask(for: .say(replies.unreadable, in: chat))
+            }
+        }
+        let entry = ChatEntry(
+            words: text, chat: chat, key: "yes \(original.message_id) \(original.date)", message: original.message_id,
+            ateIt: true)
+        guard let id = try await diary.save(entry, at: .now) else {
+            return BotAnswer(call: .received(press.id)) {
+                // Unless they only pressed twice.
+                guard try await !diary.isConnected(chat) else { return }
+                await friendsBot?.ask(for: .say(words.notConnected, in: chat))
+            }
+        }
+        return BotAnswer(call: .received(press.id, saying: words.saved)) {
+            try await tell(about: id, in: chat, original.message_id, inPlaceOf: question.message_id)
+        }
+    }
+
+    /// Lets Claude sort it, and says in the chat what came of it.
+    ///
+    /// - Parameters:
+    ///   - message: the number of theirs.
+    ///   - question: the number of ours that they said yes to. The answer takes its place, and the entry stays.
+    private func tell(about id: UUID, in chat: Int64, _ message: Int64, inPlaceOf question: Int64? = nil) async throws {
+        switch await sort(id, within: patience, hasToStay: question != nil) {
+        case .saved:
+            guard let answer = try await diary.takeAnswer(about: id, at: .now) else { return }
+            await say(whatIsSaved(answer), in: chat, inPlaceOf: question)
+        case .waits:
+            await say(replies.telegram.stillSorting, in: chat, inPlaceOf: question)
+        case .notSaved(let reading):
+            guard let notSaved = replies.answer(to: reading) else { return }
+            let buttons: [BotCall.Button] =
+                notSaved.offer == .meal
+                ? [
+                    .init(text: replies.telegram.yes, callback_data: Self.yes),
+                    .init(text: replies.telegram.no, callback_data: Self.no),
+                ] : []
+            // Telegram shows which message it is about, and sends that one along when they press a button.
+            await friendsBot?.ask(for: .say(whatToRead(notSaved), in: chat, about: message, offering: buttons))
+        }
+    }
+
+    private func say(_ text: String, in chat: Int64, inPlaceOf question: Int64?) async {
+        await friendsBot?.ask(for: question.map { .change($0, in: chat, to: text) } ?? .say(text, in: chat))
+    }
+
+    /// The second message, after “Still sorting it out.” Also the first one, when the server stopped before it could
+    /// say anything.
+    func answerWhatIsDue(at now: Date = .now) async throws {
+        for id in try await diary.entriesToAnswer(at: now) {
+            // Only one of two servers gets it.
+            guard let answer = try await diary.takeAnswer(about: id, at: now) else { continue }
+            await friendsBot?.ask(for: .say(whatIsSaved(answer), in: answer.chat, about: answer.message))
         }
     }
 }
@@ -66,22 +175,28 @@ enum ToTheBot: Equatable {
     case start(TelegramCode?)
     case stop
     case week
+    /// Anything else that starts with a slash.
+    case anotherCommand
     case words
+    case tooLong(by: Int)
+    /// A photo, a voice message or a sticker.
+    case noWords
 
-    init(_ text: String) {
-        let parts = text.split(whereSeparator: \.isWhitespace)
+    init(_ text: String?) {
+        let parts = (text ?? "").split(whereSeparator: \.isWhitespace)
+        guard let text, let first = parts.first else {
+            self = .noWords
+            return
+        }
         // The name of the bot can stand behind a command, such as "/stop@bowl_and_page_bot".
-        switch parts.first?.prefix(while: { $0 != "@" }).lowercased() {
+        switch first.prefix(while: { $0 != "@" }).lowercased() {
         case "/start": self = .start(parts.count > 1 ? TelegramCode(String(parts[1])) : nil)
         case "/stop": self = .stop
         case "/week": self = .week
-        default: self = .words
+        case let command where command.hasPrefix("/"): self = .anotherCommand
+        default:
+            let over = text.utf16.count - Entry.longest
+            self = over > 0 ? .tooLong(by: over) : .words
         }
     }
-}
-
-/// In our messages, `**` stands around what is bold, and `[name](address)` is a link. Telegram makes a link of
-/// such a name by itself.
-func withoutMarks(_ text: String) -> String {
-    text.replacing("**", with: "").replacing(/\[([^\]]*)\]\([^)]*\)/) { $0.1 }
 }

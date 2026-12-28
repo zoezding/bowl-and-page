@@ -298,8 +298,9 @@ extension WeekTests.Ming {
     }
 
     /// What the bot answers right now.
-    fileprivate func asks(_ text: String, in chat: Int64 = 7) async throws -> String {
-        try await handlers().botReply(to: text, in: chat)
+    fileprivate func asks(_ text: String, in chat: Int64 = 7) async throws -> String? {
+        let message = TelegramUpdate.Message(message_id: 1, date: 0, chat: .init(id: chat, type: "private"), text: text)
+        return try await handlers().botAnswer(to: TelegramUpdate(update_id: 1, message: message)).call?.text
     }
 
     /// Runs the job once.

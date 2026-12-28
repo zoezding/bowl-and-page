@@ -349,6 +349,18 @@ let tableChanges = [
             "ALTER TABLE weekly_summaries ALTER COLUMN asked_at DROP NOT NULL",
         ]
     ),
+    TableChange(
+        name: "entries from our bot in Telegram",
+        statements: [
+            // `message_to_answer` is the number of their message in the chat, until the bot has said what came of it.
+            """
+            ALTER TABLE entries
+              ADD COLUMN from_telegram boolean NOT NULL DEFAULT false,
+              ADD COLUMN message_to_answer bigint
+            """,
+            "CREATE INDEX entries_to_answer ON entries (written_at) WHERE message_to_answer IS NOT NULL",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

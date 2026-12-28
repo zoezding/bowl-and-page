@@ -27,7 +27,7 @@ struct Replies: Sendable {
         switch reading.situation {
         case .log: return nil
         case .unrelated: return unrelated
-        case .unreadable: return .init(reply: notSaved.unreadable.reply)
+        case .unreadable: return .init(reply: unreadable)
         case .notEaten, .maybeNotEaten: return .init(reply: notSaved.notEaten.reply, offer: .meal)
         case .question: break
         }
@@ -44,6 +44,8 @@ struct Replies: Sendable {
         }
         return .init(reply: reply.reply, link: link(of: reply))
     }
+
+    var unreadable: String { notSaved.unreadable.reply }
 
     private var unrelated: Components.Schemas.NotSaved {
         .init(reply: notSaved.unrelated.reply, offer: .words)
@@ -88,8 +90,18 @@ struct Replies: Sendable {
         /// For everyone we don't know, whatever they write.
         var notConnected: String
         var stopped: String
-        /// Until task 4.3.
-        var notYet: String
+        var saved: String
+        /// Claude takes longer than ten seconds, or doesn't answer.
+        var stillSorting: String
+        /// Stands before a link to Today, under the badge an entry brought.
+        var question: String
+        /// For a photo, a voice message or a sticker.
+        var wordsOnly: String
+        /// The buttons under “Did you eat this?”
+        var yes: String
+        var no: String
+        /// After "no".
+        var notSaved: String
         /// In front of the question for next week.
         var toNotice: String
         /// In front of the link to a week.
