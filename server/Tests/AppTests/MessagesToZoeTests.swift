@@ -219,6 +219,7 @@ final class StandInTelegram: Sendable {
 
     private let state: Mutex<Trouble?>
     private let received = Mutex<[String]>([])
+    private let forFriends = Mutex<[String]>([])
     private let registered = Mutex<[Webhook]>([])
 
     init(_ trouble: Trouble? = nil) {
@@ -226,7 +227,10 @@ final class StandInTelegram: Sendable {
     }
 
     private var trouble: Trouble? { state.withLock { $0 } }
+    /// To Zoe.
     var messages: [String] { received.withLock { $0 } }
+    /// To every other chat, with its number in front.
+    var messagesToFriends: [String] { forFriends.withLock { $0 } }
     var webhooks: [Webhook] { registered.withLock { $0 } }
 
     func recover() { state.withLock { $0 = nil } }
@@ -242,13 +246,31 @@ final class StandInTelegram: Sendable {
 
     private func router() -> Router<BasicRequestContext> {
         struct Message: Decodable {
-            var chat_id: String
+            /// Zoe's is a text, because that is what a setting is.
+            enum Chat: Decodable {
+                case zoe(String)
+                case friend(Int64)
+
+                init(from decoder: any Decoder) throws {
+                    let value = try decoder.singleValueContainer()
+                    if let number = try? value.decode(Int64.self) {
+                        self = .friend(number)
+                    } else {
+                        self = .zoe(try value.decode(String.self))
+                    }
+                }
+            }
+            var chat_id: Chat
             var text: String
         }
         let router = Router()
         router.post("/bot\(Self.token)/sendMessage") { request, context -> HTTPResponse.Status in
             let message = try await request.decode(as: Message.self, context: context)
-            #expect(message.chat_id == "34")
+            if case .friend(let chat) = message.chat_id {
+                self.forFriends.withLock { $0.append("\(chat): \(message.text)") }
+                return .ok
+            }
+            guard case .zoe("34") = message.chat_id else { return .badRequest }
             switch self.trouble {
             case .refuses: return .forbidden
             case .slow: try await Task.sleep(for: .seconds(2.1))

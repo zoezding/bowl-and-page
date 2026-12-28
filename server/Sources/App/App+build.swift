@@ -56,9 +56,6 @@ func buildApplication(
         hidden: hidden,
         entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
     )
-    let weekWriter = writer.map {
-        WeekWriter(diary: diary, writer: $0, questions: questions, sentences: WeekSentences(book: book, questions: questions))
-    }
     let friendsBot = friendsBot.map { FriendsBot($0, siteAddress: siteAddress(from: config), logger: logger) }
     let newReaders = NewReaders(perAddress: config.int(forKey: "readers.per.address", default: 20))
     let handlers = Handlers(
@@ -110,8 +107,20 @@ func buildApplication(
     } else {
         logger.warning("Without ANTHROPIC_API_KEY, entries are saved but not sorted")
     }
-    if let weekWriter {
-        app.addServices(Job(every: .seconds(10 * 60)) { await weekWriter.writeWhatIsDue() })
+    let mondayMorning = MondayMorning(
+        diary: diary,
+        writer: writer.map {
+            WeekWriter(
+                diary: diary, writer: $0, questions: questions,
+                sentences: WeekSentences(book: book, questions: questions))
+        },
+        messages: friendsBot.map { bot in
+            SummaryMessages(
+                diary: diary, text: { handlers.message(about: $0) }, send: { try await bot.send($0, to: $1) })
+        }
+    )
+    if mondayMorning.writer != nil || mondayMorning.messages != nil {
+        app.addServices(Job(every: .seconds(10 * 60)) { await mondayMorning.lookAtLastWeek() })
     }
     app.beforeServerStarts {
         // Without this check it would wait a whole minute before it says that something is wrong.

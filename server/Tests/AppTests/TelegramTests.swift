@@ -139,7 +139,7 @@ struct TelegramTests {
     @Test
     func whoeverIsNotConnectedGetsTheOneReply() async throws {
         try await withFriendsBot { site in
-            for text in ["Two eggs", "/start", "/start hello", "/start \(TelegramCode().text)", "/stop", "/today", nil] {
+            for text in ["Two eggs", "/start", "/start hello", "/start \(TelegramCode().text)", "/stop", "/today", "/week", nil] {
                 #expect(try await site.send(text, in: 7) == bot.notConnected, "\(text ?? "a sticker")")
             }
             // In a group, everyone would read it.
@@ -216,6 +216,44 @@ struct TelegramTests {
         }
     }
 
+    // MARK: The weekly summary
+
+    /// The words of a week that has a summary are in `SummaryMessageTests`.
+    @Test
+    func weekAnswersForWhoeverSendsIt() async throws {
+        try await withFriendsBot { site in
+            let browser = try await site.member(ming, "Ming"), other = try await site.member(lin, "Lin")
+            for (someone, chat) in [(browser, Int64(7)), (other, 8)] {
+                let code = try #require(try await site.code(for: someone))
+                #expect(try await site.send("/start \(code)", in: chat) == bot.connected)
+            }
+            let toronto = try #require(TimeZone(identifier: "America/Toronto"))
+            let week = try #require(daysOfWeek(with: day(of: .now, in: toronto)))
+            let nothingToSay = "\(nameOfWeek(week))\n\n\(bot.noSummary) https://bowlandpage.test/week/\(week[0])"
+            #expect(try await site.send("/week", in: 7) == nothingToSay)
+            #expect(try await site.send("/Week@bowl_test_bot please", in: 7) == nothingToSay)
+
+            try await run(
+                "UPDATE users SET badges_stopped_at = now() WHERE google_id = \(lin.id)", config: site.config)
+            #expect(try await site.send("/week", in: 8) == bot.paused)
+            #expect(try await site.send("/week", in: 7) == nothingToSay)
+            #expect(try await site.send("/stop", in: 7) == bot.stopped)
+            #expect(try await site.send("/week", in: 7) == bot.notConnected)
+        }
+    }
+
+    @Test
+    func itCanWriteFirst() async throws {
+        let telegram = StandInTelegram()
+        try await telegram.run { zoe in
+            let bot = FriendsBot(
+                TelegramBot(token: zoe.token, address: zoe.address), siteAddress: "", logger: Logger(label: "tests"))
+            // Longer than a number of 32 bits, as the numbers of new chats are.
+            try await bot.send("December 21 to 27", to: 7_000_000_007)
+        }
+        #expect(telegram.messagesToFriends == ["7000000007: December 21 to 27"] && telegram.messages.isEmpty)
+    }
+
     // MARK: What it says
 
     @Test
@@ -240,7 +278,11 @@ struct TelegramTests {
     @Test
     func itSaysWhatTheProductSays() throws {
         let page = try String(contentsOf: repository.appending(path: "product/telegram.md"), encoding: .utf8)
-        for words in [bot.connected, bot.toAnotherDiary, bot.notConnected, bot.stopped, bot.notYet] {
+        let all = [
+            bot.connected, bot.toAnotherDiary, bot.notConnected, bot.stopped, bot.notYet, bot.toNotice, bot.wholeWeek,
+            bot.noSummary, bot.paused,
+        ]
+        for words in all {
             #expect(page.contains(words), "\(words)")
         }
     }

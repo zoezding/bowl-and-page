@@ -35,6 +35,10 @@
     "toAnotherDiary": "This chat is connected to another diary. Send /stop first, then open the link again.",
     "notConnected": "This chat isn’t connected to a diary. Please sign in at bowlandpage.com first, then tap “Connect Telegram” in Settings. The link works once, for ten minutes.",
     "stopped": "Disconnected. Your diary stays at bowlandpage.com, and you can connect again in Settings.",
-    "notYet": "Not saved. The bot can’t write things down yet, so please use bowlandpage.com for now."
+    "notYet": "Not saved. The bot can’t write things down yet, so please use bowlandpage.com for now.",
+    "toNotice": "To notice next week:",
+    "wholeWeek": "The whole week:",
+    "noSummary": "No summary for this week. What you wrote is here:",
+    "paused": "Badges, questions and reminders are paused. You can turn them back on in Settings."
   }
 }

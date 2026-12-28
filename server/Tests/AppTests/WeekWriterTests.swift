@@ -159,7 +159,7 @@ extension WeekTests {
 
             // The text could quote it, so it goes at once.
             #expect(try await ming.diary.undo(saturday, in: ming.browser, at: Ming.now("2026-01-12", "07:06")))
-            #expect(try await ming.lines("SELECT words FROM weekly_summaries") == [])
+            #expect(try await ming.lines("SELECT words FROM weekly_summaries WHERE words IS NOT NULL") == [])
             #expect(try await ming.reads("2026-01-12", "07:06") == Self.ours)
             try await ming.look(for: claude, "2026-01-12", "07:10")
             #expect(try await ming.reads("2026-01-12", "07:11") == Self.claudes)
@@ -167,7 +167,7 @@ extension WeekTests {
             // The same goes for other words. Nothing is made while they wait to be sorted.
             let change = EntryChange(words: "rice")
             _ = try await ming.diary.edit(entries[0], making: change, in: ming.browser, at: Ming.now("2026-01-12", "07:12"))
-            #expect(try await ming.lines("SELECT words FROM weekly_summaries") == [])
+            #expect(try await ming.lines("SELECT words FROM weekly_summaries WHERE words IS NOT NULL") == [])
             try await ming.look(for: claude, "2026-01-12", "07:20")
             #expect(claude.asked.count == 2)
         }
@@ -280,13 +280,13 @@ extension WeekTests {
             _ = try await ming.diary.undo(entries[0], in: lin.browser, at: Ming.now("2026-01-12", "09:02"))
             #expect(try await ming.reads("2026-01-12", "09:03") == Self.claudes)
             _ = try await ming.diary.undo(entries[0], in: ming.browser, at: Ming.now("2026-01-12", "09:04"))
-            #expect(try await ming.lines("SELECT words FROM weekly_summaries") == [rice])
+            #expect(try await ming.lines("SELECT words FROM weekly_summaries WHERE words IS NOT NULL") == [rice])
         }
     }
 }
 
 /// Answers with what the test wants, and remembers what it was asked.
-private final class StandInClaude: Sendable {
+final class StandInClaude: Sendable {
     private let lists = Mutex<[String]>([])
     private let writes: @Sendable (String) async throws -> String
 
@@ -308,7 +308,7 @@ private final class StandInClaude: Sendable {
 extension WeekTests.Ming {
     /// On three days of the first whole week in January.
     @discardableResult
-    fileprivate func writeAboutBeans() async throws -> [UUID] {
+    func writeAboutBeans() async throws -> [UUID] {
         [
             try await write("bean soup with beans at noon", "2026-01-05", "13:00"),
             try await write("beans at noon", "2026-01-07", "13:00"),
@@ -317,18 +317,19 @@ extension WeekTests.Ming {
     }
 
     /// Runs the job once.
-    fileprivate func look(for claude: StandInClaude, _ date: String, _ clock: String) async throws {
+    func look(for claude: StandInClaude, _ date: String, _ clock: String) async throws {
         let now = try Self.now(date, clock)
-        try await WeekWriter.forTests(diary, writer: claude.writer, now: { now }).writeWhatIsDue()
+        let writer = try WeekWriter.forTests(diary, writer: claude.writer, now: { now })
+        await MondayMorning(diary: diary, writer: writer, now: { now }).lookAtLastWeek()
     }
 
     /// What the page says about last week, or about another one.
-    fileprivate func reads(_ date: String, _ clock: String, week monday: String? = nil) async throws -> String? {
+    func reads(_ date: String, _ clock: String, week monday: String? = nil) async throws -> String? {
         guard let theirs = try await week(monday ?? "2026-01-05", now: (date, clock)) else { return nil }
         return try Handlers.forTests(diary: diary).shown(theirs).counts?.map(\.words).joined()
     }
 
-    fileprivate func lines(_ query: PostgresQuery) async throws -> [String] {
+    func lines(_ query: PostgresQuery) async throws -> [String] {
         try await diary.postgres.query(query, logger: diary.logger).collect().map { try $0.decode(String.self) }
     }
 }

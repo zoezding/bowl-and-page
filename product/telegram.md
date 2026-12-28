@@ -33,7 +33,31 @@ The link looks like `https://t.me/<bot>?start=<code>`, and [the code can be up t
 
 A diary has one chat at a time. In a group the bot stays silent, because everyone there could read it.
 
+**The weekly summary**
+
+It comes by itself on Monday, between 7:00 and 10 in the evening where they are, and once only. `/week` brings the latest one at any time. Both have the words of [Week](week.md):
+
+> December 21 to 27
+>
+> Eggs turned up on four days and leafy greens on three. Protein foods were there on six, grain foods on five, vegetables and fruits on three.
+>
+> To notice next week: You stayed full after three meals with beans or lentils. Does it happen again? From Tuesday’s burrito, Thursday’s curry and Saturday’s chili.
+>
+> The whole week: https://bowlandpage.com/week/2026-12-21
+
+- **No message comes by itself** when [nothing in the week is counted](week.md#what-code-says-about-a-week): with only one or two days, in their first week, or with something serious in it. While an entry isn't sorted yet, the message waits for it.
+- **None comes in a hard time** either: while badges are stopped, and for 24 hours after an entry about an emergency, not wanting to live or barely eating.
+- **Someone who connects the bot during the week** gets the first one on the next Monday.
+- **What changes after the message** is on the website, and in the answer to `/week`. The message isn't sent again.
+
+| When they send `/week` | The bot says |
+| --- | --- |
+| The latest week has a summary | The same as on Monday |
+| Nothing in it is counted, whatever the reason | The name of the week, and “No summary for this week. What you wrote is here:” with the link |
+| Badges are stopped | “Badges, questions and reminders are paused. You can turn them back on in Settings.” |
+
 **Tell people before they connect**
 
+- On Mondays, the bot sends them the summary of their week.
 - Chats with the bot aren't end-to-end encrypted, and [Telegram keeps the messages on its servers](https://telegram.org/privacy).
 - They can disconnect on the website or by sending `/stop`. After that the bot stops writing, and the entries stay on the website.

@@ -8,27 +8,40 @@ extension DatabaseDiary {
         try await postgres.withTransaction(logger: logger) { connection -> Week? in
             guard let person = try await findPerson(in: browser, at: now, on: connection), person.isMember
             else { return nil }
-            let today = day(of: now, in: person.timeZone)
-            guard let running = daysOfWeek(with: today) else { return nil }
-            let written = try await connection.query(
-                """
-                WITH theirs AS (SELECT * FROM entries WHERE user_id = \(person.id)), \(unescaped: Self.standing)
-                SELECT DISTINCT day::text FROM standing WHERE day < \(running[0])::date
-                """,
-                logger: logger
-            ).collect().map { try $0.decode(String.self) }
-            let weeks = Set(written.compactMap { daysOfWeek(with: $0)?[0] }).sorted(by: >)
-
-            guard let dates = daysOfWeek(with: date ?? weeks.first ?? today),
-                dates == running || weeks.contains(dates[0])
-            else { return nil }
-            let last = try await lastWeek(of: person, at: now, on: connection)
-            var week = try await week(dates, of: person, on: connection)
-            week.isOver = dates != running
-            week.weeks = weeks
-            week.isInToday = dates[0] == last.monday ? last.isInToday : nil
-            return week
+            return try await week(with: date, of: person, at: now, on: connection)
         }
+    }
+
+    func latestWeek(in chat: Int64, at now: Date) async throws -> Week? {
+        try await postgres.withTransaction(logger: logger) { connection -> Week? in
+            guard let person = try await findPerson(in: chat, on: connection) else { return nil }
+            return try await week(with: nil, of: person, at: now, on: connection)
+        }
+    }
+
+    private func week(
+        with date: String?, of person: Person, at now: Date, on connection: PostgresConnection
+    ) async throws -> Week? {
+        let today = day(of: now, in: person.timeZone)
+        guard let running = daysOfWeek(with: today) else { return nil }
+        let written = try await connection.query(
+            """
+            WITH theirs AS (SELECT * FROM entries WHERE user_id = \(person.id)), \(unescaped: Self.standing)
+            SELECT DISTINCT day::text FROM standing WHERE day < \(running[0])::date
+            """,
+            logger: logger
+        ).collect().map { try $0.decode(String.self) }
+        let weeks = Set(written.compactMap { daysOfWeek(with: $0)?[0] }).sorted(by: >)
+
+        guard let dates = daysOfWeek(with: date ?? weeks.first ?? today),
+            dates == running || weeks.contains(dates[0])
+        else { return nil }
+        let last = try await lastWeek(of: person, at: now, on: connection)
+        var week = try await week(dates, of: person, on: connection)
+        week.isOver = dates != running
+        week.weeks = weeks
+        week.isInToday = dates[0] == last.monday ? last.isInToday : nil
+        return week
     }
 
     /// One that is over, with all seven days.
@@ -45,7 +58,7 @@ extension DatabaseDiary {
         )
     }
 
-    /// Last week, for the job that lets Claude word it.
+    /// Last week, for the job on Monday morning.
     func lastWeek(of person: Person, at now: Date) async throws -> Week? {
         try await postgres.withTransaction(logger: logger) { connection -> Week? in
             let monday = try await lastWeek(of: person, at: now, on: connection).monday
