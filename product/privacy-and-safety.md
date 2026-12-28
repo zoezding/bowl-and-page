@@ -13,7 +13,7 @@ A website that anyone can use needs four things that a site for one person doesn
 - Deleting an account also deletes it from the backups and from the provider's records.
 - Before v1, there are signed data-processing agreements with the AI, hosting and email providers.
 - No third-party tracking code.
-- Before v1, there is a written plan for telling people about a data breach.
+- [A written plan](../architecture/data-breach.md) says what happens after a data breach, and whom we tell by when. A lawyer reads it before v1.
 
 ## Safety
 

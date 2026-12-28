@@ -377,7 +377,7 @@ One setting of the server, `OPEN_TO_EVERYONE`, keeps 7.3 and 7.4 closed until 7.
   - Done when: the whole way works without an invite, from the table to a second visit, on a phone and on a computer.
 - [x] **7.5 An email on Mondays.** It [only says that the summary is ready](../product/week.md#the-email-on-mondays). It's off by default, and a link in it stops it without signing in. Resend sends it, once Zoe has made [its key](deployment.md#putting-it-online).
   - Done when: it comes once, says nothing about what they ate, and none comes while badges are stopped.
-- [ ] **7.6 A plan for a data breach.** Who looks where, what we tell whom, and by when.
+- [ ] **7.6 A plan for a data breach.** Who looks where, what we tell whom, and by when. [The page](data-breach.md) is there. A lawyer still has to read it, and the server has to learn how to send the email it needs.
   - Done when: a lawyer has read it.
 - [ ] **7.7 The words of other people.** Whatever the dietitian, the professionals and the lawyer change, and the food labels of the United States, if we write them.
   - Done when: no page says any more that nobody has reviewed it.
