@@ -4,7 +4,7 @@ The home page and the sign-in page have two links, Privacy policy and Your healt
 
 This is the short version for v0. It follows how the site is built, and a lawyer hasn't written or checked it. A lawyer revises it before v1.
 
-The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about. Only what belongs to the weekly summary, and to writing in our Telegram bot, still waits for its task.
+The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about. Only what belongs to the weekly summary, and to the questions our Telegram bot will ask, still waits for its task.
 
 ---
 
@@ -14,7 +14,7 @@ Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one p
 
 **What we keep**
 
-- What you write: meals, how you felt, things you heard about food, and notes in the margins. If you edit an entry, we also keep what it said at first. Deleting the entry deletes both.
+- What you write: meals, how you felt, things you heard about food, and notes in the margins. Also whether an entry came from our Telegram bot. If you edit an entry, we keep what it said at first, too. Deleting the entry deletes both.
 - If Zoe invited you: your name, the line she wrote for you and up to four foods she picked. Anyone who has your invite link can see these.
 - What we work out from it: the foods in each meal, the pages of the book that fit it, your badges, your answers and your weekly summary. A few badges are for what you do here, such as reading a week to its end. Of your answers in the Food Almanac, only which badges you coloured in, and on which day. For a chapter challenge, its questions, which of your answers were right, and how you pressed its stamp.
 - The foods you mark “I don’t eat this”, and which week’s question you keep in Today.
@@ -22,7 +22,7 @@ Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one p
 - Whether an entry sounded serious, such as barely eating. Then we show where to get help, and may stop badges, questions and reminders.
 - Your Google email address and account ID. We don’t ask Google for anything else.
 - Your time zone, usual meal times and reminder choices.
-- Your Telegram chat number, only if you connect Telegram and until you disconnect it, and whether you put away the line in Today that suggests it. Your IP address, for a day at most, to prevent abuse.
+- Your Telegram chat number, only if you connect Telegram and until you disconnect it. The number of a message there, until our bot has answered it. Also whether you put away the line in Today that suggests it. Your IP address, for a day at most, to prevent abuse.
 
 **What we use it for**
 

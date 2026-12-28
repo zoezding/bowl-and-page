@@ -88,6 +88,8 @@ struct HiddenBadges: Sendable {
                 GROUP BY meals.id HAVING count(DISTINCT coalesce(food, lower(meal_foods.words))) >= 5
               )
               UNION ALL
+              SELECT 'hello-bot' WHERE EXISTS (SELECT FROM theirs WHERE from_telegram)
+              UNION ALL
               SELECT 'welcome-back' WHERE EXISTS (
                 SELECT FROM theirs JOIN (
                   SELECT id, written_at - lag(written_at) OVER (ORDER BY written_at) AS away

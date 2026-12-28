@@ -1,5 +1,6 @@
 import Configuration
 import CryptoExtras
+import EntryReader
 import Foundation
 import Hummingbird
 import HummingbirdTesting
@@ -207,14 +208,15 @@ extension Data {
 
 /// The whole server, with an empty database and a Google that takes the place of the real one.
 func withGoogle(
-    patience: Duration = .seconds(30), bot: TestBot? = nil, friendsBot: TelegramBot? = nil,
+    patience: Duration = .seconds(30), reader: any EntryReader = StandIn(), bot: TestBot? = nil,
+    friendsBot: TelegramBot? = nil,
     _ test: @Sendable (any TestClientProtocol, ConfigReader, StandInGoogle) async throws -> Void
 ) async throws {
     let google = StandInGoogle()
     try await Application(router: google.router()).test(.live) { live in
         let port = try #require(live.port)
         let ours = google.asWeKnowIt(port: port, patience: patience)
-        try await withSite(google: ours, bot: bot, friendsBot: friendsBot) { client, config in
+        try await withSite(reader: reader, google: ours, bot: bot, friendsBot: friendsBot) { client, config in
             try await test(client, config, google)
         }
     }

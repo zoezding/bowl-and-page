@@ -303,7 +303,7 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: the image has every one of them, and doesn't build when a drawing is missing.
 - [x] **4.2 Connecting.** The bot for friends, its webhook, `TelegramLink`, the small page in Settings with its QR code, the line in Today that suggests it, and `/stop`.
   - Done when: a code that was used or is older than ten minutes doesn't connect, a message without our secret is refused, and someone who isn't connected gets the one reply.
-- [ ] **4.3 Logging by text.** The bot goes through the same `processEntry(id)` as the page, and says what it saved. A late result comes as a second message. The hidden badge Hello, bot.
+- [x] **4.3 Logging by text.** The bot goes through the same `processEntry(id)` as the page, and says what it saved. A late result comes as a second message. The hidden badge Hello, bot.
   - Done when: a message that Telegram sends twice is saved once. The cases of 1.6 and 1.7 get the same answers as on the page, and a photo gets “Words only for now.” The first entry from the chat brings the badge.
 - [ ] **4.4 A badge and its question.** The outline, the question with three buttons, and the coloured badge after a right answer.
   - Done when: a badge coloured in from the chat is coloured in on the page, and pressing a button twice counts once.
@@ -330,7 +330,7 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: “Save as PDF” in Safari and in Chrome gives pages with nothing cut off, and the week is a table.
 - [x] **5.5b The finished book on paper.** The Food Almanac with its stamps and notes, [once all 47 badges are coloured in](../product/food-almanac.md#the-finished-book-on-paper).
   - Done when: “Save as PDF” in Safari and in Chrome gives pages with nothing cut off, and each page has its date and what they wrote in its margin.
-- [x] **5.6 The hidden badges.** 15 of [the 17](../product/badges.md#the-17-hidden-badges), decided [in Swift](badge-engine.md#hidden-badges). Hello, bot waits for 4.3, and Headline hunter came with 6.1. What counts as a try for Third time lucky is [still open](../product/before-v1.md#still-open).
+- [x] **5.6 The hidden badges.** 15 of [the 17](../product/badges.md#the-17-hidden-badges), decided [in Swift](badge-engine.md#hidden-badges). Hello, bot came with 4.3, and Headline hunter with 6.1. What counts as a try for Third time lucky is [still open](../product/before-v1.md#still-open).
   - Done when: each has a test for when it appears and one for when it doesn't, and nothing on the site says that one is missing.
 
 ## Step 6, the newspaper in Level 5

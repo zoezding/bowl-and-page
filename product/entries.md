@@ -38,7 +38,7 @@ v0 has no chat. You write one entry and the site answers once, with a sentence w
 | Unreadable | “asdfgh” | Don't save it. Keep the text and answer “Not saved. That one was hard to read.” Something recognisable, such as “🍕” alone, is saved |
 | A question | “Is rice bad for me?” | Don't save it, and don't answer it like a chat. Answer “Not saved. This page is about that:” with a link to the section of the Food Almanac about it. When no section is, answer as in the row about the printer. [Four kinds of questions](safety-messages.md#other-fixed-replies) have a reply of their own, such as what they should eat |
 | Very vague | “Leftovers” | Save it as a meal and don't guess what was in it. The website adds an “Add what was in it” button, which is optional. Telegram only saves it and doesn't ask |
-| Not eaten yet, or eaten by someone else | “Want pizza”, “My son had pancakes” | Don't save it as a meal. Answer “Not saved yet. Did you eat this?” “Yes, save it” saves it as a meal, and “No” empties the box |
+| Not eaten yet, or eaten by someone else | “Want pizza”, “My son had pancakes” | Don't save it as a meal. Answer “Not saved yet. Did you eat this?” “Yes, save it” saves it as a meal, and “No” empties the box. Telegram has the same two buttons, and there “No” turns the question into “Not saved.” |
 | Several meals at once | “Eggs at 8, ramen at noon” | Split it into meals, each with its own time. It is still one entry, so it brings at most one knowledge badge |
 | An unclear time | “Dinner at 7”, written at noon | It means 7 last night. Never save a time in the future. The time shows in the result, and one tap changes it |
 | A photo, voice message or sticker | On Telegram | Don't save it. Answer “Words only for now.” |

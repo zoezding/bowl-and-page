@@ -28,10 +28,30 @@ The link looks like `https://t.me/<bot>?start=<code>`, and [the code can be up t
 | The chat isn't connected, whatever they write. The same for a link that was used, or is older than ten minutes | “This chat isn’t connected to a diary. Please sign in at bowlandpage.com first, then tap “Connect Telegram” in Settings. The link works once, for ten minutes.” |
 | The chat is connected, and they come with a link of another diary | “This chat is connected to another diary. Send /stop first, then open the link again.” So nobody can move a friend's chat to a diary of their own by sending them a link |
 | They send `/stop` | “Disconnected. Your diary stays at bowlandpage.com, and you can connect again in Settings.” |
-| They write anything else, until [the bot can save it](../architecture/build-order.md) | “Not saved. The bot can’t write things down yet, so please use bowlandpage.com for now.” |
 | It sounds like an emergency, or like someone who doesn't want to live | The same [message](safety-messages.md) as on the website, whether or not they are connected |
 
 A diary has one chat at a time. In a group the bot stays silent, because everyone there could read it.
+
+**What it answers to an entry**
+
+The same things as the page shows beside it, in the same words.
+
+| When | The bot says |
+| --- | --- |
+| It is saved | “Saved.” If the entry is about another time, it says which one: “Saved to today, 8:00.” or “Saved to Saturday, December 26, 19:00.” |
+| It brought something | The badge with its sentence, the new food with its fact, or the hidden badge. Under a knowledge badge: “Its question is waiting in Today:” and a link, until [the bot asks it itself](../architecture/build-order.md) |
+| It brought nothing new | “Nothing new in this one. Next in the book: …”, and a link to that page |
+| Badges are stopped | Only “Saved.” |
+| It takes longer than ten seconds | “Saved. Still sorting it out.” The rest follows in a second message |
+| It isn't saved | The same as [in Today](entries.md#when-an-entry-is-something-unexpected). A page of the book comes as a link |
+| Maybe they didn't eat it | “Not saved yet. Did you eat this?”, with the buttons “Yes, save it” and “No”. The answer takes the place of the question. After “No” it's “Not saved.” |
+| It is a photo, a voice message or a sticker, even with words under it | “Words only for now.” |
+| It is a command the bot doesn't know | “Not saved. That one was hard to read.” |
+| It sounds serious | Only the [message](safety-messages.md) for that |
+
+- When something isn't saved, or the answer comes late, it points at their message. They may have written more since then.
+- An entry counts from when they sent it, even if it only reaches us hours later.
+- Changing a message in Telegram doesn't change the diary. They edit an entry on the website.
 
 **Tell people before they connect**
 

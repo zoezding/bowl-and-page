@@ -7,15 +7,16 @@ import Synchronization
 /// Our bot for friends. When the server starts, it tells Telegram where to send what people write, and
 /// asks for the name of the bot. Until both have worked, nothing on the site mentions it.
 final class FriendsBot: Service {
+    /// Of our site, for links to it.
+    let siteAddress: String
     private let bot: TelegramBot
-    private let webhook: String
     private let retry: Duration
     private let logger: Logger
     private let found = Mutex<String?>(nil)
 
     init(_ bot: TelegramBot, siteAddress: String, retry: Duration = .seconds(60), logger: Logger) {
         self.bot = bot
-        self.webhook = siteAddress + "/telegram/webhook"
+        self.siteAddress = siteAddress
         self.retry = retry
         self.logger = logger
     }
@@ -32,6 +33,26 @@ final class FriendsBot: Service {
     func isSecret(_ text: String?) -> Bool {
         // Two hashes take the same time to compare, however much of them is right.
         SHA256.hash(data: Data((text ?? "").utf8)) == SHA256.hash(data: Data(secret.utf8))
+    }
+
+    /// When it fails, it tries once more.
+    func ask(for call: BotCall) async {
+        for isLast in [false, true] {
+            do {
+                try await bot.ask(call.method, call)
+                return
+            } catch TelegramProblem.refused(status: 403) {
+                // They have blocked the bot.
+                return
+            } catch TelegramProblem.refused(status: 400) where call.message_id != nil {
+                // They pressed twice, so the message says that already.
+                return
+            } catch where isLast {
+                logger.error("Could not answer in Telegram", metadata: ["why": "\(TelegramProblem.reason(for: error))"])
+            } catch {
+                try? await Task.sleep(for: min(retry, .seconds(2)))
+            }
+        }
     }
 
     func run() async {
@@ -52,12 +73,13 @@ final class FriendsBot: Service {
         struct Webhook: Encodable {
             var url: String
             var secret_token: String
-            var allowed_updates = ["message"]
+            var allowed_updates = ["message", "callback_query"]
         }
         do {
             let answer = try await bot.ask("getMe", [String: String]())
             let name = try JSONDecoder().decode(Answer.self, from: answer).result.username
-            try await bot.ask("setWebhook", Webhook(url: webhook, secret_token: secret))
+            try await bot.ask(
+                "setWebhook", Webhook(url: siteAddress + "/telegram/webhook", secret_token: secret))
             found.withLock { $0 = name }
         } catch {
             logger.error("Could not set up the bot for friends", metadata: ["why": "\(TelegramProblem.reason(for: error))"])

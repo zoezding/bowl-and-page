@@ -55,7 +55,7 @@ extension Handlers {
     }
 
     /// Lets Claude sort an entry, and waits for the result until `limit`.
-    private func sort(_ id: UUID, within limit: Duration, hasToStay: Bool) async -> EntrySorter.Result {
+    func sort(_ id: UUID, within limit: Duration, hasToStay: Bool) async -> EntrySorter.Result {
         let fate = Fate()
         if hasToStay { _ = fate.keep() }
         let work = Task { [sortEntry] in await sortEntry(id, { fate.delete() }) }
@@ -134,7 +134,7 @@ extension Handlers {
         .init(date: day.date, entries: day.entries.map { shown($0, in: latest) }, isFirst: day.isFirst ? true : nil)
     }
 
-    private func shown(_ entry: Entry, in latest: LatestDays) -> Components.Schemas.Entry {
+    func shown(_ entry: Entry, in latest: LatestDays) -> Components.Schemas.Entry {
         let drawings = questions.table.drawings(of: entry.foods)
         var shown = Components.Schemas.Entry(
             // As the browser wrote it.

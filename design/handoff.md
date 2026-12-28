@@ -248,7 +248,7 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - **A code on the screen always works,** because the page gets a new one before the old one runs out. "Make a new link" does the same at once.
 - **Someone who hasn't written anything yet** finds the slip with the two ticks where the code will be.
 - **On a phone, "What you can send" comes below the crease,** and "Before you connect" too.
-- **The list of what to send grows with the bot.** Now it has "/stop". Mealtimes and the two kinds of questions come with 4.6.
+- **The list of what to send grows with the bot.** Now it has words and "/stop", and the other commands come with 4.5. Mealtimes and the two kinds of questions come with 4.6.
 - **"See it connected"** is only for the board.
 - **The line in Today isn't in the pictures.** It stands under the box: "You can also log by texting our Telegram bot.", then "Set it up" and "Not now".
 
