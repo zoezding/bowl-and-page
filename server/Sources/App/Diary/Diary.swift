@@ -166,9 +166,12 @@ protocol Diary: Sendable {
     /// serious in it.
     func takeOffer(after entry: UUID, in chat: Int64, at now: Date) async throws -> Bool
 
-    /// Turns the questions at mealtimes on or off. While badges are stopped, they stay off. Nil when the chat isn't
-    /// connected.
-    func askAtMealtimes(_ areOn: Bool, in chat: Int64, at now: Date) async throws -> AskedInChat?
+    /// Turns on the questions they want, and leaves the other kind as it is. While badges are stopped, all stay off. Nil
+    /// when the chat isn't connected.
+    func turnOnQuestions(atMealtimes: Bool, afterMeals: Bool, in chat: Int64, at now: Date) async throws -> AskedInChat?
+
+    /// Both kinds.
+    func turnOffQuestions(in chat: Int64) async throws
 
     // And these again for whoever is signed in.
 
@@ -197,10 +200,12 @@ struct DiarySettings: Equatable, Sendable {
 
 /// What our bot asks by itself.
 struct BotQuestions: Equatable, Sendable {
-    /// Off until they turn it on.
-    var areOn = false
-    /// The ones it asks about.
+    /// What they had. Off until they turn it on.
+    var atMealtimes = false
+    /// The ones it asks about then.
     var meals = Mealtimes.Meal.allCases
+    /// How it sat, two hours later. Off, too.
+    var afterMeals = false
 }
 
 struct SettingsChange: Equatable, Sendable {
@@ -301,7 +306,7 @@ struct Entry: Equatable, Sendable {
     var safety = EntryReading.Safety.allClear
     /// A meal without a word about what was in it.
     var isVague = false
-    /// It answers our bot, and has no meal: "nothing", or "I didn’t eat".
+    /// It answers our bot, and has no meal: "nothing", "I didn’t eat", or how the last one sat.
     var isNoMeal = false
     /// It mentions a condition or a medicine, and they haven't told us to forget it.
     var mentionsHealth = false

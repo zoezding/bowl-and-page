@@ -73,8 +73,7 @@ extension EntryReading {
     ) -> CheckedReading {
         // Then the site shows where to get help, and uses nothing else.
         guard ![.emergency, .notWantingToLive, .restricting].contains(safety) else { return CheckedReading() }
-        // "Lunch: nothing" can look like a meal without foods. But "lunch" was our word.
-        let (meals, feelings) = asked == nil ? (meals, feelings) : withoutMealsOfOurs(entry)
+        let (meals, feelings) = asked.map { withoutOurWords($0, in: entry) } ?? (meals, feelings)
 
         let clock = EntryClock(writtenAt: writtenAt, timeZone: timeZone, mealtimes: mealtimes)
         let mealMoments = zip(
@@ -84,7 +83,7 @@ extension EntryReading {
                     (reading.time, feelings.filter { $0.meal == meal + 1 }.map(\.time))
                 })
         ).map { meal, moment in
-            if let asked, asked.isWhen(meal.time) { asked.time } else { moment }
+            if let asked, !asked.isAfter, asked.isWhen(meal.time) { asked.time } else { moment }
         }
 
         var checked = CheckedReading(healthNotes: Set(healthNotes))
@@ -114,7 +113,12 @@ extension EntryReading {
                 meal = .inThisEntry(reading.meal - 1)
             } else {
                 feltAt = clock.moment(of: reading.time)
-                meal = reading.kind.comesFromFood ? latest(of: earlierMeals, before: feltAt) : nil
+                meal =
+                    if let asked, asked.isAfter {
+                        closest(of: earlierMeals, to: asked.time)
+                    } else {
+                        reading.kind.comesFromFood ? latest(of: earlierMeals, before: feltAt) : nil
+                    }
             }
             checked.feelings.append(
                 CheckedReading.Feeling(
@@ -132,16 +136,32 @@ extension EntryReading {
         return checked
     }
 
-    /// Only the meals that have a food or a name in what they wrote, and the feelings with them.
-    private func withoutMealsOfOurs(_ entry: String) -> ([Meal], [Feeling]) {
+    /// "Lunch: nothing" can look like a meal without foods, and "After lunch: tired" like a feeling at noon. But
+    /// "lunch" was our word.
+    private func withoutOurWords(_ asked: AskedMeal, in entry: String) -> ([Meal], [Feeling]) {
         let theirs = meals.indices.filter { !meals[$0].foods.isEmpty || meals[$0].hasTheirName(in: entry) }
+        let isOurs = asked.isAfter && !entry.localizedCaseInsensitiveContains(asked.meal.rawValue)
+        let meals = theirs.map { place in
+            var meal = self.meals[place]
+            if isOurs, asked.isNamed(in: meal.time) { meal.time.part = .notSaid }
+            return meal
+        }
         let feelings = feelings.map { feeling in
             var feeling = feeling
             // They count the meals from 1, and 0 is none.
             feeling.meal = (theirs.firstIndex(of: feeling.meal - 1) ?? -1) + 1
+            // Even "lunch was heavy" says how they are now.
+            if asked.isAfter, asked.isNamed(in: feeling.time) { feeling.time.part = .notSaid }
             return feeling
         }
-        return (theirs.map { meals[$0] }, feelings)
+        return (meals, feelings)
+    }
+
+    /// The meal the question was about. They may have corrected its time since.
+    private func closest(of meals: [EarlierMeal], to time: Date) -> CheckedReading.MealItFollowed? {
+        let twoHours: TimeInterval = 2 * 60 * 60
+        func apart(_ meal: EarlierMeal) -> TimeInterval { abs(meal.eatenAt.timeIntervalSince(time)) }
+        return meals.filter { apart($0) <= twoHours }.min { apart($0) < apart($1) }.map { .earlier($0) }
     }
 
     private func latest(of meals: [EarlierMeal], before feltAt: Date) -> CheckedReading.MealItFollowed? {

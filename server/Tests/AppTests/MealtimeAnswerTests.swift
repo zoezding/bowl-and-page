@@ -6,8 +6,8 @@ import Testing
 @testable import App
 @testable import EntryReader
 
-/// Whether someone wants questions at mealtimes, and what happens in the chat when they answer one. When the bot asks is
-/// in `MealtimeQuestionTests`. These need a real PostgreSQL.
+/// Whether someone wants questions from the bot, and what happens in the chat when they answer one. When it asks is in
+/// `MealtimeQuestionTests` and `AfterMealQuestionTests`. These need a real PostgreSQL.
 @Suite(.timeLimit(.minutes(1)))
 struct MealtimeAnswerTests {
     private let words: Replies.Telegram
@@ -25,22 +25,54 @@ struct MealtimeAnswerTests {
             try await bot.hears("Two eggs")
             #expect(bot.telegram.said.first?.text.hasPrefix("Saved.") == true)
             let offer = try #require(bot.telegram.said.last)
-            #expect(offer.text == words.offer && offer.buttons == ["Yes, ask me", "No"])
+            #expect(offer.text == words.offer)
+            #expect(offer.reply_markup?.inline_keyboard.map { $0.map(\.text) } == [["At mealtimes", "After a meal"], ["Both", "No"]])
             try await bot.hears("Tea")
             #expect(bot.telegram.said.count == 3 && bot.telegram.said.last?.buttons == [])
+        }
+    }
 
-            try await bot.press("Yes, ask me", under: offer, message: 5002)
+    @Test(arguments: [
+        ("At mealtimes", BotQuestions(atMealtimes: true)), ("After a meal", BotQuestions(afterMeals: true)),
+        ("Both", BotQuestions(atMealtimes: true, afterMeals: true)),
+    ])
+    func eachButtonTurnsOnWhatItNames(button: String, expected: BotQuestions) async throws {
+        try await withBot(offersQuestions: true) { bot in
+            try await bot.hears("Two eggs")
+            try await bot.press(button, under: #require(bot.telegram.said.last), message: 5002)
             let answer = try #require(bot.telegram.said.last)
             #expect(answer.method == "editMessageText" && answer.message_id == 5002 && answer.buttons.isEmpty)
+            let atMealtimes = """
+                From now on, the bot asks about breakfast at 8:30, lunch at 12:30 and dinner at 18:30, if you haven’t \
+                written by then.
+
+
+                """
+            let afterMeals = "Two hours after a meal, the bot asks how it sat.\n\n"
             #expect(
                 answer.text == """
-                    From now on, the bot asks about breakfast at 8:30, lunch at 12:30 and dinner at 18:30, if you haven’t \
-                    written by then.
-
-                    To change a time or turn a meal off:
-                    https://bowlandpage.test/settings/telegram
+                    \(expected.atMealtimes ? atMealtimes : "")\(expected.afterMeals ? afterMeals : "")\
+                    You can change that in Settings: https://bowlandpage.test/settings/telegram
                     """)
-            #expect(try await bot.questions() == BotQuestions(areOn: true))
+            #expect(try await bot.questions() == expected)
+        }
+    }
+
+    /// An old message still has its buttons. A yes to one kind doesn't turn off the other, and a no turns off both.
+    @Test
+    func whatAButtonDoesNotNameStaysAsItIs() async throws {
+        try await withBot(offersQuestions: true) { bot in
+            try await bot.hears("Two eggs")
+            let offer = try #require(bot.telegram.said.last)
+            func press(_ button: String) async throws -> BotQuestions? {
+                try await bot.press(button, under: offer, message: 5002)
+                return try await bot.questions()
+            }
+            #expect(try await press("After a meal") == BotQuestions(afterMeals: true))
+            for button in ["At mealtimes", "After a meal"] {
+                #expect(try await press(button) == BotQuestions(atMealtimes: true, afterMeals: true))
+            }
+            #expect(try await press("No") == BotQuestions())
         }
     }
 
@@ -66,15 +98,21 @@ struct MealtimeAnswerTests {
             func meals(_ meals: [Mealtimes.Meal]) async throws -> String? {
                 var change = SettingsChange()
                 change.mealtimes = Mealtimes(breakfast: 7 * 60 + 5, lunch: 13 * 60, dinner: 23 * 60 + 45)
-                change.questions = BotQuestions(areOn: false, meals: meals)
+                change.questions = BotQuestions(meals: meals)
                 _ = try await bot.diary.settings(in: bot.browser, changing: change, at: .now)
-                try await bot.press("Yes, ask me", under: offer, message: 5002)
+                try await bot.press("At mealtimes", under: offer, message: 5002)
                 let answer = try #require(bot.telegram.said.last?.text.split(separator: ", if").first)
                 return answer.split(separator: "asks about ").last.map(String.init)
             }
             #expect(try await meals([.dinner]) == "dinner at 0:15")
             #expect(try await meals([.lunch, .breakfast]) == "breakfast at 7:35 and lunch at 13:30")
             #expect(try await meals([]) == "breakfast at 7:35, lunch at 13:30 and dinner at 0:15")
+            // The other kind doesn't look at the ticks, and leaves them alone.
+            #expect(try await meals([.lunch]) == "lunch at 13:30")
+            try await bot.press("No", under: offer, message: 5002)
+            _ = try await bot.diary.settings(in: bot.browser, changing: .init(questions: BotQuestions(meals: [])), at: .now)
+            try await bot.press("After a meal", under: offer, message: 5002)
+            #expect(try await bot.questions() == BotQuestions(meals: [], afterMeals: true))
         }
     }
 
@@ -83,7 +121,7 @@ struct MealtimeAnswerTests {
     func noOfferAfterTheyFoundThemInSettings() async throws {
         try await withBot(offersQuestions: true) { bot in
             var change = SettingsChange()
-            change.questions = BotQuestions(areOn: false, meals: [.lunch])
+            change.questions = BotQuestions(meals: [.lunch])
             _ = try await bot.diary.settings(in: bot.browser, changing: change, at: .now)
             try await bot.hears("Two eggs")
             #expect(bot.telegram.said.count == 1)
@@ -140,9 +178,9 @@ struct MealtimeAnswerTests {
             try await bot.hears("Two eggs")
             let said = bot.telegram.said, offer = try #require(said.last)
             try await bot.diary.postgres.query("UPDATE users SET badges_stopped_at = now()", logger: bot.diary.logger)
-            #expect(try await bot.press("Yes, ask me", under: offer, message: 5002) == words.paused)
+            #expect(try await bot.press("Both", under: offer, message: 5002) == words.paused)
             #expect(bot.telegram.said == said)
-            #expect(try await bot.questions()?.areOn == false)
+            #expect(try await bot.questions() == BotQuestions())
         }
     }
 
@@ -152,7 +190,7 @@ struct MealtimeAnswerTests {
             try await bot.hears("Two eggs")
             let offer = try #require(bot.telegram.said.last)
             #expect(try await bot.diary.disconnect(7))
-            for button in ["Yes, ask me", "No"] {
+            for button in ["At mealtimes", "After a meal", "Both", "No"] {
                 #expect(try await bot.press(button, under: offer, message: 5002) == nil)
                 #expect(bot.telegram.said.last?.text == words.notConnected)
             }
@@ -169,7 +207,7 @@ struct MealtimeAnswerTests {
             return .nothing
         }
         try await withBot(reader: reader) { bot in
-            try await bot.asksAboutLunch()
+            let lunch = try await bot.asksAboutLunch()
             let question = try #require(bot.telegram.said.first)
             #expect(question.text == "What did you have for lunch?" && question.buttons == ["I didn’t eat"])
             for _ in 1...2 { try await bot.press("I didn’t eat", under: question, message: 5001) }
@@ -181,7 +219,7 @@ struct MealtimeAnswerTests {
             // It is about lunch, brings nothing, and nobody tells them what to read next.
             let latest = try #require(try await bot.diary.days(in: bot.browser, at: .now))
             let entry = try #require(latest.days.flatMap(\.entries).first)
-            #expect(entry.words == "I didn’t eat" && entry.time == bot.lunch && entry.safety == .allClear)
+            #expect(entry.words == "I didn’t eat" && entry.time == lunch && entry.safety == .allClear)
             let shown = bot.handlers.shown(entry, in: latest)
             #expect(shown.next == nil && shown.badge == nil && shown.help == nil)
             #expect(latest.areBadgesStopped == false)
@@ -192,10 +230,10 @@ struct MealtimeAnswerTests {
     func typedItIsTheSame(answer: String) async throws {
         let reader = StandIn { _ in throw ReadingError.refusedRequest(status: 529, message: "Overloaded") }
         try await withBot(reader: reader) { bot in
-            try await bot.asksAboutLunch()
+            let lunch = try await bot.asksAboutLunch()
             #expect(try await bot.answer(to: answer) == "Saved.")
             #expect(try await bot.states() == ["sorted"] && bot.telegram.said.count == 1)
-            #expect(try await bot.days().map(\.time) == [bot.lunch])
+            #expect(try await bot.days().map(\.time) == [lunch])
         }
     }
 
@@ -244,10 +282,10 @@ struct MealtimeAnswerTests {
             try await bot.hears("Nope")
             #expect(bot.telegram.said.last?.text.hasPrefix("Not saved.") == true)
             for (number, answer) in ["Nope", "Skipped it"].enumerated() {
-                try await bot.asksAboutLunch()
+                let lunch = try await bot.asksAboutLunch()
                 try await bot.hears(answer)
                 #expect(bot.telegram.said.last?.text.hasPrefix("Saved to ") == true)
-                #expect(bot.telegram.said.last?.text.contains(", \(bot.lunch).") == true)
+                #expect(bot.telegram.said.last?.text.contains(", \(lunch).") == true)
                 #expect(bot.telegram.said.last?.text.contains("Nothing new") == false)
                 #expect(try await bot.days().map(\.words).contains(answer))
                 #expect(try await bot.states() == Array(repeating: "sorted", count: number + 1))
@@ -256,6 +294,33 @@ struct MealtimeAnswerTests {
                     "UPDATE entries SET written_at = written_at - interval '1 day'", logger: bot.diary.logger)
                 try await bot.diary.postgres.query("DELETE FROM bot_prompts", logger: bot.diary.logger)
             }
+        }
+    }
+
+    /// The same after a meal. "Meh" is about lunch, and stands at the time they wrote it. And whoever says now that they
+    /// didn't eat isn't talking about the button.
+    @Test(arguments: ["Meh", "I didn’t eat"])
+    func howItSatIsKeptEvenIfClaudeCannotReadIt(answer: String) async throws {
+        let read = Mutex<[String]>([])
+        let reader = StandIn { words in
+            read.withLock { $0.append(words) }
+            var reading = EntryReading.nothing
+            reading.situation = .unreadable
+            return reading
+        }
+        try await withBot(reader: reader) { bot in
+            try await bot.diary.postgres.query(
+                """
+                INSERT INTO bot_prompts (user_id, day, meal, asked_at, message, eaten_at)
+                SELECT user_id, current_date, 'lunch', now() - interval '1 minute', 5001, now() - interval '2 hours'
+                FROM telegram_links
+                """, logger: bot.diary.logger)
+            let start = Date.now
+            #expect(try await bot.answer(to: answer) == nil)
+            #expect(read.withLock { $0 } == ["After lunch: \(answer)"])
+            #expect(bot.telegram.said.map(\.text) == ["Saved."])
+            let entry = try #require(try await bot.days().first)
+            #expect(entry.words == answer && [start, .now].map { time(of: $0, in: .gmt) }.contains(entry.time))
         }
     }
 
@@ -305,13 +370,12 @@ struct MealtimeAnswerTests {
             #expect(try await site.press(button, in: 8, under: nil) == words.tooLate)
             #expect(try await count("entries", config: site.config) == 2)
 
-            #expect(try await site.press("ask", in: 7, under: nil) == nil)
-            #expect(try await count("telegram_links WHERE mealtime_questions_since IS NOT NULL", config: site.config) == 1)
-            #expect(try await site.press("ask", in: 8, under: nil) == nil)
+            let on = "telegram_links WHERE mealtime_questions_since IS NOT NULL AND after_meal_questions_since IS NOT NULL"
+            #expect(try await site.press("ask both", in: 7, under: nil) == nil)
+            #expect(try await count(on, config: site.config) == 1)
+            #expect(try await site.press("ask both", in: 8, under: nil) == nil)
             #expect(try await site.press("quiet", in: 8, under: nil) == nil)
-            #expect(
-                try await count(
-                    "telegram_links WHERE chat = 7 AND mealtime_questions_since IS NOT NULL", config: site.config) == 1)
+            #expect(try await count("\(on) AND chat = 7", config: site.config) == 1)
 
             #expect(try await site.press(button, in: 7, under: nil) == nil)
             #expect(try await count("entries", config: site.config) == 3)
@@ -321,11 +385,11 @@ struct MealtimeAnswerTests {
 }
 
 extension BotInChat {
-    /// Lunch was 31 minutes ago, as a clock shows it.
-    fileprivate var lunch: String { time(of: .now - 31 * 60, in: .gmt) }
-
-    /// They have turned the questions on, and it is time for one.
-    fileprivate func asksAboutLunch() async throws {
+    /// They have turned the questions on, and lunch was 31 minutes ago.
+    ///
+    /// - Returns: when that was, as a clock shows it.
+    @discardableResult
+    fileprivate func asksAboutLunch() async throws -> String {
         let now = Date.now
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .gmt
@@ -340,9 +404,10 @@ extension BotInChat {
               meals_not_asked = '{breakfast,dinner}'
             """, logger: diary.logger)
         let bot = try #require(handlers.friendsBot)
-        await MealtimeQuestions(
+        await BotPrompts(
             diary: diary, words: handlers.replies.telegram, send: { try await bot.send($0, to: $1) }, now: { now }
         ).askWhoIsDue()
+        return time(of: now - 31 * 60, in: .gmt)
     }
 
     fileprivate func questions() async throws -> BotQuestions? {

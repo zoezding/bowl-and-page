@@ -778,7 +778,8 @@ struct DatabaseDiary: Diary {
                   ),
                   CASE WHEN adult_at IS NOT NULL THEN time_zone END,
                   \(unescaped: Mealtimes.columns), badges_stopped_at,
-                  chat IS NOT NULL, mealtime_questions_since IS NOT NULL, coalesce(meals_not_asked, '{}')
+                  chat IS NOT NULL, mealtime_questions_since IS NOT NULL, coalesce(meals_not_asked, '{}'),
+                  after_meal_questions_since IS NOT NULL
                 FROM users LEFT JOIN telegram_links ON user_id = id AND chat IS NOT NULL
                 WHERE id = \(person.id)
                 """,
@@ -786,8 +787,9 @@ struct DatabaseDiary: Diary {
             ).collect()[0]
             let (
                 email, entries, begunOn, timeZone, breakfast, lunch, dinner, badgesStoppedAt, isTelegramConnected,
-                asksAtMealtimes, notAsked
-            ) = try row.decode((String?, Int, String?, String?, Int?, Int?, Int?, Date?, Bool, Bool, [String]).self)
+                asksAtMealtimes, notAsked, asksAfterMeals
+            ) = try row.decode(
+                (String?, Int, String?, String?, Int?, Int?, Int?, Date?, Bool, Bool, [String], Bool).self)
             return DiarySettings(
                 email: email, entries: entries, begunOn: begunOn,
                 timeZone: timeZone.map { TimeZone(identifier: $0) ?? .gmt },
@@ -796,8 +798,9 @@ struct DatabaseDiary: Diary {
                 badgesStoppedAt: badgesStoppedAt,
                 isTelegramConnected: isTelegramConnected,
                 questions: BotQuestions(
-                    areOn: asksAtMealtimes,
-                    meals: Mealtimes.Meal.allCases.filter { !notAsked.contains($0.rawValue) })
+                    atMealtimes: asksAtMealtimes,
+                    meals: Mealtimes.Meal.allCases.filter { !notAsked.contains($0.rawValue) },
+                    afterMeals: asksAfterMeals)
             )
         }
     }
@@ -835,7 +838,9 @@ struct DatabaseDiary: Diary {
                 """
                 UPDATE telegram_links SET questions_offered_at = coalesce(questions_offered_at, \(now)),
                   mealtime_questions_since =
-                    CASE WHEN \(questions.areOn) THEN coalesce(mealtime_questions_since, \(now)) END,
+                    CASE WHEN \(questions.atMealtimes) THEN coalesce(mealtime_questions_since, \(now)) END,
+                  after_meal_questions_since =
+                    CASE WHEN \(questions.afterMeals) THEN coalesce(after_meal_questions_since, \(now)) END,
                   meals_not_asked = \(notAsked)
                 WHERE user_id = \(person.id) AND chat IS NOT NULL
                 """)

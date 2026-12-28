@@ -1,6 +1,4 @@
 import Foundation
-import Logging
-import Synchronization
 import Testing
 
 @testable import App
@@ -20,7 +18,7 @@ struct MealtimeQuestionTests {
     private func withMing(_ test: (WeekTests.Ming, Phone) async throws -> Void) async throws {
         try await WeekTests().withMing { ming in
             try await ming.connect(7)
-            _ = try await ming.diary.askAtMealtimes(true, in: 7, at: WeekTests.Ming.now("2026-01-05", "06:00"))
+            try await ming.turnOn(atMealtimes: true, "2026-01-05", "06:00")
             try await test(ming, Phone())
         }
     }
@@ -53,16 +51,16 @@ struct MealtimeQuestionTests {
         try await WeekTests().withMing { ming in
             let phone = Phone()
             try await ming.connect(7)
-            #expect(try await ming.change() == BotQuestions(areOn: false, meals: [.breakfast, .lunch, .dinner]))
+            #expect(try await ming.change() == BotQuestions(atMealtimes: false, meals: [.breakfast, .lunch, .dinner]))
             try await ming.look(at: phone, "2026-01-05", "12:30")
             // At 12:45 it's too late for lunch.
-            _ = try await ming.diary.askAtMealtimes(true, in: 7, at: WeekTests.Ming.now("2026-01-05", "12:45"))
+            try await ming.turnOn(atMealtimes: true, "2026-01-05", "12:45")
             try await ming.look(at: phone, "2026-01-05", "12:50")
             #expect(phone.said == [])
             try await ming.look(at: phone, "2026-01-05", "18:30")
             #expect(phone.said.count == 1)
 
-            _ = try await ming.diary.askAtMealtimes(false, in: 7, at: WeekTests.Ming.now("2026-01-05", "20:00"))
+            try await ming.diary.turnOffQuestions(in: 7)
             try await ming.look(at: phone, "2026-01-06", "08:30")
             #expect(phone.said.count == 1)
         }
@@ -72,10 +70,10 @@ struct MealtimeQuestionTests {
     @Test
     func turningThemOnTwiceChangesNothing() async throws {
         try await withMing { ming, phone in
-            _ = try await ming.diary.askAtMealtimes(true, in: 7, at: WeekTests.Ming.now("2026-01-05", "12:32"))
+            try await ming.turnOn(atMealtimes: true, "2026-01-05", "12:32")
             try await ming.look(at: phone, "2026-01-05", "12:33")
             #expect(phone.said.count == 1)
-            try await ming.change(at: "18:32") { $0.questions = BotQuestions(areOn: true) }
+            try await ming.change(at: "18:32") { $0.questions = BotQuestions(atMealtimes: true) }
             try await ming.look(at: phone, "2026-01-05", "18:33")
             #expect(phone.said.count == 2)
         }
@@ -84,7 +82,7 @@ struct MealtimeQuestionTests {
     @Test
     func aMealTheyTurnedOffIsLeftOut() async throws {
         try await withMing { ming, phone in
-            try await ming.change { $0.questions = BotQuestions(areOn: true, meals: [.lunch, .dinner]) }
+            try await ming.change { $0.questions = BotQuestions(atMealtimes: true, meals: [.lunch, .dinner]) }
             for clock in ["08:30", "12:30", "18:30"] { try await ming.look(at: phone, "2026-01-05", clock) }
             #expect(phone.said == ["7: What did you have for lunch?", "7: What did you have for dinner?"])
         }
@@ -172,7 +170,7 @@ struct MealtimeQuestionTests {
             for date in ["2026-01-05", "2026-01-09"] { try await ming.look(at: phone, date, "12:30") }
             #expect(phone.said == [])
             // Nor can they turn them on in the chat then.
-            let asked = try await ming.diary.askAtMealtimes(true, in: 7, at: .now)
+            let asked = try await ming.turnOn(atMealtimes: true, "2026-01-09", "12:31")
             #expect(asked == AskedInChat(areBadgesStopped: true))
             // The days in between don't count as days without an answer.
             try await ming.diary.postgres.query("UPDATE users SET badges_stopped_at = NULL", logger: ming.diary.logger)
@@ -195,7 +193,7 @@ struct MealtimeQuestionTests {
             }
             #expect(phone.said.count == 10 && phone.said.last == "7: \(words.wentQuiet)")
             #expect(phone.messages.last?.buttons == [[.init(text: "Ask me again", callback_data: "ask")]])
-            #expect(try await ming.change()?.areOn == false)
+            #expect(try await ming.change()?.atMealtimes == false)
 
             // The last message asked nothing, so what they write now is an entry like any other.
             try await ming.text("rice", "2026-01-08", "09:00")
@@ -211,7 +209,7 @@ struct MealtimeQuestionTests {
                 try await ming.look(at: phone, date, "08:30")
             }
             #expect(phone.said.count == 4 && phone.said.last == "7: \(words.wentQuiet)")
-            _ = try await ming.diary.askAtMealtimes(true, in: 7, at: WeekTests.Ming.now("2026-01-08", "09:00"))
+            try await ming.turnOn(atMealtimes: true, "2026-01-08", "09:00")
             for date in ["2026-01-08", "2026-01-09", "2026-01-10"] { try await ming.look(at: phone, date, "12:30") }
             #expect(phone.said.suffix(3) == Array(repeating: "7: What did you have for lunch?", count: 3))
             try await ming.look(at: phone, "2026-01-11", "12:30")
@@ -260,7 +258,7 @@ struct MealtimeQuestionTests {
 
             phone.fail(TelegramProblem.refused(status: status))
             try await ming.look(at: phone, "2026-01-08", "12:30")
-            #expect(try await ming.change()?.areOn == true)
+            #expect(try await ming.change()?.atMealtimes == true)
             phone.recover()
             for clock in ["12:35", "12:40"] { try await ming.look(at: phone, "2026-01-08", clock) }
             #expect(phone.said.count == 4 && phone.said.last == "7: \(words.wentQuiet)")
@@ -386,93 +384,8 @@ struct MealtimeQuestionTests {
             try await ming.connect(7)
             try await ming.look(at: phone, "2026-01-06", "12:30")
             #expect(phone.said.count == 1)
-            #expect(try await ming.change()?.areOn == false)
+            #expect(try await ming.change()?.atMealtimes == false)
             #expect(try await ming.text("tea", "2026-01-06", "12:40", repliesTo: 1) == "tea")
         }
-    }
-}
-
-/// Where the bot's messages arrive. The first has the number 1.
-private final class Phone: Sendable {
-    private struct State {
-        var said: [String] = []
-        var messages: [BotMessage] = []
-        var tries = 0
-        var problem: (any Error)?
-    }
-    private let state = Mutex(State())
-
-    /// Each with the number of the chat in front.
-    var said: [String] { state.withLock { $0.said } }
-    var messages: [BotMessage] { state.withLock { $0.messages } }
-    var tries: Int { state.withLock { $0.tries } }
-
-    func fail(_ problem: any Error) { state.withLock { $0.problem = problem } }
-    func recover() { state.withLock { $0.problem = nil } }
-
-    func receive(_ message: BotMessage, in chat: Int64) throws -> Int64 {
-        try state.withLock { state in
-            state.tries += 1
-            if let problem = state.problem { throw problem }
-            state.said.append("\(chat): \(message.text)")
-            state.messages.append(message)
-            return Int64(state.said.count)
-        }
-    }
-}
-
-extension WeekTests.Ming {
-    /// Runs the job once.
-    fileprivate func look(at phone: Phone, _ date: String, _ clock: String) async throws {
-        let now = try Self.now(date, clock)
-        await MealtimeQuestions(
-            diary: diary, words: try Handlers.forTests().replies.telegram, send: { try phone.receive($0, in: $1) },
-            now: { now }
-        ).askWhoIsDue()
-    }
-
-    /// Changes something in Settings, on January 5.
-    ///
-    /// - Returns: what stands there about the questions. Nil without a chat.
-    @discardableResult
-    fileprivate func change(
-        at clock: String = "07:00", _ change: (inout SettingsChange) -> Void = { _ in }
-    ) async throws -> BotQuestions? {
-        var changes = SettingsChange()
-        change(&changes)
-        let settings = try #require(
-            try await diary.settings(in: browser, changing: changes, at: Self.now("2026-01-05", clock)))
-        return settings.isTelegramConnected ? settings.questions : nil
-    }
-
-    /// Writes in the chat, and lets the sorter read it.
-    ///
-    /// - Returns: what Claude gets to read.
-    @discardableResult
-    fileprivate func text(
-        _ words: String, _ date: String, _ clock: String, repliesTo: Int64? = nil
-    ) async throws -> String? {
-        let entry = ChatEntry(words: words, chat: 7, key: "\(date) \(clock)", message: 100, repliesTo: repliesTo)
-        guard case .new(let id, false) = try await diary.save(entry, at: Self.now(date, clock)) else { return nil }
-        return try await sort(id, date, clock)
-    }
-
-    /// - Returns: what Claude gets to read.
-    @discardableResult
-    fileprivate func sort(_ entry: UUID, _ date: String, _ clock: String) async throws -> String? {
-        let now = try Self.now(date, clock), asked = Mutex<String?>(nil)
-        let reader = StandIn { words in
-            asked.withLock { $0 = words }
-            return try await WeekTests.reader.read(words) { _ in }
-        }
-        let sorter = try EntrySorter.forTests(diary.postgres, reader: reader, now: { now })
-        #expect(await sorter.processEntry(entry) == .saved)
-        return asked.withLock { $0 }
-    }
-
-    /// Of one day, each with its time.
-    fileprivate func entries(_ date: String) async throws -> [String] {
-        let day = try await diary.oneDay(date, in: browser, at: Self.now("2026-01-16", "12:00"))?.days.first
-        return day?.entries.map { "\($0.time) \($0.words)" } ?? []
     }
 }

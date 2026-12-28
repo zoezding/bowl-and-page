@@ -288,11 +288,15 @@ struct TelegramTests {
     @Test
     func itSaysWhatTheProductSays() throws {
         let page = try String(contentsOf: repository.appending(path: "product/telegram.md"), encoding: .utf8)
+        let questions = Mealtimes.Meal.allCases.flatMap { meal in
+            [nil, .now].map { BotPrompt(meal: meal, day: "2026-12-24", eatenAt: $0) }
+        }
         for words in [
             bot.connected, bot.toAnotherDiary, bot.notConnected, bot.stopped, bot.saved, bot.stillSorting, bot.wordsOnly,
-            bot.yes, bot.no, bot.notSaved, bot.changed, bot.noSummary, bot.paused, bot.offer, bot.askMe, bot.changeTimes,
-            bot.notAsking, bot.noMeal, bot.savedAs, bot.tooLate, bot.wentQuiet, bot.askAgain,
-        ] + Mealtimes.Meal.allCases.map(bot.question) {
+            bot.yes, bot.no, bot.notSaved, bot.changed, bot.noSummary, bot.paused, bot.offer, bot.atMealtimes,
+            bot.afterMeals, bot.both, bot.askingAfterMeals, bot.changeThat, bot.notAsking, bot.noMeal, bot.savedAs,
+            bot.tooLate, bot.wentQuiet, bot.askAgain,
+        ] + questions.map(bot.text(of:)) {
             #expect(page.contains("“\(words)"), "\(words)")
         }
         #expect(page.contains("“\(bot.asking.replacing("{meals}", with: "breakfast at 8:30, lunch at 12:30 and dinner at 18:30"))"))

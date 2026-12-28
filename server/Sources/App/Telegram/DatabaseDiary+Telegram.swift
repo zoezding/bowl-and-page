@@ -38,14 +38,18 @@ struct ChatEntry: Sendable {
     /// “I didn’t eat”, in answer to the bot. Then Claude doesn't read it.
     var isNoMeal = false
     /// The question whose button they pressed.
-    var question: MealtimeQuestion?
+    var question: BotPrompt?
 }
 
-/// What the bot asks at a mealtime, once for each meal.
-struct MealtimeQuestion: Equatable, Sendable {
+/// What the bot asks at a mealtime, or after a meal. Each of the two once for each meal.
+struct BotPrompt: Equatable, Sendable {
     var meal: Mealtimes.Meal
     /// Such as "2026-12-24".
     var day: String
+    /// When they had it, if the question is how it sat.
+    var eatenAt: Date?
+
+    var isAfter: Bool { eatenAt != nil }
 }
 
 enum SavedInChat: Equatable, Sendable {
@@ -57,7 +61,7 @@ enum SavedInChat: Equatable, Sendable {
     case nowhere
 }
 
-/// How the questions at mealtimes stand for whoever writes in a chat.
+/// When the bot asks at mealtimes, for whoever writes in a chat.
 struct AskedInChat: Equatable, Sendable {
     var areBadgesStopped = false
     var mealtimes = Mealtimes()
@@ -189,7 +193,9 @@ extension DatabaseDiary {
             guard let person = try await findPerson(in: entry.chat, on: connection) else { return .nowhere }
             let asked = try await mealAsked(about: entry, of: person, at: now, on: connection)
             guard asked != nil || entry.question == nil else { return .nowhere }
-            let isSorted = entry.isNoMeal && asked != nil
+            // After a meal, the answer is about now.
+            let atMealtime = asked.flatMap { $0.isAfter ? nil : $0 }
+            let isSorted = entry.isNoMeal && atMealtime != nil
             // Nobody can tell the person or the chat from it.
             let id = SHA256.hash(data: Data("\(person.id) \(entry.key)".utf8)).withUnsafeBytes {
                 UUID(uuid: $0.loadUnaligned(as: uuid_t.self))
@@ -200,12 +206,13 @@ extension DatabaseDiary {
                 """
                 INSERT INTO entries (
                   id, user_id, words, written_at, time_zone, day, state, next_try_at, ate_it, from_telegram,
-                  message_to_answer, asked_meal, asked_time, chosen_at, chosen_day
+                  message_to_answer, asked_meal, asked_after, asked_time, chosen_at, chosen_day
                 )
                 VALUES (\(id), \(person.id), \(entry.words), \(now), \(person.timeZone.identifier),
                   \(day(of: now, in: person.timeZone))::date, \(isSorted ? "sorted" : "waiting"), \(now),
-                  \(entry.ateIt), true, \(isSorted ? nil : entry.message), \(asked?.meal.rawValue), \(asked?.time),
-                  \(asked?.time), \(asked.map { day(of: $0.time, in: person.timeZone) })::date)
+                  \(entry.ateIt), true, \(isSorted ? nil : entry.message), \(asked?.meal.rawValue),
+                  \(atMealtime == nil ? asked?.time : nil), \(atMealtime?.time), \(atMealtime?.time),
+                  \(atMealtime.map { day(of: $0.time, in: person.timeZone) })::date)
                 ON CONFLICT (id) DO NOTHING RETURNING 1
                 """,
                 logger: logger
@@ -221,11 +228,11 @@ extension DatabaseDiary {
     ) async throws -> AskedMeal? {
         let row = try await connection.query(
             """
-            SELECT meal, day::text, \(unescaped: Mealtimes.columns)
+            SELECT meal, day::text, eaten_at, \(unescaped: Mealtimes.columns)
             FROM bot_prompts JOIN users ON users.id = user_id
             WHERE user_id = \(person.id) AND CASE
               WHEN \(entry.question?.day)::text IS NOT NULL
-                THEN day = \(entry.question?.day)::date AND meal = \(entry.question?.meal.rawValue)
+                THEN day = \(entry.question?.day)::date AND meal = \(entry.question?.meal.rawValue) AND eaten_at IS NULL
               WHEN \(entry.repliesTo)::bigint IS NOT NULL THEN message = \(entry.repliesTo)
               ELSE asked_at BETWEEN \(now.addingTimeInterval(-Self.secondsForAnAnswer)) AND \(now) AND NOT EXISTS (
                 SELECT FROM entries WHERE entries.user_id = \(person.id) AND written_at >= asked_at
@@ -236,11 +243,12 @@ extension DatabaseDiary {
             logger: logger
         ).collect().first
         guard let row else { return nil }
-        let (name, day, breakfast, lunch, dinner) = try row.decode((String, String, Int?, Int?, Int?).self)
+        let (name, day, eatenAt, breakfast, lunch, dinner) = try row.decode(
+            (String, String, Date?, Int?, Int?, Int?).self)
         let mealtimes = Mealtimes(breakfast: breakfast, lunch: lunch, dinner: dinner)
-        guard let meal = Mealtimes.Meal(rawValue: name),
-            let time = moment(on: day, at: mealtimes[meal], in: person.timeZone)
-        else { return nil }
+        guard let meal = Mealtimes.Meal(rawValue: name) else { return nil }
+        if let eatenAt { return AskedMeal(meal, at: eatenAt, isAfter: true) }
+        guard let time = moment(on: day, at: mealtimes[meal], in: person.timeZone) else { return nil }
         // They may have set another time since, and nobody has eaten in the future.
         return AskedMeal(meal, at: min(time, now))
     }
@@ -272,7 +280,7 @@ extension DatabaseDiary {
                 UPDATE telegram_links SET questions_offered_at = \(now) FROM entries
                 WHERE telegram_links.user_id = \(person.id) AND entries.user_id = \(person.id)
                   AND id = \(entry) AND safety = \(EntryReading.Safety.allClear.rawValue)
-                  AND questions_offered_at IS NULL AND mealtime_questions_since IS NULL
+                  AND questions_offered_at IS NULL
                 RETURNING 1
                 """,
                 logger: logger
@@ -280,16 +288,21 @@ extension DatabaseDiary {
         }
     }
 
-    func askAtMealtimes(_ areOn: Bool, in chat: Int64, at now: Date) async throws -> AskedInChat? {
+    func turnOnQuestions(
+        atMealtimes: Bool, afterMeals: Bool, in chat: Int64, at now: Date
+    ) async throws -> AskedInChat? {
         try await postgres.withTransaction(logger: logger) { connection -> AskedInChat? in
             guard let person = try await findPerson(in: chat, on: connection) else { return nil }
-            guard !areOn || !person.areBadgesStopped else { return AskedInChat(areBadgesStopped: true) }
+            guard !person.areBadgesStopped else { return AskedInChat(areBadgesStopped: true) }
             let row = try await connection.query(
                 """
                 UPDATE telegram_links SET
-                  mealtime_questions_since = CASE WHEN \(areOn) THEN coalesce(mealtime_questions_since, \(now)) END,
+                  mealtime_questions_since = coalesce(mealtime_questions_since, \(atMealtimes ? now : nil)),
+                  after_meal_questions_since = coalesce(after_meal_questions_since, \(afterMeals ? now : nil)),
                   -- With every meal turned off, a yes would bring nothing.
-                  meals_not_asked = CASE WHEN cardinality(meals_not_asked) = 3 THEN '{}' ELSE meals_not_asked END
+                  meals_not_asked = CASE
+                    WHEN \(atMealtimes) AND cardinality(meals_not_asked) = 3 THEN '{}' ELSE meals_not_asked
+                  END
                 FROM users WHERE id = \(person.id) AND user_id = id
                 RETURNING \(unescaped: Mealtimes.columns), meals_not_asked
                 """,
@@ -300,6 +313,16 @@ extension DatabaseDiary {
                 mealtimes: Mealtimes(breakfast: breakfast, lunch: lunch, dinner: dinner),
                 meals: Mealtimes.Meal.allCases.filter { !notAsked.contains($0.rawValue) })
         }
+    }
+
+    func turnOffQuestions(in chat: Int64) async throws {
+        try await postgres.query(
+            """
+            UPDATE telegram_links SET mealtime_questions_since = NULL, after_meal_questions_since = NULL
+            WHERE chat = \(chat)
+            """,
+            logger: logger
+        )
     }
 
     func takeAnswer(about entry: UUID, at now: Date) async throws -> AnswerInChat? {

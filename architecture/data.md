@@ -22,8 +22,8 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
 | `WeeklySummary` | Which week, the text Claude wrote, when we asked for it, how many texts we threw away, and when our bot sent the summary. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5 |
-| `TelegramLink` | The hash of the one-time code and when it runs out, and once they pressed Start, the number of their chat instead. Since when the bot asks at mealtimes, if it does, and about which meals | 4 |
-| `BotPrompt` | Which meal the bot asked about on which day, so each meal is asked about once. It hangs on `TelegramLink` | 4 |
+| `TelegramLink` | The hash of the one-time code and when it runs out, and once they pressed Start, the number of their chat instead. Since when the bot asks at mealtimes and after a meal, if it does, and about which mealtimes | 4 |
+| `BotPrompt` | Which meal the bot asked about on which day, and whether it asked what it was or how it sat. So it asks each of the two once for a meal. It hangs on `TelegramLink` | 4 |
 | `Usage` | How often we called the AI each day and what it cost. No content | 1 |
 
 Two things that look like tables are not:
@@ -141,6 +141,12 @@ Task 4.6a makes `bot_prompts`, with a row for each question at a mealtime: `user
 - **`message` in `bot_prompts`** is the number of the question in the chat, so we know what a direct reply is about. The export leaves it out.
 - **We don't save how many days they haven't answered.** Those are the days in `bot_prompts` without an entry after them.
 - **`asked_meal` and `asked_time` in `entries`** are the meal that an answer is about, and the time of it. That time also stands in `chosen_at`, because "nothing" has no meal that could have one. Once they choose a time themselves, `asked_time` is empty.
+
+Task 4.6b adds the questions after a meal.
+
+- **`after_meal_questions_since` in `telegram_links`** is when they turned these on.
+- **`eaten_at` in `bot_prompts`** is when they had the meal, and empty for a question at a mealtime.
+- **`asked_after` in `entries`** is the same moment, in an answer to such a question. It finds the meal again when they change their words. `asked_time` and `chosen_at` stay empty, because the answer is about now.
 
 ## Changing the tables
 
