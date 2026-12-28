@@ -59,7 +59,7 @@ func withDiary(_ test: (DatabaseDiary, InviteCode) async throws -> Void) async t
             let table = try FoodTable(folder: contentFolder)
             let hidden = HiddenBadges(book: try Book(folder: contentFolder))
             try await test(
-                DatabaseDiary(postgres: postgres, logger: logger, table: table, hidden: hidden, entriesPerInvite: 20),
+                DatabaseDiary(postgres: postgres, logger: logger, table: table, hidden: hidden, trialEntries: 20),
                 code)
         }
     }

@@ -5,15 +5,18 @@ import PostgresNIO
 
 /// The diary in PostgreSQL.
 ///
-/// Someone on trial is a user who expires after seven days. Everyone who opens the same link shares
-/// its three entries, and only sees the ones from their own browser. Whoever signs in no longer expires.
+/// Someone on trial is a user who expires after seven days. Whoever signs in no longer expires. Friends who open
+/// the same link share its three entries, and only see the ones from their own browser. Once the site is open,
+/// nobody needs a link, and every browser has three of its own.
 struct DatabaseDiary: Diary {
     var postgres: PostgresClient
     var logger: Logger
     var table: FoodTable
     var hidden: HiddenBadges
-    /// Three on the live site.
-    var entriesPerInvite: Int
+    /// How many entries a trial has. Three on the live site.
+    var trialEntries: Int
+    /// Whether everyone gets in. Then an invite only brings the name tag.
+    var isOpen = false
 
     private static let trialSeconds: Double = 7 * 24 * 60 * 60
     /// As many as the page of a food shows.
@@ -39,9 +42,10 @@ struct DatabaseDiary: Diary {
                 )
             }
             var left = 0
-            if let invite = person.invite {
-                let seat = try await seat(invite, at: now, on: connection)
-                left = seat.isTaken ? 0 : seat.left
+            if isOpen {
+                left = try await self.left(for: person, on: connection)
+            } else if let invite = person.invite, try await !isTaken(invite, on: connection) {
+                left = try await self.left(with: invite, at: now, on: connection)
             }
             return person.trial(left: left).map(DiaryOwner.onTrial)
         }
@@ -55,7 +59,8 @@ struct DatabaseDiary: Diary {
             if let browser { known = try await findPerson(in: browser, at: now, on: connection) }
             let onTrial = known.flatMap { $0.isMember ? nil : $0 }
             // The second of two at the same moment waits here, and then finds what the first one made.
-            let invite = try await lockInvite(onTrial?.invite, or: code, on: connection)
+            var invite = try await lockInvite(onTrial?.invite, or: code, on: connection)
+            if isOpen { try await wait(for: account.id, on: connection) }
 
             let member: Person
             var entries = 0
@@ -63,11 +68,17 @@ struct DatabaseDiary: Diary {
                 member = before
                 if let onTrial { entries = try await move(onTrial, into: member, at: now, on: connection) }
             } else {
-                guard let invite else { return .noInvite }
-                guard try await !seat(invite, at: now, on: connection).isTaken else { return .seatTaken }
-                if let onTrial {
+                let isTaken = try await isTaken(invite, on: connection)
+                if isOpen {
+                    // They get in without the name tag, which is somebody else's.
+                    if isTaken { invite = nil }
+                } else {
+                    guard invite != nil else { return .noInvite }
+                    guard !isTaken else { return .seatTaken }
+                }
+                if let onTrial, let kept = try await keep(onTrial, for: account, with: invite, on: connection) {
                     member = onTrial
-                    entries = try await keep(onTrial, for: account, with: invite, on: connection)
+                    entries = kept
                 } else {
                     member = try await addMember(account, with: invite, at: now, on: connection)
                 }
@@ -93,13 +104,15 @@ struct DatabaseDiary: Diary {
         ).collect().isEmpty
     }
 
-    func left(with invite: InviteCode, at now: Date) async throws -> Int {
-        try await postgres.withTransaction(logger: logger) { connection -> Int in
+    func left(with invite: InviteCode?, at now: Date) async throws -> Int {
+        guard !isOpen else { return trialEntries }
+        guard let invite else { return 0 }
+        return try await postgres.withTransaction(logger: logger) { connection -> Int in
             let found = try await connection.query(
                 "SELECT id FROM invites WHERE code_hash = \(invite.hash)", logger: logger
             ).collect().first?.decode(UUID.self)
             guard let found else { return 0 }
-            return try await seat(found, at: now, on: connection).left
+            return try await left(with: found, at: now, on: connection)
         }
     }
 
@@ -131,10 +144,24 @@ struct DatabaseDiary: Diary {
         // Whoever comes second waits here until the first is saved. So two at once can't make four,
         // and what is asked below is still true when the entry goes in.
         let code = known == nil ? writing.invite : nil
-        guard let invite = try await lockInvite(known?.invite, or: code, on: connection) else {
-            return .refused(.noInvite)
+        var invite = try await lockInvite(known?.invite, or: code, on: connection)
+        var isTaken = try await isTaken(invite, on: connection)
+        let left: Int
+        if isOpen {
+            if let known {
+                // By now, it can belong to an account.
+                isTaken = try await !lockTrial(known, toMove: false, on: connection)
+            } else {
+                try await wait(for: writing.id.uuidString, on: connection)
+                // They sit down without the name tag, which is somebody else's.
+                if isTaken { invite = nil }
+                isTaken = false
+            }
+            left = try await self.left(for: known, on: connection)
+        } else {
+            guard let invite else { return .refused(.noInvite) }
+            left = try await self.left(with: invite, at: now, on: connection)
         }
-        let seat = try await seat(invite, at: now, on: connection)
 
         // They pressed twice, or our answer got lost on the way. Without that answer the browser
         // can't open the diary yet, so it gets another key. The id alone isn't enough for that.
@@ -143,11 +170,12 @@ struct DatabaseDiary: Diary {
             let isWaiting = try await takeOver(writing.id, of: author, at: now, on: connection)
             if let reader { try await move(reader, into: author, at: now, on: connection) }
             let browser = known == nil ? try await openDiary(of: author, at: now, on: connection) : nil
-            return .written(author.trial(left: seat.left), newBrowser: browser, isSorted: !isWaiting)
+            let stillLeft = if isOpen { try await self.left(for: author, on: connection) } else { left }
+            return .written(author.trial(left: stillLeft), newBrowser: browser, isSorted: !isWaiting)
         }
 
-        guard !seat.isTaken else { return .refused(.seatTaken) }
-        guard seat.left > 0 else { return .refused(.trialFull) }
+        guard !isTaken else { return .refused(.seatTaken) }
+        guard left > 0 else { return .refused(.trialFull) }
 
         var newBrowser: SessionToken?
         var satDown: String?
@@ -159,12 +187,12 @@ struct DatabaseDiary: Diary {
             person = try await addPerson(under: invite, in: timeZone, hasTicked: true, at: now, on: connection)
             if let reader { try await move(reader, into: person, at: now, on: connection) }
             newBrowser = try await openDiary(of: person, at: now, on: connection)
-            satDown = try await name(on: invite, on: connection)
+            if let invite { satDown = try await name(on: invite, on: connection) }
         }
 
         let isSorted = try await add(writing, of: person, at: now, on: connection)
         return .written(
-            person.trial(left: seat.left - 1), newBrowser: newBrowser, isSorted: isSorted, satDown: satDown
+            person.trial(left: left - 1), newBrowser: newBrowser, isSorted: isSorted, satDown: satDown
         )
     }
 
@@ -1064,17 +1092,18 @@ struct DatabaseDiary: Diary {
         )
     }
 
-    /// Whoever wrote this entry already, with the same words and the same invite. While the entry is just
-    /// being deleted, this waits, and then it's nobody.
+    /// Whoever wrote this entry already, with the same words and the same invite. Once the site is open, the
+    /// invite doesn't matter: the browser made up the id, so nobody else knows it. While the entry is just being
+    /// deleted, this waits, and then it's nobody.
     private func findAuthor(
-        of writing: Writing, under invite: UUID, at now: Date, on connection: PostgresConnection
+        of writing: Writing, under invite: UUID?, at now: Date, on connection: PostgresConnection
     ) async throws -> Person? {
         try await onePerson(
             """
             SELECT users.id, invite_id, users.time_zone, expires_at, badges_stopped_at IS NOT NULL, true
             FROM entries JOIN users ON users.id = user_id
             WHERE entries.id = \(writing.id) AND words = \(writing.words)
-              AND invite_id = \(invite) AND expires_at > \(now)
+              AND (invite_id = \(invite) OR \(isOpen)) AND expires_at > \(now)
             FOR UPDATE OF entries
             """,
             on: connection
@@ -1120,10 +1149,12 @@ struct DatabaseDiary: Diary {
         return person
     }
 
-    /// The trial becomes their diary, with everything in it. Answers with the number of its entries.
+    /// The trial becomes their diary, with everything in it. Answers with the number of its entries, or nil when
+    /// another account just came with this trial.
     private func keep(
-        _ trial: Person, for account: GoogleAccount, with invite: UUID, on connection: PostgresConnection
-    ) async throws -> Int {
+        _ trial: Person, for account: GoogleAccount, with invite: UUID?, on connection: PostgresConnection
+    ) async throws -> Int? {
+        guard try await lockTrial(trial, on: connection) else { return nil }
         try await connection.query(
             """
             UPDATE users SET google_id = \(account.id), email = \(account.email), invite_id = \(invite),
@@ -1144,11 +1175,7 @@ struct DatabaseDiary: Diary {
         _ trial: Person, into member: Person, at now: Date, on connection: PostgresConnection
     ) async throws -> Int {
         // For the second of two at the same moment, it is gone by now, or it has become the diary itself.
-        // While an answer of Claude is just being saved, this waits.
-        let isThere = try await !connection.query(
-            "SELECT 1 FROM users WHERE id = \(trial.id) AND google_id IS NULL FOR UPDATE", logger: logger
-        ).collect().isEmpty
-        guard isThere else { return 0 }
+        guard try await lockTrial(trial, on: connection) else { return 0 }
 
         // If Claude is reading one right now, that answer would still go to the trial, so nobody saves it.
         // The next try comes right away.
@@ -1192,7 +1219,7 @@ struct DatabaseDiary: Diary {
     /// Someone who signs in before writing anything. The two ticks, and with them the time zone, come with
     /// their first entry.
     private func addMember(
-        _ account: GoogleAccount, with invite: UUID, at now: Date, on connection: PostgresConnection
+        _ account: GoogleAccount, with invite: UUID?, at now: Date, on connection: PostgresConnection
     ) async throws -> Person {
         let person = Person(id: UUID(), invite: invite, timeZone: .gmt, expiresAt: nil, hasTicked: false)
         try await connection.query(
@@ -1249,6 +1276,29 @@ struct DatabaseDiary: Diary {
         return try await connection.query(query, logger: logger).collect().first?.decode(UUID.self)
     }
 
+    /// False when it is gone, or belongs to an account by now. While an answer of Claude is just being saved, this
+    /// waits. "NO KEY" still lets another tab of theirs in, which may be changing an entry. Before the trial moves
+    /// into a diary, that has to be done.
+    private func lockTrial(
+        _ trial: Person, toMove: Bool = true, on connection: PostgresConnection
+    ) async throws -> Bool {
+        try await !connection.query(
+            """
+            SELECT 1 FROM users WHERE id = \(trial.id) AND google_id IS NULL
+            FOR \(unescaped: toMove ? "UPDATE" : "NO KEY UPDATE")
+            """,
+            logger: logger
+        ).collect().isEmpty
+    }
+
+    /// The second of two with the same name waits here until the first is done. For someone we have nothing of yet
+    /// that they could wait for.
+    private func wait(for name: String, on connection: PostgresConnection) async throws {
+        _ = try await connection.query(
+            "SELECT pg_advisory_xact_lock(hashtextextended(\(name), 0))", logger: logger
+        ).collect()
+    }
+
     /// Both boxes, for someone who signed in without a trial. Answers with the name on their invite.
     func tick(
         for member: Person, in timeZone: TimeZone, at now: Date, on connection: PostgresConnection
@@ -1270,22 +1320,31 @@ struct DatabaseDiary: Diary {
         ).collect().first?.decode(String.self)
     }
 
-    /// How many entries an invite has left, and whether it belongs to a Google account by now. A trial
-    /// that ran out no longer counts, so its link starts over.
-    private func seat(
-        _ invite: UUID, at now: Date, on connection: PostgresConnection
-    ) async throws -> (left: Int, isTaken: Bool) {
-        let rows = try await connection.query(
+    /// How many entries an invite has left. A trial that ran out no longer counts, so its link starts over.
+    private func left(with invite: UUID, at now: Date, on connection: PostgresConnection) async throws -> Int {
+        let written = try await connection.query(
             """
-            SELECT
-              (SELECT count(*) FROM entries JOIN users ON users.id = user_id
-                WHERE invite_id = \(invite) AND expires_at > \(now)),
-              EXISTS (SELECT FROM users WHERE invite_id = \(invite) AND google_id IS NOT NULL)
+            SELECT count(*) FROM entries JOIN users ON users.id = user_id
+            WHERE invite_id = \(invite) AND expires_at > \(now)
             """,
             logger: logger
-        ).collect()
-        let (written, isTaken) = try rows[0].decode((Int, Bool).self)
-        return (max(0, entriesPerInvite - written), isTaken)
+        ).collect()[0].decode(Int.self)
+        return max(0, trialEntries - written)
+    }
+
+    /// How many entries are left of someone's own trial, or of a new one.
+    private func left(for person: Person?, on connection: PostgresConnection) async throws -> Int {
+        let written = try await connection.query(
+            "SELECT count(*) FROM entries WHERE user_id = \(person?.id)", logger: logger
+        ).collect()[0].decode(Int.self)
+        return max(0, trialEntries - written)
+    }
+
+    /// Whether it belongs to a Google account by now.
+    private func isTaken(_ invite: UUID?, on connection: PostgresConnection) async throws -> Bool {
+        try await connection.query(
+            "SELECT EXISTS (SELECT FROM users WHERE invite_id = \(invite) AND google_id IS NOT NULL)", logger: logger
+        ).collect()[0].decode(Bool.self)
     }
 
     /// The one they signed in with. Its name tag is on the first page of their diary.

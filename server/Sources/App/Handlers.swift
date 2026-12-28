@@ -53,12 +53,17 @@ struct Handlers: APIProtocol {
                 )
             }
         }
-        guard let code = Visitor.current.invite, let invite = try await findInvite(code) else {
-            return .init(who: .stranger)
-        }
+        let code = Visitor.current.invite
+        var invite: Invite?
+        if let code { invite = try await findInvite(code) }
         // Without the name: this may be someone else who has the link.
-        guard !invite.isTaken else { return .init(who: .taken) }
-        return .init(who: .guest, seat: .init(invite), left: try await diary.left(with: code, at: .now))
+        let isTaken = invite?.isTaken ?? false
+        if !isOpen {
+            guard invite != nil else { return .init(who: .stranger) }
+            guard !isTaken else { return .init(who: .taken) }
+        }
+        let seat = isTaken ? nil : invite.map(Components.Schemas.Seat.init)
+        return .init(who: .guest, seat: seat, left: try await diary.left(with: code, at: .now))
     }
 }
 
