@@ -178,6 +178,20 @@ struct MondayEmailTests {
         }
     }
 
+    /// A week that Claude hasn't put into words is in it only because of the email. The key of the link isn't.
+    @Test
+    func theDownloadSaysWhenItWasSent() async throws {
+        try await withMing { ming, _, resend in
+            try await ming.writeAboutSoup()
+            try await ming.look(through: resend, "2026-01-12", "07:00")
+            let now = try WeekTests.Ming.now("2026-01-12", "08:00")
+            let file = try #require(try await ming.diary.everything(in: ming.browser, at: now))
+            #expect(file.contains(#""emailed_at": "2026-01-12T"#))
+            let key = try await ming.key()
+            #expect(!file.contains(key))
+        }
+    }
+
     // MARK: When Resend doesn't take it
 
     /// Nothing is wrong with the email itself, so it comes once Resend answers, or once Zoe has put things right.
