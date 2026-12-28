@@ -36,6 +36,13 @@ final class BotInChat: Sendable {
         try await handlers.botAnswer(to: message(text, under: caption, at: date)).afterwards?()
     }
 
+    /// What it says right away. Nil when it needs longer.
+    func answer(to text: String?, under caption: String? = nil) async throws -> String? {
+        let answer = try await handlers.botAnswer(to: message(text, under: caption))
+        try await answer.afterwards?()
+        return answer.call?.text
+    }
+
     /// Someone presses the button with these words under something it said, which has this number in the chat.
     ///
     /// - Returns: what shows for a moment.

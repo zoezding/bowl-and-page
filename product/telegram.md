@@ -74,6 +74,19 @@ A knowledge badge comes as a picture of its outline, with everything the bot has
 - **Nobody can tap their own words in a chat.** So the question is the one of the book, and after one they left without the right answer, [a different one](badges.md#how-to-earn-a-knowledge-badge). Questions that have buttons on the website too are the same here: about a list of ingredients or a percentage they copied, and about something they heard.
 - **There is no button to skip it.** Whoever presses nothing leaves the badge in pencil.
 
+**What it answers to a command**
+
+| They send | The bot says |
+| --- | --- |
+| `/today` | The day, and under it each entry of today with its time, whether it came from the chat or the website. When they don't all fit in one message, the latest ones and “The last 8 of 14:”. Then “The whole day:” and a link. Without an entry, “Nothing written today yet.” |
+| `/badges` | “Your badges are on the cover of the Food Almanac:” and a link. While badges are stopped, “Badges, questions and reminders are paused. You can turn them back on in Settings.” |
+| `/undo` | “Taken back: “beef and rice”.” It does the same as [“Undo” on the website](entries.md) |
+| `/undo`, but there is no entry from today | “Nothing from today to take back. You can change an earlier day at bowlandpage.com.” |
+
+- **`/undo` takes back the last thing they wrote,** in the chat or on the website, and doesn't ask first. It says what it was, so they can send it again. The next `/undo` takes back the one before.
+- **Only from today.** As on the website, an earlier day doesn't change that quickly.
+- `/week` is below, and `/stop` above.
+
 **The weekly summary**
 
 It comes by itself on Monday, between 7:00 and 10 in the evening where they are, and once only. `/week` brings the latest one at any time. Both have the words of [Week](week.md):

@@ -72,6 +72,14 @@ extension Handlers {
                 return BotAnswer(call: .say(words.notConnected, in: chat))
             }
             return BotAnswer(call: .say(words.summary(of: shown(week), siteAddress: bot.siteAddress), in: chat))
+        case .today, .badges:
+            guard let today = try await diary.today(in: chat, at: .now) else {
+                return BotAnswer(call: .say(words.notConnected, in: chat))
+            }
+            return BotAnswer(call: .say(sent == .today ? whatIsWritten(today) : whereBadgesAre(today), in: chat))
+        case .undo:
+            let undone = try await diary.undoLast(in: chat, for: message.message_id, at: .now)
+            return BotAnswer(call: .say(undone.map(whatIsUndone) ?? words.notConnected, in: chat))
         case .words, .tooLong, .anotherCommand, .noWords:
             guard try await diary.isConnected(chat) else {
                 return BotAnswer(call: .say(words.notConnected, in: chat))
@@ -81,7 +89,7 @@ extension Handlers {
         case .tooLong(let over): return BotAnswer(call: .say(isTooLong(by: over), in: chat, about: message.message_id))
         case .anotherCommand: return BotAnswer(call: .say(replies.unreadable, in: chat, about: message.message_id))
         case .noWords: return BotAnswer(call: .say(words.wordsOnly, in: chat, about: message.message_id))
-        case .start, .stop, .week, .words: break
+        case .start, .stop, .week, .today, .badges, .undo, .words: break
         }
         // Telegram sends a message again when our answer got lost.
         guard let id = try await diary.save(entry, at: sentAt) else { return BotAnswer() }
@@ -134,6 +142,8 @@ extension Handlers {
             guard let answer = try await diary.takeAnswer(about: id, at: .now) else { return }
             await friendsBot?.say(whatIsSaved(answer), in: chat, inPlaceOf: question)
         case .waits:
+            // They may have taken it back by now.
+            guard try await diary.entry(id, in: chat, at: .now)?.entry != nil else { return }
             await friendsBot?.say(BotMessage(text: replies.telegram.stillSorting), in: chat, inPlaceOf: question)
         case .notSaved(let reading):
             guard let notSaved = replies.answer(to: reading) else { return }
@@ -175,14 +185,18 @@ extension Handlers {
 enum ToTheBot: Equatable {
     /// They pressed Start. The code is nil when they didn't come from a link of ours.
     case start(TelegramCode?)
-    case stop
-    case week
+    case today, week, badges, undo, stop
     /// Anything else that starts with a slash.
     case anotherCommand
     case words
     case tooLong(by: Int)
     /// A photo, a voice message or a sticker.
     case noWords
+
+    /// `/start` isn't here, because it can have a code.
+    static let commands: [String: Self] = [
+        "/today": .today, "/week": .week, "/badges": .badges, "/undo": .undo, "/stop": .stop,
+    ]
 
     init(_ text: String?) {
         let parts = (text ?? "").split(whereSeparator: \.isWhitespace)
@@ -193,9 +207,7 @@ enum ToTheBot: Equatable {
         // The name of the bot can stand behind a command, such as "/stop@bowl_and_page_bot".
         switch first.prefix(while: { $0 != "@" }).lowercased() {
         case "/start": self = .start(parts.count > 1 ? TelegramCode(String(parts[1])) : nil)
-        case "/stop": self = .stop
-        case "/week": self = .week
-        case let command where command.hasPrefix("/"): self = .anotherCommand
+        case let command where command.hasPrefix("/"): self = Self.commands[command] ?? .anotherCommand
         default:
             let over = text.utf16.count - Entry.longest
             self = over > 0 ? .tooLong(by: over) : .words

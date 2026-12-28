@@ -361,6 +361,13 @@ let tableChanges = [
             "CREATE INDEX entries_to_answer ON entries (written_at) WHERE message_to_answer IS NOT NULL",
         ]
     ),
+    TableChange(
+        name: "the last /undo in Telegram",
+        statements: [
+            // The number of their message. Telegram can send it twice, and then the entry before it has to stay.
+            "ALTER TABLE telegram_links ADD COLUMN last_undo bigint"
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

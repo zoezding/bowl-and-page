@@ -44,6 +44,37 @@ extension Handlers {
         return "Saved to \(places.joined(separator: " and to "))."
     }
 
+    /// Each entry of today with its time, as the page has them.
+    func whatIsWritten(_ latest: LatestDays) -> String {
+        guard let day = latest.days.first else { return replies.telegram.nothingToday }
+        let link = "\(replies.telegram.wholeDay) \(address(of: "/today"))"
+        // Telegram takes 4096 characters. The rest of the message needs less than 200.
+        var lines: [String] = [], room = 3900
+        for entry in day.entries.reversed() {
+            let line = "\(entry.time) \(entry.words)"
+            room -= line.utf16.count + 1
+            guard room >= 0 else { break }
+            lines.insert(line, at: 0)
+        }
+        var date = weekdayAndDate(day.date)
+        if lines.count < day.entries.count { date += "\nThe last \(lines.count) of \(day.entries.count):" }
+        return [date, lines.joined(separator: "\n"), link].joined(separator: "\n\n")
+    }
+
+    func whereBadgesAre(_ latest: LatestDays) -> String {
+        guard !latest.areBadgesStopped else { return replies.telegram.paused }
+        return "\(replies.telegram.badges)\n\(address(of: "/almanac"))"
+    }
+
+    /// With their words, so they see which entry it was and can send it again.
+    func whatIsUndone(_ undone: Undone) -> String {
+        switch undone {
+        case .entry(let words): "\(replies.telegram.undone): “\(words)”."
+        case .before: "\(replies.telegram.undone)."
+        case .nothing: replies.telegram.nothingToUndo
+        }
+    }
+
     /// A page of the book under it, if there is one. In a chat, a link is an address.
     func whatToRead(_ notSaved: Components.Schemas.NotSaved) -> String {
         guard let link = notSaved.link else { return notSaved.reply }

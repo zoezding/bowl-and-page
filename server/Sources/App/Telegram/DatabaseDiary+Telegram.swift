@@ -47,6 +47,16 @@ struct AnswerInChat: Equatable, Sendable {
     var entry: Entry? { latest.days.first?.entries.first }
 }
 
+/// What came of `/undo`.
+enum Undone: Equatable, Sendable {
+    /// This one is gone.
+    case entry(words: String)
+    /// Telegram sent the same message once more, because our answer got lost.
+    case before
+    /// They wrote nothing today, or have taken back all of it.
+    case nothing
+}
+
 extension DatabaseDiary {
     static let secondsOfALink: Double = 10 * 60
     /// The server that sorted an entry has this long to say so in the chat. After that it must have stopped.
@@ -215,6 +225,40 @@ extension DatabaseDiary {
             ).collect().isEmpty
             guard !isSaved else { return }
             _ = try await save(answer, of: person, at: now, on: connection)
+        }
+    }
+
+    func today(in chat: Int64, at now: Date) async throws -> LatestDays? {
+        try await postgres.withTransaction(logger: logger) { connection -> LatestDays? in
+            guard let person = try await findPerson(in: chat, on: connection) else { return nil }
+            return try await days(of: person, day: day(of: now, in: person.timeZone), at: now, on: connection)
+        }
+    }
+
+    func undoLast(in chat: Int64, for message: Int64, at now: Date) async throws -> Undone? {
+        try await postgres.withTransaction(logger: logger) { connection -> Undone? in
+            guard let person = try await findPerson(in: chat, on: connection) else { return nil }
+            // The numbers in a chat only go up. The second of two at the same moment waits here for the first.
+            let isNew = try await !connection.query(
+                """
+                UPDATE telegram_links SET last_undo = \(message)
+                WHERE user_id = \(person.id) AND coalesce(last_undo < \(message), true) RETURNING 1
+                """,
+                logger: logger
+            ).collect().isEmpty
+            guard isNew else { return .before }
+            let row = try await connection.query(
+                """
+                SELECT id, coalesce(edited_words, words) FROM entries
+                WHERE user_id = \(person.id) AND day >= \(day(of: now, in: person.timeZone))::date
+                ORDER BY written_at DESC, id LIMIT 1
+                """,
+                logger: logger
+            ).collect().first
+            guard let (id, words) = try row?.decode((UUID, String).self),
+                try await undo(id, of: person, on: connection)
+            else { return .nothing }
+            return .entry(words: words)
         }
     }
 
