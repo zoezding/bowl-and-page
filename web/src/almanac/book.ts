@@ -29,6 +29,8 @@ function read<Page>(address: string): Promise<Page> {
 /** Readers count chapters from 1. */
 export const addressOfChapter = (number: number) => `/almanac/chapters/${number + 1}`;
 export const addressOfSection = (id: string) => `/almanac/${id}`;
+/** Where the book ends, after its last section. */
+export const LAST_PAGE = "the-last-page";
 export const addressOfFood = (id: string) => `/almanac/foods/${id}`;
 
 /** Reads the sections of a chapter ahead, so turning a page doesn't wait. */

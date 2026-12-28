@@ -51,8 +51,20 @@ The contents are always there, so nobody has to go back to find another page. Th
 - **Tap a chapter** to turn to its opening. Its pages unfold, and the ones of the chapter before fold up.
 - **Stickers show what is coloured in.** A page has its own badge at the end of its line. A closed chapter shows two of its badges, and the cover the latest two.
 - **After a right answer** the badge flies from its page to its line in the contents.
+- **After the last page of chapter 6** stands [the last page](#the-last-page) of the book, without a number.
 - The cover is called Food Almanac there, because that is what is printed on it. A screen reader calls it Cover.
 - **On a phone** there is no room beside the page. The name of the chapter stays at the top, and “Contents” next to it unfolds the whole strip over the page. The strip is also at the end of every page. Nothing flies there, because the contents aren’t in sight.
+
+### The last page
+
+The book ends on a page of its own. A bowl of noodles stands on the table, and under it is the first sentence of the ending.
+
+- **Tap the bowl** and it gets smaller, while the ending grows by a paragraph. The words are the closing of chapter 6.
+- **After the last tap** the bowl hops behind the last word, and is the book’s last full stop. The page lies flat then. Tapping the full stop, or “Start again”, brings the bowl back.
+- **Nobody has to tap.** After eight seconds the bowl goes on by itself, as fast as one reads. Once someone taps, it waits for them, and “Show me” lets it go on. With motion turned off the whole ending is there at once, and a screen reader has all of it from the start.
+- **The day goes by with it.** Here the light isn’t the time of a meal. It is noon at the first sentence, and at the last one a lamp is on.
+- **It’s open from the first day,** like every page. The contents lead there, and so does the opening of chapter 6 once all of its pages are coloured in. “Close the book” leads to the cover.
+- **It earns nothing.** The hidden badge with the same name is for [colouring in all six chapters](badges.md).
 
 ## What a section looks like
 

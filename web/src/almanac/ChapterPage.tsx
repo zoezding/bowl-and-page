@@ -5,7 +5,7 @@ import { DateStamp } from "../badges/Badge";
 import { useHeading } from "../frame/heading";
 import styles from "./Almanac.module.css";
 import { Bowl } from "./Bowl";
-import { addressOfChapter, addressOfSection, type Chapter } from "./book";
+import { addressOfChapter, addressOfSection, LAST_PAGE, type Chapter } from "./book";
 import { ChapterStamp, WayIn } from "./ChapterStamp";
 import { Figure } from "./Figure";
 import { Paper } from "./Paper";
@@ -109,12 +109,14 @@ export function ChapterPage({ chapter, following, names }: Props) {
           </div>
         ) : (
           <div className={styles.then}>
-            <p>{chapter.closing.join(" ")}</p>
-            {following && (
-              <Link className={styles.main} to={addressOfChapter(following.number)}>
-                Next chapter
-              </Link>
-            )}
+            {/* The rest of the last chapter's closing is on the last page. */}
+            <p>{following ? chapter.closing.join(" ") : chapter.closing[0]}</p>
+            <Link
+              className={styles.main}
+              to={following ? addressOfChapter(following.number) : addressOfSection(LAST_PAGE)}
+            >
+              {following ? "Next chapter" : "The last page"}
+            </Link>
           </div>
         )}
         {!isPlaying && <WayIn chapter={chapter} />}

@@ -167,6 +167,13 @@ Two pages side by side, folded at three fifths of the width, like Today. On a ph
 - **A finished section** keeps the whole lesson on the left. On the right are the badge with its date, the question to think about, their own notes, "Next page" and "Answer again". Tapping the badge plays its picture again. Without a diary there are no notes, so the question is open right away. The box for the notes grows with the words, and scrolls when the page is full.
 - **The line about their own meal** is one quiet line under the text, in every section that has one, before and after the answer. It isn't there while they put things back. The light on the page is the hour of that meal. Its quote is a link to that day. In a small window the line is one row, because the foods need the room, and *Kinds of studies* has none there.
 
+### The last page
+
+- It has no board in the canvas. It was tried out in code, and Zoe said yes to that.
+- The bowl stands on the fold, in front of the wall. With each tap the wall gets lower and the words move up, so the new paragraph always comes in at about the same height. When the bowl has landed, there is no wall any more, and the page is flat paper.
+- "Tap the bowl." stands where the next paragraph will be. After the first tap, "Show me" stands there.
+- The bowl lands right behind the last letter and is still a bowl for a moment, as high as a line. Then it shrinks into the full stop.
+
 ### Put them back yourself
 
 - It is one line under the text, beside "Sources". The mats empty, and on a phone they get lower until something stands on them. The things wait where the text was. The question stays where it is.
