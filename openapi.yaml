@@ -547,6 +547,11 @@ components:
         canSignIn:
           description: Signing in is open. Without it, the site says "Sign-ups open later."
           type: boolean
+        isOpen:
+          description: |
+            The site is open to everyone who lives in a `Country`, so the slip with the two ticks first asks where they
+            live.
+          type: boolean
         suggestsTelegram:
           description: Today has a line about our bot. They haven't connected it, and haven't put the line away.
           type: boolean
@@ -692,6 +697,13 @@ components:
         timeZone:
           description: Where the browser is, such as America/Toronto.
           type: string
+        livesIn: { $ref: "#/components/schemas/Country" }
+    Country:
+      description: |
+        Where the site is open. Once it's open to everyone, nothing is saved without it. We don't keep the answer, and
+        someone who lives somewhere else sends nothing.
+      type: string
+      enum: [canada, united_states]
     EntryChange:
       description: Whatever is left out stays as it is.
       type: object

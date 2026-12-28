@@ -12,6 +12,8 @@ struct Handlers: APIProtocol {
     var findInvite: FindInvite
     var diary: any Diary
     var newReaders = NewReaders()
+    /// Whether everyone who lives in one of our countries gets in. Until Zoe opens the site, only her friends do.
+    var isOpen = false
     /// Nil until Zoe has set the two values from Google.
     var google: Google? = nil
     /// Nil until Zoe has set its token.
@@ -36,6 +38,7 @@ struct Handlers: APIProtocol {
         var session = try await session()
         // Left out until then, so the page says "Sign-ups open later."
         session.canSignIn = google == nil ? nil : true
+        session.isOpen = isOpen ? true : nil
         return .ok(.init(body: .json(session)))
     }
 

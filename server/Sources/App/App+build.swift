@@ -66,6 +66,7 @@ func buildApplication(
         findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
         diary: diary,
         newReaders: newReaders,
+        isOpen: config.bool(forKey: "open.to.everyone", default: false),
         google: google,
         friendsBot: friendsBot,
         safety: safety,

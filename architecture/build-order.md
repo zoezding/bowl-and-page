@@ -365,13 +365,13 @@ This can take weeks, so ask early. Of the tasks below, only 7.6, 7.7 and 7.8 wai
 
 ### What we build
 
-One setting of the server keeps 7.3 and 7.4 closed until 7.8. So each task can go online once it's ready, and opening the site is one small change.
+One setting of the server, `OPEN_TO_EVERYONE`, keeps 7.3 and 7.4 closed until 7.8. So each task can go online once it's ready, and opening the site is one small change.
 
 - [x] **7.1 Pages for search engines.** The home page and all 47 sections [can be read without JavaScript](front-end.md#without-javascript), each with its own title, and a picture for a link in a chat. `sitemap.xml` lists them, and nothing that belongs to a person.
   - Done when: without JavaScript, every section can be read at its own address, and a link to one shows its title and its badge in a chat.
 - [ ] **7.2 Limits.** [One for the entries](../product/entries.md#limits) of each person a day, and one for the whole site a month. For trials, one for each browser, each IP address and the whole site a day. Each number is a [setting](limits-and-costs.md#limits), and Zoe picks them first.
   - Done when: a test reaches each limit, and the words are still saved, and sorted later.
-- [ ] **7.3 Where they live.** [“I live in”](../design/screens/README.md#home), on the slip with the two ticks. Whoever lives somewhere else can read the book.
+- [x] **7.3 Where they live.** [“I live in”](../design/screens/README.md#home), on the slip with the two ticks. Whoever lives somewhere else can read the book.
   - Done when: `elsewhere` has a matching page, and we keep nothing about someone who lives somewhere else.
 - [ ] **7.4 A table for everyone.** Someone without an invite writes three entries, signs in and has an account. What [the pages say to them today](../product/home-and-sign-in.md#when-something-goes-wrong) goes.
   - Done when: the whole way works without an invite, from the table to a second visit, on a phone and on a computer.
