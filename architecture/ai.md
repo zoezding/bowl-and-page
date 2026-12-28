@@ -88,10 +88,12 @@ Of the 14 cases under [When an entry is something unexpected](../product/entries
 ## What Claude gets to see
 
 - Only the sentence, the food table and the names of the 47 sections. No email address, no account, no earlier entries.
-- When someone answers a question from the bot, that question goes along. Otherwise "nothing" or "heavy" means nothing on its own.
+- When someone answers a question from the bot, the meal goes along, such as "Lunch: nothing" or "After lunch: heavy". Otherwise "nothing" or "heavy" means nothing on its own. The instructions don't mention it, and nobody has tried it with the real Claude yet.
 - It has no tools, so it can't give anyone a badge.
 
 "I didn't eat", in answer to the bot, is only written down. It doesn't count as barely eating. An entry answers the bot when it is the first one within two hours of the question, or a direct reply to it.
+
+Claude reads any other answer, and we keep it even when Claude calls it unrelated or unreadable: after our question, "nope" says something. A meal without a food or a name in their own words is left out, because "lunch" was our word. For the same reason, "after lunch" isn't when they felt heavy: that is when they wrote it.
 
 ## Choosing the model
 

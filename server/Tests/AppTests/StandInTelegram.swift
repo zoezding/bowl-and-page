@@ -86,6 +86,8 @@ final class StandInTelegram: Sendable {
     var webhooks: [Webhook] { registered.withLock { $0 } }
     /// To friends.
     var said: [Said] { inChats.withLock { $0 } }
+    /// The number of what our bot said last. They go up, as in a real chat.
+    var lastNumber: Int64 { Int64(5000 + said.count) }
 
     func recover() { state.withLock { $0 = nil } }
     /// As if our site didn't give them out.
@@ -151,7 +153,8 @@ final class StandInTelegram: Sendable {
                     }
                     if isSame { return self.refusal("message is not modified: specified new message content and …") }
                 }
-                return Response(status: .ok)
+                let answer = #"{"ok": true, "result": {"message_id": \#(self.lastNumber)}}"#
+                return Response(status: .ok, body: .init(byteBuffer: ByteBuffer(string: answer)))
             }
         }
         router.post("/bot\(Self.token)/getMe") { _, _ -> Response in
@@ -217,11 +220,12 @@ struct SiteWithBot: Sendable {
         return browser
     }
 
-    /// The same with a chat.
+    /// The same with a chat. The bot doesn't ask them any more whether they want questions at mealtimes.
     func member(_ account: GoogleAccount, _ name: String, in chat: Int64) async throws -> Browser {
         let browser = try await member(account, name)
         let code = try #require(try await code(for: browser))
         #expect(try await send("/start \(code)", in: chat)?.hasPrefix("Connected.") == true)
+        try await run("UPDATE telegram_links SET questions_offered_at = now() WHERE chat = \(chat)", config: config)
         return browser
     }
 

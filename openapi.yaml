@@ -579,6 +579,7 @@ components:
           description: Whether our bot is connected. Missing while there is no bot.
           type: string
           enum: [connected, not_connected]
+        questions: { $ref: "#/components/schemas/BotQuestions" }
     TelegramStart:
       type: object
       properties:
@@ -605,6 +606,25 @@ components:
         noTelegramLine:
           description: Only ever true. They pressed “Not now” under the line in Today about our bot.
           type: boolean
+        questions: { $ref: "#/components/schemas/BotQuestions" }
+    BotQuestions:
+      description: What our bot asks by itself. In Settings, it is missing until the bot is connected.
+      type: object
+      required: [atMealtimes, meals, afterMeals]
+      properties:
+        atMealtimes:
+          description: “What did you have for lunch?” Off until they turn it on.
+          type: boolean
+        meals:
+          description: The ones it asks about at mealtimes, also while that is off.
+          type: array
+          items: { $ref: "#/components/schemas/Meal" }
+        afterMeals:
+          description: “How did lunch sit?”, two hours later. Off until they turn it on.
+          type: boolean
+    Meal:
+      type: string
+      enum: [breakfast, lunch, dinner]
     Mealtimes:
       description: When they usually eat, on a clock with 24 hours. Until they change it, 08:00, 12:00 and 18:00.
       type: object

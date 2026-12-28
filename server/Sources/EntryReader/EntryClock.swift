@@ -2,6 +2,10 @@ import Foundation
 
 /// When someone usually eats, in minutes after midnight.
 public struct Mealtimes: Equatable, Sendable {
+    public enum Meal: String, CaseIterable, Sendable {
+        case breakfast, lunch, dinner
+    }
+
     public var breakfast = 8 * 60
     public var lunch = 12 * 60
     public var dinner = 18 * 60
@@ -11,6 +15,57 @@ public struct Mealtimes: Equatable, Sendable {
         self.breakfast = breakfast ?? self.breakfast
         self.lunch = lunch ?? self.lunch
         self.dinner = dinner ?? self.dinner
+    }
+
+    public subscript(meal: Meal) -> Int {
+        switch meal {
+        case .breakfast: breakfast
+        case .lunch: lunch
+        case .dinner: dinner
+        }
+    }
+
+    /// The meal they usually have closest to a time on the clock. Nil when all three are more than two hours away: then
+    /// it was a snack. Week on paper has the same rule.
+    public func meal(at minutes: Int) -> Meal? {
+        func apart(_ meal: Meal) -> Int { minutesApart(self[meal], minutes) }
+        return Meal.allCases.filter { apart($0) <= 2 * 60 }.min { apart($0) < apart($1) }
+    }
+}
+
+/// Across midnight too: 23:00 and 1:00 are two hours apart.
+private func minutesApart(_ one: Int, _ other: Int) -> Int {
+    let minutes = abs(one - other)
+    return min(minutes, 24 * 60 - minutes)
+}
+
+/// The meal our bot asked about, when an entry is the answer.
+public struct AskedMeal: Equatable, Sendable {
+    public var meal: Mealtimes.Meal
+    /// The time they usually have it, on the day the question was about. After a meal, the time they had it.
+    public var time: Date
+    /// It asked how the meal sat, and not what it was.
+    public var isAfter: Bool
+
+    public init(_ meal: Mealtimes.Meal, at time: Date, isAfter: Bool = false) {
+        self.meal = meal
+        self.time = time
+        self.isAfter = isAfter
+    }
+
+    /// What Claude reads. "Nothing" alone could be about anything, and "Lunch: nothing" can't.
+    public func question(with answer: String) -> String {
+        isAfter ? "After \(meal): \(answer)" : "\(meal.rawValue.capitalized): \(answer)"
+    }
+
+    /// "Ramen", or "ramen for lunch". When they name another time, that one counts.
+    func isWhen(_ time: EntryReading.Time) -> Bool {
+        time.day == .notSaid && time.clock.isEmpty && (time.part == .notSaid || isNamed(in: time))
+    }
+
+    /// Such as "lunch", and nothing else.
+    func isNamed(in time: EntryReading.Time) -> Bool {
+        time.day == .notSaid && time.clock.isEmpty && time.part.rawValue == meal.rawValue
     }
 }
 
@@ -133,12 +188,6 @@ struct EntryClock {
         case .night: 21 * 60
         case .snack, .notSaid: nil
         }
-    }
-
-    /// Across midnight too: 23:00 and 1:00 are two hours apart.
-    private func minutesApart(_ one: Int, _ other: Int) -> Int {
-        let minutes = abs(one - other)
-        return min(minutes, 24 * 60 - minutes)
     }
 
     private func moment(daysBack: Int, _ minutes: Int) -> Date {

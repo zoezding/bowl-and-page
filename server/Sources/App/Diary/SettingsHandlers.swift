@@ -29,7 +29,8 @@ extension Handlers {
                     settings.healthNotes.contains { $0.rawValue == note.rawValue }
                 },
                 pausedSince: settings.badgesStoppedAt,
-                telegram: friendsBot?.name.map { _ in settings.isTelegramConnected ? .connected : .notConnected }
+                telegram: friendsBot?.name.map { _ in settings.isTelegramConnected ? .connected : .notConnected },
+                questions: settings.isTelegramConnected ? .init(settings.questions) : nil
             )
         }
     }
@@ -72,6 +73,21 @@ extension SettingsChange {
             badges = .stopAgain(since: since)
         }
         closesTelegramLine = body.noTelegramLine == true
+        questions = body.questions.map { questions in
+            BotQuestions(
+                atMealtimes: questions.atMealtimes,
+                meals: questions.meals.compactMap { Mealtimes.Meal(rawValue: $0.rawValue) },
+                afterMeals: questions.afterMeals)
+        }
+    }
+}
+
+extension Components.Schemas.BotQuestions {
+    init(_ questions: BotQuestions) {
+        self.init(
+            atMealtimes: questions.atMealtimes,
+            meals: questions.meals.compactMap { Components.Schemas.Meal(rawValue: $0.rawValue) },
+            afterMeals: questions.afterMeals)
     }
 }
 

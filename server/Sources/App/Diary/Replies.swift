@@ -112,6 +112,32 @@ struct Replies: Sendable {
         var undone: String
         /// They wrote nothing today, or have taken back all of it.
         var nothingToUndo: String
+        /// Once, after their first entry from the chat, with a button for each kind of question, for both, and a no.
+        var offer: String
+        var atMealtimes: String
+        var afterMeals: String
+        var both: String
+        /// After a yes to questions at mealtimes, with the meals and the times in place of `{meals}`.
+        var asking: String
+        /// After a yes to questions after a meal.
+        var askingAfterMeals: String
+        /// In front of the link below that.
+        var changeThat: String
+        /// After the no, in front of the same link.
+        var notAsking: String
+        /// What it asks at a mealtime.
+        private var whatWas: ForEachMeal
+        /// What it asks two hours after a meal.
+        private var howSat: ForEachMeal
+        /// The button under that. They can also write it.
+        var noMeal: String
+        /// In front of those words, once they pressed it.
+        var savedAs: String
+        /// They pressed it under a question from before they disconnected.
+        var tooLate: String
+        /// In place of a question at a mealtime, after three days without a word. With a button to go on.
+        var wentQuiet: String
+        var askAgain: String
         /// In front of the question for next week.
         var toNotice: String
         /// In front of the link to a week.
@@ -120,6 +146,25 @@ struct Replies: Sendable {
         var noSummary: String
         /// In place of a summary, while badges are stopped. Week says it too.
         var paused: String
+
+        private struct ForEachMeal: Decodable, Sendable {
+            var breakfast, lunch, dinner: String
+        }
+
+        func text(of question: BotPrompt) -> String {
+            let texts = question.isAfter ? howSat : whatWas
+            return switch question.meal {
+            case .breakfast: texts.breakfast
+            case .lunch: texts.lunch
+            case .dinner: texts.dinner
+            }
+        }
+
+        /// Whether they wrote what the button says, however they typed it.
+        func isNoMeal(_ words: String) -> Bool {
+            func letters(_ text: String) -> String { text.lowercased().filter(\.isLetter) }
+            return letters(words) == letters(noMeal)
+        }
     }
 
     struct LeadsNowhere: Error {

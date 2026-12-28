@@ -280,9 +280,9 @@ struct WeekFactsTests {
 /// A week of a diary. These need a real PostgreSQL.
 @Suite
 struct WeekTests {
-    /// Finds the foods, "at noon", "yesterday", "still full at 5:00", "hungry at 5:00", "slept badly" and a few serious
-    /// things.
-    private static let reader = StandIn { words in
+    /// Finds the foods, "at noon", "yesterday", "still full at 5:00", "hungry at 5:00", "slept badly", "sleepy", "heavy"
+    /// and a few serious things.
+    static let reader = StandIn { words in
         var reading = EntryReading.nothing
         if words.contains("barely ate") { reading.safety = .restricting }
         if words.contains("dizzy") { reading.safety = .dizzyOrShaky }
@@ -304,8 +304,11 @@ struct WeekTests {
             let kind: EntryReading.Feeling.Kind = felt.1 == "hungry" ? .hungry : .full
             reading.feelings.append(.init(words: String(felt.0), kind: kind, meal: 1, time: time(felt.2)))
         }
-        if words.contains("slept badly") {
-            reading.feelings.append(.init(words: "slept badly", kind: .sleptBadly, meal: 0, time: time()))
+        let feelings: [(String, EntryReading.Feeling.Kind)] = [
+            ("slept badly", .sleptBadly), ("sleepy", .tired), ("heavy", .other),
+        ]
+        for (feeling, kind) in feelings where words.contains(feeling) {
+            reading.feelings.append(.init(words: feeling, kind: kind, meal: 0, time: time()))
         }
         return reading
     }

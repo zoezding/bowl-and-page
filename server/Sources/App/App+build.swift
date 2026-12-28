@@ -102,8 +102,11 @@ func buildApplication(
         newReaders.forgetYesterday()
     }
     app.addServices(postgres, Job(every: .seconds(60 * 60), work: everyHour))
-    if friendsBot != nil {
+    if let friendsBot {
+        let botPrompts = BotPrompts(
+            diary: diary, words: handlers.replies.telegram, send: { try await friendsBot.send($0, to: $1) })
         app.addServices(
+            Job(every: .seconds(5 * 60)) { await botPrompts.askWhoIsDue() },
             Job(every: .seconds(5)) {
                 do {
                     try await handlers.answerWhatIsDue()
@@ -126,7 +129,8 @@ func buildApplication(
         },
         messages: friendsBot.map { bot in
             SummaryMessages(
-                diary: diary, text: { handlers.message(about: $0) }, send: { try await bot.send($0, to: $1) })
+                diary: diary, text: { handlers.message(about: $0) },
+                send: { try await bot.send(BotMessage(text: $0), to: $1) })
         }
     )
     if mondayMorning.writer != nil || mondayMorning.messages != nil {

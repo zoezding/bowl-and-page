@@ -50,10 +50,15 @@ func minutes(onTheClock time: String) -> Int? {
     return hour * 60 + minute
 }
 
-/// The time on the clock there, such as "9:05".
-func time(of moment: Date, in timeZone: TimeZone) -> String {
+/// What the clock shows there, in minutes after midnight.
+func minutes(of moment: Date, in timeZone: TimeZone) -> Int {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
-    let minute = calendar.component(.minute, from: moment)
-    return "\(calendar.component(.hour, from: moment)):\(minute < 10 ? "0" : "")\(minute)"
+    return calendar.component(.hour, from: moment) * 60 + calendar.component(.minute, from: moment)
+}
+
+/// The time on the clock there, such as "9:05".
+func time(of moment: Date, in timeZone: TimeZone) -> String {
+    let (hour, minute) = minutes(of: moment, in: timeZone).quotientAndRemainder(dividingBy: 60)
+    return "\(hour):\(minute < 10 ? "0" : "")\(minute)"
 }

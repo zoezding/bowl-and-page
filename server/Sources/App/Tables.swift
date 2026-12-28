@@ -368,6 +368,44 @@ let tableChanges = [
             "ALTER TABLE telegram_links ADD COLUMN last_undo bigint"
         ]
     ),
+    TableChange(
+        name: "questions at mealtimes",
+        statements: [
+            // The bot asks once whether to turn them on, and until then they are off. All of it goes when they
+            // disconnect.
+            """
+            ALTER TABLE telegram_links
+              ADD COLUMN questions_offered_at timestamptz,
+              ADD COLUMN mealtime_questions_since timestamptz,
+              ADD COLUMN meals_not_asked text[] NOT NULL DEFAULT '{}'
+            """,
+            // Which meal it asked about, and the number of that message.
+            """
+            CREATE TABLE bot_prompts (
+              user_id uuid NOT NULL REFERENCES telegram_links ON DELETE CASCADE,
+              day date NOT NULL,
+              meal text NOT NULL CONSTRAINT known_meal CHECK (meal IN ('breakfast', 'lunch', 'dinner')),
+              asked_at timestamptz NOT NULL,
+              message bigint,
+              PRIMARY KEY (user_id, day, meal)
+            )
+            """,
+            // What an entry answers: the meal, and when that was. The time goes once they choose one themselves.
+            "ALTER TABLE entries ADD COLUMN asked_meal text, ADD COLUMN asked_time timestamptz",
+        ]
+    ),
+    TableChange(
+        name: "questions after a meal",
+        statements: [
+            "ALTER TABLE telegram_links ADD COLUMN after_meal_questions_since timestamptz",
+            // `eaten_at` is when they had the meal, if the bot asked how it sat. It can ask that too about a meal that
+            // it has asked about before.
+            "ALTER TABLE bot_prompts ADD COLUMN eaten_at timestamptz, DROP CONSTRAINT bot_prompts_pkey",
+            "CREATE UNIQUE INDEX one_of_each_kind ON bot_prompts (user_id, day, meal, (eaten_at IS NULL))",
+            // The same time, in the answer.
+            "ALTER TABLE entries ADD COLUMN asked_after timestamptz",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

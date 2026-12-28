@@ -272,7 +272,7 @@ struct DatabaseDiary: Diary {
                 let chosenDay = day(of: chosen, in: timeZone)
                 try await connection.query(
                     """
-                    UPDATE entries SET chosen_at = \(chosen), chosen_day = \(chosenDay)::date
+                    UPDATE entries SET chosen_at = \(chosen), chosen_day = \(chosenDay)::date, asked_time = NULL
                     WHERE id = \(entry) AND user_id = \(person.id)
                     """,
                     logger: logger
@@ -678,7 +678,8 @@ struct DatabaseDiary: Diary {
               (
                 SELECT badge FROM user_badges WHERE entry_id = entries.id AND kind = 'hidden' ORDER BY badge LIMIT 1
               ),
-              CASE WHEN (SELECT count(DISTINCT id) FROM placed) = 1 THEN more_to_learn END
+              CASE WHEN (SELECT count(DISTINCT id) FROM placed) = 1 THEN more_to_learn END,
+              asked_meal IS NOT NULL AND NOT EXISTS (SELECT FROM meals WHERE entry_id = entries.id)
             FROM placed JOIN entries ON entries.id = placed.id
             LEFT JOIN user_badges AS coloured
               ON coloured.user_id = entries.user_id AND coloured.badge = entries.badge
@@ -705,11 +706,11 @@ struct DatabaseDiary: Diary {
         var days = wanted == nil && only == nil ? [Day(date: today, entries: [])] : []
         for try await (
             id, words, moment, isAboutNow, zone, date, writtenOn, state, safety, sortedAt, isVague, mentionsHealth,
-            foods, badge, start, food, colouredOn, own, isOnFirstDay, newFood, hidden, moreToLearn
+            foods, badge, start, food, colouredOn, own, isOnFirstDay, newFood, hidden, moreToLearn, isNoMeal
         ) in rows.decode(
             (
                 UUID, String, Date, Bool, String, String, String, String, String?, Date?, Bool, Bool, [String],
-                String?, Int?, String?, String?, Question?, Bool, String?, String?, Int?
+                String?, Int?, String?, String?, Question?, Bool, String?, String?, Int?, Bool
             ).self
         ) {
             if days.last?.date != date {
@@ -724,6 +725,7 @@ struct DatabaseDiary: Diary {
                     state: .init(rawValue: state) ?? .waiting,
                     safety: safety.flatMap(EntryReading.Safety.init) ?? .allClear,
                     isVague: isVague,
+                    isNoMeal: isNoMeal,
                     mentionsHealth: mentionsHealth,
                     foods: foods,
                     badge: badge.map { badge in
@@ -776,21 +778,29 @@ struct DatabaseDiary: Diary {
                   ),
                   CASE WHEN adult_at IS NOT NULL THEN time_zone END,
                   \(unescaped: Mealtimes.columns), badges_stopped_at,
-                  EXISTS (SELECT FROM telegram_links WHERE user_id = users.id AND chat IS NOT NULL)
-                FROM users WHERE id = \(person.id)
+                  chat IS NOT NULL, mealtime_questions_since IS NOT NULL, coalesce(meals_not_asked, '{}'),
+                  after_meal_questions_since IS NOT NULL
+                FROM users LEFT JOIN telegram_links ON user_id = id AND chat IS NOT NULL
+                WHERE id = \(person.id)
                 """,
                 logger: logger
             ).collect()[0]
             let (
-                email, entries, begunOn, timeZone, breakfast, lunch, dinner, badgesStoppedAt, isTelegramConnected
-            ) = try row.decode((String?, Int, String?, String?, Int?, Int?, Int?, Date?, Bool).self)
+                email, entries, begunOn, timeZone, breakfast, lunch, dinner, badgesStoppedAt, isTelegramConnected,
+                asksAtMealtimes, notAsked, asksAfterMeals
+            ) = try row.decode(
+                (String?, Int, String?, String?, Int?, Int?, Int?, Date?, Bool, Bool, [String], Bool).self)
             return DiarySettings(
                 email: email, entries: entries, begunOn: begunOn,
                 timeZone: timeZone.map { TimeZone(identifier: $0) ?? .gmt },
                 mealtimes: Mealtimes(breakfast: breakfast, lunch: lunch, dinner: dinner),
                 healthNotes: try await healthNotes(of: person, on: connection),
                 badgesStoppedAt: badgesStoppedAt,
-                isTelegramConnected: isTelegramConnected
+                isTelegramConnected: isTelegramConnected,
+                questions: BotQuestions(
+                    atMealtimes: asksAtMealtimes,
+                    meals: Mealtimes.Meal.allCases.filter { !notAsked.contains($0.rawValue) },
+                    afterMeals: asksAfterMeals)
             )
         }
     }
@@ -819,6 +829,20 @@ struct DatabaseDiary: Diary {
                 """
                 DELETE FROM health_notes USING entries
                 WHERE entries.id = entry_id AND user_id = \(person.id) AND kind = \(note.rawValue)
+                """)
+        }
+        if let questions = change.questions {
+            let notAsked = Mealtimes.Meal.allCases.filter { !questions.meals.contains($0) }.map(\.rawValue)
+            // They know about them, so the bot doesn't ask any more whether to turn them on.
+            try await update(
+                """
+                UPDATE telegram_links SET questions_offered_at = coalesce(questions_offered_at, \(now)),
+                  mealtime_questions_since =
+                    CASE WHEN \(questions.atMealtimes) THEN coalesce(mealtime_questions_since, \(now)) END,
+                  after_meal_questions_since =
+                    CASE WHEN \(questions.afterMeals) THEN coalesce(after_meal_questions_since, \(now)) END,
+                  meals_not_asked = \(notAsked)
+                WHERE user_id = \(person.id) AND chat IS NOT NULL
                 """)
         }
         if change.closesTelegramLine {
@@ -912,7 +936,14 @@ struct DatabaseDiary: Diary {
                     WHERE user_id = users.id AND (words IS NOT NULL OR sent_at IS NOT NULL)
                   ),
                   'telegram', (
-                    SELECT to_jsonb(telegram_links) - '{user_id,code_hash}'::text[]
+                    SELECT to_jsonb(telegram_links) - '{user_id,code_hash}'::text[] || jsonb_build_object(
+                      'asked_about', (
+                        SELECT coalesce(jsonb_agg(
+                          to_jsonb(bot_prompts) - '{user_id,message}'::text[] ORDER BY asked_at
+                        ), '[]')
+                        FROM bot_prompts WHERE user_id = users.id
+                      )
+                    )
                     FROM telegram_links WHERE user_id = users.id
                   )
                 ))

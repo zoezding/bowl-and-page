@@ -24,9 +24,9 @@ struct CheckedReadingTests {
     }
 
     private func check(
-        _ reading: EntryReading, _ entry: String, earlier: [EarlierMeal] = []
+        _ reading: EntryReading, _ entry: String, answering asked: AskedMeal? = nil, earlier: [EarlierMeal] = []
     ) -> CheckedReading {
-        reading.checked(against: entry, writtenAt: noon, in: toronto, earlierMeals: earlier)
+        reading.checked(against: entry, writtenAt: noon, in: toronto, answering: asked, earlierMeals: earlier)
     }
 
     // MARK: Words
@@ -141,6 +141,97 @@ struct CheckedReadingTests {
         let checked = check(
             reading(meals: [meal([])], feelings: [.init(words: "", kind: .full, meal: number, time: said())]), "")
         #expect(checked.feelings.map(\.meal) == [nil])
+    }
+
+    // MARK: An answer to our bot
+
+    /// It asked at 8:30 about breakfast, which they usually have at 8:00.
+    @Test(arguments: [
+        ("Oatmeal", said(), "2026-12-26T08:00:00-05:00"),
+        ("Oatmeal for breakfast", said(part: .breakfast), "2026-12-26T08:00:00-05:00"),
+        ("Oatmeal at 9:10", said("9:10"), "2026-12-26T09:10:00-05:00"),
+        ("Only oatmeal last night", said(day: .yesterday, part: .night), "2026-12-25T21:00:00-05:00"),
+        ("Nothing. Oatmeal for lunch", said(part: .lunch), "2026-12-26T12:00:00-05:00"),
+    ])
+    func theAnswerHasTheTimeOfTheMealUnlessTheySayAnother(
+        answer: String, time: EntryReading.Time, expected: String
+    ) throws {
+        let asked = AskedMeal(.breakfast, at: try moment("2026-12-26T08:00:00-05:00"))
+        let checked = check(reading(meals: [meal([("oatmeal", "oatmeal")], time)]), answer, answering: asked)
+        #expect(try checked.meals.map(\.eatenAt) == [moment(expected)])
+        #expect(asked.question(with: answer) == "Breakfast: \(answer)")
+    }
+
+    /// Claude reads "Lunch: nothing", and "lunch" was our word.
+    @Test
+    func aMealOnlyInOurWordsIsLeftOut() throws {
+        let asked = AskedMeal(.lunch, at: noon)
+        let nothing = reading(
+            meals: [meal([], dish: "lunch")], feelings: [.init(words: "tired", kind: .tired, meal: 1, time: said())])
+        #expect(check(nothing, "Nothing, tired", answering: asked).meals == [])
+        #expect(check(nothing, "Nothing, tired", answering: asked).feelings.map(\.meal) == [nil])
+        #expect(check(nothing, "Nothing, tired").meals.count == 1)
+
+        // The others keep their feelings.
+        let two = reading(
+            meals: [meal([], dish: "lunch"), meal([], dish: "ramen"), meal([("tea", "tea")])],
+            feelings: [
+                .init(words: "full", kind: .full, meal: 2, time: said()), .init(words: "tired", kind: .tired, meal: 3, time: said()),
+            ])
+        let checked = check(two, "Ramen, full. Then tea, tired", answering: asked)
+        #expect(checked.meals.map(\.dish) == ["ramen", ""])
+        #expect(checked.feelings.map(\.meal) == [.inThisEntry(0), .inThisEntry(1)])
+    }
+
+    /// Claude reads "After breakfast: heavy". It is about now, and about that meal, whatever they have eaten since.
+    @Test(arguments: [EntryReading.Feeling.Kind.full, .other], [EntryReading.Time.Part.notSaid, .breakfast])
+    func howAMealSat(kind: EntryReading.Feeling.Kind, part: EntryReading.Time.Part) throws {
+        // They wrote about it once more, because the first entry had the wrong time.
+        let breakfast = EarlierMeal(id: UUID(), eatenAt: try moment("2026-12-26T09:40:00-05:00"))
+        let snack = EarlierMeal(id: UUID(), eatenAt: try moment("2026-12-26T11:15:00-05:00"))
+        let asked = AskedMeal(.breakfast, at: try moment("2026-12-26T09:30:00-05:00"), isAfter: true)
+        #expect(asked.question(with: "heavy") == "After breakfast: heavy")
+        let heavy = reading(feelings: [.init(words: "heavy", kind: kind, meal: 0, time: said(part: part))])
+        let feeling = try #require(check(heavy, "heavy", answering: asked, earlier: [snack, breakfast]).feelings.first)
+        #expect(feeling.meal == .earlier(breakfast) && feeling.feltAt == noon)
+        // They deleted both, and the coffee is too long ago.
+        let coffee = EarlierMeal(id: UUID(), eatenAt: try moment("2026-12-26T07:29:00-05:00"))
+        #expect(check(heavy, "heavy", answering: asked, earlier: [coffee]).feelings.map(\.meal) == [nil])
+    }
+
+    /// "After lunch: heavy, then a cookie". Claude can take our "lunch" for the time of the cookie.
+    @Test
+    func aMealAfterThatOneIsAboutNow() throws {
+        let asked = AskedMeal(.breakfast, at: try moment("2026-12-26T08:00:00-05:00"), isAfter: true)
+        let cookie = reading(
+            meals: [meal([("cookie", "cookie")], said(part: .breakfast))],
+            feelings: [.init(words: "better", kind: .other, meal: 1, time: said())])
+        let ours = check(cookie, "Heavy. A cookie, better", answering: asked)
+        #expect(ours.meals.map(\.eatenAt) == [noon] && ours.feelings.map(\.meal) == [.inThisEntry(0)])
+        let theirs = check(cookie, "A cookie right after breakfast, better", answering: asked)
+        #expect(try theirs.meals.map(\.eatenAt) == [moment("2026-12-26T08:00:00-05:00")])
+    }
+
+    // MARK: Which meal it is
+
+    /// The closest mealtime, at most two hours away.
+    @Test(arguments: [
+        ("06:00", Mealtimes.Meal.breakfast), ("10:00", .breakfast), ("10:01", .lunch), ("14:00", .lunch), ("14:01", nil),
+        ("15:59", nil), ("16:00", .dinner), ("20:00", .dinner), ("20:01", nil), ("05:59", nil),
+    ])
+    func theMealAtATime(clock: String, expected: Mealtimes.Meal?) {
+        #expect(Mealtimes().meal(at: minutes(clock)) == expected)
+    }
+
+    @Test
+    func aLateDinnerCrossesMidnight() {
+        let late = Mealtimes(dinner: 23 * 60)
+        #expect(late.meal(at: minutes("00:59")) == .dinner && late.meal(at: minutes("01:01")) == nil)
+    }
+
+    private func minutes(_ clock: String) -> Int {
+        let parts = clock.split(separator: ":").compactMap { Int($0) }
+        return parts[0] * 60 + parts[1]
     }
 
     // MARK: Safety

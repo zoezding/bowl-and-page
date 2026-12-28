@@ -309,8 +309,10 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: a badge coloured in from the chat is coloured in on the page, and pressing a button twice counts once.
 - [x] **4.5 Commands.** `/today`, `/badges` and `/undo`. `/week` came with 5.4b.
   - Done when: each answers for the person who sent it and nobody else, and 0.13 covers them.
-- [ ] **4.6 Questions from the bot.** At mealtimes and after a meal, both off until someone turns them on, with every rule under [Telegram bot](../product/telegram.md). `BotPrompt`.
-  - Done when: tests with a made-up clock cover each rule, two servers at once ask once, and nobody whose badges are stopped is asked anything.
+- [x] **4.6a Questions at mealtimes.** “What did you have for lunch?”, off until someone turns it on, in the chat or in Settings, with every rule under [Telegram bot](../product/telegram.md). `BotPrompt`.
+  - Done when: tests with a made-up clock cover each rule, two servers at once ask once, and nobody whose badges are stopped is asked anything. An answer stands at the time of its meal, and “I didn’t eat” never counts as barely eating.
+- [x] **4.6b Questions after a meal.** “How did lunch sit?”, two hours after someone ate, also off until they turn it on, with every rule under [Telegram bot](../product/telegram.md).
+  - Done when: tests with a made-up clock cover each rule, two servers at once ask once, nobody whose badges are stopped is asked anything, and what they answer belongs to that meal.
 
 ## Step 5, the weekly summary and the hidden badges
 

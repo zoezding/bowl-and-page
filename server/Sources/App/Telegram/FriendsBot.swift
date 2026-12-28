@@ -73,9 +73,17 @@ final class FriendsBot: Service {
     }
 
     /// Writes to someone who hasn't just written to us. An error says why it didn't arrive.
-    func send(_ text: String, to chat: Int64) async throws {
-        let message = BotCall.say(text, in: chat)
-        try await bot.ask(message.method, message)
+    ///
+    /// - Returns: the number of the message in the chat.
+    @discardableResult
+    func send(_ message: BotMessage, to chat: Int64) async throws -> Int64? {
+        struct Answer: Decodable {
+            struct Message: Decodable { var message_id: Int64 }
+            var result: Message
+        }
+        let call = BotCall.say(message, in: chat)
+        let answer = try await bot.ask(call.method, call)
+        return try? JSONDecoder().decode(Answer.self, from: answer).result.message_id
     }
 
     func run() async {

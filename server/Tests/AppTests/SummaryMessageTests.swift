@@ -284,7 +284,7 @@ extension WeekTests.Ming {
         return entries
     }
 
-    fileprivate func connect(_ chat: Int64, googleID: String = "1001") async throws {
+    func connect(_ chat: Int64, googleID: String = "1001") async throws {
         try await diary.postgres.query(
             "INSERT INTO telegram_links (user_id, chat) SELECT id, \(chat) FROM users WHERE google_id = \(googleID)",
             logger: diary.logger)

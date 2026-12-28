@@ -60,29 +60,36 @@ public struct EarlierMeal: Equatable, Sendable {
 }
 
 extension EntryReading {
-    /// `earlierMeals` are theirs, from entries before this one. A feeling that stands alone can belong
-    /// to one of them.
+    /// - Parameters:
+    ///   - asked: the meal our bot asked about, when this is the answer.
+    ///   - earlierMeals: theirs, from entries before this one. A feeling that stands alone can belong to one of them.
     public func checked(
         against entry: String,
         writtenAt: Date,
         in timeZone: TimeZone,
         mealtimes: Mealtimes = Mealtimes(),
+        answering asked: AskedMeal? = nil,
         earlierMeals: [EarlierMeal] = []
     ) -> CheckedReading {
         // Then the site shows where to get help, and uses nothing else.
         guard ![.emergency, .notWantingToLive, .restricting].contains(safety) else { return CheckedReading() }
+        let (meals, feelings) = asked.map { withoutOurWords($0, in: entry) } ?? (meals, feelings)
 
         let clock = EntryClock(writtenAt: writtenAt, timeZone: timeZone, mealtimes: mealtimes)
-        let mealMoments = clock.moments(
-            of: meals.enumerated().map { meal, reading in
-                (reading.time, feelings.filter { $0.meal == meal + 1 }.map(\.time))
-            })
+        let mealMoments = zip(
+            meals,
+            clock.moments(
+                of: meals.enumerated().map { meal, reading in
+                    (reading.time, feelings.filter { $0.meal == meal + 1 }.map(\.time))
+                })
+        ).map { meal, moment in
+            if let asked, !asked.isAfter, asked.isWhen(meal.time) { asked.time } else { moment }
+        }
 
         var checked = CheckedReading(healthNotes: Set(healthNotes))
         var finder = WordFinder(entry)
         for (reading, eatenAt) in zip(meals, mealMoments) {
-            // Claude translates the name of a dish, and could make one up. People only read their own words.
-            let isTheirName = entry.range(of: reading.dish, options: .caseInsensitive) != nil
+            let isTheirName = reading.hasTheirName(in: entry)
             checked.meals.append(
                 CheckedReading.Meal(
                     dish: isTheirName ? reading.dish : "",
@@ -106,7 +113,12 @@ extension EntryReading {
                 meal = .inThisEntry(reading.meal - 1)
             } else {
                 feltAt = clock.moment(of: reading.time)
-                meal = reading.kind.comesFromFood ? latest(of: earlierMeals, before: feltAt) : nil
+                meal =
+                    if let asked, asked.isAfter {
+                        closest(of: earlierMeals, to: asked.time)
+                    } else {
+                        reading.kind.comesFromFood ? latest(of: earlierMeals, before: feltAt) : nil
+                    }
             }
             checked.feelings.append(
                 CheckedReading.Feeling(
@@ -124,12 +136,47 @@ extension EntryReading {
         return checked
     }
 
+    /// "Lunch: nothing" can look like a meal without foods, and "After lunch: tired" like a feeling at noon. But
+    /// "lunch" was our word.
+    private func withoutOurWords(_ asked: AskedMeal, in entry: String) -> ([Meal], [Feeling]) {
+        let theirs = meals.indices.filter { !meals[$0].foods.isEmpty || meals[$0].hasTheirName(in: entry) }
+        let isOurs = asked.isAfter && !entry.localizedCaseInsensitiveContains(asked.meal.rawValue)
+        let meals = theirs.map { place in
+            var meal = self.meals[place]
+            if isOurs, asked.isNamed(in: meal.time) { meal.time.part = .notSaid }
+            return meal
+        }
+        let feelings = feelings.map { feeling in
+            var feeling = feeling
+            // They count the meals from 1, and 0 is none.
+            feeling.meal = (theirs.firstIndex(of: feeling.meal - 1) ?? -1) + 1
+            // Even "lunch was heavy" says how they are now.
+            if asked.isAfter, asked.isNamed(in: feeling.time) { feeling.time.part = .notSaid }
+            return feeling
+        }
+        return (meals, feelings)
+    }
+
+    /// The meal the question was about. They may have corrected its time since.
+    private func closest(of meals: [EarlierMeal], to time: Date) -> CheckedReading.MealItFollowed? {
+        let twoHours: TimeInterval = 2 * 60 * 60
+        func apart(_ meal: EarlierMeal) -> TimeInterval { abs(meal.eatenAt.timeIntervalSince(time)) }
+        return meals.filter { apart($0) <= twoHours }.min { apart($0) < apart($1) }.map { .earlier($0) }
+    }
+
     private func latest(of meals: [EarlierMeal], before feltAt: Date) -> CheckedReading.MealItFollowed? {
         let fourHours: TimeInterval = 4 * 60 * 60
         return meals
             .filter { $0.eatenAt <= feltAt && feltAt.timeIntervalSince($0.eatenAt) <= fourHours }
             .max { $0.eatenAt < $1.eatenAt }
             .map { .earlier($0) }
+    }
+}
+
+extension EntryReading.Meal {
+    /// Claude translates the name of a dish, and could make one up. People only read their own words.
+    fileprivate func hasTheirName(in entry: String) -> Bool {
+        !dish.isEmpty && entry.range(of: dish, options: .caseInsensitive) != nil
     }
 }
 

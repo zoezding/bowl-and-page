@@ -281,6 +281,39 @@ struct SettingsTests {
         }
     }
 
+    // MARK: What the bot asks
+
+    @Test
+    func theQuestionsOfTheBotAreThereOnceItIsConnected() async throws {
+        try await withFriendsBot { site in
+            let ming = try await site.member(ming, "Ming"), lin = try await site.member(lin, "Lin", in: 8)
+            func questions(of browser: Browser, _ body: String = "{}") async throws -> SettingsAnswer.Questions? {
+                try await change(body, by: browser, in: site.client)?.questions
+            }
+            let on = #"{"questions": {"atMealtimes": true, "meals": ["dinner", "breakfast"], "afterMeals": false}}"#
+            #expect(try await questions(of: ming, on) == nil)
+            #expect(try await count("telegram_links", config: site.config) == 1)
+
+            let all = ["breakfast", "lunch", "dinner"]
+            #expect(try await questions(of: lin) == .init(atMealtimes: false, meals: all, afterMeals: false))
+            let two = SettingsAnswer.Questions(atMealtimes: true, meals: ["breakfast", "dinner"], afterMeals: false)
+            #expect(try await questions(of: lin, on) == two)
+            #expect(try await questions(of: lin) == two)
+            // Off, it still knows which meals.
+            let off = #"{"questions": {"atMealtimes": false, "meals": ["dinner"], "afterMeals": true}}"#
+            let other = SettingsAnswer.Questions(atMealtimes: false, meals: ["dinner"], afterMeals: true)
+            #expect(try await questions(of: lin, off) == other)
+            #expect(try await questions(of: lin) == other)
+            for wrong in [
+                #"{"atMealtimes": true, "afterMeals": true}"#, #"{"atMealtimes": true, "meals": []}"#,
+                #"{"atMealtimes": true, "meals": ["brunch"], "afterMeals": true}"#,
+            ] {
+                let reply = try await lin.ask(.patch, "/api/settings", body: #"{"questions": \#(wrong)}"#, in: site.client)
+                #expect(reply.status == .badRequest)
+            }
+        }
+    }
+
     // MARK: Helpers
 
     private struct SettingsAnswer: Decodable, Equatable {
@@ -289,6 +322,11 @@ struct SettingsTests {
             var lunch: String
             var dinner: String
         }
+        struct Questions: Decodable, Equatable {
+            var atMealtimes: Bool
+            var meals: [String]
+            var afterMeals: Bool
+        }
         var email: String?
         var entries: Int
         var begunOn: String?
@@ -296,6 +334,7 @@ struct SettingsTests {
         var mealtimes: Mealtimes
         var remembered: [String]
         var pausedSince: String?
+        var questions: Questions?
     }
 
     private func settings(
