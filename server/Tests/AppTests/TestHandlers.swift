@@ -45,6 +45,18 @@ extension EntrySorter {
     }
 }
 
+extension WeekWriter {
+    static func forTests(
+        _ diary: DatabaseDiary, writer: any SummaryWriter, now: @escaping @Sendable () -> Date
+    ) throws -> WeekWriter {
+        let book = try Book(folder: contentFolder)
+        let questions = try QuestionPicker(folder: contentFolder, book: book)
+        return WeekWriter(
+            diary: diary, writer: writer, questions: questions, sentences: WeekSentences(book: book, questions: questions),
+            now: now)
+    }
+}
+
 /// Nobody has written anything, and nobody can.
 struct EmptyDiary: Diary {
     func owner(in browser: SessionToken, at now: Date) async throws -> DiaryOwner? { nil }

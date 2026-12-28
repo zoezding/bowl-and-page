@@ -324,6 +324,22 @@ let tableChanges = [
             "ALTER TABLE users ADD COLUMN telegram_line_closed_at timestamptz",
         ]
     ),
+    TableChange(
+        name: "the weeks in Claude's words",
+        statements: [
+            // Whoever makes the row asks Claude. Until its text is there, `words` is empty.
+            """
+            CREATE TABLE weekly_summaries (
+              user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+              monday date NOT NULL,
+              words text,
+              asked_at timestamptz NOT NULL,
+              thrown_away integer NOT NULL DEFAULT 0,
+              PRIMARY KEY (user_id, monday)
+            )
+            """
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

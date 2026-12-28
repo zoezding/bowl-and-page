@@ -21,7 +21,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | The small slice |
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
-| `WeeklySummary` | Which week, the text Claude wrote, and whether it was read. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5, with whichever of 5.3 and 5.4b comes first |
+| `WeeklySummary` | Which week, the text Claude wrote, when we asked for it, and how many texts we threw away. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5 |
 | `TelegramLink` | The hash of the one-time code and when it runs out, and once they pressed Start, the number of their chat instead. From 4.6 on, how many days in a row they didn't answer | 4 |
 | `BotPrompt` | Which meal we asked about on which day, so each meal is asked about once | 4 |
 | `Usage` | How often we called the AI each day and what it cost. No content | 1 |
@@ -114,6 +114,14 @@ Task 2.13 makes `user_sections`, with a row for each section they wrote somethin
 - **It is empty** while an entry waits, when the entry sounds serious, and while badges are stopped. So those never stand in a margin.
 - **The line leads to a day,** and that isn't always the date it names. “Slept badly after last night's dinner” was written today, and Today shows it with the dinner, on yesterday.
 
+## The weeks in Claude's words
+
+Task 5.3 makes `weekly_summaries`, with a row for each week that Claude was asked about: `user_id`, `monday`, `words`, `asked_at`, `thrown_away`.
+
+- **`words` is empty** until there is a text that [passed the check](ai.md#the-weekly-summary).
+- **A row doesn't mean that the text shows.** Code checks it again each time, and shows our own sentences when it isn't true any more.
+- **The text can quote what an entry calls a meal.** So undoing the entry, or changing its words, deletes the rows of the weeks its meals are in.
+
 ## The bot in Telegram
 
 Task 4.2 makes `telegram_links`, with a row for each person who has a link or a connected chat: `user_id`, `code_hash`, `code_expires_at`, `chat`.
@@ -144,10 +152,10 @@ The changes are a list in `server/Sources/App/Tables.swift`. When the server sta
 
 ## Rules
 
-- **Undoing an entry** deletes the `Entry`. Its meals and its feelings go with it, and so does the food badge it brought, unless they have written something since. A coloured badge stays. The facts of a week aren't saved, so the entry is out of them at once. If Claude's text about that week used it, the text is made again.
+- **Undoing an entry** deletes the `Entry`. Its meals and its feelings go with it, and so does the food badge it brought, unless they have written something since. A coloured badge stays. The facts of a week aren't saved, so the entry is out of them at once. [Claude's text](#the-weeks-in-claudes-words) about that week goes too, and last week's is made again.
 - **"In pencil" is not a row.** A knowledge badge without a row in `UserBadge` is in pencil. Which badges have come up is read from `Entry`.
 - **Editing an entry** never changes the original words. The new ones are in `edited_words`, and everything we sorted out of the old ones goes. `chosen_at` and `chosen_day` are the time they chose. Badges they already have aren't taken back or picked again. If the entry brought no knowledge badge the first time, such as "Lunch", we pick once more after they fill it in. Task 1.8 added the three columns.
 - **A time is saved twice:** the real moment, and the time zone at that moment. After someone moves to another time zone, an old breakfast is still a breakfast. After a flight to the west, an entry can be from tomorrow, and Today shows it until that day has come.
 - **Never hand PostgreSQL a Swift `Date` for a calendar day.** PostgresNIO sends it as a moment, and that can be a day off. Send text such as `2026-12-24`, let the database turn it into a date, and keep a test that crosses midnight.
-- **The export has whole rows,** so a new column is in it by itself. A new table needs a place in `DatabaseDiary.everything`, and a line in `LeavingTests`. Only what says nothing about them is left out: the hash of their invite, their sign-ins, and when we try to sort an entry again.
+- **The export has whole rows,** so a new column is in it by itself. A new table needs a place in `DatabaseDiary.everything`, and a line in `LeavingTests`. Only what says nothing about them is left out: the hash of their invite, their sign-ins, when we try to sort an entry again, and when we asked for a summary.
 - **Every query names its person.** Someone else's id answers `404`.

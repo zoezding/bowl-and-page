@@ -58,10 +58,7 @@ struct WeekSentences {
 
     func notice(_ facts: WeekFacts) -> Components.Schemas.WeekNotice? {
         guard let pattern = facts.pattern else { return nil }
-        let weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-        let meals = pattern.meals.compactMap { meal in
-            name(of: meal.name).map { "\(weekdays[meal.day])’s \($0)" }
-        }
+        let meals = quotes(pattern.meals)
         let from = "From \(list(meals, "and"))."
         switch pattern.kind {
         case .stayedFull(let food):
@@ -76,6 +73,12 @@ struct WeekSentences {
         }
     }
 
+    /// "Monday’s lentil soup"
+    func quotes(_ meals: [WeekFacts.Pattern.Meal]) -> [String] {
+        let weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+        return meals.compactMap { meal in name(of: meal.name).map { "\(weekdays[meal.day])’s \($0)" } }
+    }
+
     /// "lentil soup". When they only listed foods, it's one of them.
     func name(of meal: Week.Name) -> String? {
         questions.inSentence(meal.dish) ?? questions.inSentence(meal.food)
@@ -86,13 +89,14 @@ struct WeekSentences {
         list(foods.flatMap { (names[$0] ?? $0).lowercased().components(separatedBy: " and ") }, "or")
     }
 
-    private func days(_ count: Int) -> String {
+    func days(_ count: Int) -> String {
         count == 1 ? "one day" : "\(number(count)) days"
     }
 
+    static let numbers = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+
     private func number(_ count: Int) -> String {
-        let words = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
-        return words.indices.contains(count - 1) ? words[count - 1] : "\(count)"
+        Self.numbers.indices.contains(count - 1) ? Self.numbers[count - 1] : "\(count)"
     }
 
     /// "rice, eggs and spinach"

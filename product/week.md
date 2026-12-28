@@ -26,6 +26,16 @@ Code works it out from the entries each time someone opens the week. So an entry
 - **Nothing is counted or asked** about a week with an emergency, not wanting to live or barely eating in it, or with an entry that isn't sorted yet. It only shows what they wrote.
 - **While badges are stopped,** the days have nothing but words: no foods, no feelings and no badges.
 
+## In Claude's words
+
+From 7:00 on Monday, what turned up last week can be in Claude's words, such as “Eggs found their way into the week on four days, as in Wednesday’s steak and eggs, and leafy greens on three.” [Code checks each of them](../architecture/ai.md#the-weekly-summary).
+
+- **It says the same as our own sentences,** and it can also quote some of their meals. It never judges, compares or asks something.
+- **Our own sentences show** until there is a text, when Claude wrote something wrong, and as soon as an entry changes what is true. Nobody has to wait, and nothing says which of the two it is.
+- **After a change, last week gets a new text** within the hour. An earlier week keeps our own sentences.
+- **The question for next week stays in our words.** Today shows it too, and Claude could turn it into advice.
+- **Only for someone with an account,** like Week itself. In a week where nothing is counted, and while badges are stopped, Claude isn't asked.
+
 ## Looking at one thing
 
 - **Tap a food, or one of the words with dots under them,** and only that food stands, on every day that had it. The words of the other entries fade. A line says which days those are: “Eggs on Monday, Wednesday, Thursday and Saturday.” Tap it again, or “See the whole week”, and everything is back.

@@ -14,6 +14,9 @@ struct Week: Equatable, Sendable {
     var healthNotes: Set<EntryReading.HealthNote> = []
     /// They keep its question in Today. Nil unless it is last week, because the question is about the week after.
     var isInToday: Bool?
+    /// Claude's text about it, if there is one. It can be older than what they changed since, so nobody shows it
+    /// without a look at the facts.
+    var summary: String?
 
     struct Day: Equatable, Sendable {
         /// Such as "2026-12-24".

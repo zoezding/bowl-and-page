@@ -24,6 +24,7 @@ struct TablesTests {
                 #expect(made == [
                     "answers", "claims", "entries", "feelings", "health_notes", "invites", "meal_foods",
                     "meals", "page_stamps", "sessions", "telegram_links", "usage", "user_badges", "user_sections", "users",
+                    "weekly_summaries",
                 ])
             }
         }
@@ -399,6 +400,7 @@ struct TablesTests {
             VALUES (\(person), \(entry), 'fats', 'egg yolk', true, now())
             """,
             "INSERT INTO page_stamps VALUES (\(person), 0, '{challenge-0-1}', '{true}')",
+            "INSERT INTO weekly_summaries VALUES (\(person), current_date, 'Eggs turned up on three days.', now())",
             "INSERT INTO telegram_links VALUES (\(person), sha256(\(person.uuidString)::text::bytea), now())",
         ]
     }
