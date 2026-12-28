@@ -81,6 +81,8 @@ export function useWriting({ isNew, onWritten }: Options) {
       // The server knows more than this page, such as that another phone wrote the third entry.
       if (error instanceof Refused) {
         setTicked(false);
+        // Back to the box, where their words are.
+        if (error.why === "full_today") setAsking(false);
         await queries.invalidateQueries({ queryKey: ["session"] });
       }
     } finally {
@@ -125,6 +127,8 @@ export const tooLong = (over: number) =>
 
 export function whatWentWrong(error: unknown, what = "Not saved.") {
   if (!(error instanceof Refused)) return `${what} Check your connection and try again.`;
+  // Once the site is open to everyone, only so many people can start in one day.
+  if (error.why === "full_today") return `${what} We’re full for today. Try again tomorrow.`;
   // These two show what to do by themselves.
   if (error.why === "trial_full" || error.why === "ticks_missing") return what;
   return `${what} Try again in a moment.`;

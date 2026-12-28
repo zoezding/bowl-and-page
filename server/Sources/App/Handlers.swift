@@ -11,7 +11,10 @@ struct Handlers: APIProtocol {
     var isDatabaseUp: @Sendable () async -> Bool
     var findInvite: FindInvite
     var diary: any Diary
-    var newReaders = NewReaders()
+    /// Whoever collects their first sticker in the book gets a record.
+    var newReaders = NewPeople(perAddress: 20)
+    /// Whoever writes without an account starts a trial. This only counts once the site is open to everyone.
+    var newTrials = NewPeople(perAddress: 20, inAll: 200)
     /// Whether everyone who lives in one of our countries gets in. Until Zoe opens the site, only her friends do.
     var isOpen = false
     /// Nil until Zoe has set the two values from Google.

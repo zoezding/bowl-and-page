@@ -55,7 +55,9 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Refusal" }
         "409":
-          description: Every entry of the trial is written.
+          description: |
+            Every entry of the trial is written, or too many new people came today. Then someone who has written before
+            still can.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Refusal" }
@@ -760,7 +762,7 @@ components:
     RefusalReason:
       description: The page has the words for each.
       type: string
-      enum: [no_invite, seat_taken, ticks_missing, trial_full, too_long]
+      enum: [no_invite, seat_taken, ticks_missing, trial_full, full_today, too_long]
     Day:
       type: object
       required: [date, entries]

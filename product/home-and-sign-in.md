@@ -68,7 +68,7 @@ The last six rows above are for v0, which is only for friends. In v1, everyone w
 
 - **Nobody needs an invite.** Everyone finds the box on the plate, and any Google account can keep a diary. “We’re testing with a few friends right now.”, “Sign-ups open later.” and “This seat is taken.” are gone.
 - **Tapping a food puts it into the sentence.** It no longer tells a fact on the plate.
-- **Each browser has three entries of its own.**
+- **Each browser has three entries of its own.** Only [so many people](entries.md#limits) can start in one day.
 - **An invite still brings the name tag and Zoe's line,** until the invite links go. If its seat is taken, the link shows the same table as everyone's, without the name.
 - **Inside a chat app,** everyone is asked for Safari or Chrome before their first entry, and not only friends.
 

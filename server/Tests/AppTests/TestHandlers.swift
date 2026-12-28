@@ -30,15 +30,18 @@ extension Handlers {
 }
 
 extension EntrySorter {
-    /// With the messages of the real `content/`. Without `pickBadge`, no entry brings a badge.
+    /// With the messages of the real `content/`. Without `pickBadge`, no entry brings a badge. Without `readings`,
+    /// Claude reads as much of one person as there is.
     static func forTests(
         _ postgres: PostgresClient, reader: any EntryReader, pickBadge: @escaping PickBadge = { _ in nil },
-        everyBadge: @escaping FindBadges = { _ in [] },
+        everyBadge: @escaping FindBadges = { _ in [] }, readings: DailyLimit = DailyLimit(.max),
         logger: Logger = Logger(label: "tests"), now: @escaping @Sendable () -> Date = { .now }
     ) throws -> EntrySorter {
         let book = try Book(folder: contentFolder)
         return EntrySorter(
-            postgres: postgres, reader: reader, safety: try SafetyMessages(folder: contentFolder),
+            postgres: postgres, reader: reader,
+            budget: ClaudeBudget(postgres: postgres, perMonth: 5, logger: logger), readings: readings,
+            safety: try SafetyMessages(folder: contentFolder),
             pickBadge: pickBadge, everyBadge: everyBadge,
             questions: try QuestionPicker(folder: contentFolder, book: book), hidden: HiddenBadges(book: book),
             logger: logger, now: now
@@ -53,8 +56,9 @@ extension WeekWriter {
         let book = try Book(folder: contentFolder)
         let questions = try QuestionPicker(folder: contentFolder, book: book)
         return WeekWriter(
-            diary: diary, writer: writer, questions: questions, sentences: WeekSentences(book: book, questions: questions),
-            now: now)
+            diary: diary, writer: writer,
+            budget: ClaudeBudget(postgres: diary.postgres, perMonth: 5, logger: diary.logger), questions: questions,
+            sentences: WeekSentences(book: book, questions: questions), now: now)
     }
 }
 

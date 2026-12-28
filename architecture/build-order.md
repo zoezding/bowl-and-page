@@ -369,8 +369,8 @@ One setting of the server, `OPEN_TO_EVERYONE`, keeps 7.3 and 7.4 closed until 7.
 
 - [x] **7.1 Pages for search engines.** The home page and all 47 sections [can be read without JavaScript](front-end.md#without-javascript), each with its own title, and a picture for a link in a chat. `sitemap.xml` lists them, and nothing that belongs to a person.
   - Done when: without JavaScript, every section can be read at its own address, and a link to one shows its title and its badge in a chat.
-- [ ] **7.2 Limits.** [One for the entries](../product/entries.md#limits) of each person a day, and one for the whole site a month. For trials, one for each browser, each IP address and the whole site a day. Each number is a [setting](limits-and-costs.md#limits), and Zoe picks them first.
-  - Done when: a test reaches each limit, and the words are still saved, and sorted later.
+- [x] **7.2 Limits.** [One for the entries](../product/entries.md#limits) of each person a day, and one for the whole site a month. For trials, one for each browser, each IP address and the whole site a day. Each number is a [setting](limits-and-costs.md#limits), and Zoe picked them.
+  - Done when: a test reaches each limit, and the words are still saved, and sorted later. Only a new trial isn't saved, once there are too many of them.
 - [x] **7.3 Where they live.** [“I live in”](../design/screens/README.md#home), on the slip with the two ticks. Whoever lives somewhere else can read the book.
   - Done when: `elsewhere` has a matching page, and we keep nothing about someone who lives somewhere else.
 - [x] **7.4 A table for everyone.** Someone without an invite writes three entries, signs in and has an account. What [the pages say to them today](../product/home-and-sign-in.md#once-the-site-is-open-to-everyone) goes.

@@ -65,7 +65,8 @@ Lessons and questions are written beforehand, and every section has its sources 
 
 ## Limits
 
-- Every entry needs one call to the AI. v0 has no limit on entries. v1 sets one per person per day and one for the whole site per month.
-- Trials without an account are limited by browser and by IP address, and the whole site has a daily limit for trials.
-- At the limit, still save the original words first and sort them later. Nothing is lost.
+The numbers are in [Limits and costs](../architecture/limits-and-costs.md#limits).
+
+- **Everyone can write as much as they like.** Every entry needs one call to the AI, and only those have a limit: one per person per day, and one for the whole site per month. At either one, the words are saved and sorted later, and the page says “Saved. Still sorting it out.” Nothing is lost.
+- **A trial without an account** has three entries for each browser. Once the site is open to everyone, there is also a limit on new trials in a day, for each IP address and for the whole site. Then someone new hears “Not saved. We’re full for today. Try again tomorrow.”, and the words stay in the box. Whoever has written before goes on.
 - What people write is handled as data only. AI doesn't follow instructions in it.

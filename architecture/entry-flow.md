@@ -16,7 +16,7 @@ flowchart TD
     receive --> urgent --> save --> ai --> check --> kind --> badge --> done
 
     urgent -- "Emergency" --> call["Tell them right away to call for help.<br/>No badge, no question"]
-    ai -- "Slow or failed" --> later["Answer “Saved. Still sorting it out.”<br/>and try again in the background"]
+    ai -- "Slow, failed,<br/>or at a limit" --> later["Answer “Saved. Still sorting it out.”<br/>and try again in the background"]
     kind -- "Unrelated, gibberish,<br/>a question or not eaten" --> drop["Delete the words,<br/>and say clearly that nothing was saved"]
     kind -- "Vomiting on purpose,<br/>barely eating and the like" --> care["Stop badges and reminders,<br/>and show where to get help"]
 
@@ -29,6 +29,7 @@ The order of the other replies is in [Badges](../product/badges.md#when-there-is
 
 - **The same entry always has the same id.** The page makes a UUID for each one. For one from Telegram, the server makes it from the person and the `update_id`. The database refuses a second one, so pressing twice saves one entry.
 - **The `Entry` table is the queue.** The page, Telegram and the background loop all call the same `processEntry(id)`. It claims the entry before it works on it, so nothing is sorted twice and no badge is given twice. The loop looks for entries that are due every 5 seconds, and leaves a new one to its own request for the first two. A claim holds for 90 seconds. If the server stops in the middle, the loop starts over after that, and an answer that still comes for the old claim changes nothing.
+- **There are two limits on asking Claude,** [one for each person and one for the month](limits-and-costs.md#limits). At either one, the entry is saved and waits, and the page says “Saved. Still sorting it out.” For the month, nobody claims an entry any more. For a person, everything of theirs that waits gets the next midnight in UTC as its time, so it doesn't stand in front of what others wrote.
 - **Saved or not is decided once.** Only the request someone waits for can delete an entry. Once it has answered that the words are saved, they stay, even when Claude finds later that they have nothing to do with food. The loop never deletes. Whatever sounds serious stays too.
 - **An entry sent again takes over.** The browser got no answer the first time, so the new request sorts the entry again and the old one no longer counts. That costs one more question to Claude. A message that Telegram sends again doesn't take over, because what the bot says about the first one arrives in the same chat.
 - **An edited entry goes back into the queue.** Until Claude is done with the new words, the old result stands, and an answer about the old words changes nothing. It is never deleted, whatever Claude finds. A new time alone doesn't need Claude.

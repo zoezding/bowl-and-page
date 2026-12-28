@@ -264,6 +264,8 @@ struct Writing: Sendable {
     var tickedIn: TimeZone?
     /// What they tapped after "Not saved".
     var saveAs: Components.Schemas.SaveAs?
+    /// Asked before someone new starts a trial, once the site is open to everyone. It counts them.
+    var mayStart: @Sendable () -> Bool = { true }
 }
 
 enum Saved: Equatable, Sendable {

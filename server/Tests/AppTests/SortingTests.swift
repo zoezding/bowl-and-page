@@ -480,12 +480,20 @@ private final class Claude: Sendable {
 /// Only moves when a test says so. On Linux a clock counts finer than PostgreSQL saves, so this one
 /// does too.
 final class TestClock: Sendable {
-    private let moment = Mutex(Date.now + 0.000_000_4)
+    private let moment: Mutex<Date>
+
+    init(at moment: Date = .now + 0.000_000_4) {
+        self.moment = Mutex(moment)
+    }
 
     var now: Date { moment.withLock { $0 } }
 
     func move(by seconds: Double) {
         moment.withLock { $0 += seconds }
+    }
+
+    func set(to other: Date) {
+        moment.withLock { $0 = other }
     }
 
     func moveToNextTry(in postgres: PostgresClient) async throws {

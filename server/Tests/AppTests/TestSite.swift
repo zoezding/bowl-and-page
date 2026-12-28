@@ -21,18 +21,20 @@ func withSite(
     resend: Resend? = nil,
     isOpen: Bool = false,
     isListed: Bool = false,
+    settings: [AbsoluteConfigKey: ConfigValue] = [:],
     over setup: TestingSetup = .router,
     _ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void
 ) async throws {
     try await withEmptyDatabase { name in
-        let config = testConfig(overrides: [
+        let ours: [AbsoluteConfigKey: ConfigValue] = [
             "database.name": ConfigValue(.string(name), isSecret: false),
             "content.path": ConfigValue(.string(contentFolder.path()), isSecret: false),
             "page.folder": ConfigValue(.string(repository.appending(path: "web").path()), isSecret: false),
             "site.address": ConfigValue(.string("https://bowlandpage.test"), isSecret: false),
             "open.to.everyone": ConfigValue(.bool(isOpen), isSecret: false),
             "listed.in.search.engines": ConfigValue(.bool(isListed), isSecret: false),
-        ])
+        ]
+        let config = testConfig(overrides: ours.merging(settings) { _, theirs in theirs })
         try await buildApplication(
             config: config, reader: reader, google: google, bot: bot, friendsBot: friendsBot, resend: resend
         ).test(setup) { client in

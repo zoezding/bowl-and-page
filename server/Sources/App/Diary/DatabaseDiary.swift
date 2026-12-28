@@ -184,6 +184,7 @@ struct DatabaseDiary: Diary {
             person = known
         } else {
             guard let timeZone = writing.tickedIn else { return .refused(.ticksMissing) }
+            guard !isOpen || writing.mayStart() else { return .refused(.fullToday) }
             person = try await addPerson(under: invite, in: timeZone, hasTicked: true, at: now, on: connection)
             if let reader { try await move(reader, into: person, at: now, on: connection) }
             newBrowser = try await openDiary(of: person, at: now, on: connection)

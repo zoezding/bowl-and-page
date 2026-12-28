@@ -105,7 +105,7 @@ struct StickerTests {
 
     @Test
     func theNextDayStartsOver() {
-        let readers = NewReaders(perAddress: 2)
+        let readers = NewPeople(perAddress: 2)
         func letIn(_ address: String?, after hours: Double = 0) -> Bool {
             readers.letIn(from: address, at: evening.addingTimeInterval(hours * 60 * 60))
         }
