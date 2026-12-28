@@ -53,3 +53,35 @@ a {
   outline: 2px solid var(--wine);
   outline-offset: 3px;
 }
+
+/* The words that the server writes into a page, for search engines and for a browser without JavaScript. */
+.ready-made {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 40px 22px 60px;
+  overflow: hidden;
+}
+
+.ready-made > * + * {
+  margin-top: 18px;
+}
+
+/*
+  With JavaScript, the page takes their place, so they don't flash by before. If its code hasn't come after five
+  seconds, or something blocks it, they show after all.
+*/
+@media (scripting: enabled) {
+  .ready-made {
+    animation: ready-made 0s 5s backwards;
+  }
+}
+
+@keyframes ready-made {
+  from {
+    height: 0;
+    padding: 0;
+    visibility: hidden;
+    /* So far away that its picture isn't fetched. */
+    translate: 0 -9999px;
+  }
+}

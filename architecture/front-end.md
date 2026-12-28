@@ -28,6 +28,16 @@ The boards in [`design/canvas/`](../design/canvas/README.md) were already writte
 - **A `<select>` needs a `height`.** Safari doesn't look at its `min-height`, and then it's too low for a finger.
 - **A `ResizeObserver` can report once more when its page has just gone.** What it draws on may be gone too.
 
+## Without JavaScript
+
+Search engines, chat apps that show a link, and a browser without JavaScript don't run the code of a page. So the server writes the words into its HTML before it sends it: for the home page, the 47 sections and the two privacy pages. They are in `ReadyMadePages.swift`.
+
+- **They go between two comments in `web/index.html`,** `<!-- words -->` and `<!-- /words -->`. The title and what a chat app shows go between two others. Vite's own server doesn't write them.
+- **With JavaScript nobody sees them.** `page.css` hides them, so they don't flash by, and React throws them away when it starts. If the code of the page hasn't come after five seconds, or an extension blocks it, they show after all. Only a browser from before December 2023 doesn't know that rule, and shows them until React starts.
+- **Every other address has the words of the home page,** such as `/settings` or the opening of a chapter.
+- **Which page a search engine should list** is in a header, `Link`, and not in the HTML. The HTML stays the same when someone turns to another page, and Safari and Chrome on a phone share the address that is in there, not the one they show.
+- **`/sitemap.xml`** lists the pages with words of their own, and `web/public/robots.txt` leads to it. An invite isn't one of them, and asks search engines to leave it out.
+
 ## The facts on the home page
 
 Someone without an invite can tap a food and read one small fact. Those facts are built into the page, 16 on a computer and 10 on a phone, and need no API. So are the questions on the small cards under the foods.

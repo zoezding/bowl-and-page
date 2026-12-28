@@ -1,0 +1,5 @@
+# Everything may be read. An invite itself asks to be left out.
+User-agent: *
+Disallow:
+
+Sitemap: https://bowlandpage.com/sitemap.xml

@@ -23,6 +23,7 @@ extension Handlers {
             safety: try SafetyMessages(folder: contentFolder),
             replies: try Replies(folder: contentFolder, book: book),
             headlines: try Headlines(folder: contentFolder, book: book),
+            pages: try ReadyMadePages(folder: contentFolder, book: book),
             sortEntry: { _, _ in .saved }
         )
     }

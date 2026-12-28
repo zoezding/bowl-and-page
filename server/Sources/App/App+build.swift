@@ -71,6 +71,7 @@ func buildApplication(
         safety: safety,
         replies: try Replies(folder: content, book: book),
         headlines: try Headlines(folder: content, book: book),
+        pages: try ReadyMadePages(folder: content, book: book),
         sortEntry: { await sorter?.processEntry($0, mayDelete: $1) ?? .waits },
         tellZoe: { zoe?.send($0) }
     )
@@ -200,13 +201,14 @@ func buildRouter(
     siteAddress: String = "http://localhost:8080",
     pageFolder: String = "web/dist"
 ) throws -> Router<AppRequestContext> {
-    let router = Router(context: AppRequestContext.self)
+    // Some tools only ask whether a page is there, with HEAD.
+    let router = Router(context: AppRequestContext.self, options: .autoGenerateHeadEndpoints)
     router.addMiddleware {
         RequestLog()
         PageHeaders()
         OneAddress(siteAddress: siteAddress)
         // Answers with a file when no route does.
-        FileMiddleware(pageFolder, searchForIndexHtml: true)
+        FileMiddleware(pageFolder)
     }
     let api = router.group()
         .add(middleware: OwnPagesOnly(siteAddress: siteAddress))
@@ -217,7 +219,8 @@ func buildRouter(
     if let friendsBot = handlers.friendsBot {
         addTelegram(to: router.group().add(middleware: BodyLimit()), bot: friendsBot, handlers: handlers)
     }
-    addInvites(to: router, find: handlers.findInvite, siteAddress: siteAddress, pageFolder: pageFolder)
-    addPages(to: router, pageFolder: pageFolder)
+    addInvites(
+        to: router, find: handlers.findInvite, pages: handlers.pages, siteAddress: siteAddress, pageFolder: pageFolder)
+    addPages(to: router, pages: handlers.pages, siteAddress: siteAddress, pageFolder: pageFolder)
     return router
 }

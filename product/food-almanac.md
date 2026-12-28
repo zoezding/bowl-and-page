@@ -156,6 +156,12 @@ Everyone can read all 47 sections, put the foods back and answer. Signing in is 
 
 - **Some stickers are only in the browser:** the ones from before we kept any, and those of someone whose internet address already had [its new records for the day](../architecture/limits-and-costs.md#limits). There it says “It stays in this browser.”
 
+## Found and shared
+
+- **A search engine can find every section,** under its own title.
+- **A link to a section** shows its title, its one line and its badge in a chat. The badge is in pencil, because colour has to be earned.
+- **Without JavaScript,** a section can still be read, with what its words explain and its sources. The question, the mats and the pictures to play with need JavaScript.
+
 ## Later: told with your own meals
 
 Not in v0. The idea is that the example in the text becomes a meal of the reader’s, so that the textbook is made of what they ate. The words are already written: every lesson file has them under `own`, and [What each blank takes](../content/food-almanac/blanks.md) says which meal fits where. It waits because it’s the one part where the book would look different for every reader.

@@ -1,6 +1,6 @@
 # API
 
-An address is written into `openapi.yaml` first, then the code on both sides. It comes in the task that builds it, because every address there needs an answer in Swift. Everything is under `/api`, except signing in, invites and Telegram, which answer with pages and redirects or are called by Telegram.
+An address is written into `openapi.yaml` first, then the code on both sides. It comes in the task that builds it, because every address there needs an answer in Swift. Everything is under `/api`, except signing in, invites, the list for search engines and Telegram, which answer with pages and redirects or are called by others.
 
 This is the whole plan. Once an address is in `openapi.yaml`, that file says exactly what goes in and out.
 
@@ -8,6 +8,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | --- | --- | --- |
 | `GET /invite/{code}` | Opens an invite link | 0 |
 | `GET /auth/google`, `GET /auth/google/callback` | Signs in | 0 |
+| `GET /sitemap.xml` | Lists the pages that [search engines should know](front-end.md#without-javascript) | 7 |
 | `POST /auth/logout` | Signs out | 0 |
 | `GET /api/session` | Who this browser is: no invite, an invite, a seat that's taken, on trial, or signed in. The site asks this first and then decides which page to show. Also whether Today suggests Telegram | 0 |
 | `GET`, `PATCH /api/settings` | Reads and changes settings, turns stopped badges back on, and shows and deletes the `HealthNote` rows. Says whether Telegram is connected, and puts away the line about it in Today | 0 |

@@ -1,18 +1,37 @@
 import Hummingbird
 
 /// Every page is the same file, and the browser sees from the address which one to show.
-/// So an address we don't know gets `index.html`, and reloading `/settings` works.
-func addPages(to router: Router<AppRequestContext>, pageFolder: String) {
-    let files = FileIO()
-    // Any other route goes before this one, whichever is added first.
-    router.get("**") { request, context -> Response in
+/// So an address we don't know gets `index.html`, and reloading `/settings` works. Only the words
+/// that are in it for search engines differ, see `ReadyMadePages`.
+func addPages(
+    to router: Router<AppRequestContext>, pages: ReadyMadePages, siteAddress: String, pageFolder: String
+) {
+    @Sendable func send(_ request: Request, _ context: AppRequestContext) throws -> Response {
         guard isPage(request.uri.path) else {
             throw HTTPError(.notFound)
         }
+        let page = pages.page(at: request.uri.path)
         return Response(
             status: .ok,
-            headers: [.contentType: "text/html; charset=utf-8"],
-            body: try await files.loadFile(path: "\(pageFolder)/index.html", context: context)
+            headers: [
+                .contentType: "text/html; charset=utf-8",
+                // The page a search engine should list. In the HTML it would stay the same when someone turns to
+                // another page, and Safari and Chrome on a phone share that address and not the one they show.
+                .init("Link")!: "<\(siteAddress)\(page.address ?? "/")>; rel=\"canonical\"",
+            ],
+            body: .init(byteBuffer: ByteBuffer(string: try page.html(from: pageFolder, siteAddress: siteAddress)))
+        )
+    }
+    router.get("/", use: send)
+    // Any other route goes before this one, whichever is added first.
+    router.get("**", use: send)
+
+    // `web/public/robots.txt` leads to it.
+    router.get("/sitemap.xml") { _, _ in
+        Response(
+            status: .ok,
+            headers: [.contentType: "application/xml; charset=utf-8"],
+            body: .init(byteBuffer: ByteBuffer(string: pages.sitemap(siteAddress: siteAddress)))
         )
     }
 }

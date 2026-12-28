@@ -19,6 +19,8 @@ struct Handlers: APIProtocol {
     var safety: SafetyMessages
     var replies: Replies
     var headlines: Headlines
+    /// The words that are in a page before its code runs.
+    var pages: ReadyMadePages
     /// Lets Claude sort an entry that is saved. It asks the second closure before it deletes one.
     var sortEntry: @Sendable (UUID, @escaping @Sendable () -> Bool) async -> EntrySorter.Result
     /// Comes back at once, whether or not it reaches her.
