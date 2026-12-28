@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { forgetStickers, today } from "../almanac/stickers";
-import { FAILED, patch, post, Refused, remove, type Schemas } from "../api/server";
+import { FAILED, post, Refused, remove, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { theirSettings } from "../api/settings";
 import { useHeading } from "../frame/heading";
@@ -12,12 +12,9 @@ import { PRINT } from "../paper/Paper";
 import { dayAndMonth } from "../today/days";
 import { forgetDraft } from "../today/draft";
 import book from "../today/Today.module.css";
+import { MEALS, newTimes, useChange } from "./change";
 import styles from "./Settings.module.css";
 import { zoneHere, zones } from "./zones";
-
-type Change = Schemas["SettingsChange"];
-
-const MEALS = ["breakfast", "lunch", "dinner"] as const;
 
 const NOTES: Record<Schemas["HealthNote"], string> = {
   pregnancy: "Pregnancy",
@@ -44,27 +41,12 @@ function FoldedPaper() {
   const queries = useQueryClient();
   const navigate = useNavigate();
   const [note, setNote] = useState("");
-  /** What is on its way to the server. */
-  const [changing, setChanging] = useState<Change>();
+  const [changing, change] = useChange(setNote);
   /** Until when badges were stopped, before they turned them on just now. */
   const [pausedBefore, setPausedBefore] = useState<string>();
   /** Before the first press on Delete it is undefined, so nothing takes the focus. */
   const [isAsking, setAsking] = useState<boolean>();
   const [isLeaving, setLeaving] = useState(false);
-
-  async function change(what: Change) {
-    setNote("");
-    setChanging(what);
-    try {
-      const now = await patch<Schemas["Settings"]>("/api/settings", what, AbortSignal.timeout(15_000));
-      queries.setQueryData(theirSettings.queryKey, now);
-      // Today looks different after most of these.
-      queries.removeQueries({ queryKey: ["days"] });
-    } catch {
-      setNote(FAILED);
-    }
-    setChanging(undefined);
-  }
 
   /** Whoever uses this computer next finds nothing of the diary, also not by going back. */
   function leaveTo(page: string) {
@@ -156,10 +138,8 @@ function FoldedPaper() {
                   <form
                     className={styles.times}
                     onBlur={({ currentTarget }) => {
-                      const mealtimes = Object.fromEntries(new FormData(currentTarget)) as Schemas["Mealtimes"];
-                      const isWhole = MEALS.every((meal) => mealtimes[meal]);
-                      const isNew = MEALS.some((meal) => mealtimes[meal] !== settings.mealtimes[meal]);
-                      if (isWhole && isNew) change({ mealtimes });
+                      const mealtimes = newTimes(currentTarget, settings.mealtimes);
+                      if (mealtimes) change({ mealtimes });
                     }}
                   >
                     {MEALS.map((meal) => (

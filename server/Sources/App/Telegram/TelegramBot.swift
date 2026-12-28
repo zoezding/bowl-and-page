@@ -127,6 +127,12 @@ enum TelegramProblem: Error {
     /// They pressed twice, so the message has been changed already.
     case saysThatAlready
 
+    /// Only then we know that a message didn't arrive, and that it can arrive later.
+    static func isBusy(_ error: any Error) -> Bool {
+        guard case refused(let status)? = error as? TelegramProblem else { return false }
+        return status == 429 || status >= 500
+    }
+
     /// Only the kind of error.
     static func reason(for error: any Error) -> String {
         (error as? TelegramProblem).map { "\($0)" } ?? "\(type(of: error))"

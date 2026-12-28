@@ -4,7 +4,7 @@ The home page and the sign-in page have two links, Privacy policy and Your healt
 
 This is the short version for v0. It follows how the site is built, and a lawyer hasn't written or checked it. A lawyer revises it before v1.
 
-The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about. Only what belongs to the questions our Telegram bot will ask still waits for its task.
+The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about. Only what belongs to the questions our Telegram bot will ask after a meal still waits for its task.
 
 ---
 
@@ -14,7 +14,7 @@ Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one p
 
 **What we keep**
 
-- What you write: meals, how you felt, things you heard about food, and notes in the margins. Also whether an entry came from our Telegram bot. If you edit an entry, we keep what it said at first, too. Deleting the entry deletes both.
+- What you write: meals, how you felt, things you heard about food, and notes in the margins. Also whether an entry came from our Telegram bot, and which meal it had asked you about. If you edit an entry, we keep what it said at first, too. Deleting the entry deletes both.
 - If Zoe invited you: your name, the line she wrote for you and up to four foods she picked. Anyone who has your invite link can see these.
 - What we work out from it: the foods in each meal, the pages of the book that fit it, your badges, your answers and your weekly summary. A few badges are for what you do here, such as reading a week to its end. Of your answers in the Food Almanac, only which badges you coloured in, and on which day. For a chapter challenge, its questions, which of your answers were right, and how you pressed its stamp.
 - The foods you mark “I don’t eat this”, and which week’s question you keep in Today.
@@ -22,7 +22,7 @@ Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one p
 - Whether an entry sounded serious, such as barely eating. Then we show where to get help, and may stop badges, questions and reminders.
 - Your Google email address and account ID. We don’t ask Google for anything else.
 - Your time zone, usual meal times and reminder choices.
-- Your Telegram chat number, only if you connect Telegram and until you disconnect it. The number of a message there, until our bot has answered it, and of your last /undo. Also whether you put away the line in Today that suggests it. Your IP address, for a day at most, to prevent abuse.
+- Your Telegram chat number, whether our bot asks you at mealtimes, and what it has asked you. We keep these only if you connect Telegram, and until you disconnect it. The number of a message there, until our bot has answered it, and of your last /undo. Also whether you put away the line in Today that suggests it. Your IP address, for a day at most, to prevent abuse.
 
 **What we use it for**
 
@@ -34,7 +34,7 @@ To run your diary, and nothing else. We don’t sell it, show ads, use tracking 
 | --- | --- | --- |
 | DigitalOcean | Everything above, on a server and database in Toronto | It hosts the site |
 | Cloudflare | Whatever passes between you and the site | DigitalOcean uses its network to deliver the site |
-| Anthropic, which makes Claude | Each entry you write, but not your email, your account or your earlier entries. Once a week, a short list from your week: on how many days some foods turned up, and what you called some of those meals | Claude sorts entries into meals and feelings, and writes your weekly summary |
+| Anthropic, which makes Claude | Each entry you write, but not your email, your account or your earlier entries. When you answer our bot, also which meal it asked about. Once a week, a short list from your week: on how many days some foods turned up, and what you called some of those meals | Claude sorts entries into meals and feelings, and writes your weekly summary |
 | Google | That you signed in to Bowl & Page | Sign-in |
 | Telegram | Your name, in the message that Zoe gets when you start. If you connect our bot, also what you and it send each other, such as the summary of your week. These chats aren’t end-to-end encrypted | It carries these messages |
 | Zoe | Could see entries while fixing a problem, and doesn’t read them otherwise. She gets one Telegram message with your name when you start: when you write your first entry, or tick the two boxes to connect our bot. It doesn’t say what you wrote. Once a week she looks at food words our list doesn’t know yet and how often each one came up, without names or the rest of the entry | Zoe runs the server |

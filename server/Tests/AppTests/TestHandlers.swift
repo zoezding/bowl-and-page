@@ -120,7 +120,9 @@ struct EmptyDiary: Diary {
     func connect(_ chat: Int64, with code: TelegramCode?, at now: Date) async throws -> ChatConnection { .toNone }
     func disconnect(_ chat: Int64) async throws -> Bool { false }
     func isConnected(_ chat: Int64) async throws -> Bool { false }
-    func save(_ entry: ChatEntry, at now: Date) async throws -> UUID? { nil }
+    func save(_ entry: ChatEntry, at now: Date) async throws -> SavedInChat { .nowhere }
+    func takeOffer(after entry: UUID, in chat: Int64, at now: Date) async throws -> Bool { false }
+    func askAtMealtimes(_ areOn: Bool, in chat: Int64, at now: Date) async throws -> AskedInChat? { nil }
     func takeAnswer(about entry: UUID, at now: Date) async throws -> AnswerInChat? { nil }
     func entriesToAnswer(at now: Date) async throws -> [UUID] { [] }
     func entry(_ id: UUID, in chat: Int64, at now: Date) async throws -> AnswerInChat? { nil }
@@ -191,7 +193,9 @@ struct AlwaysWritten: Diary {
     func connect(_ chat: Int64, with code: TelegramCode?, at now: Date) async throws -> ChatConnection { .toNone }
     func disconnect(_ chat: Int64) async throws -> Bool { false }
     func isConnected(_ chat: Int64) async throws -> Bool { false }
-    func save(_ entry: ChatEntry, at now: Date) async throws -> UUID? { nil }
+    func save(_ entry: ChatEntry, at now: Date) async throws -> SavedInChat { .nowhere }
+    func takeOffer(after entry: UUID, in chat: Int64, at now: Date) async throws -> Bool { false }
+    func askAtMealtimes(_ areOn: Bool, in chat: Int64, at now: Date) async throws -> AskedInChat? { nil }
     func takeAnswer(about entry: UUID, at now: Date) async throws -> AnswerInChat? { nil }
     func entriesToAnswer(at now: Date) async throws -> [UUID] { [] }
     func entry(_ id: UUID, in chat: Int64, at now: Date) async throws -> AnswerInChat? { nil }

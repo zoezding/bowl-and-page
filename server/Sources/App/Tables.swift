@@ -368,6 +368,32 @@ let tableChanges = [
             "ALTER TABLE telegram_links ADD COLUMN last_undo bigint"
         ]
     ),
+    TableChange(
+        name: "questions at mealtimes",
+        statements: [
+            // The bot asks once whether to turn them on, and until then they are off. All of it goes when they
+            // disconnect.
+            """
+            ALTER TABLE telegram_links
+              ADD COLUMN questions_offered_at timestamptz,
+              ADD COLUMN mealtime_questions_since timestamptz,
+              ADD COLUMN meals_not_asked text[] NOT NULL DEFAULT '{}'
+            """,
+            // Which meal it asked about, and the number of that message.
+            """
+            CREATE TABLE bot_prompts (
+              user_id uuid NOT NULL REFERENCES telegram_links ON DELETE CASCADE,
+              day date NOT NULL,
+              meal text NOT NULL CONSTRAINT known_meal CHECK (meal IN ('breakfast', 'lunch', 'dinner')),
+              asked_at timestamptz NOT NULL,
+              message bigint,
+              PRIMARY KEY (user_id, day, meal)
+            )
+            """,
+            // What an entry answers: the meal, and when that was. The time goes once they choose one themselves.
+            "ALTER TABLE entries ADD COLUMN asked_meal text, ADD COLUMN asked_time timestamptz",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

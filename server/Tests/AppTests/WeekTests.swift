@@ -282,7 +282,7 @@ struct WeekFactsTests {
 struct WeekTests {
     /// Finds the foods, "at noon", "yesterday", "still full at 5:00", "hungry at 5:00", "slept badly" and a few serious
     /// things.
-    private static let reader = StandIn { words in
+    static let reader = StandIn { words in
         var reading = EntryReading.nothing
         if words.contains("barely ate") { reading.safety = .restricting }
         if words.contains("dizzy") { reading.safety = .dizzyOrShaky }

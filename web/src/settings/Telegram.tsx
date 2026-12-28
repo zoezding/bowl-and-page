@@ -9,6 +9,7 @@ import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
 import book from "../today/Today.module.css";
 import { TwoTicks } from "../today/TwoTicks";
+import { MEALS, newTimes, useChange } from "./change";
 import { qr, SIZE } from "./qr";
 import styles from "./Telegram.module.css";
 
@@ -28,18 +29,19 @@ export function Telegram() {
   if (!isFetched) return null;
   if (session?.who !== "member") return <Navigate to="/" replace />;
   if (settings && !settings.telegram) return <Navigate to="/settings" replace />;
-  return <FoldedPaper state={settings?.telegram} hasFailed={isError} needsTicks={session.needsTicks ?? false} />;
+  return <FoldedPaper settings={settings} hasFailed={isError} needsTicks={session.needsTicks ?? false} />;
 }
 
 interface Props {
   /** Nothing until the server has said it. */
-  state?: Schemas["Settings"]["telegram"];
+  settings?: Schemas["Settings"];
   hasFailed: boolean;
   needsTicks: boolean;
 }
 
-/** Three steps to connect our bot. After that, what they can send it. */
-function FoldedPaper({ state, hasFailed, needsTicks }: Props) {
+/** Three steps to connect our bot. After that, what they can send it, and what it asks. */
+function FoldedPaper({ settings, hasFailed, needsTicks }: Props) {
+  const state = settings?.telegram;
   const heading = useHeading("Telegram");
   usePageLight();
   const queries = useQueryClient();
@@ -142,10 +144,13 @@ function FoldedPaper({ state, hasFailed, needsTicks }: Props) {
                 link && <strong>Waiting for you to press Start.</strong>
               )}
             </div>
-            {connected && (
-              <button type="button" onClick={disconnect}>
-                Disconnect
-              </button>
+            {connected && settings && (
+              <>
+                <Questions settings={settings} setNote={setNote} />
+                <button type="button" onClick={disconnect}>
+                  Disconnect
+                </button>
+              </>
             )}
             {isWaiting && (
               <>
@@ -207,6 +212,73 @@ function FoldedPaper({ state, hasFailed, needsTicks }: Props) {
         </div>
       </main>
     </div>
+  );
+}
+
+interface QuestionsProps {
+  settings: Schemas["Settings"];
+  setNote: (note: string) => void;
+}
+
+/** What the bot asks by itself, and when. The times are the ones in Settings. */
+function Questions({ settings, setNote }: QuestionsProps) {
+  const [changing, change] = useChange(setNote);
+  const questions = changing?.questions ?? settings.questions;
+  if (settings.pausedSince) {
+    return (
+      <p>
+        Badges, questions and reminders are paused. You can turn them back on in <Link to="/settings">Settings</Link>.
+      </p>
+    );
+  }
+  if (!questions) return null;
+  const { atMealtimes, meals } = questions;
+
+  return (
+    <form
+      className={styles.questions}
+      onBlur={({ currentTarget }) => {
+        const mealtimes = atMealtimes && newTimes(currentTarget, settings.mealtimes);
+        if (mealtimes) change({ mealtimes });
+      }}
+    >
+      <label>
+        <span>
+          <strong>Ask me at mealtimes</strong>
+          <br />
+          Half an hour after the time you set, if you haven’t written.
+        </span>
+        <input
+          type="checkbox"
+          checked={atMealtimes}
+          onChange={({ target }) => change({ questions: { ...questions, atMealtimes: target.checked } })}
+        />
+      </label>
+      {atMealtimes && (
+        <>
+          {MEALS.map((meal) => (
+            <div key={meal}>
+              <label htmlFor={meal}>{meal}</label>
+              <input id={meal} type="time" name={meal} defaultValue={settings.mealtimes[meal]} />
+              <input
+                type="checkbox"
+                aria-label={`Ask about ${meal}`}
+                checked={meals.includes(meal)}
+                onChange={({ target }) =>
+                  change({
+                    questions: {
+                      ...questions,
+                      meals: MEALS.filter((other) => (other === meal ? target.checked : meals.includes(other))),
+                    },
+                  })
+                }
+              />
+            </div>
+          ))}
+          <p>Miss three days and the bot goes quiet on its own.</p>
+        </>
+      )}
+    </form>
   );
 }
 

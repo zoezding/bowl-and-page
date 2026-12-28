@@ -7,6 +7,7 @@ import ServiceLifecycle
 import Testing
 
 @testable import App
+@testable import EntryReader
 
 /// Connecting our bot in Telegram, and what it answers. Most of these need a real PostgreSQL.
 @Suite(.timeLimit(.minutes(1)))
@@ -257,7 +258,8 @@ struct TelegramTests {
             let bot = FriendsBot(
                 TelegramBot(token: zoe.token, address: zoe.address), siteAddress: "", logger: Logger(label: "tests"))
             // Longer than a number of 32 bits, as the numbers of new chats are.
-            try await bot.send("December 21 to 27", to: 7_000_000_007)
+            let number = try await bot.send(BotMessage(text: "December 21 to 27"), to: 7_000_000_007)
+            #expect(number == telegram.lastNumber)
         }
         #expect(telegram.said.map(\.chat_id) == [7_000_000_007] && telegram.messages.isEmpty)
         #expect(telegram.said.map(\.text) == ["December 21 to 27"])
@@ -288,10 +290,12 @@ struct TelegramTests {
         let page = try String(contentsOf: repository.appending(path: "product/telegram.md"), encoding: .utf8)
         for words in [
             bot.connected, bot.toAnotherDiary, bot.notConnected, bot.stopped, bot.saved, bot.stillSorting, bot.wordsOnly,
-            bot.yes, bot.no, bot.notSaved, bot.changed, bot.noSummary, bot.paused,
-        ] {
+            bot.yes, bot.no, bot.notSaved, bot.changed, bot.noSummary, bot.paused, bot.offer, bot.askMe, bot.changeTimes,
+            bot.notAsking, bot.noMeal, bot.savedAs, bot.tooLate, bot.wentQuiet, bot.askAgain,
+        ] + Mealtimes.Meal.allCases.map(bot.question) {
             #expect(page.contains("“\(words)"), "\(words)")
         }
+        #expect(page.contains("“\(bot.asking.replacing("{meals}", with: "breakfast at 8:30, lunch at 12:30 and dinner at 18:30"))"))
         // These are in the example of a week.
         for words in [bot.toNotice, bot.wholeWeek] {
             #expect(page.contains("> \(words)"), "\(words)")
@@ -347,7 +351,7 @@ struct TelegramTests {
     @Test
     func anErrorHasNothingInItThatSomeoneWrote() async throws {
         try await withFriendsBot { site in
-            try await run("DROP TABLE telegram_links", config: site.config)
+            try await run("DROP TABLE telegram_links CASCADE", config: site.config)
             // So Telegram sends it again.
             let reply = try await site.post("zebra soup", in: 70_123, secret: site.secret)
             #expect(reply.status == .internalServerError)

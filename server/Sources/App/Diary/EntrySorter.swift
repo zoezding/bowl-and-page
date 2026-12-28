@@ -53,7 +53,9 @@ struct EntrySorter: Sendable {
             do {
                 var reading = try await ask(about: entry)
                 reading.safety = safety.look(at: entry.words, after: reading.safety)
-                let isToDelete = !reading.isToKeep && mayDelete()
+                // To a question of ours, "nope" is an answer.
+                let isAnswer = entry.asked != nil && [.unrelated, .unreadable].contains(reading.situation)
+                let isToDelete = !reading.isToKeep && !isAnswer && mayDelete()
                 let isStillOurs = isToDelete ? try await delete(entry) : try await save(reading, for: entry)
                 guard isStillOurs else { return .waits }
                 logger.info("Sorted an entry", metadata: ["try": "\(entry.tries)"])
@@ -99,6 +101,8 @@ struct EntrySorter: Sendable {
         var words: String
         /// They said so after we asked.
         var ateIt: Bool
+        /// The meal our bot asked about, when this is the answer.
+        var asked: AskedMeal?
         var writtenAt: Date
         var timeZone: TimeZone
         /// This one included. Whoever claims the entry next has a higher number.
@@ -115,22 +119,26 @@ struct EntrySorter: Sendable {
               next_try_at = \(now.addingTimeInterval(Self.claimSeconds)),
               give_up_at = coalesce(give_up_at, \(now.addingTimeInterval(Self.secondsUntilGivingUp)))
             WHERE id = \(id) AND state = 'waiting' AND next_try_at <= \(now)
-            RETURNING user_id, coalesce(edited_words, words), ate_it, written_at, time_zone, tries, give_up_at
+            RETURNING user_id, coalesce(edited_words, words), ate_it, asked_meal, asked_time, written_at, time_zone,
+              tries, give_up_at
             """,
             logger: logger
         ).collect().first
         guard let row else { return nil }
-        let (person, words, ateIt, writtenAt, zone, tries, giveUpAt) = try row.decode(
-            (UUID, String, Bool, Date, String, Int, Date).self
+        let (person, words, ateIt, meal, mealtime, writtenAt, zone, tries, giveUpAt) = try row.decode(
+            (UUID, String, Bool, String?, Date?, Date, String, Int, Date).self
         )
+        var asked: AskedMeal?
+        if let meal = meal.flatMap(Mealtimes.Meal.init), let mealtime { asked = AskedMeal(meal, at: mealtime) }
         return Claimed(
-            id: id, person: person, words: words, ateIt: ateIt, writtenAt: writtenAt,
+            id: id, person: person, words: words, ateIt: ateIt, asked: asked, writtenAt: writtenAt,
             timeZone: TimeZone(identifier: zone) ?? .gmt, tries: tries, giveUpAt: giveUpAt
         )
     }
 
     private func ask(about entry: Claimed) async throws -> EntryReading {
-        let words = entry.ateIt ? "\(entry.words)\n\nI ate this." : entry.words
+        var words = entry.asked?.question(with: entry.words) ?? entry.words
+        if entry.ateIt { words += "\n\nI ate this." }
         do {
             return try await reader.read(words, spent: count)
         } catch ReadingError.wrongShape {
@@ -177,7 +185,7 @@ struct EntrySorter: Sendable {
                   safety = \(reading.safety.rawValue), prompt_version = \(reader.version), fits = NULL
                 WHERE id = \(entry.id) AND user_id = \(entry.person)
                   AND state = 'waiting' AND tries = \(entry.tries)
-                RETURNING badge, chosen_at, chosen_day::text,
+                RETURNING badge, CASE WHEN asked_time IS NULL THEN chosen_at END, chosen_day::text,
                   NOT EXISTS (SELECT FROM entries AS other WHERE user_id = \(entry.person) AND id <> \(entry.id))
                 """,
                 logger: logger
@@ -211,9 +219,11 @@ struct EntrySorter: Sendable {
                 writtenAt: entry.writtenAt,
                 in: entry.timeZone,
                 mealtimes: Mealtimes(breakfast: breakfast, lunch: lunch, dinner: dinner),
+                answering: entry.asked,
                 earlierMeals: try await mealsBefore(entry, on: connection)
             )
             try await save(found, for: entry, on: connection)
+            // The time of a question by our bot isn't one that they chose.
             if let chosenAt, let chosenDay {
                 try await connection.moveFirst(
                     of: entry.id, on: chosenDay, of: entry.person, to: chosenAt, on: chosenDay, logger: logger

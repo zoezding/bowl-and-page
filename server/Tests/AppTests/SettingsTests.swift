@@ -281,6 +281,33 @@ struct SettingsTests {
         }
     }
 
+    // MARK: What the bot asks
+
+    @Test
+    func theQuestionsOfTheBotAreThereOnceItIsConnected() async throws {
+        try await withFriendsBot { site in
+            let ming = try await site.member(ming, "Ming"), lin = try await site.member(lin, "Lin", in: 8)
+            func questions(of browser: Browser, _ body: String = "{}") async throws -> SettingsAnswer.Questions? {
+                try await change(body, by: browser, in: site.client)?.questions
+            }
+            let on = #"{"questions": {"atMealtimes": true, "meals": ["dinner", "breakfast"]}}"#
+            #expect(try await questions(of: ming, on) == nil)
+            #expect(try await count("telegram_links", config: site.config) == 1)
+
+            let all = ["breakfast", "lunch", "dinner"]
+            #expect(try await questions(of: lin) == .init(atMealtimes: false, meals: all))
+            #expect(try await questions(of: lin, on) == .init(atMealtimes: true, meals: ["breakfast", "dinner"]))
+            #expect(try await questions(of: lin) == .init(atMealtimes: true, meals: ["breakfast", "dinner"]))
+            // Off, it still knows which meals.
+            let off = #"{"questions": {"atMealtimes": false, "meals": ["dinner"]}}"#
+            #expect(try await questions(of: lin, off) == .init(atMealtimes: false, meals: ["dinner"]))
+            for wrong in [#"{"atMealtimes": true}"#, #"{"atMealtimes": true, "meals": ["brunch"]}"#] {
+                let reply = try await lin.ask(.patch, "/api/settings", body: #"{"questions": \#(wrong)}"#, in: site.client)
+                #expect(reply.status == .badRequest)
+            }
+        }
+    }
+
     // MARK: Helpers
 
     private struct SettingsAnswer: Decodable, Equatable {
@@ -289,6 +316,10 @@ struct SettingsTests {
             var lunch: String
             var dinner: String
         }
+        struct Questions: Decodable, Equatable {
+            var atMealtimes: Bool
+            var meals: [String]
+        }
         var email: String?
         var entries: Int
         var begunOn: String?
@@ -296,6 +327,7 @@ struct SettingsTests {
         var mealtimes: Mealtimes
         var remembered: [String]
         var pausedSince: String?
+        var questions: Questions?
     }
 
     private func settings(
