@@ -249,7 +249,7 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - **Someone who hasn't written anything yet** finds the slip with the two ticks where the code will be.
 - **On a phone, "What you can send" comes below the crease,** and "Before you connect" too.
 - **"What you can send"** has words and the five commands.
-- **The three meals only show while "Ask me at mealtimes" is on.** Each has its time and a tick of its own. "Ask me after I eat" comes with 4.6b.
+- **The three meals only show while "Ask me at mealtimes" is on.** Each has its time and a tick of its own. The ticks don't count for "Ask me after I eat". The line about three days shows while either of the two is on.
 - **While badges are stopped,** a line with a link to Settings stands in the place of the questions.
 - **"See it connected"** is only for the board.
 - **The line in Today isn't in the pictures.** It stands under the box: "You can also log by texting our Telegram bot.", then "Set it up" and "Not now".

@@ -232,7 +232,8 @@ function Questions({ settings, setNote }: QuestionsProps) {
     );
   }
   if (!questions) return null;
-  const { atMealtimes, meals } = questions;
+  const { atMealtimes, meals, afterMeals } = questions;
+  const tick = (now: Partial<typeof questions>) => change({ questions: { ...questions, ...now } });
 
   return (
     <form
@@ -251,33 +252,33 @@ function Questions({ settings, setNote }: QuestionsProps) {
         <input
           type="checkbox"
           checked={atMealtimes}
-          onChange={({ target }) => change({ questions: { ...questions, atMealtimes: target.checked } })}
+          onChange={({ target }) => tick({ atMealtimes: target.checked })}
         />
       </label>
-      {atMealtimes && (
-        <>
-          {MEALS.map((meal) => (
-            <div key={meal}>
-              <label htmlFor={meal}>{meal}</label>
-              <input id={meal} type="time" name={meal} defaultValue={settings.mealtimes[meal]} />
-              <input
-                type="checkbox"
-                aria-label={`Ask about ${meal}`}
-                checked={meals.includes(meal)}
-                onChange={({ target }) =>
-                  change({
-                    questions: {
-                      ...questions,
-                      meals: MEALS.filter((other) => (other === meal ? target.checked : meals.includes(other))),
-                    },
-                  })
-                }
-              />
-            </div>
-          ))}
-          <p>Miss three days and the bot goes quiet on its own.</p>
-        </>
-      )}
+      <label>
+        <span>
+          <strong>Ask me after I eat</strong>
+          <br />
+          Two hours later: “How did lunch sit?”
+        </span>
+        <input type="checkbox" checked={afterMeals} onChange={({ target }) => tick({ afterMeals: target.checked })} />
+      </label>
+      {atMealtimes &&
+        MEALS.map((meal) => (
+          <div key={meal}>
+            <label htmlFor={meal}>{meal}</label>
+            <input id={meal} type="time" name={meal} defaultValue={settings.mealtimes[meal]} />
+            <input
+              type="checkbox"
+              aria-label={`Ask about ${meal}`}
+              checked={meals.includes(meal)}
+              onChange={({ target }) =>
+                tick({ meals: MEALS.filter((other) => (other === meal ? target.checked : meals.includes(other))) })
+              }
+            />
+          </div>
+        ))}
+      {(atMealtimes || afterMeals) && <p>Miss three days and the bot goes quiet on its own.</p>}
     </form>
   );
 }

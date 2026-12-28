@@ -610,15 +610,18 @@ components:
     BotQuestions:
       description: What our bot asks by itself. In Settings, it is missing until the bot is connected.
       type: object
-      required: [atMealtimes, meals]
+      required: [atMealtimes, meals, afterMeals]
       properties:
         atMealtimes:
-          description: Off until they turn it on.
+          description: “What did you have for lunch?” Off until they turn it on.
           type: boolean
         meals:
-          description: The ones it asks about, also while it is off.
+          description: The ones it asks about at mealtimes, also while that is off.
           type: array
           items: { $ref: "#/components/schemas/Meal" }
+        afterMeals:
+          description: “How did lunch sit?”, two hours later. Off until they turn it on.
+          type: boolean
     Meal:
       type: string
       enum: [breakfast, lunch, dinner]

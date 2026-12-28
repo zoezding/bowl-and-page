@@ -15,7 +15,7 @@ The link looks like `https://t.me/<bot>?start=<code>`, and [the code can be up t
 - Use `/today`, `/badges`, `/week`, `/undo` and `/stop`. `/badges` sends a link to the cover of the Food Almanac.
 - Turn on questions at mealtimes. If nothing is written 30 minutes after the time you usually have lunch, the bot asks “What did you have for lunch?” The times are set in Settings, and a meal you don't eat can be turned off there. More about them is below.
 - Turn on questions after a meal. Two hours after the actual mealtime it asks “How did lunch sit?”, at most once per meal.
-- Questions after a meal ignore the mealtimes you set. If a meal you added later is already more than two hours old, or it's past 10 in the evening, the bot doesn't ask, and doesn't make up for it the next day.
+- Questions after a meal ignore the mealtimes you set, except to tell which meal it was. If a meal you added later is already more than two hours old, or it's past 10 in the evening, the bot doesn't ask, and doesn't make up for it the next day. More about them is below, too.
 - Both kinds of questions are off by default. The bot asks once whether to turn them on.
 - If you don't answer, it doesn't follow up. After three days without a word it stops by itself and says how to turn it back on. “I didn’t eat” is a fine answer. It gets no judgement and no push to eat.
 - Someone without a connected account who finds the bot gets one reply, asking them to sign in on the website first.
@@ -93,7 +93,7 @@ Each meal has its own question: “What did you have for breakfast?”, “What 
 
 | It doesn't come | Because |
 | --- | --- |
-| When they have written anything since two hours before that time, in the chat or on the website | It was probably about this meal. [Week](week.md) finds the meal of an entry by the same two hours |
+| When they have written anything since two hours before that time, in the chat or on the website | It was probably about this meal. [Week](week.md) finds the meal of an entry by the same two hours. Only “sleepy”, in answer to how lunch sat, says nothing about dinner |
 | More than an hour late, for example after the server was down | It would ask about a meal that is long over |
 | While an entry isn't sorted yet | There could be something serious in it |
 | While badges are stopped, and for 24 hours after an entry about an emergency, not wanting to live or barely eating | The weekly summary waits then, too |
@@ -103,16 +103,40 @@ Each meal has its own question: “What did you have for breakfast?”, “What 
 - **Any answer is kept.** Claude reads the question along with it, so “nothing” makes sense. When it still can't tell what the words mean, they are saved as they are. Without a question it would be “Not saved.”
 - **“I didn’t eat” as an answer, pressed or typed, never counts as barely eating,** because Claude doesn't read it. We save these words, and the message with the button becomes “What did you have for lunch?” and “Saved: “I didn’t eat”.”
 - **After an answer without a meal,** the bot doesn't suggest what to read next.
-- **The times, and which meals it asks about,** are on the Telegram page in Settings. Whoever disconnects and comes back starts without questions.
+- **The times, and which meals it asks about,** are on the Telegram page in Settings.
+
+**Questions after a meal**
+
+They are “How did breakfast sit?”, “How did lunch sit?” and “How did dinner sit?”, two hours after someone ate, and without a button. The meal is the one with the closest mealtime, if that is at most two hours away, as in [Week](week.md). The bot doesn't ask about a snack, and after two lunches in one day only about one of them.
+
+| It doesn't come | Because |
+| --- | --- |
+| When they wrote about the meal more than two hours after it | It would come out of nowhere |
+| After 10 in the evening, or before 7 | Like the weekly summary. It doesn't come the next day either |
+| More than an hour late | As at mealtimes |
+| When they have already written how that meal sat | They have said it |
+| When anything sounded serious in the entry about it, or in one since then, such as being dizzy | They have said how they are, and got help with it |
+| While an entry isn't sorted yet, while badges are stopped, and for 24 hours after an entry about an emergency, not wanting to live or barely eating | As at mealtimes |
+
+- **What counts as the answer** is the same as at mealtimes, and any answer is kept.
+- **It belongs to that meal,** even when they have eaten something since. It stands at the time they wrote it.
+- **A meal in the answer is a new one.** “Heavy, then an apple” has an apple from now in it.
+
+**Whether they want questions**
 
 | When | The bot says |
 | --- | --- |
-| Once, after it has answered their first entry from the chat. Not if something serious is in it, and not if they changed these questions in Settings before | “Do you want a question at mealtimes? It comes half an hour after breakfast, lunch and dinner, if you haven’t written by then.”, with “Yes, ask me” and “No” |
-| “Yes, ask me” | “From now on, the bot asks about breakfast at 8:30, lunch at 12:30 and dinner at 18:30, if you haven’t written by then.” Then “To change a time or turn a meal off:” and a link |
+| Once, after it has answered their first entry from the chat. Not if something serious is in it, and not if they changed these questions in Settings before | “Do you want questions from the bot? At mealtimes, it can ask what you had, if you haven’t written by then. Two hours after a meal, it can ask how it sat.”, with “At mealtimes”, “After a meal”, “Both” and “No” |
+| “At mealtimes” | “From now on, the bot asks about breakfast at 8:30, lunch at 12:30 and dinner at 18:30, if you haven’t written by then.” Then “You can change that in Settings:” and a link |
+| “After a meal” | “Two hours after a meal, the bot asks how it sat.” Then the same link |
+| “Both” | Both, one below the other, and the link |
 | “No” | “No questions, then. You can turn them on in Settings:” and a link |
-| It has asked on three days, and they wrote nothing since, in the chat or on the website | “You haven’t written for three days, so the questions stop here. You can turn them back on with the button, or in Settings.”, with the button “Ask me again”. It comes in place of the next question |
-| “Yes, ask me” while badges are stopped | “Badges, questions and reminders are paused. You can turn them back on in Settings.” |
+| It has asked at mealtimes on three days, and they wrote nothing since, in the chat or on the website | “You haven’t written for three days, so the questions at mealtimes stop here. You can turn them back on with the button, or in Settings.”, with the button “Ask me again”. It comes in place of the next question |
+| Any yes while badges are stopped | “Badges, questions and reminders are paused. You can turn them back on in Settings.” |
 | “I didn’t eat” under a question from before they disconnected | “This question no longer counts.” |
+
+- **The questions after a meal don't stop after three days.** Whoever writes nothing has no meal to ask about.
+- **Whoever disconnects and comes back** starts without questions, and gets the offer once more.
 
 **The weekly summary**
 

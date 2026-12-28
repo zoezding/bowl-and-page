@@ -119,17 +119,19 @@ struct EntrySorter: Sendable {
               next_try_at = \(now.addingTimeInterval(Self.claimSeconds)),
               give_up_at = coalesce(give_up_at, \(now.addingTimeInterval(Self.secondsUntilGivingUp)))
             WHERE id = \(id) AND state = 'waiting' AND next_try_at <= \(now)
-            RETURNING user_id, coalesce(edited_words, words), ate_it, asked_meal, asked_time, written_at, time_zone,
-              tries, give_up_at
+            RETURNING user_id, coalesce(edited_words, words), ate_it, asked_meal, asked_time, asked_after, written_at,
+              time_zone, tries, give_up_at
             """,
             logger: logger
         ).collect().first
         guard let row else { return nil }
-        let (person, words, ateIt, meal, mealtime, writtenAt, zone, tries, giveUpAt) = try row.decode(
-            (UUID, String, Bool, String?, Date?, Date, String, Int, Date).self
+        let (person, words, ateIt, meal, mealtime, eatenAt, writtenAt, zone, tries, giveUpAt) = try row.decode(
+            (UUID, String, Bool, String?, Date?, Date?, Date, String, Int, Date).self
         )
         var asked: AskedMeal?
-        if let meal = meal.flatMap(Mealtimes.Meal.init), let mealtime { asked = AskedMeal(meal, at: mealtime) }
+        if let meal = meal.flatMap(Mealtimes.Meal.init), let time = mealtime ?? eatenAt {
+            asked = AskedMeal(meal, at: time, isAfter: eatenAt != nil)
+        }
         return Claimed(
             id: id, person: person, words: words, ateIt: ateIt, asked: asked, writtenAt: writtenAt,
             timeZone: TimeZone(identifier: zone) ?? .gmt, tries: tries, giveUpAt: giveUpAt

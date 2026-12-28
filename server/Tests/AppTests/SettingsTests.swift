@@ -290,18 +290,24 @@ struct SettingsTests {
             func questions(of browser: Browser, _ body: String = "{}") async throws -> SettingsAnswer.Questions? {
                 try await change(body, by: browser, in: site.client)?.questions
             }
-            let on = #"{"questions": {"atMealtimes": true, "meals": ["dinner", "breakfast"]}}"#
+            let on = #"{"questions": {"atMealtimes": true, "meals": ["dinner", "breakfast"], "afterMeals": false}}"#
             #expect(try await questions(of: ming, on) == nil)
             #expect(try await count("telegram_links", config: site.config) == 1)
 
             let all = ["breakfast", "lunch", "dinner"]
-            #expect(try await questions(of: lin) == .init(atMealtimes: false, meals: all))
-            #expect(try await questions(of: lin, on) == .init(atMealtimes: true, meals: ["breakfast", "dinner"]))
-            #expect(try await questions(of: lin) == .init(atMealtimes: true, meals: ["breakfast", "dinner"]))
+            #expect(try await questions(of: lin) == .init(atMealtimes: false, meals: all, afterMeals: false))
+            let two = SettingsAnswer.Questions(atMealtimes: true, meals: ["breakfast", "dinner"], afterMeals: false)
+            #expect(try await questions(of: lin, on) == two)
+            #expect(try await questions(of: lin) == two)
             // Off, it still knows which meals.
-            let off = #"{"questions": {"atMealtimes": false, "meals": ["dinner"]}}"#
-            #expect(try await questions(of: lin, off) == .init(atMealtimes: false, meals: ["dinner"]))
-            for wrong in [#"{"atMealtimes": true}"#, #"{"atMealtimes": true, "meals": ["brunch"]}"#] {
+            let off = #"{"questions": {"atMealtimes": false, "meals": ["dinner"], "afterMeals": true}}"#
+            let other = SettingsAnswer.Questions(atMealtimes: false, meals: ["dinner"], afterMeals: true)
+            #expect(try await questions(of: lin, off) == other)
+            #expect(try await questions(of: lin) == other)
+            for wrong in [
+                #"{"atMealtimes": true, "afterMeals": true}"#, #"{"atMealtimes": true, "meals": []}"#,
+                #"{"atMealtimes": true, "meals": ["brunch"], "afterMeals": true}"#,
+            ] {
                 let reply = try await lin.ask(.patch, "/api/settings", body: #"{"questions": \#(wrong)}"#, in: site.client)
                 #expect(reply.status == .badRequest)
             }
@@ -319,6 +325,7 @@ struct SettingsTests {
         struct Questions: Decodable, Equatable {
             var atMealtimes: Bool
             var meals: [String]
+            var afterMeals: Bool
         }
         var email: String?
         var entries: Int

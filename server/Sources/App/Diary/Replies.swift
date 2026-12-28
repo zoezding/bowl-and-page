@@ -112,24 +112,30 @@ struct Replies: Sendable {
         var undone: String
         /// They wrote nothing today, or have taken back all of it.
         var nothingToUndo: String
-        /// Once, after their first entry from the chat, with a yes and a no.
+        /// Once, after their first entry from the chat, with a button for each kind of question, for both, and a no.
         var offer: String
-        var askMe: String
-        /// After that yes, with the meals and the times in place of `{meals}`.
+        var atMealtimes: String
+        var afterMeals: String
+        var both: String
+        /// After a yes to questions at mealtimes, with the meals and the times in place of `{meals}`.
         var asking: String
-        /// In front of the link after it.
-        var changeTimes: String
+        /// After a yes to questions after a meal.
+        var askingAfterMeals: String
+        /// In front of the link below that.
+        var changeThat: String
         /// After the no, in front of the same link.
         var notAsking: String
         /// What it asks at a mealtime.
-        private var mealtimes: AtMealtimes
+        private var whatWas: ForEachMeal
+        /// What it asks two hours after a meal.
+        private var howSat: ForEachMeal
         /// The button under that. They can also write it.
         var noMeal: String
         /// In front of those words, once they pressed it.
         var savedAs: String
         /// They pressed it under a question from before they disconnected.
         var tooLate: String
-        /// In place of a question after three days without an answer, with a button to go on.
+        /// In place of a question at a mealtime, after three days without a word. With a button to go on.
         var wentQuiet: String
         var askAgain: String
         /// In front of the question for next week.
@@ -141,15 +147,16 @@ struct Replies: Sendable {
         /// In place of a summary, while badges are stopped. Week says it too.
         var paused: String
 
-        private struct AtMealtimes: Decodable, Sendable {
+        private struct ForEachMeal: Decodable, Sendable {
             var breakfast, lunch, dinner: String
         }
 
-        func question(about meal: Mealtimes.Meal) -> String {
-            switch meal {
-            case .breakfast: mealtimes.breakfast
-            case .lunch: mealtimes.lunch
-            case .dinner: mealtimes.dinner
+        func text(of question: BotPrompt) -> String {
+            let texts = question.isAfter ? howSat : whatWas
+            return switch question.meal {
+            case .breakfast: texts.breakfast
+            case .lunch: texts.lunch
+            case .dinner: texts.dinner
             }
         }
 

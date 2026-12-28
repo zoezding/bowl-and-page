@@ -4,7 +4,7 @@ The home page and the sign-in page have two links, Privacy policy and Your healt
 
 This is the short version for v0. It follows how the site is built, and a lawyer hasn't written or checked it. A lawyer revises it before v1.
 
-The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about. Only what belongs to the questions our Telegram bot will ask after a meal still waits for its task.
+The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about.
 
 ---
 
@@ -22,7 +22,7 @@ Bowl & Page is a food diary that teaches you nutrition. It’s run by Zoe, one p
 - Whether an entry sounded serious, such as barely eating. Then we show where to get help, and may stop badges, questions and reminders.
 - Your Google email address and account ID. We don’t ask Google for anything else.
 - Your time zone, usual meal times and reminder choices.
-- Your Telegram chat number, whether our bot asks you at mealtimes, and what it has asked you. We keep these only if you connect Telegram, and until you disconnect it. The number of a message there, until our bot has answered it, and of your last /undo. Also whether you put away the line in Today that suggests it. Your IP address, for a day at most, to prevent abuse.
+- Your Telegram chat number, whether our bot asks you at mealtimes or after a meal, and what it has asked you. We keep these only if you connect Telegram, and until you disconnect it. The number of a message there, until our bot has answered it, and of your last /undo. Also whether you put away the line in Today that suggests it. Your IP address, for a day at most, to prevent abuse.
 
 **What we use it for**
 

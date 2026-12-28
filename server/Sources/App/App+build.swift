@@ -103,10 +103,10 @@ func buildApplication(
     }
     app.addServices(postgres, Job(every: .seconds(60 * 60), work: everyHour))
     if let friendsBot {
-        let mealtimeQuestions = MealtimeQuestions(
+        let botPrompts = BotPrompts(
             diary: diary, words: handlers.replies.telegram, send: { try await friendsBot.send($0, to: $1) })
         app.addServices(
-            Job(every: .seconds(5 * 60)) { await mealtimeQuestions.askWhoIsDue() },
+            Job(every: .seconds(5 * 60)) { await botPrompts.askWhoIsDue() },
             Job(every: .seconds(5)) {
                 do {
                     try await handlers.answerWhatIsDue()

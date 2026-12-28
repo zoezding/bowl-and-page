@@ -75,8 +75,9 @@ extension SettingsChange {
         closesTelegramLine = body.noTelegramLine == true
         questions = body.questions.map { questions in
             BotQuestions(
-                areOn: questions.atMealtimes,
-                meals: questions.meals.compactMap { Mealtimes.Meal(rawValue: $0.rawValue) })
+                atMealtimes: questions.atMealtimes,
+                meals: questions.meals.compactMap { Mealtimes.Meal(rawValue: $0.rawValue) },
+                afterMeals: questions.afterMeals)
         }
     }
 }
@@ -84,8 +85,9 @@ extension SettingsChange {
 extension Components.Schemas.BotQuestions {
     init(_ questions: BotQuestions) {
         self.init(
-            atMealtimes: questions.areOn,
-            meals: questions.meals.compactMap { Components.Schemas.Meal(rawValue: $0.rawValue) })
+            atMealtimes: questions.atMealtimes,
+            meals: questions.meals.compactMap { Components.Schemas.Meal(rawValue: $0.rawValue) },
+            afterMeals: questions.afterMeals)
     }
 }
 

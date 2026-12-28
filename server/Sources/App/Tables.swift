@@ -394,6 +394,18 @@ let tableChanges = [
             "ALTER TABLE entries ADD COLUMN asked_meal text, ADD COLUMN asked_time timestamptz",
         ]
     ),
+    TableChange(
+        name: "questions after a meal",
+        statements: [
+            "ALTER TABLE telegram_links ADD COLUMN after_meal_questions_since timestamptz",
+            // `eaten_at` is when they had the meal, if the bot asked how it sat. It can ask that too about a meal that
+            // it has asked about before.
+            "ALTER TABLE bot_prompts ADD COLUMN eaten_at timestamptz, DROP CONSTRAINT bot_prompts_pkey",
+            "CREATE UNIQUE INDEX one_of_each_kind ON bot_prompts (user_id, day, meal, (eaten_at IS NULL))",
+            // The same time, in the answer.
+            "ALTER TABLE entries ADD COLUMN asked_after timestamptz",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.
