@@ -320,7 +320,7 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: a made-up week gives the right facts, two days of entries name no pattern, a pattern lists its three meals, and an undone entry is out of the facts.
 - [x] **5.2 The Week page.** Seven folds, the sun to drag, a food to tap, earlier weeks, and the example for someone signed out.
   - Done when: every [Week picture](../design/screens/README.md#week) but `headline` has a matching page.
-- [ ] **5.3 Claude words it.** A better Claude, only from the facts of 5.1, and [checked](ai.md#the-weekly-summary). `WeeklySummary` keeps the text, and the job on Monday morning asks for it.
+- [x] **5.3 Claude words it.** A better Claude, only from the facts of 5.1, and [checked](ai.md#the-weekly-summary) word by word. `WeeklySummary` keeps the text, and the job on Monday morning asks for it.
   - Done when: a made-up answer with a wrong number or a wrong quote is thrown away, and the fixed sentences show instead. Undoing an entry makes the text again.
 - [x] **5.4a One thing to notice.** [“Keep it in Today”](../product/week.md#the-question-in-today) and “Take it out”. It was meant to be in `WeeklySummary`. Only last week's question can be kept, so one date in `users` is enough.
   - Done when: the question is gone after Sunday, steps aside while a badge asks something, and goes with an entry it needs.

@@ -128,12 +128,23 @@ Of the 14 cases under [When an entry is something unexpected](../product/entries
 
 **If it has to be better one day, we can let Haiku think first.** We turn that off now. How much better it would get, and how much slower, we haven't measured.
 
-**A larger Claude isn't only a changed setting.** We turn thinking off, and [Sonnet 5.6 refuses a request that does](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled). It also [costs 20 times as much](https://platform.claude.com/docs/en/about-claude/pricing). And the server works out what a day cost with the prices of Haiku, which stand in `ClaudeEntryReader.swift`.
+**A larger Claude isn't only a changed setting.** For entries we turn thinking off, and [Sonnet 5.6 refuses a request that does](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6#thinking-cant-be-disabled). It also [costs 20 times as much](https://platform.claude.com/docs/en/about-claude/pricing). And the server works out what a day cost with the prices in `ClaudeAnswer.swift`, those of Haiku for entries and those of Sonnet for summaries.
 
 While testing, also count how many foods come back as undecided. They bring no question, and so no surprise.
 
 ## The weekly summary
 
-A better Claude writes it, and only from facts that code worked out.
+A better Claude writes it, and only from facts that code worked out. It is Sonnet 5.6, because people read this text. One costs about a cent, which is an estimate until the first real ones. The instructions are in `SummaryWriter.swift`, and they aren't part of the reading test.
 
-Then code checks the result. Every number and every quoted word has to be in those facts. If one isn't, we use fixed sentences instead. So we write the fixed sentences first, go live with them, and add the AI after that.
+**What Claude gets** is a list of lines such as “Eggs: four days (Monday’s rice with egg and spinach; Wednesday’s steak and eggs)”. It has the foods and food groups that [our own sentences](../product/week.md#what-code-says-about-a-week) name. The meals are from entries that the book may quote.
+
+**Then code reads the text word by word,** in `SummaryCheck.swift`. Every word has to be one of these, or the text is thrown away:
+
+- **A food or a food group from the list.** Each is there once, and none is left out.
+- **Its number of days, in words,** before the next one is named. So “eggs on three days and bread on four” doesn't pass when it's the other way round.
+- **One of the meals of the food named last,** letter for letter and with its weekday.
+- **One of about 70 other words,** such as “turned”, “up” and “week”. None of them can judge, compare or say how much: there is no “only”, no “often” and no “more”. A list of forbidden words would never be complete.
+
+**The same check runs each time someone opens the week,** against the facts of that moment. A text that isn't true any more is never shown, whatever changed. Nobody has to remember which entries it was made from.
+
+When a text is thrown away, the log says whether it was a number, a word, something missing or the shape, and nothing else. If that happens a lot, change the instructions or the list of words. How often it does with real weeks, we don't know yet.

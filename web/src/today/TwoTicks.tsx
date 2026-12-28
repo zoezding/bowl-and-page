@@ -37,7 +37,8 @@ export function TwoTicks({ isMember, busy, button = "Write it down", onWrite, on
       </label>
       <label>
         <input type="checkbox" checked={ai} onChange={(event) => setAI(event.target.checked)} />
-        Send what I write to your AI provider, which sorts it into foods and feelings
+        Send what I write to your AI provider, which sorts it into foods and feelings, and sums
+        up my week
       </label>
       {!isMember && (
         <p>
