@@ -3,7 +3,7 @@
 All of this has to be done before the site opens to everyone:
 
 - A registered dietitian reviews every lesson, question, food fact and made-up headline.
-- A lawyer who knows the privacy laws of Canada and the United States looks it over, and says whether Quebec can be included.
+- A lawyer who knows the privacy laws of Canada and the United States looks it over, and says whether Quebec can be included. They also say whether [the email on Mondays](week.md#the-email-on-mondays) needs a postal address in it, as [ads by email do in the United States](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business).
 - Professionals write four kinds of messages: not wanting to live, barely eating or vomiting, feeling dizzy or shaky, and emergencies. They also read the words that bring up the first and the last. They also say whether it is right that badges stay off until the person turns them back on.
 - Data-processing agreements are signed with the AI, hosting and email providers, and there is a written plan for telling people about a data breach.
 - Ask for the country before the first entry, and open only to Canada and the United States. This is built, and starts on the day the site opens.

@@ -8,6 +8,7 @@ About US$22 a month, before tax.
 | Managed PostgreSQL, 1 GB of memory | [US$15.15](https://www.digitalocean.com/pricing/managed-databases) | The smallest one |
 | AI | About US$2 | An estimate: 20 friends with 5 entries a day each. Claude [remembers the instructions for an hour](ai.md#choosing-the-model), so most entries cost US$0.0002. A [weekly summary](ai.md#the-weekly-summary) costs about a cent, so those of 20 friends are about US$1 |
 | GitHub | 0 | The free plan is enough |
+| Resend, for the email on Mondays | 0 | [100 a day are free](https://resend.com/pricing), and all of ours go out on one day. Once more than 100 people want it, the next plan is US$20. Until then, whoever comes after the 100th may get none that week, and Zoe hears about it |
 
 ## Limits
 

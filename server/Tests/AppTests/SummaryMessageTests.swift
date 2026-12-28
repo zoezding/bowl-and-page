@@ -276,7 +276,7 @@ private final class Chats: Sendable {
 extension WeekTests.Ming {
     /// On three days, and it kept them full each time.
     @discardableResult
-    fileprivate func writeAboutSoup() async throws -> [UUID] {
+    func writeAboutSoup() async throws -> [UUID] {
         var entries: [UUID] = []
         for date in ["2026-01-05", "2026-01-07", "2026-01-09"] {
             entries.append(try await write("bean soup with beans at noon, still full at 3:00", date, "15:10"))

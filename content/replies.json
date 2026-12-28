@@ -74,5 +74,10 @@
     "wholeWeek": "The whole week:",
     "noSummary": "No summary for this week. What you wrote is here:",
     "paused": "Badges, questions and reminders are paused. You can turn them back on in Settings."
+  },
+  "email": {
+    "subject": "Your week is ready to read",
+    "ready": "Your week from {week} is ready to read:",
+    "stop": "You turned on this email in Settings. This link stops it:"
   }
 }

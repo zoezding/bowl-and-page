@@ -20,7 +20,7 @@ What we chose and why. Zoe settled all of these between 24 and 27 December 2026.
 | SQL by hand, no ORM | We can read every query | More typing |
 | PDFs come from the browser's own "Save as PDF" in v0 | We only make one page that prints well | One more click for the reader |
 | The server writes the words of a page into its HTML, for search engines | It has all the words already, and writes the preview of an invite the same way. The first plan was to build the home page and all 47 lessons ahead of time, which needs a second build step. Changed in task 7.1 | [These pages](front-end.md#without-javascript) are plainer than the real ones, and a new part of a lesson has to go into both |
-| No email in v0 | Nothing needs it yet. In v1 we start with Resend, which sends [3,000 a month for free](https://knock.app/email-api-benchmarks/compare/postmark-vs-resend) | |
+| Resend sends our emails, from v1 on | v0 needs none. It sends [3,000 a month for free](https://resend.com/pricing), and one short request is all it takes, so we need no library for it | Only 100 of them on one day, and [all of ours go out on Mondays](limits-and-costs.md) |
 | No limit on entries in v0 | Only friends use it. v1 sets one | A bug could keep spending money, so [the AI provider has a monthly cap](limits-and-costs.md) |
 
 ## Not in v0

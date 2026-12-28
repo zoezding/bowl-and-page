@@ -18,6 +18,7 @@ func withSite(
     google: Google? = nil,
     bot: TestBot? = nil,
     friendsBot: TelegramBot? = nil,
+    resend: Resend? = nil,
     isOpen: Bool = false,
     over setup: TestingSetup = .router,
     _ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void
@@ -31,7 +32,7 @@ func withSite(
             "open.to.everyone": ConfigValue(.bool(isOpen), isSecret: false),
         ])
         try await buildApplication(
-            config: config, reader: reader, google: google, bot: bot, friendsBot: friendsBot
+            config: config, reader: reader, google: google, bot: bot, friendsBot: friendsBot, resend: resend
         ).test(setup) { client in
             try await test(client, config)
         }

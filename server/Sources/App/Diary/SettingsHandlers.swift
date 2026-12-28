@@ -30,7 +30,8 @@ extension Handlers {
                 },
                 pausedSince: settings.badgesStoppedAt,
                 telegram: friendsBot?.name.map { _ in settings.isTelegramConnected ? .connected : .notConnected },
-                questions: settings.isTelegramConnected ? .init(settings.questions) : nil
+                questions: settings.isTelegramConnected ? .init(settings.questions) : nil,
+                mondayEmail: canEmail && settings.email != nil ? settings.getsMondayEmail : nil
             )
         }
     }
@@ -79,6 +80,7 @@ extension SettingsChange {
                 meals: questions.meals.compactMap { Mealtimes.Meal(rawValue: $0.rawValue) },
                 afterMeals: questions.afterMeals)
         }
+        mondayEmail = body.mondayEmail
     }
 }
 

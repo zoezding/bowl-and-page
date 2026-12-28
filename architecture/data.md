@@ -8,7 +8,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 
 | Table | What it holds | Step |
 | --- | --- | --- |
-| `User` | Google account ID, email, time zone, mealtimes, and whether the Telegram suggestion was put away. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. The foods they marked “I don’t eat this”, and the week whose question they keep in Today. Someone who isn't signed in also has a date to expire | 0 |
+| `User` | Google account ID, email, time zone, mealtimes, whether the Telegram suggestion was put away, and since when they get the email on Mondays. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. The foods they marked “I don’t eat this”, and the week whose question they keep in Today. Someone who isn't signed in also has a date to expire | 0 |
 | `Session` | The hash of a sign-in cookie, and when it runs out | 0 |
 | `Invite` | The hash of the code, who it's for, the line for them, four foods, and the `User` it connected to | 0 |
 | `Entry` | The original words and their id. The knowledge badge it brought, if any, and every section it fits. Whether they came from the page or Telegram, and which question of the bot they answer. The language and the safety result. Its state, how often we tried, when to try next and when to give up. The day in their time zone, and which version of the prompt read it | 0, sorting from 1 |
@@ -21,7 +21,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | The small slice |
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
-| `WeeklySummary` | Which week, the text Claude wrote, when we asked for it, how many texts we threw away, and when our bot sent the summary. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5 |
+| `WeeklySummary` | Which week, the text Claude wrote, when we asked for it, how many texts we threw away, when our bot sent the summary, and when the email went out. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5 |
 | `TelegramLink` | The hash of the one-time code and when it runs out, and once they pressed Start, the number of their chat instead. Since when the bot asks at mealtimes and after a meal, if it does, and about which mealtimes | 4 |
 | `BotPrompt` | Which meal the bot asked about on which day, and whether it asked what it was or how it sat. So it asks each of the two once for a meal. It hangs on `TelegramLink` | 4 |
 | `Usage` | How often we called the AI each day and what it cost. No content | 1 |
@@ -121,7 +121,9 @@ Task 5.3 makes `weekly_summaries`, with a row for each week that Claude was aske
 - **`words` is empty** until there is a text that [passed the check](ai.md#the-weekly-summary).
 - **A row doesn't mean that the text shows.** Code checks it again each time, and shows our own sentences when it isn't true any more.
 - **The text can quote what an entry calls a meal.** So undoing the entry, or changing its words, empties `words` and `asked_at` for the weeks its meals are in. The row stays, or our bot would send the summary twice.
-- **`sent_at` is when our bot sent it.** A server fills it in before it sends, so only one of two does.
+- **`sent_at` is when our bot sent it,** and `emailed_at` when the email went out. A server fills it in before it sends, so only one of two does. Task 7.5 added the second one.
+
+`monday_email_since` in `users` is when they turned on [the email on Mondays](../product/week.md#the-email-on-mondays), and empty while it is off. `monday_email_key` is the secret part of the link that stops it. We write it into every email, so the database has the key itself and not its hash. It can't do anything else, it stays the same for good, and the export leaves it out.
 
 ## The bot in Telegram
 

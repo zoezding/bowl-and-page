@@ -249,7 +249,7 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - After they press it, the row says "Back on from your next entry.", and the button becomes "Undo".
 - **When a change doesn't work,** a line at the foot of the window says so, wherever on the page they are.
 - **"Export" gives two things.** The button gives a file with every record. A link in the text above it, "save it as a PDF", opens the whole diary as pages to print.
-- **Two rows aren't in the pictures.** "What we remember" is only there when we do, with "Forget" behind each. "Mealtimes" has three times. It stays here now that there is a page for Telegram, because the site goes by them for everyone. Whoever wants questions at mealtimes can change the same times on that page.
+- **Three rows aren't in the pictures.** "What we remember" is only there when we do, with "Forget" behind each. "Email on Mondays" says "On." or "Off." first, and its button turns that around. Behind the link in the email is a page with only words and one button. "Mealtimes" has three times. It stays here now that there is a page for Telegram, because the site goes by them for everyone. Whoever wants questions at mealtimes can change the same times on that page.
 
 ## Connecting Telegram
 
