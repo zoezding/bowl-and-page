@@ -12,7 +12,7 @@ What the site teaches, kept as files so that every change can be reviewed. The s
 | `emergency.json` | The emergency reply, the phrases that bring it up, and examples to test them | Here now, and on the site |
 | `crisis.json` | The same for someone who doesn't want to live | Here now, and on the site |
 | `foods.json` | Every food we recognise, its group, nutrients, food badge, other names and notes | Here now, and on the site |
-| `replies.json` | What the site answers when it doesn't save an entry, and the other five [safety messages](../product/safety-messages.md). In those, `**` stands around what is bold, and `[name](address)` is a link. Also what our [Telegram bot](../product/telegram.md) says | Here now, and on the site |
+| `replies.json` | What the site answers when it doesn't save an entry, and the other five [safety messages](../product/safety-messages.md). In those, `**` stands around what is bold, and `[name](address)` is a link. Also what our [Telegram bot](../product/telegram.md) and [the email on Mondays](../product/week.md#the-email-on-mondays) say | Here now, and on the site |
 | [`sections/`](sections/README.md) | The 47 lessons, each with its first question | Here now, and on the site |
 | `chapters.json` | How each of the six chapters opens and closes | Here now, and on the site |
 | [`food-almanac/`](food-almanac/README.md) | The text of the book as it was written: six chapters, 94 spare questions, the food table and the writing rules | Here now |

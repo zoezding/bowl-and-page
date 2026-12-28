@@ -50,7 +50,7 @@ flowchart LR
 
     google["<b>Google</b><br/>Only for signing in"]
     ai["<b>Claude</b><br/>Gets what someone wrote,<br/>not who wrote it"]
-    resend["<b>Resend</b><br/>Email, from v1"]
+    resend["<b>Resend</b><br/>The email on Mondays,<br/>from v1"]
 
     browser <--> server
     telegram <--> server
