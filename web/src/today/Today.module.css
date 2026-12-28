@@ -619,6 +619,34 @@ a.write {
   gap: 20px;
 }
 
+/* Where they live, once the site is open to everyone */
+.slip .where {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 4px 0;
+}
+
+.slip .where label {
+  min-height: 0;
+}
+
+.slip select {
+  /* Safari doesn't look at `min-height` here. */
+  height: 44px;
+  padding: 0 8px;
+  border: 2px solid var(--text);
+  border-radius: 0;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+
+.slip .away {
+  color: inherit;
+  font-size: inherit;
+  text-wrap: pretty;
+}
+
 /* At the foot of the left page. On a phone it comes last. */
 .small {
   z-index: 1;
