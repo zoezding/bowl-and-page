@@ -13,7 +13,7 @@ function useKeeping() {
   const { data: session } = useSession();
   const { data: badges } = useBadges();
   const isMember = session?.who === "member";
-  // Without an invite nobody can make an account yet.
+  // Until the site is open, nobody can make an account without an invite.
   const hasSeat = isMember || session?.who === "guest" || session?.who === "trial";
   const isOpen = hasSeat && session.canSignIn === true;
   return {

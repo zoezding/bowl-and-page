@@ -65,7 +65,7 @@ function OpenBook({ who, days, kept, ending }: Props) {
   const isDown = ending === "down";
   const from = (useLocation().state as { from?: string } | null)?.from ?? (ending ? rememberedPage() : undefined);
   const written = inNumbers(days);
-  // Whoever only read the book so far. Without an invite, nobody can make an account to keep them.
+  // Whoever only read the book so far. Whoever isn't a guest can't make an account to keep them.
   const stickers = hasSeat && !written ? (kept?.coloured.map(({ id }) => id) ?? []) : [];
   const theirs = written || count(stickers.length, "sticker", "stickers");
   const latest = days.find(({ entries }) => entries.length > 0);
@@ -124,7 +124,7 @@ function OpenBook({ who, days, kept, ending }: Props) {
                 </section>
               </div>
               <p className={styles.links}>
-                {privacyPages} <Link to={from ?? (hasSeat ? "/today" : "/")}>Not now, go back</Link>
+                {privacyPages} <Link to={from ?? (who === "trial" ? "/today" : "/")}>Not now, go back</Link>
               </p>
             </div>
           </section>
