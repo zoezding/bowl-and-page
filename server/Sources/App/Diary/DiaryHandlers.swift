@@ -155,7 +155,7 @@ extension Handlers {
         // The others wait on the cover.
         shown.hidden = entry.hidden.flatMap(book.hiddenBadge)
         // For a vague one, the page asks what was in it.
-        if shown.hidden == nil, !entry.isVague { shown.next = nextPage(without: latest.coloured) }
+        if shown.hidden == nil, !entry.isVague, !entry.isNoMeal { shown.next = nextPage(without: latest.coloured) }
         return shown
     }
 

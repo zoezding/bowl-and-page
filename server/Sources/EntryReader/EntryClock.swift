@@ -2,6 +2,10 @@ import Foundation
 
 /// When someone usually eats, in minutes after midnight.
 public struct Mealtimes: Equatable, Sendable {
+    public enum Meal: String, CaseIterable, Sendable {
+        case breakfast, lunch, dinner
+    }
+
     public var breakfast = 8 * 60
     public var lunch = 12 * 60
     public var dinner = 18 * 60
@@ -11,6 +15,37 @@ public struct Mealtimes: Equatable, Sendable {
         self.breakfast = breakfast ?? self.breakfast
         self.lunch = lunch ?? self.lunch
         self.dinner = dinner ?? self.dinner
+    }
+
+    public subscript(meal: Meal) -> Int {
+        switch meal {
+        case .breakfast: breakfast
+        case .lunch: lunch
+        case .dinner: dinner
+        }
+    }
+}
+
+/// The meal our bot asked about, when an entry is the answer.
+public struct AskedMeal: Equatable, Sendable {
+    public var meal: Mealtimes.Meal
+    /// The time they usually have it, on the day it was about.
+    public var time: Date
+
+    public init(_ meal: Mealtimes.Meal, at time: Date) {
+        self.meal = meal
+        self.time = time
+    }
+
+    /// What Claude reads. "Nothing" alone could be about anything, and "Lunch: nothing" can't.
+    public func question(with answer: String) -> String {
+        "\(meal.rawValue.capitalized): \(answer)"
+    }
+
+    /// "Ramen", or "ramen for lunch". When they name another time, that one counts.
+    func isWhen(_ time: EntryReading.Time) -> Bool {
+        time.day == .notSaid && time.clock.isEmpty
+            && (time.part == .notSaid || time.part.rawValue == meal.rawValue)
     }
 }
 

@@ -72,7 +72,9 @@ struct HiddenBadges: Sendable {
               -- Adding what was in "Lunch" puts nothing right.
               SELECT 'fixed-it' WHERE EXISTS (
                 SELECT FROM theirs
-                WHERE chosen_at IS NOT NULL OR NOT starts_with(lower(edited_words), lower(words))
+                -- An answer to our bot has the time of the question there, and nobody chose that.
+                WHERE chosen_at IS NOT NULL AND asked_time IS NULL
+                  OR NOT starts_with(lower(edited_words), lower(words))
               )
               UNION ALL
               SELECT 'third-time-lucky' WHERE EXISTS (

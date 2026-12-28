@@ -22,7 +22,7 @@ struct TablesTests {
                 try await client.execute(uri: "/health", method: .get) { #expect($0.status == .ok) }
                 let made = try await withClient(database(name)) { try await tables(in: $0) }
                 #expect(made == [
-                    "answers", "claims", "entries", "feelings", "health_notes", "invites", "meal_foods",
+                    "answers", "bot_prompts", "claims", "entries", "feelings", "health_notes", "invites", "meal_foods",
                     "meals", "page_stamps", "sessions", "telegram_links", "usage", "user_badges", "user_sections", "users",
                     "weekly_summaries",
                 ])
@@ -402,6 +402,7 @@ struct TablesTests {
             "INSERT INTO page_stamps VALUES (\(person), 0, '{challenge-0-1}', '{true}')",
             "INSERT INTO weekly_summaries VALUES (\(person), current_date, 'Eggs turned up on three days.', now())",
             "INSERT INTO telegram_links VALUES (\(person), sha256(\(person.uuidString)::text::bytea), now())",
+            "INSERT INTO bot_prompts VALUES (\(person), current_date, 'lunch', now(), 5)",
         ]
     }
 

@@ -46,7 +46,8 @@ extension Handlers {
         guard let message = update.message, message.chat.type == "private" else { return BotAnswer() }
         let chat = message.chat.id, sent = ToTheBot(message.text), words = replies.telegram
         var entry = ChatEntry(
-            words: message.text ?? "", chat: chat, key: "message \(update.update_id)", message: message.message_id)
+            words: message.text ?? "", chat: chat, key: "message \(update.update_id)", message: message.message_id,
+            repliesTo: message.reply_to_message?.message_id, isNoMeal: words.isNoMeal(message.text ?? ""))
         let sentAt = message.sentAt(now: .now)
 
         // Someone may be in danger, whether or not we know them.
@@ -91,9 +92,13 @@ extension Handlers {
         case .noWords: return BotAnswer(call: .say(words.wordsOnly, in: chat, about: message.message_id))
         case .start, .stop, .week, .today, .badges, .undo, .words: break
         }
+        switch try await diary.save(entry, at: sentAt) {
+        case .new(_, isSorted: true): return BotAnswer(call: .say(words.saved, in: chat))
+        case .new(let id, isSorted: false):
+            return BotAnswer(call: .isTyping(in: chat)) { try await tell(about: id, in: chat, message.message_id) }
         // Telegram sends a message again when our answer got lost.
-        guard let id = try await diary.save(entry, at: sentAt) else { return BotAnswer() }
-        return BotAnswer(call: .isTyping(in: chat)) { try await tell(about: id, in: chat, message.message_id) }
+        case .before, .nowhere: return BotAnswer()
+        }
     }
 
     /// They pressed a button. Under “Did you eat this?” we kept nothing of what they wrote, but Telegram sends it along.
@@ -103,6 +108,9 @@ extension Handlers {
         let chat = question.chat.id, words = replies.telegram
         if let choice = ChoiceInChat(press.data) {
             return try await botAnswer(to: choice, press: press.id, under: question)
+        }
+        if let button = MealButton(press.data) {
+            return try await botAnswer(to: button, press: press.id, under: question)
         }
         guard press.data == Self.yes else {
             return BotAnswer(call: .received(press.id)) {
@@ -119,15 +127,17 @@ extension Handlers {
         let entry = ChatEntry(
             words: text, chat: chat, key: "yes \(original.message_id) \(original.date)", message: original.message_id,
             ateIt: true)
-        guard let id = try await diary.save(entry, at: .now) else {
+        switch try await diary.save(entry, at: .now) {
+        case .new(let id, _):
+            return BotAnswer(call: .received(press.id, saying: words.saved)) {
+                try await tell(about: id, in: chat, original.message_id, inPlaceOf: question.message_id)
+            }
+        // They pressed twice.
+        case .before: return BotAnswer(call: .received(press.id))
+        case .nowhere:
             return BotAnswer(call: .received(press.id)) {
-                // Unless they only pressed twice.
-                guard try await !diary.isConnected(chat) else { return }
                 await friendsBot?.ask(for: .say(words.notConnected, in: chat))
             }
-        }
-        return BotAnswer(call: .received(press.id, saying: words.saved)) {
-            try await tell(about: id, in: chat, original.message_id, inPlaceOf: question.message_id)
         }
     }
 
@@ -141,6 +151,7 @@ extension Handlers {
         case .saved:
             guard let answer = try await diary.takeAnswer(about: id, at: .now) else { return }
             await friendsBot?.say(whatIsSaved(answer), in: chat, inPlaceOf: question)
+            try await offerQuestions(after: id, in: chat)
         case .waits:
             // They may have taken it back by now.
             guard try await diary.entry(id, in: chat, at: .now)?.entry != nil else { return }
@@ -168,6 +179,7 @@ extension Handlers {
             // Only one of two servers gets it.
             guard let answer = try await diary.takeAnswer(about: id, at: now) else { continue }
             await friendsBot?.say(whatIsSaved(answer), in: answer.chat, about: answer.message)
+            try await offerQuestions(after: id, in: answer.chat)
         }
     }
 }

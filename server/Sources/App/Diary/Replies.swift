@@ -112,6 +112,26 @@ struct Replies: Sendable {
         var undone: String
         /// They wrote nothing today, or have taken back all of it.
         var nothingToUndo: String
+        /// Once, after their first entry from the chat, with a yes and a no.
+        var offer: String
+        var askMe: String
+        /// After that yes, with the meals and the times in place of `{meals}`.
+        var asking: String
+        /// In front of the link after it.
+        var changeTimes: String
+        /// After the no, in front of the same link.
+        var notAsking: String
+        /// What it asks at a mealtime.
+        private var mealtimes: AtMealtimes
+        /// The button under that. They can also write it.
+        var noMeal: String
+        /// In front of those words, once they pressed it.
+        var savedAs: String
+        /// They pressed it under a question from before they disconnected.
+        var tooLate: String
+        /// In place of a question after three days without an answer, with a button to go on.
+        var wentQuiet: String
+        var askAgain: String
         /// In front of the question for next week.
         var toNotice: String
         /// In front of the link to a week.
@@ -120,6 +140,24 @@ struct Replies: Sendable {
         var noSummary: String
         /// In place of a summary, while badges are stopped. Week says it too.
         var paused: String
+
+        private struct AtMealtimes: Decodable, Sendable {
+            var breakfast, lunch, dinner: String
+        }
+
+        func question(about meal: Mealtimes.Meal) -> String {
+            switch meal {
+            case .breakfast: mealtimes.breakfast
+            case .lunch: mealtimes.lunch
+            case .dinner: mealtimes.dinner
+            }
+        }
+
+        /// Whether they wrote what the button says, however they typed it.
+        func isNoMeal(_ words: String) -> Bool {
+            func letters(_ text: String) -> String { text.lowercased().filter(\.isLetter) }
+            return letters(words) == letters(noMeal)
+        }
     }
 
     struct LeadsNowhere: Error {

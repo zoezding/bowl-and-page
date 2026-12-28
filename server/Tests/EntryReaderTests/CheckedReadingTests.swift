@@ -24,9 +24,9 @@ struct CheckedReadingTests {
     }
 
     private func check(
-        _ reading: EntryReading, _ entry: String, earlier: [EarlierMeal] = []
+        _ reading: EntryReading, _ entry: String, answering asked: AskedMeal? = nil, earlier: [EarlierMeal] = []
     ) -> CheckedReading {
-        reading.checked(against: entry, writtenAt: noon, in: toronto, earlierMeals: earlier)
+        reading.checked(against: entry, writtenAt: noon, in: toronto, answering: asked, earlierMeals: earlier)
     }
 
     // MARK: Words
@@ -141,6 +141,46 @@ struct CheckedReadingTests {
         let checked = check(
             reading(meals: [meal([])], feelings: [.init(words: "", kind: .full, meal: number, time: said())]), "")
         #expect(checked.feelings.map(\.meal) == [nil])
+    }
+
+    // MARK: An answer to our bot
+
+    /// It asked at 8:30 about breakfast, which they usually have at 8:00.
+    @Test(arguments: [
+        ("Oatmeal", said(), "2026-12-26T08:00:00-05:00"),
+        ("Oatmeal for breakfast", said(part: .breakfast), "2026-12-26T08:00:00-05:00"),
+        ("Oatmeal at 9:10", said("9:10"), "2026-12-26T09:10:00-05:00"),
+        ("Only oatmeal last night", said(day: .yesterday, part: .night), "2026-12-25T21:00:00-05:00"),
+        ("Nothing. Oatmeal for lunch", said(part: .lunch), "2026-12-26T12:00:00-05:00"),
+    ])
+    func theAnswerHasTheTimeOfTheMealUnlessTheySayAnother(
+        answer: String, time: EntryReading.Time, expected: String
+    ) throws {
+        let asked = AskedMeal(.breakfast, at: try moment("2026-12-26T08:00:00-05:00"))
+        let checked = check(reading(meals: [meal([("oatmeal", "oatmeal")], time)]), answer, answering: asked)
+        #expect(try checked.meals.map(\.eatenAt) == [moment(expected)])
+        #expect(asked.question(with: answer) == "Breakfast: \(answer)")
+    }
+
+    /// Claude reads "Lunch: nothing", and "lunch" was our word.
+    @Test
+    func aMealOnlyInOurWordsIsLeftOut() throws {
+        let asked = AskedMeal(.lunch, at: noon)
+        let nothing = reading(
+            meals: [meal([], dish: "lunch")], feelings: [.init(words: "tired", kind: .tired, meal: 1, time: said())])
+        #expect(check(nothing, "Nothing, tired", answering: asked).meals == [])
+        #expect(check(nothing, "Nothing, tired", answering: asked).feelings.map(\.meal) == [nil])
+        #expect(check(nothing, "Nothing, tired").meals.count == 1)
+
+        // The others keep their feelings.
+        let two = reading(
+            meals: [meal([], dish: "lunch"), meal([], dish: "ramen"), meal([("tea", "tea")])],
+            feelings: [
+                .init(words: "full", kind: .full, meal: 2, time: said()), .init(words: "tired", kind: .tired, meal: 3, time: said()),
+            ])
+        let checked = check(two, "Ramen, full. Then tea, tired", answering: asked)
+        #expect(checked.meals.map(\.dish) == ["ramen", ""])
+        #expect(checked.feelings.map(\.meal) == [.inThisEntry(0), .inThisEntry(1)])
     }
 
     // MARK: Safety

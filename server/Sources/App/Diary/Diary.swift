@@ -134,9 +134,8 @@ protocol Diary: Sendable {
 
     func isConnected(_ chat: Int64) async throws -> Bool
 
-    /// Puts what they wrote in the chat into their diary, and answers with the id of the entry. Nil when it is there
-    /// already, and when the chat isn't connected.
-    func save(_ entry: ChatEntry, at now: Date) async throws -> UUID?
+    /// Puts what they wrote in the chat into their diary.
+    func save(_ entry: ChatEntry, at now: Date) async throws -> SavedInChat
 
     /// What the bot has to say about an entry that is sorted. Only the first time: whoever asks says it. Nil also
     /// when they have disconnected since.
@@ -163,6 +162,14 @@ protocol Diary: Sendable {
     /// The same as `week(with: nil, …)`. Nil when the chat isn't connected.
     func latestWeek(in chat: Int64, at now: Date) async throws -> Week?
 
+    /// Whether to ask now if they want questions at mealtimes. Yes only once, and only after an entry with nothing
+    /// serious in it.
+    func takeOffer(after entry: UUID, in chat: Int64, at now: Date) async throws -> Bool
+
+    /// Turns the questions at mealtimes on or off. While badges are stopped, they stay off. Nil when the chat isn't
+    /// connected.
+    func askAtMealtimes(_ areOn: Bool, in chat: Int64, at now: Date) async throws -> AskedInChat?
+
     // And these again for whoever is signed in.
 
     /// Every record we have about them, as JSON.
@@ -185,6 +192,15 @@ struct DiarySettings: Equatable, Sendable {
     var healthNotes: Set<EntryReading.HealthNote> = []
     var badgesStoppedAt: Date?
     var isTelegramConnected = false
+    var questions = BotQuestions()
+}
+
+/// What our bot asks by itself.
+struct BotQuestions: Equatable, Sendable {
+    /// Off until they turn it on.
+    var areOn = false
+    /// The ones it asks about.
+    var meals = Mealtimes.Meal.allCases
 }
 
 struct SettingsChange: Equatable, Sendable {
@@ -194,6 +210,7 @@ struct SettingsChange: Equatable, Sendable {
     var badges: Badges?
     /// “Not now”, under the line in Today about our bot.
     var closesTelegramLine = false
+    var questions: BotQuestions?
 
     enum Badges: Equatable, Sendable {
         case turnOn
@@ -284,6 +301,8 @@ struct Entry: Equatable, Sendable {
     var safety = EntryReading.Safety.allClear
     /// A meal without a word about what was in it.
     var isVague = false
+    /// It answers our bot, and has no meal: "nothing", or "I didn’t eat".
+    var isNoMeal = false
     /// It mentions a condition or a medicine, and they haven't told us to forget it.
     var mentionsHealth = false
     /// Of its meals on this day, in the order they stand in it: ids from `content/foods.json`. Without undecided ones.

@@ -257,7 +257,8 @@ struct TelegramTests {
             let bot = FriendsBot(
                 TelegramBot(token: zoe.token, address: zoe.address), siteAddress: "", logger: Logger(label: "tests"))
             // Longer than a number of 32 bits, as the numbers of new chats are.
-            try await bot.send("December 21 to 27", to: 7_000_000_007)
+            let number = try await bot.send(BotMessage(text: "December 21 to 27"), to: 7_000_000_007)
+            #expect(number == telegram.lastNumber)
         }
         #expect(telegram.said.map(\.chat_id) == [7_000_000_007] && telegram.messages.isEmpty)
         #expect(telegram.said.map(\.text) == ["December 21 to 27"])
@@ -347,7 +348,7 @@ struct TelegramTests {
     @Test
     func anErrorHasNothingInItThatSomeoneWrote() async throws {
         try await withFriendsBot { site in
-            try await run("DROP TABLE telegram_links", config: site.config)
+            try await run("DROP TABLE telegram_links CASCADE", config: site.config)
             // So Telegram sends it again.
             let reply = try await site.post("zebra soup", in: 70_123, secret: site.secret)
             #expect(reply.status == .internalServerError)

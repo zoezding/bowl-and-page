@@ -57,11 +57,8 @@ struct SummaryMessages: Sendable {
             try await send(text, chat)
             diary.logger.info("Sent a summary")
         } catch {
-            // Only then we know that it didn't arrive, and that it can arrive later. Two would be worse than none,
-            // because /week brings it at any time.
-            if case TelegramProblem.refused(let status) = error, status == 429 || status >= 500 {
-                try await giveBack(week.days[0].date, of: person.id, at: now)
-            }
+            // Two would be worse than none, because /week brings it at any time.
+            if TelegramProblem.isBusy(error) { try await giveBack(week.days[0].date, of: person.id, at: now) }
             diary.logger.warning(
                 "Could not send a summary", metadata: ["why": "\(TelegramProblem.reason(for: error))"])
         }
@@ -75,25 +72,21 @@ struct SummaryMessages: Sendable {
     }
 
     /// The number of their chat, for one server only. Nil without a chat, when the message was sent already, and in
-    /// a hard time: while badges are stopped, and for a day after something serious.
+    /// a hard time.
     private func claim(_ monday: String, of person: UUID, at now: Date) async throws -> Int64? {
-        let hard: [EntryReading.Safety] = [.emergency, .notWantingToLive, .restricting]
-        let oneDay: Double = 24 * 60 * 60
-        return try await diary.postgres.query(
-            """
-            INSERT INTO weekly_summaries AS theirs (user_id, monday, sent_at)
-            SELECT user_id, \(monday)::date, \(now)::timestamptz
-            FROM telegram_links JOIN users ON users.id = user_id
-            WHERE user_id = \(person) AND chat IS NOT NULL AND badges_stopped_at IS NULL AND NOT EXISTS (
-              SELECT FROM entries
-              WHERE entries.user_id = \(person) AND written_at > \(now.addingTimeInterval(-oneDay))
-                AND safety = ANY (\(hard.map(\.rawValue)))
-            )
-            ON CONFLICT (user_id, monday) DO UPDATE SET sent_at = excluded.sent_at WHERE theirs.sent_at IS NULL
-            RETURNING (SELECT chat FROM telegram_links WHERE telegram_links.user_id = theirs.user_id)
-            """,
-            logger: diary.logger
-        ).collect().first?.decode(Int64?.self) ?? nil
+        try await diary.postgres.withTransaction(logger: diary.logger) { connection -> Int64? in
+            guard try await !diary.isHardTime(for: person, at: now, on: connection) else { return nil }
+            return try await connection.query(
+                """
+                INSERT INTO weekly_summaries AS theirs (user_id, monday, sent_at)
+                SELECT user_id, \(monday)::date, \(now)::timestamptz
+                FROM telegram_links WHERE user_id = \(person) AND chat IS NOT NULL
+                ON CONFLICT (user_id, monday) DO UPDATE SET sent_at = excluded.sent_at WHERE theirs.sent_at IS NULL
+                RETURNING (SELECT chat FROM telegram_links WHERE telegram_links.user_id = theirs.user_id)
+                """,
+                logger: diary.logger
+            ).collect().first?.decode(Int64?.self) ?? nil
+        }
     }
 
     private func giveBack(_ monday: String, of person: UUID, at now: Date) async throws {

@@ -22,18 +22,23 @@ final class BotInChat: Sendable {
 
     var lastMessage: Int64 { numbers.withLock { $0 } }
 
-    func message(_ text: String?, under caption: String? = nil, at date: Date = .now) -> TelegramUpdate {
+    /// - Parameter ours: the number of a message of the bot, when this is a reply to it.
+    func message(
+        _ text: String?, under caption: String? = nil, at date: Date = .now, replyTo ours: Int64? = nil
+    ) -> TelegramUpdate {
         let number = numbers.withLock { $0 += 1; return $0 }
         return TelegramUpdate(
             update_id: number,
             message: .init(
                 message_id: number, date: Int64(date.timeIntervalSince1970), chat: .init(id: 7, type: "private"),
-                text: text, caption: caption))
+                text: text, caption: caption, reply_to_message: ours.map { .init(message_id: $0, date: 0) }))
     }
 
     /// Until it has said all it has to say.
-    func hears(_ text: String?, under caption: String? = nil, at date: Date = .now) async throws {
-        try await handlers.botAnswer(to: message(text, under: caption, at: date)).afterwards?()
+    func hears(
+        _ text: String?, under caption: String? = nil, at date: Date = .now, replyTo ours: Int64? = nil
+    ) async throws {
+        try await handlers.botAnswer(to: message(text, under: caption, at: date, replyTo: ours)).afterwards?()
     }
 
     /// What it says right away. Nil when it needs longer.
@@ -88,9 +93,11 @@ final class BotInChat: Sendable {
     }
 }
 
-/// - Parameter pickBadge: without it, no entry brings a knowledge badge.
+/// - Parameters:
+///   - pickBadge: without it, no entry brings a knowledge badge.
+///   - offersQuestions: whether the bot still has to ask if they want questions at mealtimes.
 func withBot(
-    reader: any EntryReader = StandIn(), pickBadge: @escaping PickBadge = { _ in nil },
+    reader: any EntryReader = StandIn(), pickBadge: @escaping PickBadge = { _ in nil }, offersQuestions: Bool = false,
     patience: Duration = .seconds(10), telegram: StandInTelegram = StandInTelegram(),
     logger: Logger = Logger(label: "tests"), _ test: @Sendable (BotInChat) async throws -> Void
 ) async throws {
@@ -101,6 +108,9 @@ func withBot(
                 case .code(let code, _) = try await diary.linkToTelegram(in: browser, tickedIn: .gmt, at: .now)
             else { throw NotConnected() }
             #expect(try await diary.connect(7, with: code, at: .now) == .connected)
+            if !offersQuestions {
+                try await diary.postgres.query("UPDATE telegram_links SET questions_offered_at = now()", logger: logger)
+            }
             let sorter = try EntrySorter.forTests(diary.postgres, reader: reader, pickBadge: pickBadge)
             var handlers = try Handlers.forTests(diary: diary)
             handlers.sortEntry = { await sorter.processEntry($0, mayDelete: $1) }
