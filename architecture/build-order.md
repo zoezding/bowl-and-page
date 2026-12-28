@@ -381,5 +381,7 @@ One setting of the server, `OPEN_TO_EVERYONE`, keeps 7.3 and 7.4 closed until 7.
   - Done when: a lawyer has read it.
 - [ ] **7.7 The words of other people.** Whatever the dietitian, the professionals and the lawyer change, and the food labels of the United States, if we write them.
   - Done when: no page says any more that nobody has reviewed it.
-- [ ] **7.8 Open.** Google [reviews the brand](sign-in.md#what-google-wants-from-us), and the invite links go. Someone goes through [Privacy and safety](../product/privacy-and-safety.md) line by line once more, with everything that is marked v1. The privacy policy calls the site a small test with friends, and says that Zoe tells people herself when we don't have their email address. Neither is true any more on that day. Then Zoe changes the setting, and gives Google's Search Console the address of `sitemap.xml`.
+- [ ] **7.8 Open.** Google [reviews the brand](sign-in.md#what-google-wants-from-us), and the invite links go. Someone goes through [Privacy and safety](../product/privacy-and-safety.md) line by line once more, with everything that is marked v1. The privacy policy calls the site a small test with friends, and says that Zoe tells people herself when we don't have their email address. Neither is true any more on that day. Then Zoe changes the setting.
   - Done when: the line at the top of this step holds.
+- [ ] **7.9 Search engines.** Not before Zoe says so, and the site opens without them. Until then every page [asks to be left out](front-end.md#without-javascript). Then `LISTED_IN_SEARCH_ENGINES` becomes true, and Google's Search Console gets the address of `sitemap.xml`.
+  - Done when: Google finds a section by its title.

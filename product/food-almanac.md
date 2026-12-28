@@ -158,7 +158,7 @@ Everyone can read all 47 sections, put the foods back and answer. Signing in is 
 
 ## Found and shared
 
-- **A search engine can find every section,** under its own title.
+- **Search engines leave the site out for now,** also after it opens to everyone, until Zoe lets them in. Then they can find every section under its own title.
 - **A link to a section** shows its title, its one line and its badge in a chat. The badge is in pencil, because colour has to be earned.
 - **Without JavaScript,** a section can still be read, with what its words explain and its sources. The question, the mats and the pictures to play with need JavaScript.
 

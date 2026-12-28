@@ -25,6 +25,7 @@ All of this has to be done before the site opens to everyone:
 | Meal plans in v0 | Decided: no. Maybe v1 or v2 |
 | Photos in v0 | Decided: no. Maybe v1 or v2. A public site that accepts photos needs a lot more moderation |
 | The name | Decided: Bowl & Page. We own bowlandpage.com, and check the trademark once before v1 |
+| Search engines | Decided on 28 December: not yet. The site can open to everyone without them, and every page asks them to leave it out. The pages are ready, and [one setting](../architecture/front-end.md#without-javascript) lets them in later |
 | Quebec | Open until v1. Ask a lawyer first: it may require the site in French, and its privacy law is stricter |
 | Food label sections for the United States | Open until v1. For now they say that they explain Canadian labels, and before v1 we decide whether to write a version for the United States |
 

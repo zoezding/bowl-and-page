@@ -1,4 +1,5 @@
-# Everything may be read. An invite itself asks to be left out.
+# Everything may be read, so that a search engine sees which pages ask to be left out.
+# An invite always asks, and until task 7.9 every other page does too.
 User-agent: *
 Disallow:
 
