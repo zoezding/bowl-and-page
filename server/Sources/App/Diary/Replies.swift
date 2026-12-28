@@ -6,6 +6,8 @@ import Foundation
 struct Replies: Sendable {
     /// What our bot answers.
     let telegram: Telegram
+    /// What the email on Mondays says.
+    let email: Email
     private var notSaved: File.NotSaved
     private var book: Book
 
@@ -14,7 +16,7 @@ struct Replies: Sendable {
     /// - Parameter folder: the repo's `content/`.
     init(folder: URL, book: Book) throws {
         let file = try readContent("replies.json", in: folder, as: File.self)
-        (notSaved, telegram) = (file.notSaved, file.telegram)
+        (notSaved, telegram, email) = (file.notSaved, file.telegram, file.email)
         self.book = book
         for reply in [notSaved.whatToEat, notSaved.allergy, notSaved.isItTrue] where link(of: reply) == nil {
             throw LeadsNowhere(reply: reply.reply)
@@ -81,6 +83,15 @@ struct Replies: Sendable {
         }
         var notSaved: NotSaved
         var telegram: Telegram
+        var email: Email
+    }
+
+    struct Email: Decodable, Sendable {
+        var subject: String
+        /// In front of the link to the week, with its name in place of `{week}`.
+        var ready: String
+        /// In front of the link that stops it.
+        var stop: String
     }
 
     struct Telegram: Decodable, Sendable {

@@ -83,7 +83,10 @@ struct PrivacyTests {
             logger: log.logger
         )
         try await app.test(.live) { client in
-            for address in ["/invite/\(code)", "/invite/\(code)/", "/invite/\(code)/more", "/api/\(code)"] {
+            // The key in an email looks the same.
+            for address in [
+                "/invite/\(code)", "/invite/\(code)/", "/invite/\(code)/more", "/api/\(code)", "/emails/stop/\(code)",
+            ] {
                 try await client.execute(uri: address, method: .get) { _ in }
             }
             let cookie: HTTPFields = [.cookie: "invite=\(code)"]

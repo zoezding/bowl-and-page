@@ -18,6 +18,8 @@ struct Handlers: APIProtocol {
     var google: Google? = nil
     /// Nil until Zoe has set its token.
     var friendsBot: FriendsBot? = nil
+    /// Whether Settings offers the email on Mondays. Not until Zoe has set the key of Resend.
+    var canEmail = false
     var safety: SafetyMessages
     var replies: Replies
     var headlines: Headlines

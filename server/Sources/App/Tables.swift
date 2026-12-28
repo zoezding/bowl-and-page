@@ -406,6 +406,15 @@ let tableChanges = [
             "ALTER TABLE entries ADD COLUMN asked_after timestamptz",
         ]
     ),
+    TableChange(
+        name: "the email on Mondays",
+        statements: [
+            // Since when they get it, and the key in the link that stops it. The key stays when they turn it off.
+            "ALTER TABLE users ADD COLUMN monday_email_since timestamptz, ADD COLUMN monday_email_key text UNIQUE",
+            // Whoever fills this in sends the email.
+            "ALTER TABLE weekly_summaries ADD COLUMN emailed_at timestamptz",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

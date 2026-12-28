@@ -807,7 +807,7 @@ struct DatabaseDiary: Diary {
                   CASE WHEN adult_at IS NOT NULL THEN time_zone END,
                   \(unescaped: Mealtimes.columns), badges_stopped_at,
                   chat IS NOT NULL, mealtime_questions_since IS NOT NULL, coalesce(meals_not_asked, '{}'),
-                  after_meal_questions_since IS NOT NULL
+                  after_meal_questions_since IS NOT NULL, monday_email_since IS NOT NULL
                 FROM users LEFT JOIN telegram_links ON user_id = id AND chat IS NOT NULL
                 WHERE id = \(person.id)
                 """,
@@ -815,9 +815,9 @@ struct DatabaseDiary: Diary {
             ).collect()[0]
             let (
                 email, entries, begunOn, timeZone, breakfast, lunch, dinner, badgesStoppedAt, isTelegramConnected,
-                asksAtMealtimes, notAsked, asksAfterMeals
+                asksAtMealtimes, notAsked, asksAfterMeals, getsMondayEmail
             ) = try row.decode(
-                (String?, Int, String?, String?, Int?, Int?, Int?, Date?, Bool, Bool, [String], Bool).self)
+                (String?, Int, String?, String?, Int?, Int?, Int?, Date?, Bool, Bool, [String], Bool, Bool).self)
             return DiarySettings(
                 email: email, entries: entries, begunOn: begunOn,
                 timeZone: timeZone.map { TimeZone(identifier: $0) ?? .gmt },
@@ -828,7 +828,8 @@ struct DatabaseDiary: Diary {
                 questions: BotQuestions(
                     atMealtimes: asksAtMealtimes,
                     meals: Mealtimes.Meal.allCases.filter { !notAsked.contains($0.rawValue) },
-                    afterMeals: asksAfterMeals)
+                    afterMeals: asksAfterMeals),
+                getsMondayEmail: getsMondayEmail
             )
         }
     }
@@ -873,6 +874,15 @@ struct DatabaseDiary: Diary {
                 WHERE user_id = \(person.id) AND chat IS NOT NULL
                 """)
         }
+        if let isOn = change.mondayEmail {
+            // The key is the same each time, so the link in an old email goes on working.
+            try await update(
+                """
+                UPDATE users SET monday_email_since = CASE WHEN \(isOn) THEN coalesce(monday_email_since, \(now)) END,
+                  monday_email_key = coalesce(monday_email_key, \(EmailKey().text))
+                WHERE id = \(person.id)
+                """)
+        }
         if change.closesTelegramLine {
             try await update("UPDATE users SET telegram_line_closed_at = \(now) WHERE id = \(person.id)")
         }
@@ -895,7 +905,7 @@ struct DatabaseDiary: Diary {
             return try await connection.query(
                 """
                 SELECT jsonb_pretty(jsonb_build_object(
-                  'account', to_jsonb(users) - '{id,invite_id}'::text[],
+                  'account', to_jsonb(users) - '{id,invite_id,monday_email_key}'::text[],
                   'invite', (
                     SELECT to_jsonb(invites) - '{id,code_hash}'::text[] FROM invites WHERE id = users.invite_id
                   ),
@@ -961,7 +971,7 @@ struct DatabaseDiary: Diary {
                       to_jsonb(weekly_summaries) - '{user_id,asked_at,thrown_away}'::text[] ORDER BY monday
                     ), '[]')
                     FROM weekly_summaries
-                    WHERE user_id = users.id AND (words IS NOT NULL OR sent_at IS NOT NULL)
+                    WHERE user_id = users.id AND num_nonnulls(words, sent_at, emailed_at) > 0
                   ),
                   'telegram', (
                     SELECT to_jsonb(telegram_links) - '{user_id,code_hash}'::text[] || jsonb_build_object(
