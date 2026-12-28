@@ -29,7 +29,7 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 
 ## From trial to sign-in
 
-1. **Before the first entry.** Pressing Write it down on the home page brings up a small slip of paper. Nothing is sent until both boxes are ticked. In an emergency it doesn't wait for the ticks: the browser recognises it and tells them right away to call for help. The same goes for someone who writes that they [don't want to live](safety-messages.md#not-wanting-to-live). The slip says three things: what they write goes to an AI provider, it's kept for seven days without an account, and it can't be found from another browser. The seven days count from the two ticks, and the page gives the date. After that, an invite link works again from the start. From the first entry on, that browser opens the diary page in place of the table. The two ticks are “I’m 18 or older” and “Send what I write to your AI provider, which sorts it into foods and feelings, and sums up my week”. They are asked once. Someone who signs in without a trial ticks them before their first entry in Today. If they connect Telegram first, they tick them on that small page in Settings. v1 also asks for a country: outside Canada and the United States it explains that the site isn't open there yet, and the Food Almanac can still be read.
+1. **Before the first entry.** Pressing Write it down on the home page brings up a small slip of paper. Nothing is sent until both boxes are ticked. In an emergency it doesn't wait for the ticks: the browser recognises it and tells them right away to call for help. The same goes for someone who writes that they [don't want to live](safety-messages.md#not-wanting-to-live). The slip says three things: what they write goes to an AI provider, it's kept for seven days without an account, and it can't be found from another browser. The seven days count from the two ticks, and the page gives the date. After that, an invite link works again from the start. From the first entry on, that browser opens the diary page in place of the table. The two ticks are “I’m 18 or older” and “Send what I write to your AI provider, which sorts it into foods and feelings, and sums up my week”. They are asked once. Someone who signs in without a trial ticks them before their first entry in Today. If they connect Telegram first, they tick them on that small page in Settings. In v1, the slip first asks “I live in”: Canada, the United States, or somewhere else. For somewhere else it says “Not open where you live yet”, with a link to the Food Almanac, and nothing can be sent. We don't keep anyone's answer, and whoever has ticked before isn't asked again.
 2. **Three trial entries.** Each one brings a badge and can be answered. Which badge it brings follows [the same list](badge-rules.md#one-list-from-top-to-bottom) as after signing in. After the first entry, say how much more this dish has to teach, such as “20 more to learn from this bowl”. Say only how many, not which, to keep the surprise. The small fact about a new food comes below, and it answers the question on the card from the home page. A small line next to it says how many entries are left.
 3. **Ask them to sign in.** After three entries. Until signing in works, it says “Sign-ups open later.” there, and until which day the entries are kept. In the Food Almanac, one line mentions it after a sticker, and one under the cover. No pop-ups, and no hurry in the middle of a question.
 4. **The sign-in page.** One line, “Keep your 3 entries and 2 badges”, or “Keep your 4 stickers” for someone who only read the book. One button, “Continue with Google”, with a note below about who can see what they write. Ask Google only for the email address and account ID, and no other permission.
@@ -49,6 +49,7 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 | They cancel at Google | Back to the page they were on: “You’re not signed in yet. Everything you wrote is still here.” |
 | Google doesn't answer | “Google isn’t answering, so you can’t sign in right now.” It gives the date their entries are kept until, and a button to try again |
 | There is no connection when they write | “Not saved. Check your connection and try again.” The words stay in the box |
+| Their browser has no JavaScript | The home page says that the diary needs it, and leads to all 47 sections of the Food Almanac, which can be read without it |
 | They open the link inside a chat app, where Google doesn't allow signing in | Before the first entry: “Open this in Safari or Chrome”, with a button that copies the link |
 | They sign in halfway through typing | The words are still in the box when they come back |
 | This Google account has signed in before | The three trial entries join the existing diary, each one once, and a badge that is coloured in on either side stays coloured in |
@@ -61,9 +62,19 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 | The link is wrong, or its account was deleted | The page for people without an invite. If they had also written on another phone, those entries stay there until their date, and signing in there says “This seat is taken.” |
 | A new Google account signs in without an invite | The page for people without an invite. We keep nothing about that account |
 
+### Once the site is open to everyone
+
+The last six rows above are for v0, which is only for friends. In v1, everyone who lives in Canada or the United States gets in:
+
+- **Nobody needs an invite.** Everyone finds the box on the plate, and any Google account can keep a diary. “We’re testing with a few friends right now.”, “Sign-ups open later.” and “This seat is taken.” are gone.
+- **Tapping a food puts it into the sentence.** It no longer tells a fact on the plate.
+- **Each browser has three entries of its own.**
+- **An invite still brings the name tag and Zoe's line,** until the invite links go. If its seat is taken, the link shows the same table as everyone's, without the name.
+- **Inside a chat app,** everyone is asked for Safari or Chrome before their first entry, and not only friends.
+
 ## Accounts
 
-- v0 is only for friends with an invite. One invite link connects to one Google account. Without an invite nobody can write or make an account. Someone who has an account can sign in from any browser.
+- v0 is only for friends with an invite. One invite link connects to one Google account. Without an invite nobody can write or make an account. Someone who has an account can sign in from any browser. In v1 [nobody needs an invite](#once-the-site-is-open-to-everyone).
 - A trial of three entries comes before signing in. See [From trial to sign-in](#from-trial-to-sign-in).
 - Signing in only works with Google (OAuth). There are no passwords and no email sign-up. Apple joins when there is an iPhone app.
 - What someone wrote without an account is kept for seven days and then deleted.
@@ -91,7 +102,7 @@ Home has four movements of its own, also chosen by Zoe.
 - **When it sits down:** with a name tag, tap “Sit down” or any food. Without an invite, it sits down by itself after about two seconds, and you can already type. If the seat is taken, or the page is open inside a chat app, it doesn't sit down.
 - **Only show the card that Today will answer:** go by the first food in the sentence. A dish such as beef noodle soup counts as noodles. If the first food isn't on the table, such as tofu, no card shows. While the plate is still empty, picking up a food gives a glimpse of its question.
 - **A card never covers words:** not the title, the box, the buttons, the name tag or the header. If there is no free space, it waits.
-- **The questions are written beforehand.** There are 16, with the food facts under `content/`, and AI writes none of them. Without an invite, tapping a food shows the answer on the plate, with no card.
+- **The questions are written beforehand.** There are 16, with the food facts under `content/`, and AI writes none of them. In v0, tapping a food without an invite shows the answer on the plate, with no card.
 - **The moment from writing a meal to its question doesn't change.**
 - If someone turned motion off in their system, the page starts already seated, and the light stays at the present time.
 - **It fits in the window, so nobody has to scroll.** In a low window everything gets smaller together, down to three quarters. Only below that, such as on a phone held sideways, does it scroll.

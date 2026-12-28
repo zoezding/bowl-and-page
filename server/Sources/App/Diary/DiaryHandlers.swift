@@ -64,9 +64,10 @@ extension Handlers {
         return fate.keep() ? .waits : await work.value
     }
 
-    /// Where they are, once both boxes are ticked.
+    /// Where their browser is, once both boxes are ticked. When the site is open to everyone, they also say that they
+    /// live in one of our countries. Nobody needs to know in which one, so it goes no further than this.
     func tickedIn(_ start: Components.Schemas.Start?) -> TimeZone? {
-        guard let start, start.adult, start.ai else { return nil }
+        guard let start, start.adult, start.ai, !isOpen || start.livesIn != nil else { return nil }
         return timeZone(ofBrowser: start.timeZone)
     }
 

@@ -3,10 +3,10 @@
 All of this has to be done before the site opens to everyone:
 
 - A registered dietitian reviews every lesson, question, food fact and made-up headline.
-- A lawyer who knows the privacy laws of Canada and the United States looks it over, and says whether Quebec can be included.
+- A lawyer who knows the privacy laws of Canada and the United States looks it over, and says whether Quebec can be included. They also say whether [the email on Mondays](week.md#the-email-on-mondays) needs a postal address in it, as [ads by email do in the United States](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business).
 - Professionals write four kinds of messages: not wanting to live, barely eating or vomiting, feeling dizzy or shaky, and emergencies. They also read the words that bring up the first and the last. They also say whether it is right that badges stay off until the person turns them back on.
-- Data-processing agreements are signed with the AI, hosting and email providers, and there is a written plan for telling people about a data breach.
-- Ask for the country before the first entry, and open only to Canada and the United States.
+- Data-processing agreements are signed with the AI, hosting and email providers, and a lawyer has read [the plan for a data breach](../architecture/data-breach.md) and answered its questions.
+- Ask for the country before the first entry, and open only to Canada and the United States. This is built, and starts on the day the site opens.
 - Decide what people in the United States see in the sections about food labels.
 - Check the trademark of Bowl & Page.
 - Decide whether it is free or paid.
@@ -25,6 +25,7 @@ All of this has to be done before the site opens to everyone:
 | Meal plans in v0 | Decided: no. Maybe v1 or v2 |
 | Photos in v0 | Decided: no. Maybe v1 or v2. A public site that accepts photos needs a lot more moderation |
 | The name | Decided: Bowl & Page. We own bowlandpage.com, and check the trademark once before v1 |
+| Search engines | Decided on 28 December: not yet. The site can open to everyone without them, and every page asks them to leave it out. The pages are ready, and [one setting](../architecture/front-end.md#without-javascript) lets them in later |
 | Quebec | Open until v1. Ask a lawyer first: it may require the site in French, and its privacy law is stricter |
 | Food label sections for the United States | Open until v1. For now they say that they explain Canadian labels, and before v1 we decide whether to write a version for the United States |
 

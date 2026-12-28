@@ -21,6 +21,17 @@ How someone gets from a link in a chat to a diary of their own. What they see is
 - **Someone who only reads the book** gets one with their first right answer, with or without an invite. It has no invite and no ticks, and expires seven days later. Wrong answers leave nothing. For Home and Today they are still someone new, so `GET /api/session` says `stranger` or `guest`.
 - **Their first entry** makes a `User` as it does for everyone, and the badges move over to it. So the seven days of a trial always count from the two ticks.
 
+## Once the site is open to everyone
+
+`OPEN_TO_EVERYONE` changes this, and [task 7.8](build-order.md#what-we-build) turns it on. Until then, everything above holds.
+
+- **Nobody needs an invite.** Whoever is new is a `guest`, with a box to write in, and any Google account can have a diary.
+- **An invite only brings its name tag.** Once it belongs to an account, its link shows the same table as everyone's, without the name.
+- **The three entries belong to the browser,** so two of them have three each, also with the same link.
+- **If our answer to the first entry gets lost,** its `id` and its words are enough for another key. The browser made up the `id`, so nobody else knows it.
+- **Two at the same moment** can't wait for each other at an invite any more. For the first entry they wait by its `id`, and for signing in by the Google account.
+- **Zoe only hears about friends.** For someone without an invite there is no name to send.
+
 ## Signing in with Google
 
 - **It is closed until the server has both values from Google,** `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Until then, the site says "Sign-ups open later."

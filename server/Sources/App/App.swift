@@ -24,7 +24,8 @@ struct App {
         }
         let app = try await buildApplication(
             config: config, reader: entryReader(from: config), writer: summaryWriter(from: config),
-            google: google(from: config), bot: testBot(from: config), friendsBot: friendsBot(from: config)
+            google: google(from: config), bot: testBot(from: config), friendsBot: friendsBot(from: config),
+            resend: resend(from: config)
         )
         try await app.runService()
     }

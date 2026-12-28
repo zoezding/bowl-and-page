@@ -10,6 +10,7 @@ import { Home } from "./home/Home";
 import { Paper } from "./paper/Paper";
 import { HealthData, PrivacyPolicy } from "./privacy/Privacy";
 import { Settings } from "./settings/Settings";
+import { StopEmail } from "./settings/StopEmail";
 import { Telegram } from "./settings/Telegram";
 import { SignIn } from "./signIn/SignIn";
 import { isInsideAnApp } from "./today/chatApp";
@@ -36,20 +37,16 @@ function AlmanacAhead() {
 
 /**
  * Someone with a diary goes on to Today. Everyone else sees Home, also when the server doesn't
- * answer, and with an invite their name is on the table.
+ * answer, and with an invite their name is on the table. Inside a chat app, a guest is asked for a real browser
+ * first. The link they copy there has to lead to a table where they can write, and until the site is open, only an
+ * invite does.
  */
-function Start() {
+function Start({ isInvite = false }) {
   const { data: session, isFetched } = useSession();
   if (!isFetched) return null;
-  const hasDiary = session?.who === "trial" || session?.who === "member";
-  return hasDiary ? <Navigate to="/today" replace /> : <Home session={session} />;
-}
-
-/** An invite link. Inside a chat app, a friend who hasn't written yet is asked for a real browser. */
-function Invited() {
-  const { data: session } = useSession();
-  const isTooEarly = session?.who === "guest" && isInsideAnApp(navigator.userAgent);
-  return isTooEarly ? <Home session={session} isInChat /> : <Start />;
+  if (session?.who === "trial" || session?.who === "member") return <Navigate to="/today" replace />;
+  const canMove = session?.who === "guest" && (isInvite || session.isOpen);
+  return <Home session={session} isInChat={canMove && isInsideAnApp(navigator.userAgent)} />;
 }
 
 const queries = new QueryClient();
@@ -70,9 +67,10 @@ export const App = () => (
             <Route path="/paper/day/:date" element={<Paper kind="day" />} />
             <Route path="/paper/everything" element={<Paper kind="everything" />} />
             <Route path="/paper/almanac" element={<Book />} />
-            <Route path="/invite/:code" element={<Invited />} />
+            <Route path="/invite/:code" element={<Start isInvite />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/settings/telegram" element={<Telegram />} />
+            <Route path="/emails/stop/:key" element={<StopEmail />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/health-data" element={<HealthData />} />
             <Route path="*" element={<Start />} />

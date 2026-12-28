@@ -92,7 +92,14 @@ jobs:
           curl --fail --head "http://127.0.0.1:8081$script" | grep --ignore-case "^cache-control:.*immutable"
           curl --fail http://127.0.0.1:8081/settings --output settings.html
           grep --quiet "<title>Bowl &amp; Page</title>" settings.html
-          # For Telegram, which takes no SVG.
+          # What a search engine and a chat app get, without running any code.
+          curl --fail http://127.0.0.1:8081/almanac/iron --output iron.html
+          for part in "<title>Iron – Bowl &amp; Page</title>" "A blood test can check your iron." \
+            'content="https://bowlandpage.com/badges/outline/iron.png"'
+          do grep --quiet --fixed-strings "$part" iron.html; done
+          test "$(curl --fail http://127.0.0.1:8081/sitemap.xml | grep --count "<loc>https://bowlandpage.com/")" = 50
+          curl --fail http://127.0.0.1:8081/robots.txt | grep "sitemap.xml"
+          # For Telegram and for a link in a chat, which take no SVG.
           for badge in outline/iron colour/iron colour/rice; do
             curl --fail --head "http://127.0.0.1:8081/badges/$badge.png" | grep --ignore-case "^content-type: image/png"
           done

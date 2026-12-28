@@ -50,7 +50,7 @@ struct SummaryMessages: Sendable {
 
     func sendLastWeek(to person: DatabaseDiary.Person) async throws {
         let now = now()
-        guard isTime(now, in: person.timeZone), let week = try await diary.lastWeek(of: person, at: now),
+        guard Self.isTime(now, in: person.timeZone), let week = try await diary.lastWeek(of: person, at: now),
             let text = text(week), let chat = try await claim(week.days[0].date, of: person.id, at: now)
         else { return }
         do {
@@ -64,11 +64,11 @@ struct SummaryMessages: Sendable {
         }
     }
 
-    private func isTime(_ now: Date, in timeZone: TimeZone) -> Bool {
+    static func isTime(_ now: Date, in timeZone: TimeZone) -> Bool {
         let today = day(of: now, in: timeZone)
         guard daysOfWeek(with: today)?.first == today, let midnight = moment(on: today, at: 0, in: timeZone)
         else { return false }
-        return Self.hours.contains(Int(now.timeIntervalSince(midnight) / 60))
+        return hours.contains(Int(now.timeIntervalSince(midnight) / 60))
     }
 
     /// The number of their chat, for one server only. Nil without a chat, when the message was sent already, and in

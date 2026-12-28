@@ -2,12 +2,14 @@ import EntryReader
 import Foundation
 import Logging
 
-/// What happens with last week once it is over: Claude words it, and our bot sends it to whoever connected a chat.
-/// Both are optional. When this looks, and when it tries again, is in `architecture/jobs.md`.
+/// What happens with last week once it is over: Claude words it, our bot sends it to whoever connected a chat, and an
+/// email says that it is ready to whoever wants one. All three are optional. When this looks, and when it tries again,
+/// is in `architecture/jobs.md`.
 struct MondayMorning: Sendable {
     var diary: DatabaseDiary
     var writer: WeekWriter?
     var messages: SummaryMessages?
+    var emails: MondayEmails?
     /// Tests have a clock of their own.
     var now: @Sendable () -> Date = { .now }
 
@@ -32,6 +34,7 @@ struct MondayMorning: Sendable {
                     writer = nil
                 }
                 try await messages?.sendLastWeek(to: person)
+                try await emails?.sendLastWeek(to: person)
             }
         } catch where !Task.isCancelled {
             diary.logger.error("Could not look at last week", metadata: ["why": "\(nameForLog(error))"])

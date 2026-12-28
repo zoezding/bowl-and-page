@@ -28,7 +28,7 @@ struct LeavingTests {
 
     /// Columns that say nothing about them, so the file leaves them out.
     private static let leftOut: [String: Set<String>] = [
-        "users": ["id", "invite_id"], "invites": ["id", "code_hash"],
+        "users": ["id", "invite_id", "monday_email_key"], "invites": ["id", "code_hash"],
         "entries": ["user_id", "tries", "next_try_at", "give_up_at", "message_to_answer"],
         "meals": ["entry_id", "position"], "meal_foods": ["meal_id", "position"],
         "feelings": ["entry_id", "position"], "claims": ["entry_id", "position"], "health_notes": ["entry_id"],

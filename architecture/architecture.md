@@ -27,6 +27,7 @@ They describe the whole of v0, so much of it doesn't exist yet. The step numbers
 | [Telegram](telegram.md) | How the bot is connected |
 | [Limits and costs](limits-and-costs.md) | What we pay, and what stops it from growing |
 | [Deployment](deployment.md) | Going live, backups, and hearing about errors |
+| [If data gets out](data-breach.md) | What to do, whom we tell, and by when |
 | [Testing](testing.md) | What we test, how and when |
 | [Versions](versions.md) | The libraries, and the ones we hold back on purpose |
 
@@ -50,7 +51,7 @@ flowchart LR
 
     google["<b>Google</b><br/>Only for signing in"]
     ai["<b>Claude</b><br/>Gets what someone wrote,<br/>not who wrote it"]
-    resend["<b>Resend</b><br/>Email, from v1"]
+    resend["<b>Resend</b><br/>The email on Mondays,<br/>from v1"]
 
     browser <--> server
     telegram <--> server

@@ -8,8 +8,8 @@ protocol Diary: Sendable {
     /// yet. Coming back counts as a visit.
     func owner(in browser: SessionToken, at now: Date) async throws -> DiaryOwner?
 
-    /// How many entries can still be written with an invite.
-    func left(with invite: InviteCode, at now: Date) async throws -> Int
+    /// How many entries someone new can write. Until the site is open, that depends on their invite.
+    func left(with invite: InviteCode?, at now: Date) async throws -> Int
 
     func save(_ writing: Writing, at now: Date) async throws -> Saved
 
@@ -57,7 +57,8 @@ protocol Diary: Sendable {
     ) async throws -> (SessionToken, Kept)
 
     /// Opens the diary of a Google account in this browser. The first time, the trial of this browser
-    /// becomes that diary, and without a trial the invite is enough. Later, a trial joins it.
+    /// becomes that diary, and without a trial the invite is enough. Once the site is open, it doesn't take an
+    /// invite either. Later, a trial joins it.
     func signIn(
         _ account: GoogleAccount, in browser: SessionToken?, with invite: InviteCode?, at now: Date
     ) async throws -> SignedIn
@@ -178,6 +179,9 @@ protocol Diary: Sendable {
     /// Every record we have about them, as JSON.
     func everything(in browser: SessionToken, at now: Date) async throws -> String?
 
+    /// Turns off the email on Mondays for whoever got this key in one. False when it is nobody's.
+    func stopMondayEmail(with key: EmailKey) async throws -> Bool
+
     /// Deletes every record we have about them, their invite too.
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool
 }
@@ -196,6 +200,8 @@ struct DiarySettings: Equatable, Sendable {
     var badgesStoppedAt: Date?
     var isTelegramConnected = false
     var questions = BotQuestions()
+    /// The short one that says their week is ready. Off until they turn it on.
+    var getsMondayEmail = false
 }
 
 /// What our bot asks by itself.
@@ -216,6 +222,7 @@ struct SettingsChange: Equatable, Sendable {
     /// “Not now”, under the line in Today about our bot.
     var closesTelegramLine = false
     var questions: BotQuestions?
+    var mondayEmail: Bool?
 
     enum Badges: Equatable, Sendable {
         case turnOn
@@ -234,7 +241,7 @@ enum DiaryOwner: Equatable, Sendable {
 enum SignedIn: Equatable, Sendable {
     /// `entries` is how many came from the trial of this browser.
     case signedIn(SessionToken, entries: Int)
-    /// A new account without an invite. We keep nothing about it.
+    /// A new account without an invite, while it takes one. We keep nothing about it.
     case noInvite
     /// Another account came with this invite before.
     case seatTaken

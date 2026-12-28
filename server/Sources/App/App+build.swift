@@ -11,10 +11,10 @@ typealias AppRequestContext = BasicRequestContext
 /// Puts the server together: database, badge rules, routes, and how they start and stop.
 /// Without a reader, entries are saved and wait for one. Without a writer, every week has our own sentences.
 /// Without Google, nobody can sign in. Without the bot, Zoe hears nothing. Without the one for friends, nothing on
-/// the site mentions it.
+/// the site mentions it. The same goes for Resend and the email on Mondays.
 func buildApplication(
     config: ConfigReader, reader: (any EntryReader)?, writer: (any SummaryWriter)? = nil, google: Google? = nil,
-    bot: TestBot? = nil, friendsBot: TelegramBot? = nil
+    bot: TestBot? = nil, friendsBot: TelegramBot? = nil, resend: Resend? = nil
 ) async throws -> some ApplicationProtocol {
     let (logger, zoe) = {
         var logger = Logger(label: "bowl-and-page")
@@ -49,12 +49,14 @@ func buildApplication(
             questions: questions, hidden: hidden, logger: quietLogger
         )
     }
+    let isOpen = config.bool(forKey: "open.to.everyone", default: false)
     let diary = DatabaseDiary(
         postgres: postgres,
         logger: quietLogger,
         table: questions.table,
         hidden: hidden,
-        entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
+        trialEntries: config.int(forKey: "trial.entries", default: 3),
+        isOpen: isOpen
     )
     let friendsBot = friendsBot.map { FriendsBot($0, siteAddress: siteAddress(from: config), logger: logger) }
     let newReaders = NewReaders(perAddress: config.int(forKey: "readers.per.address", default: 20))
@@ -66,18 +68,22 @@ func buildApplication(
         findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
         diary: diary,
         newReaders: newReaders,
+        isOpen: isOpen,
         google: google,
         friendsBot: friendsBot,
+        canEmail: resend != nil,
         safety: safety,
         replies: try Replies(folder: content, book: book),
         headlines: try Headlines(folder: content, book: book),
+        pages: try ReadyMadePages(folder: content, book: book, isOpen: isOpen),
         sortEntry: { await sorter?.processEntry($0, mayDelete: $1) ?? .waits },
         tellZoe: { zoe?.send($0) }
     )
     let router = try buildRouter(
         handlers: handlers,
         siteAddress: siteAddress(from: config),
-        pageFolder: config.string(forKey: "page.folder", default: "web/dist")
+        pageFolder: config.string(forKey: "page.folder", default: "web/dist"),
+        isListed: config.bool(forKey: "listed.in.search.engines", default: false)
     )
 
     var app = Application(
@@ -131,9 +137,17 @@ func buildApplication(
             SummaryMessages(
                 diary: diary, text: { handlers.message(about: $0) },
                 send: { try await bot.send(BotMessage(text: $0), to: $1) })
+        },
+        emails: resend.map { resend in
+            MondayEmails(
+                diary: diary, words: handlers.replies.email, siteAddress: siteAddress(from: config),
+                isReady: { handlers.shown($0).counts != nil }, send: { try await resend.send($0, once: $1) })
         }
     )
-    if mondayMorning.writer != nil || mondayMorning.messages != nil {
+    if resend == nil {
+        logger.warning("Without RESEND_API_KEY, nobody can get an email on Mondays")
+    }
+    if mondayMorning.writer != nil || mondayMorning.messages != nil || mondayMorning.emails != nil {
         app.addServices(Job(every: .seconds(10 * 60)) { await mondayMorning.lookAtLastWeek() })
     }
     app.beforeServerStarts {
@@ -186,6 +200,11 @@ func friendsBot(from config: ConfigReader) -> TelegramBot? {
     copied("friends.bot.token", from: config).map { TelegramBot(token: $0) }
 }
 
+/// The service that sends our emails, or nil without its key.
+func resend(from config: ConfigReader) -> Resend? {
+    copied("resend.api.key", from: config).map { Resend(key: $0) }
+}
+
 /// A value from another website, or nil without one. Copying it easily takes a space or a new line along.
 private func copied(_ key: ConfigKey, from config: ConfigReader) -> String? {
     let value = config.string(forKey: key, isSecret: true, default: "")
@@ -198,15 +217,17 @@ private func copied(_ key: ConfigKey, from config: ConfigReader) -> String? {
 func buildRouter(
     handlers: Handlers,
     siteAddress: String = "http://localhost:8080",
-    pageFolder: String = "web/dist"
+    pageFolder: String = "web/dist",
+    isListed: Bool = false
 ) throws -> Router<AppRequestContext> {
-    let router = Router(context: AppRequestContext.self)
+    // Some tools only ask whether a page is there, with HEAD.
+    let router = Router(context: AppRequestContext.self, options: .autoGenerateHeadEndpoints)
     router.addMiddleware {
         RequestLog()
-        PageHeaders()
+        PageHeaders(isListed: isListed)
         OneAddress(siteAddress: siteAddress)
         // Answers with a file when no route does.
-        FileMiddleware(pageFolder, searchForIndexHtml: true)
+        FileMiddleware(pageFolder)
     }
     let api = router.group()
         .add(middleware: OwnPagesOnly(siteAddress: siteAddress))
@@ -217,7 +238,10 @@ func buildRouter(
     if let friendsBot = handlers.friendsBot {
         addTelegram(to: router.group().add(middleware: BodyLimit()), bot: friendsBot, handlers: handlers)
     }
-    addInvites(to: router, find: handlers.findInvite, siteAddress: siteAddress, pageFolder: pageFolder)
-    addPages(to: router, pageFolder: pageFolder)
+    // It is always there. Whoever has an old email can stop the next ones, whatever happens to our key.
+    addWayOutOfEmails(to: router.group().add(middleware: BodyLimit()), diary: handlers.diary)
+    addInvites(
+        to: router, find: handlers.findInvite, pages: handlers.pages, siteAddress: siteAddress, pageFolder: pageFolder)
+    addPages(to: router, pages: handlers.pages, siteAddress: siteAddress, pageFolder: pageFolder)
     return router
 }

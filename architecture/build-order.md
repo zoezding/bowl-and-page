@@ -365,21 +365,23 @@ This can take weeks, so ask early. Of the tasks below, only 7.6, 7.7 and 7.8 wai
 
 ### What we build
 
-One setting of the server keeps 7.3 and 7.4 closed until 7.8. So each task can go online once it's ready, and opening the site is one small change.
+One setting of the server, `OPEN_TO_EVERYONE`, keeps 7.3 and 7.4 closed until 7.8. So each task can go online once it's ready, and opening the site is one small change.
 
-- [ ] **7.1 Pages for search engines.** The home page and all 47 sections are [built ahead of time](decisions.md#not-in-v0), each with its words, its own title, and a picture for a link in a chat. `sitemap.xml` lists them, and nothing that belongs to a person.
+- [x] **7.1 Pages for search engines.** The home page and all 47 sections [can be read without JavaScript](front-end.md#without-javascript), each with its own title, and a picture for a link in a chat. `sitemap.xml` lists them, and nothing that belongs to a person.
   - Done when: without JavaScript, every section can be read at its own address, and a link to one shows its title and its badge in a chat.
 - [ ] **7.2 Limits.** [One for the entries](../product/entries.md#limits) of each person a day, and one for the whole site a month. For trials, one for each browser, each IP address and the whole site a day. Each number is a [setting](limits-and-costs.md#limits), and Zoe picks them first.
   - Done when: a test reaches each limit, and the words are still saved, and sorted later.
-- [ ] **7.3 Where they live.** [“I live in”](../design/screens/README.md#home), on the slip with the two ticks. Whoever lives somewhere else can read the book.
+- [x] **7.3 Where they live.** [“I live in”](../design/screens/README.md#home), on the slip with the two ticks. Whoever lives somewhere else can read the book.
   - Done when: `elsewhere` has a matching page, and we keep nothing about someone who lives somewhere else.
-- [ ] **7.4 A table for everyone.** Someone without an invite writes three entries, signs in and has an account. What [the pages say to them today](../product/home-and-sign-in.md#when-something-goes-wrong) goes.
+- [x] **7.4 A table for everyone.** Someone without an invite writes three entries, signs in and has an account. What [the pages say to them today](../product/home-and-sign-in.md#once-the-site-is-open-to-everyone) goes.
   - Done when: the whole way works without an invite, from the table to a second visit, on a phone and on a computer.
-- [ ] **7.5 An email on Mondays.** It [only says that the summary is ready](../product/week.md). It's off by default, and a link in it stops it without signing in. Resend sends it.
+- [x] **7.5 An email on Mondays.** It [only says that the summary is ready](../product/week.md#the-email-on-mondays). It's off by default, and a link in it stops it without signing in. Resend sends it, once Zoe has made [its key](deployment.md#putting-it-online).
   - Done when: it comes once, says nothing about what they ate, and none comes while badges are stopped.
-- [ ] **7.6 A plan for a data breach.** Who looks where, what we tell whom, and by when.
+- [ ] **7.6 A plan for a data breach.** Who looks where, what we tell whom, and by when. [The page](data-breach.md) is there. A lawyer still has to read it, and the server has to learn how to send the email it needs.
   - Done when: a lawyer has read it.
 - [ ] **7.7 The words of other people.** Whatever the dietitian, the professionals and the lawyer change, and the food labels of the United States, if we write them.
   - Done when: no page says any more that nobody has reviewed it.
-- [ ] **7.8 Open.** Google [reviews the brand](sign-in.md#what-google-wants-from-us), and the invite links go. Someone goes through [Privacy and safety](../product/privacy-and-safety.md) line by line once more, with everything that is marked v1. Then Zoe changes the setting.
+- [ ] **7.8 Open.** Google [reviews the brand](sign-in.md#what-google-wants-from-us), and the invite links go. Someone goes through [Privacy and safety](../product/privacy-and-safety.md) line by line once more, with everything that is marked v1. The privacy policy calls the site a small test with friends, and says that Zoe tells people herself when we don't have their email address. Neither is true any more on that day. Then Zoe changes the setting.
   - Done when: the line at the top of this step holds.
+- [ ] **7.9 Search engines.** Not before Zoe says so, and the site opens without them. Until then every page [asks to be left out](front-end.md#without-javascript). Then `LISTED_IN_SEARCH_ENGINES` becomes true, and Google's Search Console gets the address of `sitemap.xml`.
+  - Done when: Google finds a section by its title.

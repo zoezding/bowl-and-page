@@ -18,6 +18,9 @@ func withSite(
     google: Google? = nil,
     bot: TestBot? = nil,
     friendsBot: TelegramBot? = nil,
+    resend: Resend? = nil,
+    isOpen: Bool = false,
+    isListed: Bool = false,
     over setup: TestingSetup = .router,
     _ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void
 ) async throws {
@@ -27,9 +30,11 @@ func withSite(
             "content.path": ConfigValue(.string(contentFolder.path()), isSecret: false),
             "page.folder": ConfigValue(.string(repository.appending(path: "web").path()), isSecret: false),
             "site.address": ConfigValue(.string("https://bowlandpage.test"), isSecret: false),
+            "open.to.everyone": ConfigValue(.bool(isOpen), isSecret: false),
+            "listed.in.search.engines": ConfigValue(.bool(isListed), isSecret: false),
         ])
         try await buildApplication(
-            config: config, reader: reader, google: google, bot: bot, friendsBot: friendsBot
+            config: config, reader: reader, google: google, bot: bot, friendsBot: friendsBot, resend: resend
         ).test(setup) { client in
             try await test(client, config)
         }
@@ -57,7 +62,7 @@ func withDiary(_ test: (DatabaseDiary, InviteCode) async throws -> Void) async t
             let table = try FoodTable(folder: contentFolder)
             let hidden = HiddenBadges(book: try Book(folder: contentFolder))
             try await test(
-                DatabaseDiary(postgres: postgres, logger: logger, table: table, hidden: hidden, entriesPerInvite: 20),
+                DatabaseDiary(postgres: postgres, logger: logger, table: table, hidden: hidden, trialEntries: 20),
                 code)
         }
     }

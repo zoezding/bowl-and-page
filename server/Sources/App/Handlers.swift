@@ -12,13 +12,19 @@ struct Handlers: APIProtocol {
     var findInvite: FindInvite
     var diary: any Diary
     var newReaders = NewReaders()
+    /// Whether everyone who lives in one of our countries gets in. Until Zoe opens the site, only her friends do.
+    var isOpen = false
     /// Nil until Zoe has set the two values from Google.
     var google: Google? = nil
     /// Nil until Zoe has set its token.
     var friendsBot: FriendsBot? = nil
+    /// Whether Settings offers the email on Mondays. Not until Zoe has set the key of Resend.
+    var canEmail = false
     var safety: SafetyMessages
     var replies: Replies
     var headlines: Headlines
+    /// The words that are in a page before its code runs.
+    var pages: ReadyMadePages
     /// Lets Claude sort an entry that is saved. It asks the second closure before it deletes one.
     var sortEntry: @Sendable (UUID, @escaping @Sendable () -> Bool) async -> EntrySorter.Result
     /// Comes back at once, whether or not it reaches her.
@@ -34,6 +40,7 @@ struct Handlers: APIProtocol {
         var session = try await session()
         // Left out until then, so the page says "Sign-ups open later."
         session.canSignIn = google == nil ? nil : true
+        session.isOpen = isOpen ? true : nil
         return .ok(.init(body: .json(session)))
     }
 
@@ -48,12 +55,17 @@ struct Handlers: APIProtocol {
                 )
             }
         }
-        guard let code = Visitor.current.invite, let invite = try await findInvite(code) else {
-            return .init(who: .stranger)
-        }
+        let code = Visitor.current.invite
+        var invite: Invite?
+        if let code { invite = try await findInvite(code) }
         // Without the name: this may be someone else who has the link.
-        guard !invite.isTaken else { return .init(who: .taken) }
-        return .init(who: .guest, seat: .init(invite), left: try await diary.left(with: code, at: .now))
+        let isTaken = invite?.isTaken ?? false
+        if !isOpen {
+            guard invite != nil else { return .init(who: .stranger) }
+            guard !isTaken else { return .init(who: .taken) }
+        }
+        let seat = isTaken ? nil : invite.map(Components.Schemas.Seat.init)
+        return .init(who: .guest, seat: seat, left: try await diary.left(with: code, at: .now))
     }
 }
 

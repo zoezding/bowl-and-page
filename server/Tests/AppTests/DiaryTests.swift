@@ -1,3 +1,4 @@
+import API
 import Configuration
 import Foundation
 import Hummingbird
@@ -30,6 +31,54 @@ struct DiaryTests {
             #expect(session.who == "guest" && session.left == 3)
             #expect(try await count("users", config: config) == 0)
         }
+    }
+
+    /// Someone who lives somewhere else sends nothing. If something came without an answer, or with another
+    /// country, nothing of it would stay.
+    @Test
+    func onceItIsOpenTheySayWhereTheyLive() async throws {
+        try await withSite(isOpen: true) { client, config in
+            let code = try await newCode(["Ming"], config: config)
+            #expect(try await Browser(invite: code).session(in: client).isOpen == true)
+            for (country, status) in [(nil, HTTPResponse.Status.forbidden), ("france", .badRequest), ("", .badRequest)] {
+                let reply = try await Browser(invite: code).write("Oatmeal", start: Start(livesIn: country), in: client)
+                #expect(reply.status == status && reply.cookie == nil)
+                #expect(!reply.text.contains("Oatmeal") && !reply.text.contains("france"))
+            }
+            #expect(try await count("users", config: config) == 0)
+            #expect(try await count("sessions", config: config) == 0)
+
+            var ming = Browser(invite: code)
+            let written = try await ming.write("Oatmeal", start: Start(livesIn: "united_states"), in: client)
+            #expect(written.status == .ok)
+            // They say it once, and we don't write it down.
+            ming.session = written.session
+            #expect(try await ming.write("Toast", in: client).status == .ok)
+            #expect(try await !everyRow(of: "users", config: config).contains("states"))
+        }
+    }
+
+    @Test
+    func untilItIsOpenNobodyIsAsked() async throws {
+        try await withSite { client, config in
+            let ming = Browser(invite: try await newCode(["Ming"], config: config))
+            #expect(try await ming.session(in: client).isOpen == nil)
+            #expect(try await ming.write("Oatmeal", start: Start(), in: client).status == .ok)
+        }
+    }
+
+    /// The two ticks for our bot go the same way.
+    @Test
+    func bothTicksAndACountry() throws {
+        var handlers = try Handlers.forTests()
+        func isEnough(_ adult: Bool, _ ai: Bool, _ country: Components.Schemas.Country?) -> Bool {
+            handlers.tickedIn(.init(adult: adult, ai: ai, timeZone: "America/Toronto", livesIn: country)) != nil
+        }
+        #expect(isEnough(true, true, nil))
+        handlers.isOpen = true
+        #expect(isEnough(true, true, .canada) && isEnough(true, true, .unitedStates))
+        #expect(!isEnough(true, true, nil) && !isEnough(false, true, .canada) && !isEnough(true, false, .canada))
+        #expect(handlers.tickedIn(nil) == nil)
     }
 
     @Test
@@ -208,8 +257,9 @@ struct DiaryTests {
             let id = UUID()
             _ = try await ming.write("Oatmeal", id: id, start: Start(), in: client)
 
-            for _ in 1...2 {
-                let reply = try await lin.write("Toast", id: id, start: Start(), in: client)
+            // The same words don't open Ming's diary either.
+            for words in ["Toast", "Toast", "Oatmeal"] {
+                let reply = try await lin.write(words, id: id, start: Start(), in: client)
                 #expect(reply.status == .badRequest)
                 #expect(reply.cookie == nil && reply.text.isEmpty)
             }
@@ -432,7 +482,7 @@ struct DiaryTests {
 
             #expect(try await diary.owner(in: browser, at: after) == nil)
             #expect(try await diary.days(in: browser, at: after) == nil)
-            let limit = diary.entriesPerInvite
+            let limit = diary.trialEntries
             #expect(try await diary.left(with: invite, at: after) == limit)
 
             // The old cookie is still there, and the two ticks are needed again.
@@ -494,7 +544,7 @@ struct DiaryTests {
                 var handlers = try Handlers.forTests()
                 handlers.diary = DatabaseDiary(
                     postgres: postgres, logger: quiet, table: handlers.questions.table,
-                    hidden: HiddenBadges(book: handlers.book), entriesPerInvite: 3)
+                    hidden: HiddenBadges(book: handlers.book), trialEntries: 3)
                 // Claude's own message may quote the entry too.
                 let reader = StandIn { throw ReadingError.refusedRequest(status: 400, message: "Odd: \($0)") }
                 let sorter = try EntrySorter.forTests(postgres, reader: reader, logger: quiet)

@@ -531,12 +531,14 @@ components:
       required: [who]
       properties:
         who:
-          description: No invite, an invite, a seat that is taken, on trial, or signed in.
+          description: |
+            No invite, an invite, a seat that is taken, on trial, or signed in. Once the site is open to everyone,
+            whoever is new is a guest.
           type: string
           enum: [stranger, guest, taken, trial, member]
         seat: { $ref: "#/components/schemas/Seat" }
         left:
-          description: How many entries can still be written with this invite. For a guest and on trial.
+          description: How many entries can still be written before signing in. For a guest and on trial.
           type: integer
         keptUntil:
           description: The day a trial runs out, such as 2027-01-03, where they are.
@@ -546,6 +548,11 @@ components:
           type: boolean
         canSignIn:
           description: Signing in is open. Without it, the site says "Sign-ups open later."
+          type: boolean
+        isOpen:
+          description: |
+            The site is open to everyone who lives in a `Country`. Nobody needs an invite any more, and the slip with
+            the two ticks first asks where they live.
           type: boolean
         suggestsTelegram:
           description: Today has a line about our bot. They haven't connected it, and haven't put the line away.
@@ -580,6 +587,9 @@ components:
           type: string
           enum: [connected, not_connected]
         questions: { $ref: "#/components/schemas/BotQuestions" }
+        mondayEmail:
+          description: Whether a short email tells them that their week is ready. Missing while we can't send any.
+          type: boolean
     TelegramStart:
       type: object
       properties:
@@ -607,6 +617,7 @@ components:
           description: Only ever true. They pressed “Not now” under the line in Today about our bot.
           type: boolean
         questions: { $ref: "#/components/schemas/BotQuestions" }
+        mondayEmail: { type: boolean }
     BotQuestions:
       description: What our bot asks by itself. In Settings, it is missing until the bot is connected.
       type: object
@@ -645,8 +656,8 @@ components:
         - blood_thinner
     Seat:
       description: |
-        What the name tag says, on the table and later on the first page of their diary. A guest gets it, and
-        whoever signed in with the invite. Never whoever finds the seat taken.
+        What the name tag says, on the table and later on the first page of their diary. A guest with an invite gets
+        it, and whoever signed in with one. Never whoever finds the seat taken.
       type: object
       required: [name, foods]
       properties:
@@ -692,6 +703,13 @@ components:
         timeZone:
           description: Where the browser is, such as America/Toronto.
           type: string
+        livesIn: { $ref: "#/components/schemas/Country" }
+    Country:
+      description: |
+        Where the site is open. Once it's open to everyone, nothing is saved without it. We don't keep the answer, and
+        someone who lives somewhere else sends nothing.
+      type: string
+      enum: [canada, united_states]
     EntryChange:
       description: Whatever is left out stays as it is.
       type: object

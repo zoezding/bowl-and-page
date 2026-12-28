@@ -23,6 +23,7 @@ extension Handlers {
             safety: try SafetyMessages(folder: contentFolder),
             replies: try Replies(folder: contentFolder, book: book),
             headlines: try Headlines(folder: contentFolder, book: book),
+            pages: try ReadyMadePages(folder: contentFolder, book: book),
             sortEntry: { _, _ in .saved }
         )
     }
@@ -64,7 +65,7 @@ struct EmptyDiary: Diary {
         _ account: GoogleAccount, in browser: SessionToken?, with invite: InviteCode?, at now: Date
     ) async throws -> SignedIn { .noInvite }
     func signOut(_ browser: SessionToken) async throws -> Bool { false }
-    func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
+    func left(with invite: InviteCode?, at now: Date) async throws -> Int { 3 }
     func save(_ writing: Writing, at now: Date) async throws -> Saved { .refused(.noInvite) }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func edit(
@@ -131,6 +132,7 @@ struct EmptyDiary: Diary {
     func entry(_ id: UUID, in chat: Int64, at now: Date) async throws -> AnswerInChat? { nil }
     func save(_ answer: Answer, in chat: Int64, at now: Date) async throws {}
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
+    func stopMondayEmail(with key: EmailKey) async throws -> Bool { false }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
 }
 
@@ -141,7 +143,7 @@ struct AlwaysWritten: Diary {
         _ account: GoogleAccount, in browser: SessionToken?, with invite: InviteCode?, at now: Date
     ) async throws -> SignedIn { .noInvite }
     func signOut(_ browser: SessionToken) async throws -> Bool { false }
-    func left(with invite: InviteCode, at now: Date) async throws -> Int { 3 }
+    func left(with invite: InviteCode?, at now: Date) async throws -> Int { 3 }
     func undo(_ entry: UUID, in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func edit(
         _ entry: UUID, making change: EntryChange, in browser: SessionToken, at now: Date
@@ -207,6 +209,7 @@ struct AlwaysWritten: Diary {
     func entry(_ id: UUID, in chat: Int64, at now: Date) async throws -> AnswerInChat? { nil }
     func save(_ answer: Answer, in chat: Int64, at now: Date) async throws {}
     func everything(in browser: SessionToken, at now: Date) async throws -> String? { nil }
+    func stopMondayEmail(with key: EmailKey) async throws -> Bool { false }
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool { false }
     func save(_ writing: Writing, at now: Date) async throws -> Saved {
         .written(Trial(left: 2, keptUntil: "2027-01-03"), newBrowser: nil, isSorted: false)
