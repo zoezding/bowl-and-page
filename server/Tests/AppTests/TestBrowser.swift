@@ -17,10 +17,21 @@ func count(_ table: String, config: ConfigReader) async throws -> Int {
     }
 }
 
+/// What is in a table, as one text.
+func everyRow(of table: String, config: ConfigReader) async throws -> String {
+    let logger = Logger(label: "tests")
+    return try await withClient(databaseConfiguration(from: config.scoped(to: "database"))) { postgres in
+        let rows = try await postgres.query(
+            "SELECT coalesce(string_agg(row_to_json(t)::text, ' '), '') FROM \(unescaped: table) AS t", logger: logger)
+        return try await rows.collect()[0].decode(String.self)
+    }
+}
+
 /// Both ticks, and where the browser is.
 struct Start {
     var adult = true
     var ai = true
+    var livesIn: String?
 }
 
 struct Session: Decodable, Equatable {
@@ -35,6 +46,7 @@ struct Session: Decodable, Equatable {
     var keptUntil: String?
     var needsTicks: Bool?
     var canSignIn: Bool?
+    var isOpen: Bool?
     var suggestsTelegram: Bool?
 }
 
@@ -210,6 +222,7 @@ struct Browser: Sendable {
                 var adult: Bool
                 var ai: Bool
                 var timeZone = "America/Toronto"
+                var livesIn: String?
             }
             var id: String
             var words: String
@@ -219,7 +232,7 @@ struct Browser: Sendable {
         let body = Body(
             id: id.uuidString,
             words: words,
-            start: start.map { Body.Start(adult: $0.adult, ai: $0.ai) },
+            start: start.map { Body.Start(adult: $0.adult, ai: $0.ai, livesIn: $0.livesIn) },
             saveAs: saveAs
         )
         return try await client.execute(

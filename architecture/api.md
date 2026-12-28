@@ -1,6 +1,6 @@
 # API
 
-An address is written into `openapi.yaml` first, then the code on both sides. It comes in the task that builds it, because every address there needs an answer in Swift. Everything is under `/api`, except signing in, invites and Telegram, which answer with pages and redirects or are called by Telegram.
+An address is written into `openapi.yaml` first, then the code on both sides. It comes in the task that builds it, because every address there needs an answer in Swift. Everything is under `/api`, except signing in, invites, the list for search engines and Telegram, which answer with pages and redirects or are called by others.
 
 This is the whole plan. Once an address is in `openapi.yaml`, that file says exactly what goes in and out.
 
@@ -8,6 +8,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | --- | --- | --- |
 | `GET /invite/{code}` | Opens an invite link | 0 |
 | `GET /auth/google`, `GET /auth/google/callback` | Signs in | 0 |
+| `GET /sitemap.xml` | Lists the pages that [search engines should know](front-end.md#without-javascript) | 7 |
 | `POST /auth/logout` | Signs out | 0 |
 | `GET /api/session` | Who this browser is: no invite, an invite, a seat that's taken, on trial, or signed in. The site asks this first and then decides which page to show. Also whether Today suggests Telegram | 0 |
 | `GET`, `PATCH /api/settings` | Reads and changes settings, turns stopped badges back on, and shows and deletes the `HealthNote` rows. Says whether Telegram is connected, and puts away the line about it in Today | 0 |
@@ -51,17 +52,17 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 
 ## Who is this?
 
-`GET /api/session` answers `stranger`, `guest`, `taken`, `trial` or `member`, and what that page needs: the name tag for a guest and for someone signed in, how many entries are left, the date they are kept until, whether the ticks are done, and whether signing in is open.
+`GET /api/session` answers `stranger`, `guest`, `taken`, `trial` or `member`, and what that page needs: the name tag for a guest and for someone signed in, how many entries are left, the date they are kept until, whether the ticks are done, whether signing in is open, and whether the whole site is.
 
 ## When an entry is refused
 
-`POST /api/entries` takes the entry's `id`, which the browser makes, so sending it again gives the same answer and saves nothing new. The first entry carries the two ticks. When it refuses, it answers with a short code that the page turns into words:
+`POST /api/entries` takes the entry's `id`, which the browser makes, so sending it again gives the same answer and saves nothing new. The first entry carries the two ticks, and once the site is open to everyone, where they live. When it refuses, it answers with a short code that the page turns into words:
 
 | Code | When |
 | --- | --- |
 | `403 no_invite` | This browser has no invite and no account |
 | `403 seat_taken` | The invite connected to an account, and this browser isn't signed in to it |
-| `403 ticks_missing` | The two ticks aren't done |
+| `403 ticks_missing` | The two ticks aren't done, or the answer where they live is missing |
 | `409 trial_full` | Three entries are written |
 | `422 too_long` | More than 500 characters, counted the way the browser counts them |
 

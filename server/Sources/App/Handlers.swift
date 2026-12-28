@@ -12,6 +12,8 @@ struct Handlers: APIProtocol {
     var findInvite: FindInvite
     var diary: any Diary
     var newReaders = NewReaders()
+    /// Whether everyone who lives in one of our countries gets in. Until Zoe opens the site, only her friends do.
+    var isOpen = false
     /// Nil until Zoe has set the two values from Google.
     var google: Google? = nil
     /// Nil until Zoe has set its token.
@@ -19,6 +21,8 @@ struct Handlers: APIProtocol {
     var safety: SafetyMessages
     var replies: Replies
     var headlines: Headlines
+    /// The words that are in a page before its code runs.
+    var pages: ReadyMadePages
     /// Lets Claude sort an entry that is saved. It asks the second closure before it deletes one.
     var sortEntry: @Sendable (UUID, @escaping @Sendable () -> Bool) async -> EntrySorter.Result
     /// Comes back at once, whether or not it reaches her.
@@ -34,6 +38,7 @@ struct Handlers: APIProtocol {
         var session = try await session()
         // Left out until then, so the page says "Sign-ups open later."
         session.canSignIn = google == nil ? nil : true
+        session.isOpen = isOpen ? true : nil
         return .ok(.init(body: .json(session)))
     }
 

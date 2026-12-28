@@ -18,6 +18,7 @@ func withSite(
     google: Google? = nil,
     bot: TestBot? = nil,
     friendsBot: TelegramBot? = nil,
+    isOpen: Bool = false,
     over setup: TestingSetup = .router,
     _ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void
 ) async throws {
@@ -27,6 +28,7 @@ func withSite(
             "content.path": ConfigValue(.string(contentFolder.path()), isSecret: false),
             "page.folder": ConfigValue(.string(repository.appending(path: "web").path()), isSecret: false),
             "site.address": ConfigValue(.string("https://bowlandpage.test"), isSecret: false),
+            "open.to.everyone": ConfigValue(.bool(isOpen), isSecret: false),
         ])
         try await buildApplication(
             config: config, reader: reader, google: google, bot: bot, friendsBot: friendsBot
