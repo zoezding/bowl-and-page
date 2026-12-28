@@ -25,6 +25,8 @@ func addPages(
     router.get("/", use: send)
     // Any other route goes before this one, whichever is added first.
     router.get("**", use: send)
+    // The button on this page asks the same address with POST, and that route would hide the page.
+    router.get("/emails/stop/{key}", use: send)
 
     // `web/public/robots.txt` leads to it.
     router.get("/sitemap.xml") { _, _ in

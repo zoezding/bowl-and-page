@@ -62,6 +62,11 @@
   text-decoration: none;
 }
 
+/* On the page behind the last link of the email */
+.stop {
+  margin: 18px 0;
+}
+
 .button:hover {
   background: var(--text);
   color: var(--paper);

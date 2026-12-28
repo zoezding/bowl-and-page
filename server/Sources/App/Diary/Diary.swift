@@ -179,6 +179,9 @@ protocol Diary: Sendable {
     /// Every record we have about them, as JSON.
     func everything(in browser: SessionToken, at now: Date) async throws -> String?
 
+    /// Turns off the email on Mondays for whoever got this key in one. False when it is nobody's.
+    func stopMondayEmail(with key: EmailKey) async throws -> Bool
+
     /// Deletes every record we have about them, their invite too.
     func deleteAccount(in browser: SessionToken, at now: Date) async throws -> Bool
 }
@@ -197,6 +200,8 @@ struct DiarySettings: Equatable, Sendable {
     var badgesStoppedAt: Date?
     var isTelegramConnected = false
     var questions = BotQuestions()
+    /// The short one that says their week is ready. Off until they turn it on.
+    var getsMondayEmail = false
 }
 
 /// What our bot asks by itself.
@@ -217,6 +222,7 @@ struct SettingsChange: Equatable, Sendable {
     /// “Not now”, under the line in Today about our bot.
     var closesTelegramLine = false
     var questions: BotQuestions?
+    var mondayEmail: Bool?
 
     enum Badges: Equatable, Sendable {
         case turnOn

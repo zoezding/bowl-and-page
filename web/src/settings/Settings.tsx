@@ -132,6 +132,20 @@ function FoldedPaper() {
                   </Link>
                 </Row>
               )}
+              {settings?.mondayEmail !== undefined && (
+                <Row
+                  name="Email on Mondays"
+                  text={`${settings.mondayEmail ? "On" : "Off"}. It only says that your week is ready, with a link.`}
+                >
+                  <button
+                    className={styles.button}
+                    type="button"
+                    onClick={() => change({ mondayEmail: !settings.mondayEmail })}
+                  >
+                    {settings.mondayEmail ? "Turn off" : "Turn on"}
+                  </button>
+                </Row>
+              )}
               {settings && (
                 <Row name="Mealtimes" text="If you only write “lunch”, this is when it was.">
                   {/* All three at once, so two quick changes can't undo each other. */}

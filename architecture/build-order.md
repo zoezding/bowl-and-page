@@ -375,7 +375,7 @@ One setting of the server, `OPEN_TO_EVERYONE`, keeps 7.3 and 7.4 closed until 7.
   - Done when: `elsewhere` has a matching page, and we keep nothing about someone who lives somewhere else.
 - [x] **7.4 A table for everyone.** Someone without an invite writes three entries, signs in and has an account. What [the pages say to them today](../product/home-and-sign-in.md#once-the-site-is-open-to-everyone) goes.
   - Done when: the whole way works without an invite, from the table to a second visit, on a phone and on a computer.
-- [ ] **7.5 An email on Mondays.** It [only says that the summary is ready](../product/week.md). It's off by default, and a link in it stops it without signing in. Resend sends it.
+- [x] **7.5 An email on Mondays.** It [only says that the summary is ready](../product/week.md#the-email-on-mondays). It's off by default, and a link in it stops it without signing in. Resend sends it, once Zoe has made [its key](deployment.md#putting-it-online).
   - Done when: it comes once, says nothing about what they ate, and none comes while badges are stopped.
 - [ ] **7.6 A plan for a data breach.** Who looks where, what we tell whom, and by when.
   - Done when: a lawyer has read it.

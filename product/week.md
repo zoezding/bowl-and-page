@@ -1,6 +1,6 @@
 # The weekly summary
 
-One every Monday morning, looking back at what you ate, how you felt and what you learned last week. You read it on the website, and it also [arrives in Telegram](telegram.md) if you connected it. v1 adds an email reminder.
+One every Monday morning, looking back at what you ate, how you felt and what you learned last week. You read it on the website, and it also [arrives in Telegram](telegram.md) if you connected it. [An email](#the-email-on-mondays) can tell you that it's ready.
 
 1. **The week as a grid.** Seven days are seven folds of paper, with that day's foods standing on them. Move the sun to see mornings, middays and evenings, or [tap a food](#looking-at-one-thing). Saved as a PDF it is [a table](#saved-as-a-pdf).
 2. **Food groups that came up.** Only which ones were common and which were rare. Never too much or too little.
@@ -77,8 +77,21 @@ A week ends with a clipping, such as “Radishes cut the risk by a quarter”. A
 - With fewer than three days written, only list the entries and name no pattern.
 - It can be exported as a PDF of a day, a week or everything, for you to send to a dietitian or doctor. A day or a week is exported in Week, and everything in Settings.
 
-**Email reminders, for v1**
+## The email on Mondays
 
-- Off by default, and turned on in Settings. Every email can be unsubscribed from.
-- It only says the summary is ready, with a link. It doesn't say what you ate or felt.
-- When someone writes about barely eating, making themselves vomit, or making up for what they ate, the weekly summary stops and so do the emails.
+It is off until someone turns it on in Settings, and goes to the address of their Google account.
+
+> **Subject:** Your week is ready to read
+>
+> Your week from December 21 to 27 is ready to read:
+> https://bowlandpage.com/week/2026-12-21
+>
+> You turned on this email in Settings. This link stops it:
+> https://bowlandpage.com/emails/stop/7k2q9mxw4hptc3vd
+
+- **It says nothing about what they ate or felt,** because more people can see an email than the diary.
+- **It comes when the [summary in Telegram](telegram.md) does:** once, on Monday between 7:00 and 10 in the evening where they are. Whoever turns it on during that time gets the one of last week.
+- **Not in every week.** None comes when the week has no summary, while badges are stopped, and for 24 hours after an entry about an emergency, not wanting to live or barely eating.
+- **Anyone can stop it without signing in.** The last link opens a page with one button, “Stop this email”. Opening the page isn't enough, because some mail programs open every link to check it. In many of them, “Unsubscribe” does the same.
+- **The link in an old email goes on working,** however often they turn the email off and on.
+- **An answer to it** goes to privacy@bowlandpage.com.
