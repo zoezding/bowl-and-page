@@ -10,6 +10,7 @@ import { Home } from "./home/Home";
 import { Paper } from "./paper/Paper";
 import { HealthData, PrivacyPolicy } from "./privacy/Privacy";
 import { Settings } from "./settings/Settings";
+import { StopEmail } from "./settings/StopEmail";
 import { Telegram } from "./settings/Telegram";
 import { SignIn } from "./signIn/SignIn";
 import { isInsideAnApp } from "./today/chatApp";
@@ -69,6 +70,7 @@ export const App = () => (
             <Route path="/invite/:code" element={<Start isInvite />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/settings/telegram" element={<Telegram />} />
+            <Route path="/emails/stop/:key" element={<StopEmail />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/health-data" element={<HealthData />} />
             <Route path="*" element={<Start />} />

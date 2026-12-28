@@ -13,6 +13,8 @@ export default defineConfig({
       "/api": server,
       "/auth": server,
       "/invite": server,
+      // Only what the button there sends. The page itself is ours.
+      "/emails": { target: server, bypass: ({ method, url }) => (method === "POST" ? undefined : url) },
       // Only this address. "/health" would take "/health-data" along.
       "^/health$": server,
     },
