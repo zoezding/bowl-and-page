@@ -62,7 +62,7 @@ Steps 0 to 6 are v0. Step 7 is v1, open to everyone.
 | 4 | Telegram | [Telegram bot](../product/telegram.md), [Telegram](telegram.md), [Jobs](jobs.md) | [Settings](../design/screens/README.md#settings) |
 | 5 | The weekly summary and the hidden badges | [The weekly summary](../product/week.md), [Hidden badges](../product/badges.md#the-17-hidden-badges), [AI](ai.md#the-weekly-summary), [Jobs](jobs.md) | [Week](../design/screens/README.md#week) |
 | 6 | The newspaper in Level 5 | [Content files](content-files.md), [The weekly summary](../product/week.md) | |
-| 7 | Everything v1 needs before anyone can sign up | [Before v1](../product/before-v1.md), [Decisions](decisions.md#not-in-v0), [Limits and costs](limits-and-costs.md) | |
+| 7 | Everything v1 needs before anyone can sign up | [Before v1](../product/before-v1.md), [Decisions](decisions.md#not-in-v0), [Limits and costs](limits-and-costs.md) | [Home](../design/screens/README.md#home) |
 
 For every page, also read the [design handoff](../design/handoff.md).
 
@@ -348,4 +348,38 @@ Each is done when the picture works from the keyboard and says the same in words
 
 ## Step 7, going public
 
-This is v1. Finish [Before v1](../product/before-v1.md), then open it to everyone. It gets its list of tasks when we start it.
+*Done when* someone in Canada or the United States whom Zoe has never met writes three entries, signs in, and keeps their diary.
+
+This is v1, after the test with friends. [Before v1](../product/before-v1.md) says what has to be done by then. Some of it is code, and some of it only people can do.
+
+### What only people can do
+
+This can take weeks, so ask early. Of the tasks below, only 7.6, 7.7 and 7.8 wait for it.
+
+| Who | What | Where the answer goes |
+| --- | --- | --- |
+| A registered dietitian | Reads every lesson, question, food fact and made-up headline | `content/` |
+| Professionals | Write four of the [safety messages](../product/safety-messages.md), read the words that bring up two of them, and say whether badges should stay off until the person turns them back on | `product/safety-messages.md` and the word lists |
+| A lawyer for both countries | Reads the two privacy pages and the plan of 7.6, and says whether Quebec can be included | `content/pages/`, and the list of places in 7.3 |
+| Zoe | Signs the data-processing agreements, checks the trademark, and decides whether the site stays free and what people in the United States see about food labels | [Before v1](../product/before-v1.md) |
+
+### What we build
+
+One setting of the server keeps 7.3 and 7.4 closed until 7.8. So each task can go online once it's ready, and opening the site is one small change.
+
+- [ ] **7.1 Pages for search engines.** The home page and all 47 sections are [built ahead of time](decisions.md#not-in-v0), each with its words, its own title, and a picture for a link in a chat. `sitemap.xml` lists them, and nothing that belongs to a person.
+  - Done when: without JavaScript, every section can be read at its own address, and a link to one shows its title and its badge in a chat.
+- [ ] **7.2 Limits.** [One for the entries](../product/entries.md#limits) of each person a day, and one for the whole site a month. For trials, one for each browser, each IP address and the whole site a day. Each number is a [setting](limits-and-costs.md#limits), and Zoe picks them first.
+  - Done when: a test reaches each limit, and the words are still saved, and sorted later.
+- [ ] **7.3 Where they live.** [“I live in”](../design/screens/README.md#home), on the slip with the two ticks. Whoever lives somewhere else can read the book.
+  - Done when: `elsewhere` has a matching page, and we keep nothing about someone who lives somewhere else.
+- [ ] **7.4 A table for everyone.** Someone without an invite writes three entries, signs in and has an account. What [the pages say to them today](../product/home-and-sign-in.md#when-something-goes-wrong) goes.
+  - Done when: the whole way works without an invite, from the table to a second visit, on a phone and on a computer.
+- [ ] **7.5 An email on Mondays.** It [only says that the summary is ready](../product/week.md). It's off by default, and a link in it stops it without signing in. Resend sends it.
+  - Done when: it comes once, says nothing about what they ate, and none comes while badges are stopped.
+- [ ] **7.6 A plan for a data breach.** Who looks where, what we tell whom, and by when.
+  - Done when: a lawyer has read it.
+- [ ] **7.7 The words of other people.** Whatever the dietitian, the professionals and the lawyer change, and the food labels of the United States, if we write them.
+  - Done when: no page says any more that nobody has reviewed it.
+- [ ] **7.8 Open.** Google [reviews the brand](sign-in.md#what-google-wants-from-us), and the invite links go. Someone goes through [Privacy and safety](../product/privacy-and-safety.md) line by line once more, with everything that is marked v1. Then Zoe changes the setting.
+  - Done when: the line at the top of this step holds.
