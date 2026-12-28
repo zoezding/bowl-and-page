@@ -136,6 +136,32 @@ struct OnlyTheirOwnThingsTests {
         }
     }
 
+    /// Our bot in Telegram has no addresses, but commands. Someone else sends each of them.
+    @Test(.timeLimit(.minutes(1)))
+    func noCommandOfTheBotIsAboutSomeoneElse() async throws {
+        try await withFriendsBot { site in
+            let a = try await site.member(.init(id: "1001", email: "ming@example.com"), "Ming", in: 7)
+            _ = try await site.member(.init(id: "1002", email: "lin@example.com"), "Lin", in: 8)
+            _ = try await site.write("zebra soup under a purple moon", in: 7)
+            let diary = try await a.days(in: site.client)
+            let notConnected = try Handlers.forTests().replies.telegram.notConnected
+
+            // After `/stop`, the chat of Lin is like any other. So that one comes last.
+            let commands = ["/start"] + ToTheBot.commands.keys.filter { $0 != "/stop" }.sorted() + ["/stop"]
+            var toLin: [String: String] = [:]
+            for command in commands {
+                let said = try #require(try await site.send(command, in: 8))
+                #expect(said != notConnected && !said.contains("zebra") && !said.contains("Ming"), "\(command)")
+                #expect(try await site.send(command, in: 9) == notConnected, "\(command)")
+                toLin[command] = said
+            }
+            // Theirs is the earlier one of the two.
+            #expect(toLin["/today"]?.contains("Toast") == true && toLin["/undo"] == "Taken back: “Toast”.")
+            #expect(try await a.days(in: site.client) == diary)
+            #expect(try await site.send("/today", in: 7)?.contains("zebra soup under a purple moon") == true)
+        }
+    }
+
     private func expectNothing(
         of a: Browser, saying secrets: [String], entry: UUID, for b: Browser, in client: any TestClientProtocol
     ) async throws {

@@ -171,8 +171,20 @@ function FoldedPaper({ state, hasFailed, needsTicks }: Props) {
                     <dd>It saves your words and tells you which badge they touched.</dd>
                   </div>
                   <div>
+                    <dt>/today</dt>
+                    <dd>What you’ve written today.</dd>
+                  </div>
+                  <div>
                     <dt>/week</dt>
                     <dd>The summary of your last week. It also comes by itself on Monday morning.</dd>
+                  </div>
+                  <div>
+                    <dt>/badges</dt>
+                    <dd>A link to the cover of the Food Almanac.</dd>
+                  </div>
+                  <div>
+                    <dt>/undo</dt>
+                    <dd>Takes back the last thing you wrote today.</dd>
                   </div>
                   <div>
                     <dt>/stop</dt>

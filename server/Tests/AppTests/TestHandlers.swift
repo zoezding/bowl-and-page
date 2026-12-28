@@ -109,6 +109,8 @@ struct EmptyDiary: Diary {
     ) async throws -> Bool { false }
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
     func latestWeek(in chat: Int64, at now: Date) async throws -> Week? { nil }
+    func today(in chat: Int64, at now: Date) async throws -> LatestDays? { nil }
+    func undoLast(in chat: Int64, for message: Int64, at now: Date) async throws -> Undone? { nil }
     func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws {}
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws {}
     func linkToTelegram(
@@ -178,6 +180,8 @@ struct AlwaysWritten: Diary {
     ) async throws -> Bool { false }
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
     func latestWeek(in chat: Int64, at now: Date) async throws -> Week? { nil }
+    func today(in chat: Int64, at now: Date) async throws -> LatestDays? { nil }
+    func undoLast(in chat: Int64, for message: Int64, at now: Date) async throws -> Undone? { nil }
     func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws {}
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws {}
     func linkToTelegram(

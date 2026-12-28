@@ -152,25 +152,26 @@ struct TelegramEntriesTests {
             return .nothing
         }
         try await withBot(reader: reader) { bot in
-            func atOnce(_ text: String?, under caption: String? = nil) async throws -> String? {
-                let answer = try await bot.handlers.botAnswer(to: bot.message(text, under: caption))
-                try await answer.afterwards?()
-                return answer.call?.text
-            }
-            #expect(try await atOnce(nil) == "Words only for now.")
-            #expect(try await atOnce(nil, under: "Ramen with an egg") == "Words only for now.")
-            #expect(try await atOnce(" \n ") == "Words only for now.")
-            for text in ["/today", "/badges@bowl_test_bot", "/ramen"] {
-                #expect(try await atOnce(text) == "Not saved. That one was hard to read.")
+            #expect(try await bot.answer(to: nil) == "Words only for now.")
+            #expect(try await bot.answer(to: nil, under: "Ramen with an egg") == "Words only for now.")
+            #expect(try await bot.answer(to: " \n ") == "Words only for now.")
+            for text in ["/todays", "/ramen@bowl_test_bot", "/ramen"] {
+                #expect(try await bot.answer(to: text) == "Not saved. That one was hard to read.")
             }
             // The product has this sentence.
-            #expect(try await atOnce(String(repeating: "x", count: 512)) == "That’s 12 characters over. Try one meal at a time.")
-            #expect(try await atOnce(String(repeating: "x", count: 501)) == "That’s 1 character over. Try one meal at a time.")
+            #expect(
+                try await bot.answer(to: String(repeating: "x", count: 512))
+                    == "That’s 12 characters over. Try one meal at a time.")
+            #expect(
+                try await bot.answer(to: String(repeating: "x", count: 501))
+                    == "That’s 1 character over. Try one meal at a time.")
             // Like a browser, we count most emoji twice.
-            #expect(try await atOnce(String(repeating: "🍜", count: 251)) == "That’s 2 characters over. Try one meal at a time.")
+            #expect(
+                try await bot.answer(to: String(repeating: "🍜", count: 251))
+                    == "That’s 2 characters over. Try one meal at a time.")
             let saved = try await bot.states()
             #expect(saved == [] && asked.withLock { $0 } == 0)
-            #expect(try await atOnce(String(repeating: "🍜", count: 250)) == nil)
+            #expect(try await bot.answer(to: String(repeating: "🍜", count: 250)) == nil)
             #expect(try await bot.states() == ["sorted"])
         }
     }

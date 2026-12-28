@@ -152,6 +152,14 @@ protocol Diary: Sendable {
     /// The same as on the page, only that a button pressed twice counts once.
     func save(_ answer: Answer, in chat: Int64, at now: Date) async throws
 
+    /// Today without the days before it, and without a day when they wrote nothing. Nil when the chat isn't connected.
+    func today(in chat: Int64, at now: Date) async throws -> LatestDays?
+
+    /// Undoes the last entry they wrote, wherever that was, but only one from today. Nil when the chat isn't connected.
+    ///
+    /// - Parameter message: the number of theirs that asks for it. The same one undoes nothing more.
+    func undoLast(in chat: Int64, for message: Int64, at now: Date) async throws -> Undone?
+
     /// The same as `week(with: nil, …)`. Nil when the chat isn't connected.
     func latestWeek(in chat: Int64, at now: Date) async throws -> Week?
 

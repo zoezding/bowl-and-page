@@ -307,7 +307,7 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: a message that Telegram sends twice is saved once. The cases of 1.6 and 1.7 get the same answers as on the page, and a photo gets “Words only for now.” The first entry from the chat brings the badge.
 - [x] **4.4 A badge and its question.** The outline, the question with a button for each choice, and the coloured badge after a right answer.
   - Done when: a badge coloured in from the chat is coloured in on the page, and pressing a button twice counts once.
-- [ ] **4.5 Commands.** `/today`, `/badges` and `/undo`. `/week` came with 5.4b.
+- [x] **4.5 Commands.** `/today`, `/badges` and `/undo`. `/week` came with 5.4b.
   - Done when: each answers for the person who sent it and nobody else, and 0.13 covers them.
 - [ ] **4.6 Questions from the bot.** At mealtimes and after a meal, both off until someone turns them on, with every rule under [Telegram bot](../product/telegram.md). `BotPrompt`.
   - Done when: tests with a made-up clock cover each rule, two servers at once ask once, and nobody whose badges are stopped is asked anything.

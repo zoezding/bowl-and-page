@@ -102,6 +102,16 @@ struct Replies: Sendable {
         var notSaved: String
         /// They pressed a choice, but by now their entry is gone, or it brings another badge.
         var changed: String
+        /// After `/today`, without an entry.
+        var nothingToday: String
+        /// In front of the link under the entries of today.
+        var wholeDay: String
+        /// In front of the link after `/badges`.
+        var badges: String
+        /// After `/undo`, in front of the words that are gone.
+        var undone: String
+        /// They wrote nothing today, or have taken back all of it.
+        var nothingToUndo: String
         /// In front of the question for next week.
         var toNotice: String
         /// In front of the link to a week.

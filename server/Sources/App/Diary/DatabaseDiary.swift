@@ -205,30 +205,35 @@ struct DatabaseDiary: Diary {
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {
                 return false
             }
-            // If it is just being sorted, this waits, and then knows what it brought.
-            let isThere = try await !connection.query(
-                "SELECT 1 FROM entries WHERE id = \(entry) AND user_id = \(person.id) FOR UPDATE", logger: logger
-            ).collect().isEmpty
-            guard isThere else { return false }
-            // The food badge it just brought goes too. One from before their latest entry is theirs for good.
-            try await connection.query(
-                """
-                DELETE FROM user_badges USING entries
-                WHERE entry_id = entries.id AND kind = 'food'
-                  AND entries.id = \(entry) AND entries.user_id = \(person.id) AND NOT EXISTS (
-                    SELECT FROM entries AS later
-                    WHERE later.user_id = \(person.id) AND later.written_at > entries.written_at
-                  )
-                """,
-                logger: logger
-            )
-            try await connection.forgetSummaries(about: entry, of: person.id, logger: logger)
-            // The meals and everything else about the entry go with it.
-            try await connection.query(
-                "DELETE FROM entries WHERE id = \(entry) AND user_id = \(person.id)", logger: logger
-            )
-            return true
+            return try await undo(entry, of: person, on: connection)
         }
+    }
+
+    /// False when it isn't there, or not theirs.
+    func undo(_ entry: UUID, of person: Person, on connection: PostgresConnection) async throws -> Bool {
+        // If it is just being sorted, this waits, and then knows what it brought.
+        let isThere = try await !connection.query(
+            "SELECT 1 FROM entries WHERE id = \(entry) AND user_id = \(person.id) FOR UPDATE", logger: logger
+        ).collect().isEmpty
+        guard isThere else { return false }
+        // The food badge it just brought goes too. One from before their latest entry is theirs for good.
+        try await connection.query(
+            """
+            DELETE FROM user_badges USING entries
+            WHERE entry_id = entries.id AND kind = 'food'
+              AND entries.id = \(entry) AND entries.user_id = \(person.id) AND NOT EXISTS (
+                SELECT FROM entries AS later
+                WHERE later.user_id = \(person.id) AND later.written_at > entries.written_at
+              )
+            """,
+            logger: logger
+        )
+        try await connection.forgetSummaries(about: entry, of: person.id, logger: logger)
+        // The meals and everything else about the entry go with it.
+        try await connection.query(
+            "DELETE FROM entries WHERE id = \(entry) AND user_id = \(person.id)", logger: logger
+        )
+        return true
     }
 
     func edit(
