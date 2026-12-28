@@ -102,6 +102,9 @@ The names, meals and dates are made up. A phone picture shows one screen, so the
 | `section-finished` | A finished section: the lesson with your last meal, and the badge with your notes | [picture](food-almanac/section-finished-web.webp) | [picture](food-almanac/section-finished-phone.webp) |
 | `section-rub-off` | Colours: rubbing off the green | [picture](food-almanac/section-rub-off-web.webp) | [picture](food-almanac/section-rub-off-phone.webp) |
 | `section-no-food` | A section without foods: one more person in 10,000 | [picture](food-almanac/section-no-food-web.webp) | [picture](food-almanac/section-no-food-phone.webp) |
+| `last-page` | The last page of the book: a bowl, and the first sentence of the ending | [picture](food-almanac/last-page-web.webp) | [picture](food-almanac/last-page-phone.webp) |
+| `last-page-smaller` | After two taps: a smaller bowl, more words, and the afternoon | [picture](food-almanac/last-page-smaller-web.webp) | [picture](food-almanac/last-page-smaller-phone.webp) |
+| `last-page-landed` | After the last tap: the bowl is the full stop | [picture](food-almanac/last-page-landed-web.webp) | [picture](food-almanac/last-page-landed-phone.webp) |
 | `foods` | Foods, A to Z | [picture](food-almanac/foods-web.webp) | [picture](food-almanac/foods-phone.webp) |
 | `signed-out-cover` | Signed out: one line under the cover says that stickers stay for seven days | [picture](food-almanac/signed-out-cover-web.webp) | [picture](food-almanac/signed-out-cover-phone.webp) |
 | `signed-out-chapter` | Signed out: a chapter, all of it open | [picture](food-almanac/signed-out-chapter-web.webp) | [picture](food-almanac/signed-out-chapter-phone.webp) |

@@ -5,13 +5,14 @@ import { usePageLight } from "../frame/PageLight";
 import { Top } from "../frame/Top";
 import { forgetPage } from "../signIn/wayBack";
 import styles from "./Almanac.module.css";
-import { readAhead, useChapters, useFoods, type Chapter, type Food } from "./book";
+import { LAST_PAGE, readAhead, useChapters, useFoods, type Chapter, type Food } from "./book";
 import { ChallengePage } from "./ChallengePage";
 import { ChapterPage } from "./ChapterPage";
 import { Contents, ContentsBar } from "./Contents";
 import { Cover } from "./Cover";
 import { Foods } from "./Foods";
 import { UnderTheCover } from "./Keeping";
+import { LastPage } from "./LastPage";
 import { Failed, Paper } from "./Paper";
 import { SectionPage } from "./SectionPage";
 import { useBadges, useStickers } from "./stickers";
@@ -78,9 +79,12 @@ function Book({ chapters, foods }: { chapters: Chapter[]; foods: Food[] }) {
   const stampMatch = useMatch("/almanac/chapters/:number/stamp");
   const chapterMatch = openingMatch ?? challengeMatch ?? stampMatch;
   const id = useMatch("/almanac/:section")?.params.section;
-  const chapter = id
-    ? chapters.find(({ sections }) => sections.some((section) => section.id === id))
-    : chapters[isStart ? 0 : Number(chapterMatch?.params.number) - 1];
+  const isEnd = id === LAST_PAGE;
+  const chapter = isEnd
+    ? chapters.at(-1)
+    : id
+      ? chapters.find(({ sections }) => sections.some((section) => section.id === id))
+      : chapters[isStart ? 0 : Number(chapterMatch?.params.number) - 1];
 
   useEffect(() => {
     if (chapter) readAhead(chapter);
@@ -101,6 +105,8 @@ function Book({ chapters, foods }: { chapters: Chapter[]; foods: Food[] }) {
           <Cover chapters={chapters} foods={foods} />
         ) : open === "foods" ? (
           <Foods chapters={chapters} foods={foods} />
+        ) : isEnd ? (
+          <LastPage closing={chapter!.closing} />
         ) : id ? (
           <SectionPage key={id} chapters={chapters} chapter={chapter!} id={id} />
         ) : challengeMatch || stampMatch ? (

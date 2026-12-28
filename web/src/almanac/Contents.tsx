@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router";
 import { drawingOf } from "../badges/drawings";
-import { addressOfChapter, addressOfSection, type Chapter, type Food } from "./book";
+import { addressOfChapter, addressOfSection, LAST_PAGE, type Chapter, type Food } from "./book";
 import styles from "./Contents.module.css";
 import { useFlying } from "./flight";
 import { useStickers } from "./stickers";
@@ -44,6 +44,7 @@ export function Contents({ chapters, foods, open, section }: Props) {
           isOpen={chapter.number === open}
           chapter={chapter}
           section={section}
+          isLast={chapter === chapters.at(-1)}
           badges={chapter.sections.map(({ id }) => id).filter((id) => coloured.includes(id))}
         />
       ))}
@@ -73,11 +74,13 @@ interface FoldProps {
   isOpen?: boolean;
   chapter?: Chapter;
   section?: string;
+  /** The last chapter, which has the last page after its own. */
+  isLast?: boolean;
   /** The coloured ones. Two of them show, and none once the pages below have their own. */
   badges: string[];
 }
 
-function Fold({ to, number, name, says, paper, isHere, isOpen, chapter, section, badges }: FoldProps) {
+function Fold({ to, number, name, says, paper, isHere, isOpen, chapter, section, isLast, badges }: FoldProps) {
   return (
     <div className={styles.fold} data-open={isOpen} style={{ "--paper-of-fold": paper } as CSSProperties}>
       <Link
@@ -94,7 +97,7 @@ function Fold({ to, number, name, says, paper, isHere, isOpen, chapter, section,
           ))}
         </span>
       </Link>
-      {chapter && <Pages chapter={chapter} section={section} coloured={badges} isOpen={isOpen} />}
+      {chapter && <Pages chapter={chapter} section={section} isLast={isLast} coloured={badges} isOpen={isOpen} />}
     </div>
   );
 }
@@ -102,13 +105,15 @@ function Fold({ to, number, name, says, paper, isHere, isOpen, chapter, section,
 interface PagesProps {
   chapter: Chapter;
   section?: string;
+  isLast?: boolean;
   coloured: string[];
   isOpen?: boolean;
 }
 
 /** The pages of a chapter. Folded up they are still there, so they can fold back when another one opens. */
-function Pages({ chapter, section, coloured, isOpen = false }: PagesProps) {
-  const here = chapter.sections.findIndex(({ id }) => id === section);
+function Pages({ chapter, section, isLast, coloured, isOpen = false }: PagesProps) {
+  const isEnd = section === LAST_PAGE && isLast;
+  const here = isEnd ? chapter.sections.length : chapter.sections.findIndex(({ id }) => id === section);
   return (
     <div className={styles.pages} inert={!isOpen}>
       {here >= 0 && <span className={styles.here} style={{ "--at": here } as CSSProperties} />}
@@ -126,6 +131,14 @@ function Pages({ chapter, section, coloured, isOpen = false }: PagesProps) {
             </Link>
           </li>
         ))}
+        {isLast && (
+          <li style={{ "--at": chapter.sections.length } as CSSProperties}>
+            <Link to={addressOfSection(LAST_PAGE)} aria-current={isEnd ? "page" : undefined}>
+              <b />
+              <span>The last page</span>
+            </Link>
+          </li>
+        )}
       </ol>
     </div>
   );
