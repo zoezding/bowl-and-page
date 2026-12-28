@@ -68,6 +68,19 @@ struct MealtimeQuestionTests {
         }
     }
 
+    /// Neither a second yes in the chat nor a change in Settings moves the start.
+    @Test
+    func turningThemOnTwiceChangesNothing() async throws {
+        try await withMing { ming, phone in
+            _ = try await ming.diary.askAtMealtimes(true, in: 7, at: WeekTests.Ming.now("2026-01-05", "12:32"))
+            try await ming.look(at: phone, "2026-01-05", "12:33")
+            #expect(phone.said.count == 1)
+            try await ming.change(at: "18:32") { $0.questions = BotQuestions(areOn: true) }
+            try await ming.look(at: phone, "2026-01-05", "18:33")
+            #expect(phone.said.count == 2)
+        }
+    }
+
     @Test
     func aMealTheyTurnedOffIsLeftOut() async throws {
         try await withMing { ming, phone in
@@ -99,6 +112,11 @@ struct MealtimeQuestionTests {
             try await ming.text("rice", "2026-01-06", "00:21")
             #expect(try await ming.entries("2026-01-05") == ["14:20 tea", "23:45 rice"])
             #expect(try await ming.entries("2026-01-06") == [])
+
+            // An answer without a food is about the evening before, too.
+            try await ming.look(at: phone, "2026-01-07", "00:15")
+            try await ming.text("just some water", "2026-01-07", "00:20")
+            #expect(try await ming.entries("2026-01-06") == ["23:45 just some water"])
         }
     }
 
@@ -182,12 +200,22 @@ struct MealtimeQuestionTests {
             // The last message asked nothing, so what they write now is an entry like any other.
             try await ming.text("rice", "2026-01-08", "09:00")
             #expect(try await ming.entries("2026-01-08") == ["9:00 rice"])
-            // Three new days begin.
-            _ = try await ming.diary.askAtMealtimes(true, in: 7, at: WeekTests.Ming.now("2026-01-09", "09:00"))
-            for date in ["2026-01-09", "2026-01-10", "2026-01-11", "2026-01-12"] {
-                try await ming.look(at: phone, date, "12:30")
+        }
+    }
+
+    /// Also for someone who hasn't written since.
+    @Test
+    func askMeAgainStartsThreeNewDays() async throws {
+        try await withMing { ming, phone in
+            for date in ["2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08"] {
+                try await ming.look(at: phone, date, "08:30")
             }
-            #expect(phone.said.count == 14 && phone.said.last == "7: \(words.wentQuiet)")
+            #expect(phone.said.count == 4 && phone.said.last == "7: \(words.wentQuiet)")
+            _ = try await ming.diary.askAtMealtimes(true, in: 7, at: WeekTests.Ming.now("2026-01-08", "09:00"))
+            for date in ["2026-01-08", "2026-01-09", "2026-01-10"] { try await ming.look(at: phone, date, "12:30") }
+            #expect(phone.said.suffix(3) == Array(repeating: "7: What did you have for lunch?", count: 3))
+            try await ming.look(at: phone, "2026-01-11", "12:30")
+            #expect(phone.said.count == 8 && phone.said.last == "7: \(words.wentQuiet)")
         }
     }
 
@@ -275,6 +303,17 @@ struct MealtimeQuestionTests {
             try await ming.look(at: phone, "2026-01-08", "18:30")
             #expect(try await ming.text("rice", "2026-01-08", "20:31") == "rice")
             #expect(phone.said.count == 4)
+        }
+    }
+
+    /// They changed the time after the question.
+    @Test
+    func anAnswerIsNeverInTheFuture() async throws {
+        try await withMing { ming, phone in
+            try await ming.look(at: phone, "2026-01-05", "12:30")
+            try await ming.change { $0.mealtimes = Mealtimes(breakfast: 8 * 60, lunch: 14 * 60, dinner: 18 * 60) }
+            try await ming.text("rice", "2026-01-05", "12:50")
+            #expect(try await ming.entries("2026-01-05") == ["12:50 rice"])
         }
     }
 
@@ -392,15 +431,17 @@ extension WeekTests.Ming {
         ).askWhoIsDue()
     }
 
-    /// Changes something in Settings, on January 5 before breakfast.
+    /// Changes something in Settings, on January 5.
     ///
     /// - Returns: what stands there about the questions. Nil without a chat.
     @discardableResult
-    fileprivate func change(_ change: (inout SettingsChange) -> Void = { _ in }) async throws -> BotQuestions? {
+    fileprivate func change(
+        at clock: String = "07:00", _ change: (inout SettingsChange) -> Void = { _ in }
+    ) async throws -> BotQuestions? {
         var changes = SettingsChange()
         change(&changes)
         let settings = try #require(
-            try await diary.settings(in: browser, changing: changes, at: Self.now("2026-01-05", "07:00")))
+            try await diary.settings(in: browser, changing: changes, at: Self.now("2026-01-05", clock)))
         return settings.isTelegramConnected ? settings.questions : nil
     }
 
