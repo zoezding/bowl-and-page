@@ -52,6 +52,8 @@ jobs:
         env:
           DATABASE_HOST: db
           ICU_TIMEZONE_FILES_DIR: /usr/share/zoneinfo-icu/44/le
+          # Otherwise all of them begin at once, and wait for each other while the time limits of some run out.
+          SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH: 16
 
   web:
     runs-on: ubuntu-latest
