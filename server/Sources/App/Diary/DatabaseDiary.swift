@@ -891,7 +891,8 @@ struct DatabaseDiary: Diary {
                     SELECT coalesce(jsonb_agg(
                       to_jsonb(weekly_summaries) - '{user_id,asked_at,thrown_away}'::text[] ORDER BY monday
                     ), '[]')
-                    FROM weekly_summaries WHERE user_id = users.id AND words IS NOT NULL
+                    FROM weekly_summaries
+                    WHERE user_id = users.id AND (words IS NOT NULL OR sent_at IS NOT NULL)
                   ),
                   'telegram', (
                     SELECT to_jsonb(telegram_links) - '{user_id,code_hash}'::text[]

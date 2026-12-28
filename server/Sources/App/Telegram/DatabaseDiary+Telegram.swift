@@ -96,6 +96,19 @@ extension DatabaseDiary {
             .collect().isEmpty
     }
 
+    /// Whose diary this chat belongs to.
+    func findPerson(in chat: Int64, on connection: PostgresConnection) async throws -> Person? {
+        try await people(
+            """
+            SELECT users.id, invite_id, time_zone, expires_at, badges_stopped_at IS NOT NULL,
+              adult_at IS NOT NULL AND ai_consent_at IS NOT NULL
+            FROM telegram_links JOIN users ON users.id = user_id
+            WHERE chat = \(chat)
+            """,
+            on: connection
+        ).first
+    }
+
     func isConnected(_ chat: Int64) async throws -> Bool {
         try await !postgres.query("SELECT 1 FROM telegram_links WHERE chat = \(chat)", logger: logger)
             .collect().isEmpty

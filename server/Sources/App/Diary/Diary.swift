@@ -134,6 +134,9 @@ protocol Diary: Sendable {
 
     func isConnected(_ chat: Int64) async throws -> Bool
 
+    /// The same as `week(with: nil, …)`. Nil when the chat isn't connected.
+    func latestWeek(in chat: Int64, at now: Date) async throws -> Week?
+
     // And these again for whoever is signed in.
 
     /// Every record we have about them, as JSON.

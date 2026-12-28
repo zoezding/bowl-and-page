@@ -90,6 +90,14 @@ struct Replies: Sendable {
         var stopped: String
         /// Until task 4.3.
         var notYet: String
+        /// In front of the question for next week.
+        var toNotice: String
+        /// In front of the link to a week.
+        var wholeWeek: String
+        /// The same, for a week where nothing is counted, whatever the reason.
+        var noSummary: String
+        /// In place of a summary, while badges are stopped. Week says it too.
+        var paused: String
     }
 
     struct LeadsNowhere: Error {

@@ -21,7 +21,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `Answer` | Which question, which wrong choices they made, and whether they got it right, skipped it or left | The small slice |
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
-| `WeeklySummary` | Which week, the text Claude wrote, when we asked for it, and how many texts we threw away. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5 |
+| `WeeklySummary` | Which week, the text Claude wrote, when we asked for it, how many texts we threw away, and when our bot sent the summary. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5 |
 | `TelegramLink` | The hash of the one-time code and when it runs out, and once they pressed Start, the number of their chat instead. From 4.6 on, how many days in a row they didn't answer | 4 |
 | `BotPrompt` | Which meal we asked about on which day, so each meal is asked about once | 4 |
 | `Usage` | How often we called the AI each day and what it cost. No content | 1 |
@@ -116,11 +116,12 @@ Task 2.13 makes `user_sections`, with a row for each section they wrote somethin
 
 ## The weeks in Claude's words
 
-Task 5.3 makes `weekly_summaries`, with a row for each week that Claude was asked about: `user_id`, `monday`, `words`, `asked_at`, `thrown_away`.
+Task 5.3 makes `weekly_summaries`, with a row for each week that Claude was asked about: `user_id`, `monday`, `words`, `asked_at`, `thrown_away`. Task 5.4b added `sent_at`.
 
 - **`words` is empty** until there is a text that [passed the check](ai.md#the-weekly-summary).
 - **A row doesn't mean that the text shows.** Code checks it again each time, and shows our own sentences when it isn't true any more.
-- **The text can quote what an entry calls a meal.** So undoing the entry, or changing its words, deletes the rows of the weeks its meals are in.
+- **The text can quote what an entry calls a meal.** So undoing the entry, or changing its words, empties `words` and `asked_at` for the weeks its meals are in. The row stays, or our bot would send the summary twice.
+- **`sent_at` is when our bot sent it.** A server fills it in before it sends, so only one of two does.
 
 ## The bot in Telegram
 

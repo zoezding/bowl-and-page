@@ -340,6 +340,15 @@ let tableChanges = [
             """
         ]
     ),
+    TableChange(
+        name: "the summary in Telegram",
+        statements: [
+            // Whoever fills this in sends the message.
+            "ALTER TABLE weekly_summaries ADD COLUMN sent_at timestamptz",
+            // Without Claude, a row only says that the message was sent.
+            "ALTER TABLE weekly_summaries ALTER COLUMN asked_at DROP NOT NULL",
+        ]
+    ),
 ]
 
 /// Makes the changes this database doesn't have yet.

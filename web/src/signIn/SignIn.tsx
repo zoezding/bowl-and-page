@@ -111,8 +111,8 @@ function OpenBook({ who, days, kept, ending }: Props) {
                   <h2>Who can see what you write</h2>
                   <p>
                     Our server at DigitalOcean stores it, Cloudflare carries it there, and Anthropic’s Claude sorts
-                    it and sums up your week. If you connect our bot, Telegram carries what you write there. We don’t sell any of it, show
-                    ads next to it or train models on it.
+                    it and sums up your week. If you connect our bot, Telegram carries what you and it write there. We
+                    don’t sell any of it, show ads next to it or train models on it.
                   </p>
                 </section>
                 <section>

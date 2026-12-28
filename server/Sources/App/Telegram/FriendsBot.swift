@@ -7,15 +7,15 @@ import Synchronization
 /// Our bot for friends. When the server starts, it tells Telegram where to send what people write, and
 /// asks for the name of the bot. Until both have worked, nothing on the site mentions it.
 final class FriendsBot: Service {
+    let siteAddress: String
     private let bot: TelegramBot
-    private let webhook: String
     private let retry: Duration
     private let logger: Logger
     private let found = Mutex<String?>(nil)
 
     init(_ bot: TelegramBot, siteAddress: String, retry: Duration = .seconds(60), logger: Logger) {
         self.bot = bot
-        self.webhook = siteAddress + "/telegram/webhook"
+        self.siteAddress = siteAddress
         self.retry = retry
         self.logger = logger
     }
@@ -32,6 +32,11 @@ final class FriendsBot: Service {
     func isSecret(_ text: String?) -> Bool {
         // Two hashes take the same time to compare, however much of them is right.
         SHA256.hash(data: Data((text ?? "").utf8)) == SHA256.hash(data: Data(secret.utf8))
+    }
+
+    /// Writes to someone who hasn't just written to us.
+    func send(_ text: String, to chat: Int64) async throws {
+        try await bot.ask("sendMessage", BotMessage(chat_id: chat, text: text))
     }
 
     func run() async {
@@ -57,10 +62,17 @@ final class FriendsBot: Service {
         do {
             let answer = try await bot.ask("getMe", [String: String]())
             let name = try JSONDecoder().decode(Answer.self, from: answer).result.username
-            try await bot.ask("setWebhook", Webhook(url: webhook, secret_token: secret))
+            try await bot.ask("setWebhook", Webhook(url: siteAddress + "/telegram/webhook", secret_token: secret))
             found.withLock { $0 = name }
         } catch {
             logger.error("Could not set up the bot for friends", metadata: ["why": "\(TelegramProblem.reason(for: error))"])
         }
     }
+}
+
+/// The fields of https://core.telegram.org/bots/api#sendmessage that we use.
+struct BotMessage: Encodable {
+    var chat_id: Int64
+    var text: String
+    var link_preview_options = ["is_disabled": true]
 }

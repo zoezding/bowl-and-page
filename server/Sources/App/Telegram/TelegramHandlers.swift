@@ -42,8 +42,21 @@ extension Handlers {
             case .toNone: return words.notConnected
             }
         case .stop: return try await diary.disconnect(chat) ? words.stopped : words.notConnected
+        case .week:
+            guard let bot = friendsBot, let week = try await diary.latestWeek(in: chat, at: .now)
+            else { return words.notConnected }
+            return words.summary(of: shown(week), siteAddress: bot.siteAddress)
         case .words: return try await diary.isConnected(chat) ? words.notYet : words.notConnected
         }
+    }
+}
+
+extension Handlers {
+    /// What our bot sends by itself on Monday. Nil without a bot, and when nothing in the week is counted.
+    func message(about week: Week) -> String? {
+        let page = shown(week)
+        guard let bot = friendsBot, page.counts != nil else { return nil }
+        return replies.telegram.summary(of: page, siteAddress: bot.siteAddress)
     }
 }
 
@@ -52,6 +65,7 @@ enum ToTheBot: Equatable {
     /// They pressed Start. The code is nil when they didn't come from a link of ours.
     case start(TelegramCode?)
     case stop
+    case week
     case words
 
     init(_ text: String) {
@@ -60,6 +74,7 @@ enum ToTheBot: Equatable {
         switch parts.first?.prefix(while: { $0 != "@" }).lowercased() {
         case "/start": self = .start(parts.count > 1 ? TelegramCode(String(parts[1])) : nil)
         case "/stop": self = .stop
+        case "/week": self = .week
         default: self = .words
         }
     }

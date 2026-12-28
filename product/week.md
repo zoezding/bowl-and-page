@@ -1,6 +1,6 @@
 # The weekly summary
 
-One every Monday morning, looking back at what you ate, how you felt and what you learned last week. You read it on the website, and it also arrives in Telegram if you connected it. v1 adds an email reminder.
+One every Monday morning, looking back at what you ate, how you felt and what you learned last week. You read it on the website, and it also [arrives in Telegram](telegram.md) if you connected it. v1 adds an email reminder.
 
 1. **The week as a grid.** Seven days are seven folds of paper, with that day's foods standing on them. Move the sun to see mornings, middays and evenings, or [tap a food](#looking-at-one-thing). Saved as a PDF it is [a table](#saved-as-a-pdf).
 2. **Food groups that came up.** Only which ones were common and which were rare. Never too much or too little.
