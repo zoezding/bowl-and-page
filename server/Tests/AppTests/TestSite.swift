@@ -20,6 +20,7 @@ func withSite(
     friendsBot: TelegramBot? = nil,
     resend: Resend? = nil,
     isOpen: Bool = false,
+    isListed: Bool = false,
     over setup: TestingSetup = .router,
     _ test: @Sendable (any TestClientProtocol, ConfigReader) async throws -> Void
 ) async throws {
@@ -30,6 +31,7 @@ func withSite(
             "page.folder": ConfigValue(.string(repository.appending(path: "web").path()), isSecret: false),
             "site.address": ConfigValue(.string("https://bowlandpage.test"), isSecret: false),
             "open.to.everyone": ConfigValue(.bool(isOpen), isSecret: false),
+            "listed.in.search.engines": ConfigValue(.bool(isListed), isSecret: false),
         ])
         try await buildApplication(
             config: config, reader: reader, google: google, bot: bot, friendsBot: friendsBot, resend: resend

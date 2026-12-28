@@ -36,6 +36,7 @@ Search engines, chat apps that show a link, and a browser without JavaScript don
 - **With JavaScript nobody sees them.** `page.css` hides them, so they don't flash by, and React throws them away when it starts. If the code of the page hasn't come after five seconds, or an extension blocks it, they show after all. Only a browser from before December 2023 doesn't know that rule, and shows them until React starts.
 - **Every other address has the words of the home page,** such as `/settings` or the opening of a chapter.
 - **Which page a search engine should list** is in a header, `Link`, and not in the HTML. The HTML stays the same when someone turns to another page, and Safari and Chrome on a phone share the address that is in there, not the one they show.
+- **For now, every page asks search engines to leave it out,** with the header `X-Robots-Tag: noindex`. `LISTED_IN_SEARCH_ENGINES=true` takes it away. `robots.txt` lets them read all the same, because [they have to open a page to see the header](https://developers.google.com/search/docs/crawling-indexing/block-indexing). Chat apps don't look at it, so links keep their previews.
 - **`/sitemap.xml`** lists the pages with words of their own, and `web/public/robots.txt` leads to it. An invite isn't one of them, and asks search engines to leave it out.
 
 ## The facts on the home page

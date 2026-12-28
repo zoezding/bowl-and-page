@@ -82,7 +82,8 @@ func buildApplication(
     let router = try buildRouter(
         handlers: handlers,
         siteAddress: siteAddress(from: config),
-        pageFolder: config.string(forKey: "page.folder", default: "web/dist")
+        pageFolder: config.string(forKey: "page.folder", default: "web/dist"),
+        isListed: config.bool(forKey: "listed.in.search.engines", default: false)
     )
 
     var app = Application(
@@ -216,13 +217,14 @@ private func copied(_ key: ConfigKey, from config: ConfigReader) -> String? {
 func buildRouter(
     handlers: Handlers,
     siteAddress: String = "http://localhost:8080",
-    pageFolder: String = "web/dist"
+    pageFolder: String = "web/dist",
+    isListed: Bool = false
 ) throws -> Router<AppRequestContext> {
     // Some tools only ask whether a page is there, with HEAD.
     let router = Router(context: AppRequestContext.self, options: .autoGenerateHeadEndpoints)
     router.addMiddleware {
         RequestLog()
-        PageHeaders()
+        PageHeaders(isListed: isListed)
         OneAddress(siteAddress: siteAddress)
         // Answers with a file when no route does.
         FileMiddleware(pageFolder)

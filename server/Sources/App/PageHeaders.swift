@@ -2,6 +2,9 @@ import Hummingbird
 
 /// Tells the browser what a page of ours may do, and how long to keep each file.
 struct PageHeaders<Context: RequestContext>: RouterMiddleware {
+    /// Whether search engines may show our pages. Zoe decides when.
+    let isListed: Bool
+
     func handle(
         _ request: Request,
         context: Context,
@@ -14,6 +17,11 @@ struct PageHeaders<Context: RequestContext>: RouterMiddleware {
             "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
         response.headers[.xContentTypeOptions] = "nosniff"
         response.headers[.init("Referrer-Policy")!] = "same-origin"
+
+        // `web/public/robots.txt` still lets them read, or they would never see this.
+        if !isListed {
+            response.headers[.init("X-Robots-Tag")!] = "noindex"
+        }
 
         // An answer that is only for one browser has said so already.
         if response.headers[.cacheControl] == nil {

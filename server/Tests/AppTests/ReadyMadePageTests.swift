@@ -130,6 +130,23 @@ struct ReadyMadePageTests {
         }
     }
 
+    /// Search engines leave out what asks for it. Opening the site doesn't change that, and an invite always asks.
+    @Test
+    func searchEnginesWaitUntilTheyAreLetIn() async throws {
+        for (isOpen, isListed) in [(false, false), (true, false), (true, true)] {
+            try await withSite(isOpen: isOpen, isListed: isListed) { client, config in
+                let expected: String? = isListed ? nil : "noindex"
+                for address in ["/", "/almanac/iron", "/settings", "/privacy", "/sitemap.xml"] {
+                    let page = try await open(address, in: client)
+                    #expect(page.headers[.init("X-Robots-Tag")!] == expected, "\(address)")
+                }
+                let code = try await newCode(["Ming"], config: config)
+                let invite = try await open("/invite/\(code)", in: client)
+                #expect(invite.headers[.init("X-Robots-Tag")!] == "noindex")
+            }
+        }
+    }
+
     @Test(arguments: [
         ("/privacy", "Privacy policy", "What we keep"), ("/health-data", "Your health data", "What counts"),
     ])
