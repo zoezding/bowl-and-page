@@ -7,6 +7,7 @@ import ServiceLifecycle
 import Testing
 
 @testable import App
+@testable import EntryReader
 
 /// Connecting our bot in Telegram, and what it answers. Most of these need a real PostgreSQL.
 @Suite(.timeLimit(.minutes(1)))
@@ -289,10 +290,12 @@ struct TelegramTests {
         let page = try String(contentsOf: repository.appending(path: "product/telegram.md"), encoding: .utf8)
         for words in [
             bot.connected, bot.toAnotherDiary, bot.notConnected, bot.stopped, bot.saved, bot.stillSorting, bot.wordsOnly,
-            bot.yes, bot.no, bot.notSaved, bot.changed, bot.noSummary, bot.paused,
-        ] {
+            bot.yes, bot.no, bot.notSaved, bot.changed, bot.noSummary, bot.paused, bot.offer, bot.askMe, bot.changeTimes,
+            bot.notAsking, bot.noMeal, bot.savedAs, bot.tooLate, bot.wentQuiet, bot.askAgain,
+        ] + Mealtimes.Meal.allCases.map(bot.question) {
             #expect(page.contains("“\(words)"), "\(words)")
         }
+        #expect(page.contains("“\(bot.asking.replacing("{meals}", with: "breakfast at 8:30, lunch at 12:30 and dinner at 18:30"))"))
         // These are in the example of a week.
         for words in [bot.toNotice, bot.wholeWeek] {
             #expect(page.contains("> \(words)"), "\(words)")

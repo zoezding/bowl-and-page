@@ -240,7 +240,7 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - After they press it, the row says "Back on from your next entry.", and the button becomes "Undo".
 - **When a change doesn't work,** a line at the foot of the window says so, wherever on the page they are.
 - **"Export" gives two things.** The button gives a file with every record. A link in the text above it, "save it as a PDF", opens the whole diary as pages to print.
-- **Two rows aren't in the pictures.** "What we remember" is only there when we do, with "Forget" behind each. "Mealtimes" has three times. It stays here now that there is a page for Telegram, because the site goes by them for everyone.
+- **Two rows aren't in the pictures.** "What we remember" is only there when we do, with "Forget" behind each. "Mealtimes" has three times. It stays here now that there is a page for Telegram, because the site goes by them for everyone. Whoever wants questions at mealtimes can change the same times on that page.
 
 ## Connecting Telegram
 
@@ -248,7 +248,9 @@ On a computer, up to 24 foods stand in rows of eight. More than that are smaller
 - **A code on the screen always works,** because the page gets a new one before the old one runs out. "Make a new link" does the same at once.
 - **Someone who hasn't written anything yet** finds the slip with the two ticks where the code will be.
 - **On a phone, "What you can send" comes below the crease,** and "Before you connect" too.
-- **The list of what to send grows with the bot.** Now it has words and the five commands. Mealtimes and the two kinds of questions come with 4.6.
+- **"What you can send"** has words and the five commands.
+- **The three meals only show while "Ask me at mealtimes" is on.** Each has its time and a tick of its own. "Ask me after I eat" comes with 4.6b.
+- **While badges are stopped,** a line with a link to Settings stands in the place of the questions.
 - **"See it connected"** is only for the board.
 - **The line in Today isn't in the pictures.** It stands under the box: "You can also log by texting our Telegram bot.", then "Set it up" and "Not now".
 

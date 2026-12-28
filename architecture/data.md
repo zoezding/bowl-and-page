@@ -8,7 +8,7 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 
 | Table | What it holds | Step |
 | --- | --- | --- |
-| `User` | Google account ID, email, time zone, mealtimes, which reminders are on, and whether the Telegram suggestion was put away. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. The foods they marked “I don’t eat this”, and the week whose question they keep in Today. Someone who isn't signed in also has a date to expire | 0 |
+| `User` | Google account ID, email, time zone, mealtimes, and whether the Telegram suggestion was put away. The day they confirmed being 18 and the day they agreed to the AI. Whether badges are stopped, and since when. The foods they marked “I don’t eat this”, and the week whose question they keep in Today. Someone who isn't signed in also has a date to expire | 0 |
 | `Session` | The hash of a sign-in cookie, and when it runs out | 0 |
 | `Invite` | The hash of the code, who it's for, the line for them, four foods, and the `User` it connected to | 0 |
 | `Entry` | The original words and their id. The knowledge badge it brought, if any, and every section it fits. Whether they came from the page or Telegram, and which question of the bot they answer. The language and the safety result. Its state, how often we tried, when to try next and when to give up. The day in their time zone, and which version of the prompt read it | 0, sorting from 1 |
@@ -22,8 +22,8 @@ The names below are the ones we use when we talk about them. In SQL they are plu
 | `UserSection` | What they wrote in the margin of a section | 2 |
 | `PageStamp` | Which chapter challenges they passed. For one that is still going, its questions and how far they are. How the big stamp was pressed, as four numbers: force, angle, and place across and down. Also whether a passed one still waits to be pressed | 2 |
 | `WeeklySummary` | Which week, the text Claude wrote, when we asked for it, how many texts we threw away, and when our bot sent the summary. The facts aren't in it, because [code works them out each time](../product/week.md#what-code-says-about-a-week) | 5 |
-| `TelegramLink` | The hash of the one-time code and when it runs out, and once they pressed Start, the number of their chat instead. From 4.6 on, how many days in a row they didn't answer | 4 |
-| `BotPrompt` | Which meal we asked about on which day, so each meal is asked about once | 4 |
+| `TelegramLink` | The hash of the one-time code and when it runs out, and once they pressed Start, the number of their chat instead. Since when the bot asks at mealtimes, if it does, and about which meals | 4 |
+| `BotPrompt` | Which meal the bot asked about on which day, so each meal is asked about once. It hangs on `TelegramLink` | 4 |
 | `Usage` | How often we called the AI each day and what it cost. No content | 1 |
 
 Two things that look like tables are not:
@@ -133,6 +133,14 @@ Task 4.2 makes `telegram_links`, with a row for each person who has a link or a 
 - **`from_telegram` in `entries`** says that it came from the bot. Only the hidden badge Hello, bot asks for that. Task 4.3 added it, and the next one.
 - **`last_undo` in `telegram_links`** is the number of their latest `/undo`. The numbers in a chat only go up, so a message that Telegram sends once more undoes nothing. Task 4.5 added it.
 - **`message_to_answer` in `entries`** is the number of their message in the chat, until the bot has said what came of it. Whoever says it takes the number out first, so two servers don't both say it. The export leaves it out.
+
+Task 4.6a makes `bot_prompts`, with a row for each question at a mealtime: `user_id`, `day`, `meal`, `asked_at`, `message`.
+
+- **`mealtime_questions_since` in `telegram_links`** is when they turned the questions on, and empty while they are off. Nothing from before that time counts. `meals_not_asked` are the meals they turned off, and `questions_offered_at` is when the bot asked whether to turn them on.
+- **Everything about the questions goes when they disconnect.** Whoever connects again starts without them.
+- **`message` in `bot_prompts`** is the number of the question in the chat, so we know what a direct reply is about. The export leaves it out.
+- **We don't save how many days they haven't answered.** Those are the days in `bot_prompts` without an entry after them.
+- **`asked_meal` and `asked_time` in `entries`** are the meal that an answer is about, and the time of it. That time also stands in `chosen_at`, because "nothing" has no meal that could have one. Once they choose a time themselves, `asked_time` is empty.
 
 ## Changing the tables
 
