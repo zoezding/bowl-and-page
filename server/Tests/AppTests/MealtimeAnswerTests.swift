@@ -1,4 +1,5 @@
 import Foundation
+import PostgresNIO
 import Synchronization
 import Testing
 
@@ -22,11 +23,11 @@ struct MealtimeAnswerTests {
         try await withBot(offersQuestions: true) { bot in
             #expect(try await bot.answer(to: "/today")?.isEmpty == false && bot.telegram.said.isEmpty)
             try await bot.hears("Two eggs")
-            #expect(bot.telegram.said.count == 2 && bot.telegram.said[0].text.hasPrefix("Saved."))
-            let offer = bot.telegram.said[1]
+            #expect(bot.telegram.said.first?.text.hasPrefix("Saved.") == true)
+            let offer = try #require(bot.telegram.said.last)
             #expect(offer.text == words.offer && offer.buttons == ["Yes, ask me", "No"])
             try await bot.hears("Tea")
-            #expect(bot.telegram.said.count == 3 && bot.telegram.said[2].buttons.isEmpty)
+            #expect(bot.telegram.said.count == 3 && bot.telegram.said.last?.buttons == [])
 
             try await bot.press("Yes, ask me", under: offer, message: 5002)
             let answer = try #require(bot.telegram.said.last)
@@ -47,7 +48,7 @@ struct MealtimeAnswerTests {
     func noMeansNo() async throws {
         try await withBot(offersQuestions: true) { bot in
             try await bot.hears("Two eggs")
-            try await bot.press("No", under: bot.telegram.said[1], message: 5002)
+            try await bot.press("No", under: #require(bot.telegram.said.last), message: 5002)
             #expect(bot.telegram.said.last?.message_id == 5002)
             #expect(bot.telegram.said.last?.text == "\(words.notAsking) https://bowlandpage.test/settings/telegram")
             try await bot.hears("Tea")
@@ -61,7 +62,7 @@ struct MealtimeAnswerTests {
     func yesSaysWhatItAsksAbout() async throws {
         try await withBot(offersQuestions: true) { bot in
             try await bot.hears("Two eggs")
-            let offer = bot.telegram.said[1]
+            let offer = try #require(bot.telegram.said.last)
             func meals(_ meals: [Mealtimes.Meal]) async throws -> String? {
                 var change = SettingsChange()
                 change.mealtimes = Mealtimes(breakfast: 7 * 60 + 5, lunch: 13 * 60, dinner: 23 * 60 + 45)
@@ -99,16 +100,21 @@ struct MealtimeAnswerTests {
         }
         try await withBot(reader: reader, offersQuestions: true) { bot in
             func isOffered() -> Bool { bot.telegram.said.contains { $0.text == words.offer } }
+            func change(_ query: PostgresQuery) async throws {
+                try await bot.diary.postgres.query(query, logger: bot.diary.logger)
+            }
             // Badges stop, and nothing cheerful comes for a day.
             for text in ["Barely ate", "Two eggs"] { try await bot.hears(text) }
             #expect(!isOffered())
-            var change = SettingsChange()
-            change.badges = .turnOn
-            _ = try await bot.diary.settings(in: bot.browser, changing: change, at: .now)
+            try await change("UPDATE users SET badges_stopped_at = NULL")
             try await bot.hears("Two eggs")
             #expect(!isOffered())
-            try await bot.diary.postgres.query(
-                "UPDATE entries SET written_at = written_at - interval '1 day'", logger: bot.diary.logger)
+            // A day later it could, but not while badges are stopped.
+            try await change("UPDATE entries SET written_at = written_at - interval '1 day'")
+            try await change("UPDATE users SET badges_stopped_at = now() - interval '1 day'")
+            try await bot.hears("Two eggs")
+            #expect(!isOffered())
+            try await change("UPDATE users SET badges_stopped_at = NULL")
             try await bot.hears("Dizzy")
             #expect(!isOffered())
             try await bot.hears("Two eggs")
@@ -132,9 +138,9 @@ struct MealtimeAnswerTests {
     func whileBadgesAreStoppedNothingIsTurnedOn() async throws {
         try await withBot(offersQuestions: true) { bot in
             try await bot.hears("Two eggs")
-            let said = bot.telegram.said
+            let said = bot.telegram.said, offer = try #require(said.last)
             try await bot.diary.postgres.query("UPDATE users SET badges_stopped_at = now()", logger: bot.diary.logger)
-            #expect(try await bot.press("Yes, ask me", under: said[1], message: 5002) == words.paused)
+            #expect(try await bot.press("Yes, ask me", under: offer, message: 5002) == words.paused)
             #expect(bot.telegram.said == said)
             #expect(try await bot.questions()?.areOn == false)
         }
@@ -144,7 +150,7 @@ struct MealtimeAnswerTests {
     func aChatThatIsNotConnectedOnlyHearsThat() async throws {
         try await withBot(offersQuestions: true) { bot in
             try await bot.hears("Two eggs")
-            let offer = bot.telegram.said[1]
+            let offer = try #require(bot.telegram.said.last)
             #expect(try await bot.diary.disconnect(7))
             for button in ["Yes, ask me", "No"] {
                 #expect(try await bot.press(button, under: offer, message: 5002) == nil)
@@ -164,12 +170,12 @@ struct MealtimeAnswerTests {
         }
         try await withBot(reader: reader) { bot in
             try await bot.asksAboutLunch()
-            let question = bot.telegram.said[0]
+            let question = try #require(bot.telegram.said.first)
             #expect(question.text == "What did you have for lunch?" && question.buttons == ["I didn’t eat"])
             for _ in 1...2 { try await bot.press("I didn’t eat", under: question, message: 5001) }
-            #expect(bot.telegram.said.count == 2 && bot.telegram.said[1].message_id == 5001)
-            #expect(bot.telegram.said[1].text == "What did you have for lunch?\n\nSaved: “I didn’t eat”.")
-            #expect(bot.telegram.said[1].buttons.isEmpty)
+            let answer = try #require(bot.telegram.said.last)
+            #expect(bot.telegram.said.count == 2 && answer.message_id == 5001 && answer.buttons.isEmpty)
+            #expect(answer.text == "What did you have for lunch?\n\nSaved: “I didn’t eat”.")
             #expect(try await bot.states() == ["sorted"] && asked.withLock { $0 } == 0)
 
             // It is about lunch, brings nothing, and nobody tells them what to read next.
@@ -211,7 +217,7 @@ struct MealtimeAnswerTests {
     func theButtonOnlyCountsWhereTheQuestionWasAsked() async throws {
         try await withBot { bot in
             try await bot.asksAboutLunch()
-            let question = bot.telegram.said[0]
+            let question = try #require(bot.telegram.said.first)
             // Connected again, the chat still has the message.
             #expect(try await bot.diary.disconnect(7))
             #expect(try await bot.press("I didn’t eat", under: question, message: 5001) == nil)
@@ -250,6 +256,21 @@ struct MealtimeAnswerTests {
                     "UPDATE entries SET written_at = written_at - interval '1 day'", logger: bot.diary.logger)
                 try await bot.diary.postgres.query("DELETE FROM bot_prompts", logger: bot.diary.logger)
             }
+        }
+    }
+
+    @Test
+    func whatSomeoneElseAteIsNoAnswer() async throws {
+        let reader = StandIn { _ in
+            var reading = EntryReading.nothing
+            reading.situation = .notEaten
+            return reading
+        }
+        try await withBot(reader: reader) { bot in
+            try await bot.asksAboutLunch()
+            try await bot.hears("My son had pancakes")
+            #expect(bot.telegram.said.last?.buttons == [words.yes, words.no])
+            #expect(try await bot.states() == [])
         }
     }
 

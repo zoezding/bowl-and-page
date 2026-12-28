@@ -61,10 +61,10 @@ final class BotInChat: Sendable {
         let ours = TelegramUpdate.Message(
             message_id: message, date: 1_798_113_601, chat: .init(id: chat, type: "private"),
             text: isCaption ? nil : said.text, caption: isCaption ? said.text : nil, reply_to_message: original)
-        let press = TelegramUpdate.Press(id: "4711", message: ours, data: button.callback_data)
         let number = numbers.withLock { $0 += 1; return $0 }
+        let press = TelegramUpdate.Press(id: "press \(number)", message: ours, data: button.callback_data)
         let answer = try await handlers.botAnswer(to: TelegramUpdate(update_id: number, callback_query: press))
-        #expect(answer.call?.method == "answerCallbackQuery" && answer.call?.callback_query_id == "4711")
+        #expect(answer.call?.method == "answerCallbackQuery" && answer.call?.callback_query_id == press.id)
         try await answer.afterwards?()
         return answer.call?.text
     }
