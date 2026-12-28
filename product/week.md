@@ -30,7 +30,7 @@ Code works it out from the entries each time someone opens the week. So an entry
 
 From 7:00 on Monday, what turned up last week can be in Claude's words, such as “Eggs found their way into the week on four days, as in Wednesday’s steak and eggs, and leafy greens on three.” [Code checks each of them](../architecture/ai.md#the-weekly-summary).
 
-- **It says the same as our own sentences,** and it can quote up to two of their meals. It never judges, compares or asks something.
+- **It says the same as our own sentences,** and it can also quote some of their meals. It never judges, compares or asks something.
 - **Our own sentences show** until there is a text, when Claude wrote something wrong, and as soon as an entry changes what is true. Nobody has to wait, and nothing says which of the two it is.
 - **After a change, last week gets a new text** within the hour. An earlier week keeps our own sentences.
 - **The question for next week stays in our words.** Today shows it too, and Claude could turn it into advice.
