@@ -21,7 +21,7 @@ import { foods, type FoodId } from "./foods";
 import styles from "./Home.module.css";
 import { hourNow } from "../frame/hours";
 import { calm, Light } from "../frame/light";
-import { forFriend, phone, type Places, web } from "./places";
+import { forEveryone, forFriend, phone, type Places, web } from "./places";
 import { Question } from "./Question";
 import { asksAbout, foodsIn, toggle } from "./sentence";
 import { Table } from "./table";
@@ -39,8 +39,8 @@ function useSmallScreen() {
 }
 
 /**
- * The table of food. Without an invite, nobody can write yet, but they can pick a food. With one,
- * there is a seat with their name on it, and their first entry leads to the diary.
+ * The table of food. A guest writes their first entry here, and it leads to the diary. With an invite, there is a
+ * seat with their name on it. Until the site is open, nobody can write without one, but they can pick a food.
  */
 export function Home({ session, isInChat = false }: { session?: Schemas["Session"]; isInChat?: boolean }) {
   const { ending } = useFromGoogle();
@@ -50,6 +50,7 @@ export function Home({ session, isInChat = false }: { session?: Schemas["Session
     <TableOfFood
       key={isSmall ? "phone" : "web"}
       size={isSmall ? phone : web}
+      canWrite={session?.who === "guest"}
       seat={session?.seat}
       isTaken={session?.who === "taken"}
       isFull={session?.left === 0}
@@ -62,6 +63,8 @@ export function Home({ session, isInChat = false }: { session?: Schemas["Session
 
 interface Props {
   size: Places;
+  canWrite: boolean;
+  /** Only with an invite. */
   seat?: Schemas["Seat"];
   /** The invite of this browser belongs to an account. */
   isTaken: boolean;
@@ -74,12 +77,12 @@ interface Props {
   hasNoInvite: boolean;
 }
 
-function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoInvite }: Props) {
+function TableOfFood({ size, canWrite, seat, isTaken, isFull, isInChat, canSignIn, hasNoInvite }: Props) {
   const isWide = size === web;
-  const places = useMemo(
-    () => (seat ? forFriend(size, seat.foods.filter((food): food is FoodId => food in foods)) : size),
-    [size, seat],
-  );
+  const places = useMemo(() => {
+    if (seat) return forFriend(size, seat.foods.filter((food): food is FoodId => food in foods));
+    return canWrite ? forEveryone(size) : size;
+  }, [size, canWrite, seat]);
   const queries = useQueryClient();
   const writing = useWriting({
     isNew: true,
@@ -91,13 +94,13 @@ function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoIn
   const host = useRef<HTMLDivElement>(null);
   const table = useRef<Table>(null);
   // You look down on the table first. Without a name tag to read, you sit down after two seconds.
-  // After a reload in the middle of a sentence, a friend still sits there.
-  const [isSeated, setSeated] = useState(() => (seat ? words !== "" : calm()));
+  // After a reload in the middle of a sentence, they still sit there.
+  const [isSeated, setSeated] = useState(() => words !== "" || (!seat && calm()));
   const [picked, setPicked] = useState<FoodId | null>(null);
   const isOnTable = (food: FoodId) => places.foods.some((place) => place.food === food);
-  const served = seat ? foodsIn(words).filter(isOnTable) : picked ? [picked] : [];
+  const served = canWrite ? foodsIn(words).filter(isOnTable) : picked ? [picked] : [];
   const isEmpty = served.length === 0;
-  const asks = seat && !help ? asksAbout(words) : undefined;
+  const asks = canWrite && !help ? asksAbout(words) : undefined;
 
   useEffect(() => {
     const home = host.current!;
@@ -160,10 +163,10 @@ function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoIn
     return () => clearInterval(rock);
   }, [isWide, isEmpty]);
 
-  // A friend sits down, whichever food they touch, and it goes into their sentence. On a taken seat, the
+  // A guest sits down, whichever food they touch, and it goes into their sentence. On a taken seat, the
   // plate stays as it is.
   const serve = (food: FoodId) => {
-    if (seat) {
+    if (canWrite) {
       setSeated(true);
       if (!busy) change(toggle(words, food));
     } else if (!isTaken) setPicked((now) => (now === food ? null : food));
@@ -172,7 +175,7 @@ function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoIn
     table.current?.hold(event.nativeEvent, i, () => serve(food));
 
   // It says there that sign-ups open later.
-  if (seat && isSeated && isFull) return <Navigate to="/today" replace />;
+  if (canWrite && isSeated && isFull) return <Navigate to="/today" replace />;
 
   return (
     <div ref={frame} className={styles.window}>
@@ -193,6 +196,10 @@ function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoIn
         <div className={styles.links}>
           <nav aria-label="Pages">
             <Link to="/almanac">Almanac</Link>
+            {/* A phone has no room for it beside GitHub's mark. */}
+            <Link to="/week" className={styles.onlyWide}>
+              Week
+            </Link>
             {canSignIn && <Link to="/sign-in">Sign in</Link>}
           </nav>
           <GitHubLink />
@@ -229,14 +236,9 @@ function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoIn
                 </div>
               </>
             )}
-            {seat && isSeated && (
-              <Question
-                writing={writing}
-                placeholder={isWide ? "Type it, or drag it here" : "Type it, or tap a food"}
-              />
-            )}
+            {canWrite && (isSeated || !seat) && <Question writing={writing} isWide={isWide} isFriend={!!seat} />}
             {isTaken && <TakenSeat canSignIn={canSignIn} />}
-            {!seat && !isTaken && !picked && (
+            {!canWrite && !isTaken && !picked && (
               <>
                 <h1 className={styles.title}>
                   Every bowl <br />
@@ -303,7 +305,7 @@ function TableOfFood({ size, seat, isTaken, isFull, isInChat, canSignIn, hasNoIn
         )}
         <footer className={styles.note}>
           <span>
-            {!seat && !isTaken && "We’re testing with a few friends right now. "}
+            {!canWrite && !isTaken && "We’re testing with a few friends right now. "}
             General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.
           </span>
           <Link to="/privacy">Privacy policy</Link>

@@ -10,8 +10,10 @@ struct ReadyMadePages: Sendable {
     let all: [ReadyMadePage]
     var home: ReadyMadePage { all[0] }
 
-    /// - Parameter folder: the repo's `content/`.
-    init(folder: URL, book: Book) throws {
+    /// - Parameters:
+    ///   - folder: the repo's `content/`.
+    ///   - isOpen: whether everyone gets in, and not only friends.
+    init(folder: URL, book: Book, isOpen: Bool = false) throws {
         let sections = book.chapters.flatMap { chapter in
             chapter.sections.compactMap { id in
                 book.section(id).map { ReadyMadePage(id, $0, in: chapter, of: book) }
@@ -24,7 +26,7 @@ struct ReadyMadePages: Sendable {
                 words: "\(wayHome)\n<h1>\(title)</h1>\n\(words)")
         }
         all =
-            [ReadyMadePage(homeWith: book)] + sections + [
+            [ReadyMadePage(homeWith: book, isOpen: isOpen)] + sections + [
                 try privacyPage("Privacy policy", at: "/privacy", in: "privacy-policy"),
                 try privacyPage("Your health data", at: "/health-data", in: "health-data"),
             ]
@@ -118,7 +120,7 @@ private let privacyLinks =
     "<p><a href=\"/privacy\">Privacy policy</a> · <a href=\"/health-data\">Your health data</a></p>"
 
 extension ReadyMadePage {
-    fileprivate init(homeWith book: Book) {
+    fileprivate init(homeWith book: Book, isOpen: Bool) {
         let chapters = book.chapters.map { chapter in
             let sections = chapter.sections.compactMap { id in
                 book.section(id).map { "<li>\(link(to: id, $0)): \(escaped($0.lesson.summary))</li>" }
@@ -134,7 +136,7 @@ extension ReadyMadePage {
                 <p>The diary needs JavaScript. You can read the Food Almanac without it.</p>
                 <h2>Food Almanac</h2>
                 \(chapters.joined(separator: "\n"))
-                <p>We’re testing with a few friends right now. \(notAdvice)</p>
+                <p>\(isOpen ? "" : "We’re testing with a few friends right now. ")\(notAdvice)</p>
                 \(privacyLinks)
                 """
         )

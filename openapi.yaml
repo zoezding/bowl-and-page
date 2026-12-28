@@ -531,12 +531,14 @@ components:
       required: [who]
       properties:
         who:
-          description: No invite, an invite, a seat that is taken, on trial, or signed in.
+          description: |
+            No invite, an invite, a seat that is taken, on trial, or signed in. Once the site is open to everyone,
+            whoever is new is a guest.
           type: string
           enum: [stranger, guest, taken, trial, member]
         seat: { $ref: "#/components/schemas/Seat" }
         left:
-          description: How many entries can still be written with this invite. For a guest and on trial.
+          description: How many entries can still be written before signing in. For a guest and on trial.
           type: integer
         keptUntil:
           description: The day a trial runs out, such as 2027-01-03, where they are.
@@ -549,8 +551,8 @@ components:
           type: boolean
         isOpen:
           description: |
-            The site is open to everyone who lives in a `Country`, so the slip with the two ticks first asks where they
-            live.
+            The site is open to everyone who lives in a `Country`. Nobody needs an invite any more, and the slip with
+            the two ticks first asks where they live.
           type: boolean
         suggestsTelegram:
           description: Today has a line about our bot. They haven't connected it, and haven't put the line away.
@@ -650,8 +652,8 @@ components:
         - blood_thinner
     Seat:
       description: |
-        What the name tag says, on the table and later on the first page of their diary. A guest gets it, and
-        whoever signed in with the invite. Never whoever finds the seat taken.
+        What the name tag says, on the table and later on the first page of their diary. A guest with an invite gets
+        it, and whoever signed in with one. Never whoever finds the seat taken.
       type: object
       required: [name, foods]
       properties:

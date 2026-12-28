@@ -373,7 +373,7 @@ One setting of the server, `OPEN_TO_EVERYONE`, keeps 7.3 and 7.4 closed until 7.
   - Done when: a test reaches each limit, and the words are still saved, and sorted later.
 - [x] **7.3 Where they live.** [“I live in”](../design/screens/README.md#home), on the slip with the two ticks. Whoever lives somewhere else can read the book.
   - Done when: `elsewhere` has a matching page, and we keep nothing about someone who lives somewhere else.
-- [ ] **7.4 A table for everyone.** Someone without an invite writes three entries, signs in and has an account. What [the pages say to them today](../product/home-and-sign-in.md#when-something-goes-wrong) goes.
+- [x] **7.4 A table for everyone.** Someone without an invite writes three entries, signs in and has an account. What [the pages say to them today](../product/home-and-sign-in.md#once-the-site-is-open-to-everyone) goes.
   - Done when: the whole way works without an invite, from the table to a second visit, on a phone and on a computer.
 - [ ] **7.5 An email on Mondays.** It [only says that the summary is ready](../product/week.md). It's off by default, and a link in it stops it without signing in. Resend sends it.
   - Done when: it comes once, says nothing about what they ate, and none comes while badges are stopped.
@@ -381,5 +381,5 @@ One setting of the server, `OPEN_TO_EVERYONE`, keeps 7.3 and 7.4 closed until 7.
   - Done when: a lawyer has read it.
 - [ ] **7.7 The words of other people.** Whatever the dietitian, the professionals and the lawyer change, and the food labels of the United States, if we write them.
   - Done when: no page says any more that nobody has reviewed it.
-- [ ] **7.8 Open.** Google [reviews the brand](sign-in.md#what-google-wants-from-us), and the invite links go. Someone goes through [Privacy and safety](../product/privacy-and-safety.md) line by line once more, with everything that is marked v1. Then Zoe changes the setting, and gives Google's Search Console the address of `sitemap.xml`.
+- [ ] **7.8 Open.** Google [reviews the brand](sign-in.md#what-google-wants-from-us), and the invite links go. Someone goes through [Privacy and safety](../product/privacy-and-safety.md) line by line once more, with everything that is marked v1. The privacy policy calls the site a small test with friends, and says that Zoe tells people herself when we don't have their email address. Neither is true any more on that day. Then Zoe changes the setting, and gives Google's Search Console the address of `sitemap.xml`.
   - Done when: the line at the top of this step holds.

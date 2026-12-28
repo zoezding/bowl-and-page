@@ -37,9 +37,11 @@ The colours and what they mean are in the [design guide](README.md#colours), and
 ## Home
 
 - **After the first entry,** Home turns into the first page of the diary, as in `today/trial-first`.
-- **The edge of the plate holds up to five foods.** More than that only go into the sentence.
+- **The edge of the plate holds up to five foods.** More than that only go into the sentence. Without a name tag, the first three stand where it would be. When a long sentence pushes the title up to them, the title is in front.
 - **Light and shadows follow the last meal,** and the visitor's own time when there is none. The boards are fixed at noon and at night.
-- **Without an invite,** tapping a food puts one small fact on the plate.
+- **Until the site is open to everyone,** tapping a food without an invite puts one small fact on the plate, as in `no-invite-food`. After that everyone sees `day`, and the food goes into their sentence.
+- **When the page opens, nobody is in the box yet.** On a computer, "Sit down" puts a friend there. On a phone nothing does, because the keyboard would cover half of the foods.
+- **"Week" is at the top of Home on a computer only.** On a phone there is no room for it beside GitHub's mark. On every other page it is one of the tabs.
 - **Words that have nothing to do with food:** the big words on the plate become "Not saved.", with "It is food. Save it anyway" below.
 - **An emergency:** the slip with the two ticks doesn't come. The foods fade, and the plate only has the line that asks them to call for help, with a way back to their words.
 - **Both privacy pages are linked here.** Google [asks for it](https://support.google.com/cloud/answer/13464321) when it reviews the sign-in.
@@ -56,7 +58,7 @@ It doesn't use the table of food. The right page always has "Continue with Googl
 | Nowhere, straight to signing in | The cover of the diary, with foods to pick up and throw | A card standing up, with no name on it yet |
 | The Food Almanac | The cover of the diary, with the stickers they have so far | "Keep your 4 stickers", and the same card without a name |
 
-- **Someone without an invite** may have a diary already, so they get the button too. In place of "If you're new, this makes your account", they read "No account yet? Sign-ups open later."
+- **Until the site is open to everyone,** someone without an invite may still have a diary, so they get the button too. In place of "If you're new, this makes your account", they read "No account yet? Sign-ups open later."
 - **No badge to bring along:** the card without a name stands there too.
 - **After something serious,** the paper lies flat here as well, and nothing stands on it.
 - **Right after the first time they sign in,** Today shows all badges that came along, until they write, open one or turn the page. Someone whose diary was there before sees the usual page.

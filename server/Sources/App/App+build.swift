@@ -49,12 +49,14 @@ func buildApplication(
             questions: questions, hidden: hidden, logger: quietLogger
         )
     }
+    let isOpen = config.bool(forKey: "open.to.everyone", default: false)
     let diary = DatabaseDiary(
         postgres: postgres,
         logger: quietLogger,
         table: questions.table,
         hidden: hidden,
-        entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
+        trialEntries: config.int(forKey: "trial.entries", default: 3),
+        isOpen: isOpen
     )
     let friendsBot = friendsBot.map { FriendsBot($0, siteAddress: siteAddress(from: config), logger: logger) }
     let newReaders = NewReaders(perAddress: config.int(forKey: "readers.per.address", default: 20))
@@ -66,13 +68,13 @@ func buildApplication(
         findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
         diary: diary,
         newReaders: newReaders,
-        isOpen: config.bool(forKey: "open.to.everyone", default: false),
+        isOpen: isOpen,
         google: google,
         friendsBot: friendsBot,
         safety: safety,
         replies: try Replies(folder: content, book: book),
         headlines: try Headlines(folder: content, book: book),
-        pages: try ReadyMadePages(folder: content, book: book),
+        pages: try ReadyMadePages(folder: content, book: book, isOpen: isOpen),
         sortEntry: { await sorter?.processEntry($0, mayDelete: $1) ?? .waits },
         tellZoe: { zoe?.send($0) }
     )

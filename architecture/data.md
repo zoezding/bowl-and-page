@@ -42,11 +42,11 @@ Step 0 makes these. An `invites` row stands for a link, `users` for a person, `s
 | `sessions` | `token_hash`, `user_id`, `expires_at` |
 | `entries` | `id`, `user_id`, `words`, `written_at`, `time_zone`, `day` |
 
-- **What may be empty in `users`:** `invite_id` and the two ticks, for [someone who only answers in the book](sign-in.md#the-trial). `google_id` and `email` until they sign in, and `expires_at` after that.
+- **What may be empty in `users`:** `invite_id`, for whoever came without one. The two ticks, until their first entry, as for [someone who only answers in the book](sign-in.md#the-trial). `google_id` and `email` until they sign in, and `expires_at` after that.
 - **When an account is deleted,** the user, their sessions and entries and their invite go in one transaction. A trial on the same invite, in another browser, stays until its date, without the invite.
 - **When a trial runs out,** the user, their sessions and entries go. The invite stays, so the link starts over.
-- **A trial entry locks its invite while it is saved,** so two at once can't make four.
-- **The three entries belong to the invite,** and are counted over everyone on trial with it. Each browser is a user of its own, and only sees what it wrote.
+- **A trial entry locks its invite while it is saved,** so two at once can't make four. Once the site is open to everyone, it locks its `users` row.
+- **The three entries belong to the invite,** and are counted over everyone on trial with it. Each browser is a user of its own, and only sees what it wrote. Once the site is open to everyone, [each browser has three](sign-in.md#once-the-site-is-open-to-everyone).
 
 ## The next six tables
 

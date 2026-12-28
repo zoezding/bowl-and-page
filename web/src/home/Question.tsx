@@ -7,17 +7,23 @@ import styles from "./Home.module.css";
 
 interface Props {
   writing: ReturnType<typeof useWriting>;
-  placeholder: string;
+  isWide: boolean;
+  /** They came with an invite, and just sat down. For everyone else, the plate first says what this is. */
+  isFriend: boolean;
 }
 
-/** What the plate asks once a friend sits down. They answer right on it. */
-export function Question({ writing, placeholder }: Props) {
+/** What the plate asks. They answer right on it. */
+export function Question({ writing, isWide, isFriend }: Props) {
   const { box, field, words, change, over, write, isAsking, help, setHelp, notSaved, note, busy } = writing;
   const heading = useRef<HTMLHeadingElement>(null);
+  const placeholder = isWide ? "Type it, or drag it here" : isFriend ? "Type it, or tap a food" : "What did you eat?";
 
-  // Some buttons are gone once they are pressed, such as “Sit down” and “No”. The keyboard goes on from here.
+  // Some buttons are gone once they are pressed, such as “Sit down” and “No”. The keyboard goes on from here. Someone
+  // who just opened the page hasn't pressed anything.
+  const hasPressed = useRef(isFriend);
   useEffect(() => {
-    if (isAsking || help || document.activeElement !== document.body) return;
+    if (isAsking || help || busy) hasPressed.current = true;
+    if (!hasPressed.current || isAsking || help || document.activeElement !== document.body) return;
     // On a phone, the box would bring up a keyboard that covers half of the foods.
     const isTouch = matchMedia("(pointer: coarse)").matches;
     (isTouch ? heading : box).current?.focus({ preventScroll: true });
@@ -42,8 +48,9 @@ export function Question({ writing, placeholder }: Props) {
   return (
     <div className={styles.ask} data-more={reply !== undefined}>
       <h1 ref={heading} tabIndex={-1} className={styles.title}>
-        {notSaved ? notSaved.reply.slice(0, end) : "What did you eat last?"}
+        {notSaved ? notSaved.reply.slice(0, end) : isFriend ? "What did you eat last?" : "Every bowl has a page"}
       </h1>
+      {!isFriend && !reply && <p className={styles.about}>A food diary that explains what’s on your plate.</p>}
       {reply && (
         <p className={styles.reply} data-long={reply.length > 60} role="alert">
           {reply} {notSaved?.link && <Link to={notSaved.link.to}>{notSaved.link.name}</Link>}
