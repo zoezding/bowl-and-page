@@ -37,12 +37,14 @@ struct ChatEntry: Sendable {
 /// What the bot has to say about an entry, and where.
 struct AnswerInChat: Equatable, Sendable {
     var chat: Int64
-    /// The number of their message.
-    var message: Int64
+    /// The number of their message. Nil when the bot has answered it.
+    var message: Int64?
     /// The day it is for them now, such as "2026-12-24".
     var today: String
     /// The entry on the days it is about, and nothing else on them.
     var latest: LatestDays
+
+    var entry: Entry? { latest.days.first?.entries.first }
 }
 
 extension DatabaseDiary {
@@ -185,6 +187,34 @@ extension DatabaseDiary {
                 chat: chat, message: message, today: day(of: now, in: person.timeZone),
                 latest: try await days(of: person, only: entry, at: now, on: connection)
             )
+        }
+    }
+
+    func entry(_ id: UUID, in chat: Int64, at now: Date) async throws -> AnswerInChat? {
+        try await postgres.withTransaction(logger: logger) { connection -> AnswerInChat? in
+            guard let person = try await findPerson(in: chat, on: connection) else { return nil }
+            return AnswerInChat(
+                chat: chat, today: day(of: now, in: person.timeZone),
+                latest: try await days(of: person, only: id, at: now, on: connection)
+            )
+        }
+    }
+
+    func save(_ answer: Answer, in chat: Int64, at now: Date) async throws {
+        try await postgres.withTransaction(logger: logger) { connection in
+            guard let person = try await findPerson(in: chat, on: connection) else { return }
+            // The second of two at the same moment waits here until the first is saved.
+            try await connection.query(
+                "SELECT 1 FROM entries WHERE id = \(answer.entry) AND user_id = \(person.id) FOR UPDATE", logger: logger)
+            let isSaved = try await !connection.query(
+                """
+                SELECT 1 FROM answers WHERE user_id = \(person.id) AND entry_id = \(answer.entry)
+                  AND question = \(answer.question) AND choice = \(answer.choice)
+                """,
+                logger: logger
+            ).collect().isEmpty
+            guard !isSaved else { return }
+            _ = try await save(answer, of: person, at: now, on: connection)
         }
     }
 

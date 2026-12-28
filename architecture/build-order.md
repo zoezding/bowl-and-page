@@ -305,7 +305,7 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: a code that was used or is older than ten minutes doesn't connect, a message without our secret is refused, and someone who isn't connected gets the one reply.
 - [x] **4.3 Logging by text.** The bot goes through the same `processEntry(id)` as the page, and says what it saved. A late result comes as a second message. The hidden badge Hello, bot.
   - Done when: a message that Telegram sends twice is saved once. The cases of 1.6 and 1.7 get the same answers as on the page, and a photo gets “Words only for now.” The first entry from the chat brings the badge.
-- [ ] **4.4 A badge and its question.** The outline, the question with three buttons, and the coloured badge after a right answer.
+- [x] **4.4 A badge and its question.** The outline, the question with a button for each choice, and the coloured badge after a right answer.
   - Done when: a badge coloured in from the chat is coloured in on the page, and pressing a button twice counts once.
 - [ ] **4.5 Commands.** `/today`, `/badges` and `/undo`. `/week` came with 5.4b.
   - Done when: each answers for the person who sent it and nobody else, and 0.13 covers them.

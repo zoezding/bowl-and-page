@@ -23,6 +23,9 @@ struct Question: Codable, Equatable, Sendable {
     func choice(_ words: String) -> Choice? {
         choices.first { $0.words == words }
     }
+
+    /// Its choices are words of their entry, and not buttons.
+    var isTapped: Bool { choices.contains { $0.startsAt != nil } }
 }
 
 /// Picks the question for a badge. When it can, it is about the words someone just wrote. Code fills in
@@ -76,12 +79,15 @@ struct QuestionPicker: Sendable {
     ///
     /// - Parameter left: the ids of the questions they left without the right answer, the latest last.
     func next(for badge: String, after left: [String]) -> Question? {
-        guard let example = fromBook(for: badge) else { return nil }
-        let all = (spare[badge] ?? []).map(\.question) + [example]
         // When they have seen all of them, the one they saw longest ago.
-        return all.min { one, other in
+        all(for: badge).min { one, other in
             (left.lastIndex(of: one.id) ?? -1) < (left.lastIndex(of: other.id) ?? -1)
         }
+    }
+
+    /// Those that are for everyone, the one of the book last.
+    func all(for badge: String) -> [Question] {
+        (spare[badge] ?? []).map(\.question) + [fromBook(for: badge)].compactMap { $0 }
     }
 
     /// Any question of a badge.

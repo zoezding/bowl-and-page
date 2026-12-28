@@ -4,19 +4,16 @@ import Foundation
 /// The words of the bot about an entry. They are made of the same parts as the page shows beside it. The fixed ones
 /// are in `content/replies.json`.
 extension Handlers {
-    /// - Parameter answer: with an entry that is sorted.
-    func whatIsSaved(_ answer: AnswerInChat) -> String {
-        guard let first = answer.latest.days.first?.entries.first else { return replies.telegram.saved }
+    /// - Parameters:
+    ///   - answer: with an entry that is sorted.
+    ///   - question: the one that this message has already. Nil for a new message.
+    func whatIsSaved(_ answer: AnswerInChat, asking question: Question? = nil) -> BotMessage {
+        guard let first = answer.entry else { return BotMessage(text: replies.telegram.saved) }
         let entry = shown(first, in: answer.latest)
         // Then nothing else.
-        if let help = entry.help { return withoutMarks(help) }
+        if let help = entry.help { return BotMessage(text: withoutMarks(help)) }
 
         var parts = [saved(answer)]
-        if let badge = entry.badge {
-            var lines = [badge.name, badge.summary]
-            if badge.coloured == nil { lines.append("\(replies.telegram.question) \(address(of: "/today"))") }
-            parts.append(lines.joined(separator: "\n"))
-        }
         if let food = entry.newFood { parts.append("\(food.name)\nNew food. \(food.fact)") }
         if let hidden = entry.hidden { parts.append("\(hidden.name)\n\(hidden.why)") }
         if let next = entry.next {
@@ -27,7 +24,13 @@ extension Handlers {
                 """)
         }
         if let line = entry.askADoctor { parts.append(line) }
-        return parts.joined(separator: "\n\n")
+        // There is none while badges are stopped.
+        let badge = entry.badge.flatMap { _ in first.badge }.flatMap {
+            inChat($0, of: first.id, asking: question, healthNotes: answer.latest.healthNotes)
+        }
+        // Last, so its question is right above the buttons.
+        if let badge { parts.append(badge.text) }
+        return BotMessage(text: parts.joined(separator: "\n\n"), picture: badge?.picture, buttons: badge?.buttons ?? [])
     }
 
     /// “Saved.”, and with it the day and the time, unless that is when they wrote it.
@@ -52,13 +55,13 @@ extension Handlers {
         "That’s \(over) \(over == 1 ? "character" : "characters") over. Try one meal at a time."
     }
 
-    private func address(of page: String) -> String {
+    func address(of page: String) -> String {
         (friendsBot?.siteAddress ?? "") + page
     }
 }
 
 /// Such as "Saturday, December 26", for a day such as "2026-12-26".
-private func weekdayAndDate(_ date: String) -> String {
+func weekdayAndDate(_ date: String) -> String {
     guard let noon = moment(on: date, at: 12 * 60, in: .gmt) else { return date }
     let style = Date.FormatStyle(locale: Locale(identifier: "en_US"), timeZone: .gmt)
     return noon.formatted(style.weekday(.wide).month(.wide).day())

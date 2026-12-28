@@ -39,7 +39,7 @@ The same things as the page shows beside it, in the same words.
 | When | The bot says |
 | --- | --- |
 | It is saved | “Saved.” If the entry is about another time, it says which one: “Saved to today, 8:00.” or “Saved to Saturday, December 26, 19:00.” |
-| It brought something | The badge with its sentence, the new food with its fact, or the hidden badge. Under a knowledge badge: “Its question is waiting in Today:” and a link, until [the bot asks it itself](../architecture/build-order.md) |
+| It brought something | The new food with its fact, the hidden badge, or a knowledge badge with its question, as below |
 | It brought nothing new | “Nothing new in this one. Next in the book: …”, and a link to that page |
 | Badges are stopped | Only “Saved.” |
 | It takes longer than ten seconds | “Saved. Still sorting it out.” The rest follows in a second message |
@@ -52,6 +52,27 @@ The same things as the page shows beside it, in the same words.
 - When something isn't saved, or the answer comes late, it points at their message. They may have written more since then.
 - An entry counts from when they sent it, even if it only reaches us hours later.
 - Changing a message in Telegram doesn't change the diary. They edit an entry on the website.
+
+**The question of a badge**
+
+A knowledge badge comes as a picture of its outline, with everything the bot has to say about the entry below it. The question is last, and has a button for each choice.
+
+> Saved.
+>
+> Iron<br>How oxygen gets a ride.
+>
+> Beef or lentils: the iron that’s easier to absorb is in the ____.
+
+| When they press | What happens |
+| --- | --- |
+| A wrong choice | Its button goes, and the bot says why under the question. They can choose again right away |
+| The right choice | The picture comes in colour. In place of the question stand the day, such as “Coloured in on Sunday, December 27.”, the lesson, and a link to the page of the book. The badge is in colour on the website too |
+| Any choice, when they have coloured it in somewhere else | The same. A wrong one doesn't count any more |
+| Any choice, but by now the entry is gone or brings another badge | “This question no longer counts, because you changed or deleted that entry.” |
+| Any choice, while badges are stopped | “Badges, questions and reminders are paused. You can turn them back on in Settings.” The question waits for them |
+
+- **Nobody can tap their own words in a chat.** So the question is the one of the book, and after one they left without the right answer, [a different one](badges.md#how-to-earn-a-knowledge-badge). Questions that have buttons on the website too are the same here: about a list of ingredients or a percentage they copied, and about something they heard.
+- **There is no button to skip it.** Whoever presses nothing leaves the badge in pencil.
 
 **The weekly summary**
 
