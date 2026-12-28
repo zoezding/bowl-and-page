@@ -222,6 +222,7 @@ struct DatabaseDiary: Diary {
                 """,
                 logger: logger
             )
+            try await connection.forgetSummaries(about: entry, of: person.id, logger: logger)
             // The meals and everything else about the entry go with it.
             try await connection.query(
                 "DELETE FROM entries WHERE id = \(entry) AND user_id = \(person.id)", logger: logger
@@ -246,6 +247,7 @@ struct DatabaseDiary: Diary {
             var (zone, words, isWaiting) = try row.decode((String, String, Bool).self)
 
             if let new = change.words, new != words {
+                try await connection.forgetSummaries(about: entry, of: person.id, logger: logger)
                 // A higher number, so whoever is still sorting the old words changes nothing. The question
                 // about their own words goes, because it knows where the old ones stood.
                 try await connection.query(
@@ -885,6 +887,12 @@ struct DatabaseDiary: Diary {
                     SELECT coalesce(jsonb_agg(to_jsonb(page_stamps) - 'user_id' ORDER BY chapter), '[]')
                     FROM page_stamps WHERE user_id = users.id
                   ),
+                  'weeks', (
+                    SELECT coalesce(jsonb_agg(
+                      to_jsonb(weekly_summaries) - '{user_id,asked_at,thrown_away}'::text[] ORDER BY monday
+                    ), '[]')
+                    FROM weekly_summaries WHERE user_id = users.id AND words IS NOT NULL
+                  ),
                   'telegram', (
                     SELECT to_jsonb(telegram_links) - '{user_id,code_hash}'::text[]
                     FROM telegram_links WHERE user_id = users.id
@@ -1245,16 +1253,19 @@ struct DatabaseDiary: Diary {
     private func onePerson(
         _ query: PostgresQuery, on connection: PostgresConnection
     ) async throws -> Person? {
-        guard let row = try await connection.query(query, logger: logger).collect().first else {
-            return nil
+        try await people(query, on: connection).first
+    }
+
+    func people(_ query: PostgresQuery, on connection: PostgresConnection) async throws -> [Person] {
+        try await connection.query(query, logger: logger).collect().map { row in
+            let (id, invite, zone, expiresAt, areBadgesStopped, hasTicked) = try row.decode(
+                (UUID, UUID?, String, Date?, Bool, Bool).self
+            )
+            return Person(
+                id: id, invite: invite, timeZone: TimeZone(identifier: zone) ?? .gmt, expiresAt: expiresAt,
+                areBadgesStopped: areBadgesStopped, hasTicked: hasTicked
+            )
         }
-        let (id, invite, zone, expiresAt, areBadgesStopped, hasTicked) = try row.decode(
-            (UUID, UUID?, String, Date?, Bool, Bool).self
-        )
-        return Person(
-            id: id, invite: invite, timeZone: TimeZone(identifier: zone) ?? .gmt, expiresAt: expiresAt,
-            areBadgesStopped: areBadgesStopped, hasTicked: hasTicked
-        )
     }
 }
 

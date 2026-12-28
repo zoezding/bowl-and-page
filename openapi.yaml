@@ -1331,7 +1331,8 @@ components:
           items: { type: string }
         counts:
           description: |
-            On how many days something turned up, as pieces of a sentence. It is only there once the week is over and
+            On how many days something turned up, as pieces of two or three sentences. Claude wrote them, and code
+            checked them. When it has none that is still true, they are our own. It is only there once the week is over and
             has three days with entries. A week with something serious in it, or with an entry that isn’t sorted, has
             neither this nor `notice`.
           type: array

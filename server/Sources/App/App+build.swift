@@ -9,11 +9,12 @@ import PostgresNIO
 typealias AppRequestContext = BasicRequestContext
 
 /// Puts the server together: database, badge rules, routes, and how they start and stop.
-/// Without a reader, entries are saved and wait for one. Without Google, nobody can sign in. Without the
-/// bot, Zoe hears nothing. Without the one for friends, nothing on the site mentions it.
+/// Without a reader, entries are saved and wait for one. Without a writer, every week has our own sentences.
+/// Without Google, nobody can sign in. Without the bot, Zoe hears nothing. Without the one for friends, nothing on
+/// the site mentions it.
 func buildApplication(
-    config: ConfigReader, reader: (any EntryReader)?, google: Google? = nil, bot: TestBot? = nil,
-    friendsBot: TelegramBot? = nil
+    config: ConfigReader, reader: (any EntryReader)?, writer: (any SummaryWriter)? = nil, google: Google? = nil,
+    bot: TestBot? = nil, friendsBot: TelegramBot? = nil
 ) async throws -> some ApplicationProtocol {
     let (logger, zoe) = {
         var logger = Logger(label: "bowl-and-page")
@@ -48,6 +49,16 @@ func buildApplication(
             questions: questions, hidden: hidden, logger: quietLogger
         )
     }
+    let diary = DatabaseDiary(
+        postgres: postgres,
+        logger: quietLogger,
+        table: questions.table,
+        hidden: hidden,
+        entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
+    )
+    let weekWriter = writer.map {
+        WeekWriter(diary: diary, writer: $0, questions: questions, sentences: WeekSentences(book: book, questions: questions))
+    }
     let friendsBot = friendsBot.map { FriendsBot($0, siteAddress: siteAddress(from: config), logger: logger) }
     let newReaders = NewReaders(perAddress: config.int(forKey: "readers.per.address", default: 20))
     let handlers = Handlers(
@@ -56,13 +67,7 @@ func buildApplication(
         challengeQuestions: try ChallengeQuestions(folder: content, book: book),
         isDatabaseUp: { await canReach(postgres, logger: quietLogger) },
         findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
-        diary: DatabaseDiary(
-            postgres: postgres,
-            logger: quietLogger,
-            table: questions.table,
-            hidden: hidden,
-            entriesPerInvite: config.int(forKey: "trial.entries", default: 3)
-        ),
+        diary: diary,
         newReaders: newReaders,
         google: google,
         friendsBot: friendsBot,
@@ -105,6 +110,9 @@ func buildApplication(
     } else {
         logger.warning("Without ANTHROPIC_API_KEY, entries are saved but not sorted")
     }
+    if let weekWriter {
+        app.addServices(Job(every: .seconds(10 * 60)) { await weekWriter.writeWhatIsDue() })
+    }
     app.beforeServerStarts {
         // Without this check it would wait a whole minute before it says that something is wrong.
         guard await canReach(postgres, logger: quietLogger) else {
@@ -121,6 +129,11 @@ func entryReader(from config: ConfigReader) throws -> (any EntryReader)? {
     guard let key = copied("anthropic.api.key", from: config) else { return nil }
     let content = config.string(forKey: "content.path", default: "content")
     return try ClaudeEntryReader(apiKey: key, content: URL(filePath: content))
+}
+
+/// Claude again, with the same key.
+func summaryWriter(from config: ConfigReader) -> (any SummaryWriter)? {
+    copied("anthropic.api.key", from: config).map { ClaudeSummaryWriter(apiKey: $0) }
 }
 
 /// Google, or nil without both of its values.

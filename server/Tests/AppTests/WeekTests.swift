@@ -36,8 +36,8 @@ struct HeadlinesTests {
 /// What code makes of a week, and the sentences about it.
 @Suite
 struct WeekFactsTests {
-    private let questions: QuestionPicker
-    private let sentences: WeekSentences
+    let questions: QuestionPicker
+    let sentences: WeekSentences
 
     init() throws {
         let book = try Book(folder: contentFolder)
@@ -46,13 +46,13 @@ struct WeekFactsTests {
     }
 
     /// An entry with one meal. Claude gives the dish in lower case.
-    private func meal(_ time: String, _ dish: String, _ foods: String..., full: Bool = false) -> Week.Entry {
+    func meal(_ time: String, _ dish: String, _ foods: String..., full: Bool = false) -> Week.Entry {
         let foods = foods.map { Week.Food(id: $0, words: $0) }
         return .init(words: dish, time: time, meals: [.init(dish: dish, time: time, foods: foods, keptThemFull: full)])
     }
 
     /// One that is over. Days that aren't here have no entry.
-    private func week(_ days: [Week.Entry]...) -> Week {
+    func week(_ days: [Week.Entry]...) -> Week {
         let dates = daysOfWeek(with: "2026-01-05")!
         return Week(
             days: dates.indices.map { .init(date: dates[$0], entries: $0 < days.count ? days[$0] : []) }, isOver: true)
@@ -70,7 +70,7 @@ struct WeekFactsTests {
     // MARK: The two weeks in the pictures
 
     /// `week-web.webp`
-    private var mine: Week {
+    var mine: Week {
         week(
             [meal("12:30", "rice with egg and spinach", "rice", "egg", "spinach")],
             [
@@ -311,7 +311,7 @@ struct WeekTests {
     }
 
     /// Someone in Toronto with an account, who writes at a time the test says.
-    private struct Ming {
+    struct Ming {
         let diary: DatabaseDiary
         let browser: SessionToken
 
@@ -351,7 +351,7 @@ struct WeekTests {
     }
 
     /// The first entry is from the last day of 2025.
-    private func withMing(_ test: (Ming) async throws -> Void) async throws {
+    func withMing(_ test: (Ming) async throws -> Void) async throws {
         try await withDiary { diary, invite in
             let toronto = try #require(TimeZone(identifier: "America/Toronto"))
             let first = Writing(words: "Hello", invite: invite, tickedIn: toronto)

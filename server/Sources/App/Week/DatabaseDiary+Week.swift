@@ -23,11 +23,51 @@ extension DatabaseDiary {
                 dates == running || weeks.contains(dates[0])
             else { return nil }
             let last = try await lastWeek(of: person, at: now, on: connection)
-            return Week(
-                days: try await days(dates, of: person, on: connection),
-                isOver: dates != running, weeks: weeks, areBadgesStopped: person.areBadgesStopped,
-                healthNotes: try await healthNotes(of: person, on: connection),
-                isInToday: dates[0] == last.monday ? last.isInToday : nil
+            var week = try await week(dates, of: person, on: connection)
+            week.isOver = dates != running
+            week.weeks = weeks
+            week.isInToday = dates[0] == last.monday ? last.isInToday : nil
+            return week
+        }
+    }
+
+    /// One that is over, with all seven days.
+    private func week(_ dates: [String], of person: Person, on connection: PostgresConnection) async throws -> Week {
+        let summary = try await connection.query(
+            "SELECT words FROM weekly_summaries WHERE user_id = \(person.id) AND monday = \(dates[0])::date",
+            logger: logger
+        ).collect().first
+        return Week(
+            days: try await days(dates, of: person, on: connection),
+            isOver: true, areBadgesStopped: person.areBadgesStopped,
+            healthNotes: try await healthNotes(of: person, on: connection),
+            summary: try summary?.decode(String?.self) ?? nil
+        )
+    }
+
+    /// Last week, for the job that lets Claude word it.
+    func lastWeek(of person: Person, at now: Date) async throws -> Week? {
+        try await postgres.withTransaction(logger: logger) { connection -> Week? in
+            let monday = try await lastWeek(of: person, at: now, on: connection).monday
+            guard let dates = daysOfWeek(with: monday) else { return nil }
+            return try await week(dates, of: person, on: connection)
+        }
+    }
+
+    /// Everyone with an account who wrote something lately, for the same job. It only learns who they are, so this
+    /// names no user.
+    func whoWrote(since moment: Date) async throws -> [Person] {
+        try await postgres.withTransaction(logger: logger) { connection -> [Person] in
+            try await people(
+                """
+                SELECT id, invite_id, time_zone, expires_at, badges_stopped_at IS NOT NULL,
+                  adult_at IS NOT NULL AND ai_consent_at IS NOT NULL
+                FROM users
+                WHERE expires_at IS NULL AND badges_stopped_at IS NULL
+                  AND EXISTS (SELECT FROM entries WHERE user_id = users.id AND written_at >= \(moment))
+                ORDER BY created_at
+                """,
+                on: connection
             )
         }
     }

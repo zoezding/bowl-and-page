@@ -46,8 +46,8 @@ func deleteWhatRanOut(in postgres: PostgresClient, at now: Date = .now, logger: 
     }
 }
 
-/// Tells Zoe when Claude cost a lot more yesterday than on the seven days before. She hears it because it
-/// is an error in the log.
+/// Tells Zoe when Claude cost a lot more yesterday than on any of the seven days before. One of those is always a
+/// Monday, when the summaries are written. She hears it because it is an error in the log.
 ///
 /// It looks every hour and at every start, and only whoever marks the day tells her. A day ends at
 /// midnight in UTC, like on Claude's bill.
@@ -58,21 +58,21 @@ func lookAtTheCost(in postgres: PostgresClient, at now: Date = .now, logger: Log
             """
             UPDATE usage SET looked_at = \(now) WHERE day = \(yesterday)::date AND looked_at IS NULL
             RETURNING microdollars, (
-              SELECT coalesce(sum(microdollars) / 7, 0)::bigint FROM usage AS before
+              SELECT coalesce(max(microdollars), 0)::bigint FROM usage AS before
               WHERE before.day BETWEEN usage.day - 7 AND usage.day - 1
             )
             """,
             logger: logger
         ).collect().first
-        guard let (cost, usual) = try row?.decode((Int, Int).self) else { return }
+        guard let (cost, dearest) = try row?.decode((Int, Int).self) else { return }
         // Below ten cents a day, it stays far away from the limit of the month.
-        guard cost > 3 * usual, cost > 100_000 else { return }
+        guard cost > 3 * dearest, cost > 100_000 else { return }
         func dollars(_ millionths: Int) -> String {
             String(format: "US$%.2f", Double(millionths) / 1_000_000)
         }
         logger.error(
             "Claude cost a lot more than usual",
-            metadata: ["day": "\(yesterday)", "cost": "\(dollars(cost))", "usual": "\(dollars(usual))"]
+            metadata: ["day": "\(yesterday)", "cost": "\(dollars(cost))", "most in the week before": "\(dollars(dearest))"]
         )
     } catch {
         logger.error("Could not look at what Claude cost", metadata: ["code": "\(code(of: error))"])

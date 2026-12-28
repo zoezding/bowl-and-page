@@ -11,6 +11,9 @@ struct WeekFacts: Equatable, Sendable {
         /// A food badge, or the section about a food group.
         var id: String
         var days: Int
+        /// Of a food, what it was in: the first meal of each day, in the order of the week. It leaves out what the
+        /// book never quotes. Only Claude's text names them.
+        var meals: [Pattern.Meal] = []
     }
 
     /// Something that happened after or at three meals or more.
@@ -47,7 +50,12 @@ struct WeekFacts: Equatable, Sendable {
         isOver = week.isOver
         daysWritten = week.days.count { !$0.entries.isEmpty }
         guard isOver, daysWritten >= Self.enough else { return }
-        foods = Array(count(table.badgeOfAGroup, in: week).filter { $0.days >= Self.enough }.prefix(2))
+        let quotable = eaten(in: week).filter(\.entry.canBeQuoted)
+        foods = count(table.badgeOfAGroup, in: week).filter { $0.days >= Self.enough }.prefix(2).map { food in
+            let meals = quotable.compactMap { $0.named(after: [food.id], table) }
+            let first = each(meals.map(\.day)).compactMap { day in meals.first { $0.day == day } }
+            return .init(id: food.id, days: food.days, meals: first)
+        }
         groups = count(table.group(of:), in: week)
         pattern = stayedFull(in: week, table)
         // What toast and oats do all morning is the section Glycemic index. With diabetes, it keeps its own example.

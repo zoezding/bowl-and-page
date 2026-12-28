@@ -96,6 +96,17 @@ struct StandIn: EntryReader {
     }
 }
 
+/// A Claude that words a week the way the test wants it.
+struct StandInWriter: SummaryWriter {
+    var writes: @Sendable (String) async throws -> String
+    var price = 0
+
+    func write(about facts: String, spent: @Sendable (Int) async -> Void) async throws -> String {
+        await spent(price)
+        return try await writes(facts)
+    }
+}
+
 extension EntryReading {
     /// An ordinary entry, with nothing in it that we know.
     static let nothing = EntryReading(
