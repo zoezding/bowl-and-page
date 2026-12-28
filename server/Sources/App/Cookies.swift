@@ -8,7 +8,7 @@ struct Visitor: Sendable {
 
     var invite: InviteCode?
     var browser: SessionToken?
-    /// Where on the internet they are. Only `NewReaders` counts with it, and it never goes into the log or
+    /// Where on the internet they are. Only `NewPeople` counts with it, and it never goes into the log or
     /// the database. App Platform puts it into this header:
     /// https://docs.digitalocean.com/support/where-can-i-find-the-client-ip-address-of-a-request-connecting-to-my-app/
     var address: String?

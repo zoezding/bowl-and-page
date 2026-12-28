@@ -212,6 +212,20 @@ extension WeekTests {
         }
     }
 
+    /// The page doesn't mind, because it has our own sentences.
+    @Test
+    func withoutMoneyClaudeIsNotAsked() async throws {
+        try await withMing { ming in
+            try await ming.writeAboutBeans()
+            try await ming.diary.postgres.query(
+                "INSERT INTO usage (day, calls, microdollars) VALUES ('2026-01-02', 1, 5000000)", logger: ming.diary.logger)
+            let claude = StandInClaude { _ in Self.claudes }
+            try await ming.look(for: claude, "2026-01-12", "07:00")
+            #expect(claude.asked.isEmpty)
+            #expect(try await ming.reads("2026-01-12", "07:01") == Self.ours)
+        }
+    }
+
     @Test
     func onlyOneOfTwoServersAsks() async throws {
         try await withMing { ming in

@@ -42,9 +42,12 @@ func buildApplication(
     let questions = try QuestionPicker(folder: content, book: book)
     let hidden = HiddenBadges(book: book)
     let safety = try SafetyMessages(folder: content)
+    let budget = ClaudeBudget(
+        postgres: postgres, perMonth: config.int(forKey: "claude.dollars.per.month", default: 5), logger: quietLogger)
+    let readings = DailyLimit(config.int(forKey: "readings.per.person", default: 30))
     let sorter = reader.map {
         EntrySorter(
-            postgres: postgres, reader: $0, safety: safety,
+            postgres: postgres, reader: $0, budget: budget, readings: readings, safety: safety,
             pickBadge: { try await rules.badge(for: $0) }, everyBadge: { try await rules.everyBadge(for: $0) },
             questions: questions, hidden: hidden, logger: quietLogger
         )
@@ -59,7 +62,10 @@ func buildApplication(
         isOpen: isOpen
     )
     let friendsBot = friendsBot.map { FriendsBot($0, siteAddress: siteAddress(from: config), logger: logger) }
-    let newReaders = NewReaders(perAddress: config.int(forKey: "readers.per.address", default: 20))
+    let newReaders = NewPeople(perAddress: config.int(forKey: "readers.per.address", default: 20))
+    let newTrials = NewPeople(
+        perAddress: config.int(forKey: "trials.per.address", default: 20),
+        inAll: config.int(forKey: "trials.per.day", default: 200))
     let handlers = Handlers(
         book: book,
         questions: questions,
@@ -68,6 +74,7 @@ func buildApplication(
         findInvite: { try await postgres.invite(under: $0, logger: quietLogger) },
         diary: diary,
         newReaders: newReaders,
+        newTrials: newTrials,
         isOpen: isOpen,
         google: google,
         friendsBot: friendsBot,
@@ -106,6 +113,8 @@ func buildApplication(
         await deleteWhatRanOut(in: postgres, logger: quietLogger)
         await lookAtTheCost(in: postgres, logger: quietLogger)
         newReaders.forgetYesterday()
+        newTrials.forgetYesterday()
+        readings.forgetYesterday()
     }
     app.addServices(postgres, Job(every: .seconds(60 * 60), work: everyHour))
     if let friendsBot {
@@ -130,7 +139,7 @@ func buildApplication(
         diary: diary,
         writer: writer.map {
             WeekWriter(
-                diary: diary, writer: $0, questions: questions,
+                diary: diary, writer: $0, budget: budget, questions: questions,
                 sentences: WeekSentences(book: book, questions: questions))
         },
         messages: friendsBot.map { bot in

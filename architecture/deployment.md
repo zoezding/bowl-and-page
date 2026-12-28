@@ -72,7 +72,8 @@ The server sends these with every page:
 ## Hearing about errors
 
 - **The log** has a request number, the method, the shape of the address such as `/invite/{code}`, the status and how long it took. Never what someone wrote. It is our own, because Hummingbird's writes the whole address, with invite codes and Google's one-time codes in it. The price is that it can't tell one page from another: they are all `/**`, and an address that is missing is too.
-- **When an entry can't be sorted,** the log says why, such as `Claude answered 401`. That is a wrong key. 400 or 429 can mean that the money for the month is used up, and 529 that Claude has too much to do.
+- **When an entry can't be sorted,** the log says why, such as `Claude answered 401`. That is a wrong key. 400 or 429 can mean that the limit at Anthropic is reached, and 529 that Claude has too much to do.
+- **“Claude's money for this month is used up”** means that [our own limit](limits-and-costs.md#limits) is reached. Nothing is broken. To let Claude go on before the next month, set `CLAUDE_DOLLARS_PER_MONTH` higher in App Platform, and keep it below the limit in the Claude Console.
 - **The test bot tells Zoe** when something fails, when the AI suddenly costs a lot more, and when an entry couldn't be sorted for 24 hours. A message has the kind of error, the address it happened at and the request number, and nothing anyone wrote. The same error is sent at most once an hour.
 - **These messages are what our own code writes into the log as an error.** What a library writes there stays in the log, because it can quote a row of the database. An entry that can't be sorted is only an error from the third try on, after more than a minute, or at once when only we can fix it, such as a wrong key.
 - **When Telegram is out of reach,** a message is lost, and everything else goes on.

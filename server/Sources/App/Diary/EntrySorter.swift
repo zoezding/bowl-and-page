@@ -24,6 +24,9 @@ struct EntrySorter: Sendable {
 
     var postgres: PostgresClient
     var reader: any EntryReader
+    var budget: ClaudeBudget
+    /// How often Claude reads something of one person in a day.
+    var readings: DailyLimit
     var safety: SafetyMessages
     /// The badge an entry brings, decided by the rules in `policy/`.
     var pickBadge: PickBadge
@@ -46,10 +49,18 @@ struct EntrySorter: Sendable {
     static let waits: [Double] = [15, 60, 5 * 60, 30 * 60]
 
     /// Sorts one entry, unless someone is at it already. `mayDelete` is asked when Claude finds that the
-    /// entry isn't for the diary. Without a yes, its words stay.
-    func processEntry(_ id: UUID, mayDelete: @Sendable () -> Bool = { false }) async -> Result {
+    /// entry isn't for the diary. Without a yes, its words stay. `isAgain` is for the loop, when the first try
+    /// didn't work: that isn't their doing, so it doesn't count as another reading.
+    func processEntry(
+        _ id: UUID, isAgain: Bool = false, mayDelete: @Sendable () -> Bool = { false }
+    ) async -> Result {
+        guard await !budget.isUsedUp(at: now()) else { return .waits }
         do {
             guard let entry = try await claim(id) else { return .waits }
+            guard isAgain || readings.allows(entry.person.uuidString, at: now()) else {
+                try await waitUntilTomorrow(entry.person)
+                return .waits
+            }
             do {
                 var reading = try await ask(about: entry)
                 reading.safety = safety.look(at: entry.words, after: reading.safety)
@@ -76,17 +87,19 @@ struct EntrySorter: Sendable {
     /// Every entry whose time has come, the oldest first and one after the other.
     func sortWhatIsDue() async {
         let now = now()
+        guard await !budget.isUsedUp(at: now) else { return }
         do {
+            // Whoever claims an entry first says when to give up on it.
             let due = try await postgres.query(
                 """
-                SELECT id FROM entries WHERE state = 'waiting' AND next_try_at <= \(now)
+                SELECT id, give_up_at IS NOT NULL FROM entries WHERE state = 'waiting' AND next_try_at <= \(now)
                   AND written_at <= \(now.addingTimeInterval(-Self.headStart))
                 ORDER BY written_at LIMIT 100
                 """,
                 logger: logger
-            ).collect().map { try $0.decode(UUID.self) }
-            for id in due where !Task.isCancelled {
-                _ = await processEntry(id)
+            ).collect().map { try $0.decode((UUID, Bool).self) }
+            for (id, isAgain) in due where !Task.isCancelled {
+                _ = await processEntry(id, isAgain: isAgain)
             }
         } catch where !Task.isCancelled {
             logger.error("Could not look for entries to sort", metadata: ["why": "\(nameForLog(error))"])
@@ -138,6 +151,20 @@ struct EntrySorter: Sendable {
         )
     }
 
+    /// Claude has read all it reads of this person today. Everything of theirs that waits goes along, so it doesn't
+    /// stand in front of what others wrote. Tomorrow, each of them starts over.
+    private func waitUntilTomorrow(_ person: UUID) async throws {
+        try await postgres.query(
+            """
+            UPDATE entries SET give_up_at = NULL,
+              next_try_at = (\(day(of: now(), in: .gmt))::date + 1)::timestamp AT TIME ZONE 'UTC'
+            WHERE user_id = \(person) AND state = 'waiting'
+            """,
+            logger: logger
+        )
+        logger.notice("Someone reached the readings of a day")
+    }
+
     private func ask(about entry: Claimed) async throws -> EntryReading {
         var words = entry.asked?.question(with: entry.words) ?? entry.words
         if entry.ateIt { words += "\n\nI ate this." }
@@ -149,7 +176,7 @@ struct EntrySorter: Sendable {
     }
 
     private func count(_ microdollars: Int) async {
-        await postgres.count(microdollars, at: now(), logger: logger)
+        await budget.count(microdollars, at: now())
     }
 
     private func delete(_ entry: Claimed) async throws -> Bool {

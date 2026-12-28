@@ -65,6 +65,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 | `403 seat_taken` | The invite connected to an account, and this browser isn't signed in to it. Once the site is open to everyone, only when another tab signed in with this trial at the same moment |
 | `403 ticks_missing` | The two ticks aren't done, or the answer where they live is missing |
 | `409 trial_full` | Three entries are written |
+| `409 full_today` | Too many new trials today, from this IP address or on the whole site. Only once the site is open to everyone |
 | `422 too_long` | More than 500 characters, counted the way the browser counts them |
 
 An entry without words, or with an `id` that is taken by someone else or by other words, gets a bare `400`. The page never sends one.

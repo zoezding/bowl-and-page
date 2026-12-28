@@ -10,6 +10,7 @@ import PostgresNIO
 struct WeekWriter: Sendable {
     var diary: DatabaseDiary
     var writer: any SummaryWriter
+    var budget: ClaudeBudget
     var questions: QuestionPicker
     var sentences: WeekSentences
     /// Tests have a clock of their own.
@@ -31,10 +32,11 @@ struct WeekWriter: Sendable {
         if let summary = week.summary, (try? sentences.pieces(of: summary, from: facts)) != nil { return }
         let monday = week.days[0].date
         let now = now()
+        guard await !budget.isUsedUp(at: now) else { return }
         guard try await claim(monday, of: person.id, at: now) else { return }
         do {
             let text = try await writer.write(about: sentences.list(facts)) { microdollars in
-                await postgres.count(microdollars, at: now, logger: logger)
+                await budget.count(microdollars, at: now)
             }
             // They may have undone an entry while Claude wrote about it.
             guard let latest = try await lastWeek(of: person) else { return }

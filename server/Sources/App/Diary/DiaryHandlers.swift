@@ -16,13 +16,15 @@ extension Handlers {
             guard new.words.utf16.count <= Entry.longest else {
                 return refusal(.tooLong)
             }
+            let visitor = Visitor.current
             let writing = Writing(
                 id: id,
                 words: new.words,
-                browser: Visitor.current.browser,
-                invite: Visitor.current.invite,
+                browser: visitor.browser,
+                invite: visitor.invite,
                 tickedIn: tickedIn(new.start),
-                saveAs: new.saveAs
+                saveAs: new.saveAs,
+                mayStart: { [newTrials] in newTrials.letIn(from: visitor.address) }
             )
             switch try await diary.save(writing, at: .now) {
             case .written(let trial, let newBrowser, let isSorted, let satDown):
@@ -75,7 +77,7 @@ extension Handlers {
         let body = Components.Schemas.Refusal(why: why)
         switch why {
         case .noInvite, .seatTaken, .ticksMissing: return .forbidden(.init(body: .json(body)))
-        case .trialFull: return .conflict(.init(body: .json(body)))
+        case .trialFull, .fullToday: return .conflict(.init(body: .json(body)))
         case .tooLong: return .unprocessableContent(.init(body: .json(body)))
         }
     }

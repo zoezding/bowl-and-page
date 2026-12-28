@@ -20,7 +20,8 @@ All of this has to be done before the site opens to everyone:
 | Cloud provider | Decided: DigitalOcean, with the server and the database in Toronto |
 | Who reviews the lessons | Someone will for v1. It is in the list above |
 | Which AI | Decided on 27 December: Claude Haiku 5.5, as it is. It missed nothing serious in [our test](../architecture/ai.md#choosing-the-model). It gets other things wrong, and we accept that |
-| Free or paid | Decided: v0 is free, with no limit on entries. v1 decides whether to charge |
+| Free or paid | Decided: v0 is free. v1 decides whether to charge |
+| Limits | Decided on 28 December: Claude costs at most US$5 a month, and reads at most 30 entries of one person in a day. [All of them](../architecture/limits-and-costs.md#limits) |
 | Lessons told with your own meals in v0 | Decided on 26 December: no. Everyone reads the same book, and a line in the margin says when they last had something it is about. [Maybe later](food-almanac.md#later-told-with-your-own-meals) |
 | Meal plans in v0 | Decided: no. Maybe v1 or v2 |
 | Photos in v0 | Decided: no. Maybe v1 or v2. A public site that accepts photos needs a lot more moderation |
@@ -37,6 +38,7 @@ Zoe hasn't accepted these suggestions yet. The product pages keep the current wo
 | --- | --- | --- |
 | Third time lucky | The third try, without saying what counts as a try | Every choice counts as a try, so two wrong choices and then the right one find it. People can choose again right away, so hardly anyone would come back to one question three times. The site counts this way until she decides |
 | Deleting an account | Backups and the provider's records are deleted too | It leaves the site at once, the backups within seven days, and usually the AI provider within 30 days. The [privacy policy](privacy-policy.md) already says this |
+| The money for Claude | Entries and weekly summaries share the US$5 of a month. With about 100 people who write every week, the summaries alone use most of it, and then entries wait too | Summaries stop at US$4, so the rest is for entries. A week without one has our own sentences, but an entry that waits brings no badge |
 | Food that was out all night, and they already ate it | The [message](safety-messages.md#cooked-food-left-out-overnight-not-eaten-yet) only says “Please don’t eat it” | A second message for when they did: what to look out for, and when to see a doctor. Also in 1.7 |
 
 Two more were never formally accepted. The settled design already works that way, so the product pages do too: the challenge is called Chapter challenge, and past days are folds under the book.
