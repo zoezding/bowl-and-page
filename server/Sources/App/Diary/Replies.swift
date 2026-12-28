@@ -93,8 +93,6 @@ struct Replies: Sendable {
         var saved: String
         /// Claude takes longer than ten seconds, or doesn't answer.
         var stillSorting: String
-        /// Stands before a link to Today, under the badge an entry brought.
-        var question: String
         /// For a photo, a voice message or a sticker.
         var wordsOnly: String
         /// The buttons under “Did you eat this?”
@@ -102,6 +100,8 @@ struct Replies: Sendable {
         var no: String
         /// After "no".
         var notSaved: String
+        /// They pressed a choice, but by now their entry is gone, or it brings another badge.
+        var changed: String
         /// In front of the question for next week.
         var toNotice: String
         /// In front of the link to a week.

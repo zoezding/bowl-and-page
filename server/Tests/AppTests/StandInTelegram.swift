@@ -33,14 +33,38 @@ final class StandInTelegram: Sendable {
             }
             var inline_keyboard: [[Button]]
         }
+        /// Which of Telegram's methods it used.
+        var method = ""
         var chat_id: Int64
         /// Of its own message, when it changes one.
         var message_id: Int64?
         var text: String
+        /// The address of the one above the text.
+        var picture: String?
         var reply_parameters: Original?
         var reply_markup: Buttons?
 
         var buttons: [String] { reply_markup?.inline_keyboard.flatMap { $0.map(\.text) } ?? [] }
+
+        private enum CodingKeys: CodingKey {
+            case chat_id, message_id, text, photo, caption, media, reply_parameters, reply_markup
+        }
+
+        init(from decoder: any Decoder) throws {
+            struct Photo: Decodable { var type, media, caption: String }
+            let fields = try decoder.container(keyedBy: CodingKeys.self)
+            chat_id = try fields.decode(Int64.self, forKey: .chat_id)
+            message_id = try fields.decodeIfPresent(Int64.self, forKey: .message_id)
+            reply_parameters = try fields.decodeIfPresent(Original.self, forKey: .reply_parameters)
+            reply_markup = try fields.decodeIfPresent(Buttons.self, forKey: .reply_markup)
+            if let photo = try fields.decodeIfPresent(Photo.self, forKey: .media) {
+                #expect(photo.type == "photo")
+                (picture, text) = (photo.media, photo.caption)
+            } else {
+                picture = try fields.decodeIfPresent(String.self, forKey: .photo)
+                text = try fields.decode(String.self, forKey: fields.contains(.caption) ? .caption : .text)
+            }
+        }
     }
 
     static let token = "12:made-up"
@@ -50,6 +74,7 @@ final class StandInTelegram: Sendable {
     private let received = Mutex<[String]>([])
     private let registered = Mutex<[Webhook]>([])
     private let inChats = Mutex<[Said]>([])
+    private let fetchesPictures = Mutex(true)
 
     init(_ trouble: Trouble? = nil) {
         state = Mutex(trouble)
@@ -63,6 +88,8 @@ final class StandInTelegram: Sendable {
     var said: [Said] { inChats.withLock { $0 } }
 
     func recover() { state.withLock { $0 = nil } }
+    /// As if our site didn't give them out.
+    func cannotFetchPictures() { fetchesPictures.withLock { $0 = false } }
     /// The next few messages get an error.
     func fail(times: Int) { errors.withLock { $0 = times } }
 
@@ -81,11 +108,11 @@ final class StandInTelegram: Sendable {
             var text: String
         }
         let router = Router()
-        for method in ["sendMessage", "editMessageText"] {
-            router.post("/bot\(Self.token)/\(method)") { request, _ -> HTTPResponse.Status in
+        for method in ["sendMessage", "editMessageText", "sendPhoto", "editMessageMedia", "editMessageCaption"] {
+            router.post("/bot\(Self.token)/\(method)") { request, _ -> Response in
                 let body = Data(buffer: try await request.body.collect(upTo: 1024 * 1024))
                 switch self.trouble {
-                case .refuses: return .forbidden
+                case .refuses: return Response(status: .forbidden)
                 case .slow: try await Task.sleep(for: .seconds(2.1))
                 case .gone, nil: break
                 }
@@ -93,19 +120,38 @@ final class StandInTelegram: Sendable {
                     defer { left = max(0, left - 1) }
                     return left > 0
                 }
-                guard !isError else { return .internalServerError }
-                guard self.trouble == nil else { return .ok }
+                guard !isError else { return Response(status: .internalServerError) }
+                guard self.trouble == nil else { return Response(status: .ok) }
                 if let message = try? JSONDecoder().decode(ToZoe.self, from: body) {
                     #expect(message.chat_id == "34" && method == "sendMessage")
                     self.received.withLock { $0.append(message.text) }
                 } else {
-                    let said = try JSONDecoder().decode(Said.self, from: body)
-                    #expect((said.message_id != nil) == (method == "editMessageText"))
-                    // Telegram takes 1 to 4096 characters.
-                    #expect((1...4096).contains(said.text.count))
-                    self.inChats.withLock { $0.append(said) }
+                    var said = try JSONDecoder().decode(Said.self, from: body)
+                    said.method = method
+                    #expect((said.message_id != nil) == method.hasPrefix("edit"))
+                    #expect((said.picture != nil) == ["sendPhoto", "editMessageMedia"].contains(method))
+                    // Telegram takes 1 to 4096 characters, but only 1024 under a picture, and 1 to 64 bytes for a button.
+                    let most = ["sendMessage", "editMessageText"].contains(method) ? 4096 : 1024
+                    #expect((1...most).contains(said.text.utf16.count))
+                    for button in (said.reply_markup?.inline_keyboard ?? []).joined() {
+                        #expect((1...64).contains(button.callback_data.utf8.count))
+                    }
+                    let hasPictures = self.fetchesPictures.withLock { $0 }
+                    guard hasPictures || said.picture == nil else {
+                        return self.refusal("failed to get HTTP URL content")
+                    }
+                    guard hasPictures || method != "editMessageCaption" else {
+                        return self.refusal("there is no caption in the message to edit")
+                    }
+                    let isSame = self.inChats.withLock { all in
+                        let before = all.last { $0.chat_id == said.chat_id && $0.message_id == said.message_id }
+                        if said.message_id != nil, said == before { return true }
+                        all.append(said)
+                        return false
+                    }
+                    if isSame { return self.refusal("message is not modified: specified new message content and …") }
                 }
-                return .ok
+                return Response(status: .ok)
             }
         }
         router.post("/bot\(Self.token)/getMe") { _, _ -> Response in
@@ -119,6 +165,11 @@ final class StandInTelegram: Sendable {
             return .ok
         }
         return router
+    }
+
+    private func refusal(_ why: String) -> Response {
+        let body = #"{"ok": false, "error_code": 400, "description": "Bad Request: \#(why)"}"#
+        return Response(status: .badRequest, body: .init(byteBuffer: ByteBuffer(string: body)))
     }
 }
 

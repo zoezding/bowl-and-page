@@ -307,24 +307,28 @@ struct DatabaseDiary: Diary {
             guard let person = try await findPerson(in: browser, at: now, on: connection) else {
                 return false
             }
-            let saved = try await connection.query(
-                """
-                INSERT INTO answers (user_id, entry_id, badge, question, choice, is_right, answered_at)
-                SELECT user_id, id, badge, \(answer.question), \(answer.choice), \(answer.isRight), \(now)
-                FROM entries
-                WHERE id = \(answer.entry) AND user_id = \(person.id) AND badge = \(answer.badge)
-                RETURNING 1
-                """,
-                logger: logger
-            ).collect()
-            guard !saved.isEmpty else { return false }
-            if answer.isRight {
-                _ = try await colour(
-                    answer.badge, broughtBy: answer.entry, for: person, from: person.timeZone, at: now, on: connection)
-            }
-            try await hidden.give(to: person.id, at: now, in: person.timeZone, on: connection, logger: logger)
-            return true
+            return try await save(answer, of: person, at: now, on: connection)
         }
+    }
+
+    func save(_ answer: Answer, of person: Person, at now: Date, on connection: PostgresConnection) async throws -> Bool {
+        let saved = try await connection.query(
+            """
+            INSERT INTO answers (user_id, entry_id, badge, question, choice, is_right, answered_at)
+            SELECT user_id, id, badge, \(answer.question), \(answer.choice), \(answer.isRight), \(now)
+            FROM entries
+            WHERE id = \(answer.entry) AND user_id = \(person.id) AND badge = \(answer.badge)
+            RETURNING 1
+            """,
+            logger: logger
+        ).collect()
+        guard !saved.isEmpty else { return false }
+        if answer.isRight {
+            _ = try await colour(
+                answer.badge, broughtBy: answer.entry, for: person, from: person.timeZone, at: now, on: connection)
+        }
+        try await hidden.give(to: person.id, at: now, in: person.timeZone, on: connection, logger: logger)
+        return true
     }
 
     func colour(

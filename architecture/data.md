@@ -94,7 +94,7 @@ Task S.2 makes these.
 - **`more_to_learn` in `entries`** is the number in “20 more to learn from this bowl”. Only the first entry of a diary gets one, and the page shows it until there is a second. Task 2.12a added it.
 - **What still waits isn't saved anywhere.** It is every `badge` in `entries` that isn't in `user_badges`. A badge in pencil [can come back](../product/badge-rules.md#one-list-from-top-to-bottom), so several entries can have the same one, and then the latest counts.
 - **`own_question` in `entries`** is the question about their own words, as it was asked, with its choices as JSON. It quotes the entry, so it goes when the entry goes. Without one, the badge asks the question of the book. Task S.3 added it.
-- **`answers` holds every choice in Today,** right or wrong. One in the book isn't saved, only the badge it colours in. Without a `choice`, they skipped the question. `question` is its id, such as `iron-own`, `iron-book` or `iron-1`, and older answers have none.
+- **`answers` holds every choice in Today and in the chat,** right or wrong. One in the book isn't saved, only the badge it colours in. Without a `choice`, they skipped the question. `question` is its id, such as `iron-own`, `iron-book` or `iron-1`, and older answers have none.
 - **Which question is up next follows from the answers.** After a wrong or skipped one, it's the next spare one of that section, then the one of the book, and then the one from longest ago. That goes for every entry that brought the badge. Only the one about their own words is new with each entry.
 - **When an entry is undone,** its answers go with it. A coloured badge stays, without its entry.
 

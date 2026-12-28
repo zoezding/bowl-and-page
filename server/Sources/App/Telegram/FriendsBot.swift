@@ -35,24 +35,41 @@ final class FriendsBot: Service {
         SHA256.hash(data: Data((text ?? "").utf8)) == SHA256.hash(data: Data(secret.utf8))
     }
 
+    /// Says it as it should be. When that doesn't work, it says the same as a new message without a picture: Telegram
+    /// couldn't fetch the picture, or the message whose place it takes is gone or too old.
+    func say(
+        _ message: BotMessage, in chat: Int64, about original: Int64? = nil, inPlaceOf ours: Int64? = nil,
+        keepsPicture: Bool = false
+    ) async {
+        let call = BotCall.say(message, in: chat, about: original, inPlaceOf: ours, keepsPicture: keepsPicture)
+        guard await !ask(for: call), message.picture != nil || ours != nil else { return }
+        let words = BotMessage(text: message.text, buttons: message.buttons)
+        await ask(for: .say(words, in: chat, about: original ?? ours))
+    }
+
     /// When it fails, it tries once more.
-    func ask(for call: BotCall) async {
+    ///
+    /// - Returns: false when it didn't work, and something else might.
+    @discardableResult
+    func ask(for call: BotCall) async -> Bool {
         for isLast in [false, true] {
             do {
                 try await bot.ask(call.method, call)
-                return
+                return true
+            } catch TelegramProblem.saysThatAlready {
+                return true
             } catch TelegramProblem.refused(status: 403) {
                 // They have blocked the bot.
-                return
+                return true
             } catch TelegramProblem.refused(status: 400) where call.message_id != nil {
-                // They pressed twice, so the message says that already.
-                return
+                return false
             } catch where isLast {
                 logger.error("Could not answer in Telegram", metadata: ["why": "\(TelegramProblem.reason(for: error))"])
             } catch {
                 try? await Task.sleep(for: min(retry, .seconds(2)))
             }
         }
+        return false
     }
 
     /// Writes to someone who hasn't just written to us. An error says why it didn't arrive.

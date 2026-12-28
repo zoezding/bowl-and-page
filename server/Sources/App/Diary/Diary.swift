@@ -145,6 +145,13 @@ protocol Diary: Sendable {
     /// Everyone's entries that are sorted, while nobody has said so in the chat.
     func entriesToAnswer(at now: Date) async throws -> [UUID]
 
+    /// What the bot said about an entry, as it is by now. Nil when the chat isn't connected, and without an entry when
+    /// it isn't in their diary.
+    func entry(_ id: UUID, in chat: Int64, at now: Date) async throws -> AnswerInChat?
+
+    /// The same as on the page, only that a button pressed twice counts once.
+    func save(_ answer: Answer, in chat: Int64, at now: Date) async throws
+
     /// The same as `week(with: nil, …)`. Nil when the chat isn't connected.
     func latestWeek(in chat: Int64, at now: Date) async throws -> Week?
 

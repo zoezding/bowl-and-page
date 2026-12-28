@@ -88,15 +88,18 @@ extension Handlers {
         return BotAnswer(call: .isTyping(in: chat)) { try await tell(about: id, in: chat, message.message_id) }
     }
 
-    /// They pressed a button under “Did you eat this?”. We kept nothing of what they wrote, but Telegram sends it along.
+    /// They pressed a button. Under “Did you eat this?” we kept nothing of what they wrote, but Telegram sends it along.
     private func botAnswer(
         to press: TelegramUpdate.Press, under question: TelegramUpdate.Message
     ) async throws -> BotAnswer {
         let chat = question.chat.id, words = replies.telegram
+        if let choice = ChoiceInChat(press.data) {
+            return try await botAnswer(to: choice, press: press.id, under: question)
+        }
         guard press.data == Self.yes else {
             return BotAnswer(call: .received(press.id)) {
                 guard press.data == Self.no else { return }
-                await friendsBot?.ask(for: .change(question.message_id, in: chat, to: words.notSaved))
+                await friendsBot?.ask(for: .say(words.notSaved, in: chat, inPlaceOf: question.message_id))
             }
         }
         guard let original = question.reply_to_message, let text = original.text else {
@@ -129,24 +132,23 @@ extension Handlers {
         switch await sort(id, within: patience, hasToStay: question != nil) {
         case .saved:
             guard let answer = try await diary.takeAnswer(about: id, at: .now) else { return }
-            await say(whatIsSaved(answer), in: chat, inPlaceOf: question)
+            await friendsBot?.say(whatIsSaved(answer), in: chat, inPlaceOf: question)
         case .waits:
-            await say(replies.telegram.stillSorting, in: chat, inPlaceOf: question)
+            await friendsBot?.say(BotMessage(text: replies.telegram.stillSorting), in: chat, inPlaceOf: question)
         case .notSaved(let reading):
             guard let notSaved = replies.answer(to: reading) else { return }
-            let buttons: [BotCall.Button] =
-                notSaved.offer == .meal
-                ? [
-                    .init(text: replies.telegram.yes, callback_data: Self.yes),
-                    .init(text: replies.telegram.no, callback_data: Self.no),
-                ] : []
+            var reply = BotMessage(text: whatToRead(notSaved))
+            if notSaved.offer == .meal {
+                reply.buttons = [
+                    [
+                        .init(text: replies.telegram.yes, callback_data: Self.yes),
+                        .init(text: replies.telegram.no, callback_data: Self.no),
+                    ]
+                ]
+            }
             // Telegram shows which message it is about, and sends that one along when they press a button.
-            await friendsBot?.ask(for: .say(whatToRead(notSaved), in: chat, about: message, offering: buttons))
+            await friendsBot?.say(reply, in: chat, about: message)
         }
-    }
-
-    private func say(_ text: String, in chat: Int64, inPlaceOf question: Int64?) async {
-        await friendsBot?.ask(for: question.map { .change($0, in: chat, to: text) } ?? .say(text, in: chat))
     }
 
     /// The second message, after “Still sorting it out.” Also the first one, when the server stopped before it could
@@ -155,7 +157,7 @@ extension Handlers {
         for id in try await diary.entriesToAnswer(at: now) {
             // Only one of two servers gets it.
             guard let answer = try await diary.takeAnswer(about: id, at: now) else { continue }
-            await friendsBot?.ask(for: .say(whatIsSaved(answer), in: answer.chat, about: answer.message))
+            await friendsBot?.say(whatIsSaved(answer), in: answer.chat, about: answer.message)
         }
     }
 }

@@ -195,10 +195,10 @@ struct TelegramEntriesTests {
 
             #expect(try await site.press("yes", in: 7, under: "Want pizza") == words.saved)
             try await wait { site.said(in: 7).count == 2 }
-            // The answer takes the place of the question, and the buttons are gone.
+            // The answer takes the place of the question, and these buttons are gone.
             let answer = site.said(in: 7)[1]
-            #expect(answer.message_id == 901 && answer.text.hasPrefix("Saved.") && answer.buttons.isEmpty)
-            #expect(answer.reply_markup != nil)
+            #expect(answer.message_id == 901 && answer.text.hasPrefix("Saved."))
+            #expect(answer.reply_markup != nil && !answer.buttons.contains(words.yes))
             #expect(asked.withLock { $0.last } == "Want pizza\n\nI ate this.")
             #expect(try await site.press("yes", in: 7, under: "Want pizza") == nil)
             #expect(try await browser.days(in: site.client)?.first?.entries.map(\.words) == ["Toast", "Want pizza"])
@@ -318,7 +318,7 @@ struct TelegramEntriesTests {
                         Entry(id: UUID(), words: "eggs", time: time, state: .sorted, isVague: true, isAboutNow: isAboutNow)
                     ])
                 })
-            return handlers.whatIsSaved(AnswerInChat(chat: 7, message: 1, today: "2026-12-27", latest: latest))
+            return handlers.whatIsSaved(AnswerInChat(chat: 7, message: 1, today: "2026-12-27", latest: latest)).text
         }
         #expect(saved([("2026-12-27", "9:05", isAboutNow: true)]) == "Saved.")
         #expect(saved([("2026-12-27", "8:00", isAboutNow: false)]) == "Saved to today, 8:00.")
@@ -360,20 +360,21 @@ struct TelegramEntriesTests {
             let latest = LatestDays(
                 days: [Day(date: "2026-12-27", entries: [entry])], isMember: true, areBadgesStopped: isStopped,
                 coloured: coloured)
-            return handlers.whatIsSaved(AnswerInChat(chat: 7, message: 1, today: "2026-12-27", latest: latest))
+            return handlers.whatIsSaved(AnswerInChat(chat: 7, message: 1, today: "2026-12-27", latest: latest)).text
                 .components(separatedBy: "\n\n")
         }
         let iron = try #require(handlers.book.section("iron")), eggs = try #require(handlers.book.foods.first { $0.id == "eggs" })
         let hello = try #require(handlers.book.hiddenBadge("hello-bot"))
-        let summary = "Iron\n\(iron.lesson.summary)"
-        let question = "Its question is waiting in Today: https://bowlandpage.test/today"
+        let badge = ["Iron\n\(iron.lesson.summary)", iron.lesson.question.example.text]
 
-        #expect(said { $0.badge = .init(id: "iron") } == ["Saved.", "\(summary)\n\(question)"])
-        // They answered it on the page in the meantime.
-        #expect(said { $0.badge = .init(id: "iron", colouredOn: "2026-12-27") } == ["Saved.", summary])
+        #expect(said { $0.badge = .init(id: "iron") } == ["Saved."] + badge)
+        // The question is last, right above its buttons.
         #expect(
             said { ($0.badge, $0.newFood, $0.hidden) = (.init(id: "iron"), "eggs", "hello-bot") }
-                == ["Saved.", "\(summary)\n\(question)", "Eggs\nNew food. \(eggs.fact)"])
+                == ["Saved.", "Eggs\nNew food. \(eggs.fact)"] + badge)
+        #expect(
+            said { ($0.badge, $0.mentionsHealth) = (.init(id: "iron"), true) }
+                == ["Saved.", handlers.safety.aboutAHealthNote] + badge)
         #expect(said { $0.hidden = "hello-bot" } == ["Saved.", "Hello, bot\n\(hello.why)"])
 
         let nextID = try #require(handlers.book.nextSection(without: []))
@@ -432,82 +433,4 @@ struct TelegramEntriesTests {
             #expect(!site.telegram.messages.joined().contains("zebra"))
         }
     }
-
-    // MARK: Helpers
-
-    /// The bot without the loops of the server, so a test says what happens when. One chat is connected: 7.
-    private final class Bot: Sendable {
-        let handlers: Handlers
-        let diary: DatabaseDiary
-        let telegram: StandInTelegram
-        private let numbers = Mutex<Int64>(0)
-
-        init(handlers: Handlers, diary: DatabaseDiary, telegram: StandInTelegram) {
-            (self.handlers, self.diary, self.telegram) = (handlers, diary, telegram)
-        }
-
-        var lastMessage: Int64 { numbers.withLock { $0 } }
-
-        func message(_ text: String?, under caption: String? = nil, at date: Date = .now) -> TelegramUpdate {
-            let number = numbers.withLock { $0 += 1; return $0 }
-            return TelegramUpdate(
-                update_id: number,
-                message: .init(
-                    message_id: number, date: Int64(date.timeIntervalSince1970), chat: .init(id: 7, type: "private"),
-                    text: text, caption: caption))
-        }
-
-        /// Until it has said all it has to say.
-        func hears(_ text: String?, under caption: String? = nil, at date: Date = .now) async throws {
-            try await handlers.botAnswer(to: message(text, under: caption, at: date)).afterwards?()
-        }
-
-        /// What the loop of the server does.
-        func sort(with reader: any EntryReader) async throws {
-            let soon = Date.now + 60
-            try await EntrySorter.forTests(diary.postgres, reader: reader, now: { soon }).sortWhatIsDue()
-        }
-
-        func states() async throws -> [String] {
-            try await diary.postgres.query("SELECT state FROM entries ORDER BY written_at", logger: diary.logger)
-                .collect().map { try $0.decode(String.self) }
-        }
-
-        /// How many entries the bot hasn't said anything about yet.
-        func unanswered() async throws -> Int {
-            try await diary.postgres.query(
-                "SELECT id FROM entries WHERE message_to_answer IS NOT NULL", logger: diary.logger
-            ).collect().count
-        }
-
-        func times() async throws -> [Date] {
-            try await diary.postgres.query("SELECT written_at FROM entries ORDER BY written_at", logger: diary.logger)
-                .collect().map { try $0.decode(Date.self) }
-        }
-    }
-
-    private func withBot(
-        reader: any EntryReader = StandIn(), patience: Duration = .seconds(10),
-        telegram: StandInTelegram = StandInTelegram(), logger: Logger = Logger(label: "tests"),
-        _ test: @Sendable (Bot) async throws -> Void
-    ) async throws {
-        try await telegram.run { zoe in
-            try await withDiary { diary, invite in
-                guard case .signedIn(let browser, _) = try await diary.signIn(ming, in: nil, with: invite, at: .now),
-                    case .code(let code, _) = try await diary.linkToTelegram(in: browser, tickedIn: .gmt, at: .now)
-                else { throw NotConnected() }
-                #expect(try await diary.connect(7, with: code, at: .now) == .connected)
-                let sorter = try EntrySorter.forTests(diary.postgres, reader: reader)
-                var handlers = try Handlers.forTests(diary: diary)
-                handlers.sortEntry = { await sorter.processEntry($0, mayDelete: $1) }
-                handlers.patience = patience
-                handlers.friendsBot = FriendsBot(
-                    TelegramBot(token: zoe.token, address: zoe.address), siteAddress: "https://bowlandpage.test",
-                    retry: .milliseconds(10), logger: logger)
-                try await test(Bot(handlers: handlers, diary: diary, telegram: telegram))
-            }
-        }
-    }
-
-    private struct NotConnected: Error {}
 }

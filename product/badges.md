@@ -72,7 +72,7 @@ What counts:
 
 - **Fixed it:** a new time, or other words. Only adding to the words puts nothing right, such as what was in “Lunch”.
 - **Second look:** a note from a later day than the one on the stamp.
-- **Not today** and **Third time lucky:** the questions in Today. We don't keep what someone chose in the book.
+- **Not today** and **Third time lucky:** the questions that come with an entry, for Third time lucky also in Telegram. We don't keep what someone chose in the book.
 - **Took it apart:** a dish they named, such as beef noodle soup. A list of five foods isn't one.
 - **Read the label:** at least two ingredients, in English.
 - **A week in words:** a week that is over and has [something to say](week.md#what-code-says-about-a-week), once the end of it was in view for five seconds.

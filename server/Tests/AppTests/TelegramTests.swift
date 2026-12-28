@@ -287,8 +287,8 @@ struct TelegramTests {
     func itSaysWhatTheProductSays() throws {
         let page = try String(contentsOf: repository.appending(path: "product/telegram.md"), encoding: .utf8)
         for words in [
-            bot.connected, bot.toAnotherDiary, bot.notConnected, bot.stopped, bot.saved, bot.stillSorting, bot.question,
-            bot.wordsOnly, bot.yes, bot.no, bot.notSaved, bot.noSummary, bot.paused,
+            bot.connected, bot.toAnotherDiary, bot.notConnected, bot.stopped, bot.saved, bot.stillSorting, bot.wordsOnly,
+            bot.yes, bot.no, bot.notSaved, bot.changed, bot.noSummary, bot.paused,
         ] {
             #expect(page.contains("“\(words)"), "\(words)")
         }
