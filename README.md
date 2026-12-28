@@ -64,6 +64,8 @@ swift run --package-path server App invite "Ming" --line "You always get the noo
 
 To change the page while you look at it, open the same link at `http://localhost:5173`.
 
+To see the site as it will be once it's open to everyone, set `OPEN_TO_EVERYONE=true` in `.env`. Then nobody needs an invite.
+
 To see an entry bring its badge, put your own `ANTHROPIC_API_KEY` into `.env`, and write “Beef noodle soup”. Without a key, entries are saved and wait.
 
 ## Check your work

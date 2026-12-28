@@ -40,7 +40,7 @@ Search engines, chat apps that show a link, and a browser without JavaScript don
 
 ## The facts on the home page
 
-Someone without an invite can tap a food and read one small fact. Those facts are built into the page, 16 on a computer and 10 on a phone, and need no API. So are the questions on the small cards under the foods.
+Until the site is open to everyone, someone without an invite can tap a food and read one small fact. Those facts are built into the page, 16 on a computer and 10 on a phone, and need no API. So are the questions on the small cards under the foods.
 
 **The card that stays is about the food Today will tell about.** The page doesn't send along which one that was, so nothing more about them is sent or kept. Both sides go by [the same rule](entry-flow.md#rules) instead, and a test asks the page about every name in `content/foods.json`. Claude can still read a sentence differently, and then the question gets no answer in Today. The page did send it along in the first plan. Changed in task 2.12a.
 

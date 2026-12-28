@@ -149,7 +149,7 @@ Everyone can read all 47 sections, put the foods back and answer. Signing in is 
 
 | Who | After a right answer | Under the cover |
 | --- | --- | --- |
-| With an invite | “One more for the cover. It stays until January 3. Sign in to keep it.” | “These stay until January 3. Sign in to keep them, and your diary with them.” |
+| With an invite, and everyone in v1 | “One more for the cover. It stays until January 3. Sign in to keep it.” | “These stay until January 3. Sign in to keep them, and your diary with them.” |
 | Without one, or while signing in is closed | “One more for the cover. It stays until January 3. Sign-ups open later.” | “These stay until January 3. Sign-ups open later.” |
 | After [an entry about barely eating](safety-messages.md) | “One more for the cover. It stays until January 3.” | “These stay until January 3.” |
 | Signed in | “One more for the cover. It’s dated December 27.” | Nothing |
