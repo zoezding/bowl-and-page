@@ -49,6 +49,7 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 | They cancel at Google | Back to the page they were on: “You’re not signed in yet. Everything you wrote is still here.” |
 | Google doesn't answer | “Google isn’t answering, so you can’t sign in right now.” It gives the date their entries are kept until, and a button to try again |
 | There is no connection when they write | “Not saved. Check your connection and try again.” The words stay in the box |
+| Their browser has no JavaScript | The home page says that the diary needs it, and leads to all 47 sections of the Food Almanac, which can be read without it |
 | They open the link inside a chat app, where Google doesn't allow signing in | Before the first entry: “Open this in Safari or Chrome”, with a button that copies the link |
 | They sign in halfway through typing | The words are still in the box when they come back |
 | This Google account has signed in before | The three trial entries join the existing diary, each one once, and a badge that is coloured in on either side stays coloured in |

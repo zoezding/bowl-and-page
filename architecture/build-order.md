@@ -367,7 +367,7 @@ This can take weeks, so ask early. Of the tasks below, only 7.6, 7.7 and 7.8 wai
 
 One setting of the server keeps 7.3 and 7.4 closed until 7.8. So each task can go online once it's ready, and opening the site is one small change.
 
-- [ ] **7.1 Pages for search engines.** The home page and all 47 sections are [built ahead of time](decisions.md#not-in-v0), each with its words, its own title, and a picture for a link in a chat. `sitemap.xml` lists them, and nothing that belongs to a person.
+- [x] **7.1 Pages for search engines.** The home page and all 47 sections [can be read without JavaScript](front-end.md#without-javascript), each with its own title, and a picture for a link in a chat. `sitemap.xml` lists them, and nothing that belongs to a person.
   - Done when: without JavaScript, every section can be read at its own address, and a link to one shows its title and its badge in a chat.
 - [ ] **7.2 Limits.** [One for the entries](../product/entries.md#limits) of each person a day, and one for the whole site a month. For trials, one for each browser, each IP address and the whole site a day. Each number is a [setting](limits-and-costs.md#limits), and Zoe picks them first.
   - Done when: a test reaches each limit, and the words are still saved, and sorted later.
@@ -381,5 +381,5 @@ One setting of the server keeps 7.3 and 7.4 closed until 7.8. So each task can g
   - Done when: a lawyer has read it.
 - [ ] **7.7 The words of other people.** Whatever the dietitian, the professionals and the lawyer change, and the food labels of the United States, if we write them.
   - Done when: no page says any more that nobody has reviewed it.
-- [ ] **7.8 Open.** Google [reviews the brand](sign-in.md#what-google-wants-from-us), and the invite links go. Someone goes through [Privacy and safety](../product/privacy-and-safety.md) line by line once more, with everything that is marked v1. Then Zoe changes the setting.
+- [ ] **7.8 Open.** Google [reviews the brand](sign-in.md#what-google-wants-from-us), and the invite links go. Someone goes through [Privacy and safety](../product/privacy-and-safety.md) line by line once more, with everything that is marked v1. Then Zoe changes the setting, and gives Google's Search Console the address of `sitemap.xml`.
   - Done when: the line at the top of this step holds.
