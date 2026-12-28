@@ -23,6 +23,7 @@ struct LeavingTests {
         "users": "account", "invites": "invite", "entries": "entries", "meals": "meals", "meal_foods": "foods",
         "feelings": "feelings", "claims": "claims", "health_notes": "health_notes", "user_badges": "badges",
         "answers": "answers", "page_stamps": "challenges", "user_sections": "margins", "telegram_links": "telegram",
+        "weekly_summaries": "weeks",
     ]
 
     /// Columns that say nothing about them, so the file leaves them out.
@@ -33,6 +34,7 @@ struct LeavingTests {
         "feelings": ["entry_id", "position"], "claims": ["entry_id", "position"], "health_notes": ["entry_id"],
         "user_badges": ["user_id"], "answers": ["id", "user_id"],
         "page_stamps": ["user_id"], "user_sections": ["user_id"], "telegram_links": ["user_id", "code_hash"],
+        "weekly_summaries": ["user_id", "asked_at", "thrown_away"],
     ]
 
     @Test
@@ -80,7 +82,7 @@ struct LeavingTests {
                 #expect(columns.subtracting(record.keys) == Self.leftOut[table] ?? [], "\(table)")
             }
             let theirs = [
-                "Soup", "dish", "food", "feeling", "claim", "note", "badge", "answer", "challenge", "margin",
+                "Soup", "dish", "food", "feeling", "claim", "note", "badge", "answer", "challenge", "margin", "week",
             ].map { "\($0) of Ming" }
             for words in theirs + ["ming@example.com"] {
                 #expect(reply.text.contains(words), "\(words)")
@@ -164,6 +166,9 @@ struct LeavingTests {
             """
             INSERT INTO page_stamps (user_id, chapter, questions)
             SELECT user_id, 0, ARRAY[\("challenge of \(name)")] FROM entries WHERE id = \(entry)
+            """,
+            """
+            INSERT INTO weekly_summaries SELECT user_id, now(), \("week of \(name)"), now() FROM entries WHERE id = \(entry)
             """,
             // The number of a chat is another one for each of them.
             "INSERT INTO telegram_links (user_id, chat) SELECT user_id, \(name.count) FROM entries WHERE id = \(entry)",

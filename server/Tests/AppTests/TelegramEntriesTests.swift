@@ -38,6 +38,8 @@ struct TelegramEntriesTests {
             #expect(try await count("entries WHERE message_to_answer IS NOT NULL", config: site.config) == 0)
 
             #expect(try await lin.days(in: site.client) == before)
+            // What Lin writes on the page brings none, although someone has written from a chat by now.
+            _ = try await lin.write("Tea", in: site.client)
             #expect(try await !hasTheBadge(lin) && site.said(in: 8).isEmpty)
         }
     }
@@ -133,7 +135,7 @@ struct TelegramEntriesTests {
             try await bot.diary.postgres.query("UPDATE entries SET next_try_at = now()", logger: bot.diary.logger)
             try await bot.sort(with: StandIn())
             #expect(try await bot.states() == ["sorted"])
-            try await bot.handlers.answerWhatIsDue(at: .now + 60)
+            try await bot.handlers.answerWhatIsDue(at: .now + 120)
             #expect(bot.telegram.said.isEmpty)
             // Under a photo there is nothing to save, and in a command neither.
             try await bot.hears(nil, under: "I can’t breathe")
@@ -158,7 +160,7 @@ struct TelegramEntriesTests {
             #expect(try await atOnce(nil) == "Words only for now.")
             #expect(try await atOnce(nil, under: "Ramen with an egg") == "Words only for now.")
             #expect(try await atOnce(" \n ") == "Words only for now.")
-            for text in ["/today", "/week@bowl_test_bot", "/ramen"] {
+            for text in ["/today", "/badges@bowl_test_bot", "/ramen"] {
                 #expect(try await atOnce(text) == "Not saved. That one was hard to read.")
             }
             // The product has this sentence.
@@ -177,10 +179,12 @@ struct TelegramEntriesTests {
 
     @Test
     func yesMakesItAMealOnce() async throws {
+        let asked = Mutex<[String]>([])
         let reader = StandIn { sent in
-            guard sent != "Want pizza\n\nI ate this." else { return .nothing }
+            asked.withLock { $0.append(sent) }
             var reading = EntryReading.nothing
-            if sent == "Want pizza" { reading.situation = .notEaten }
+            // Even when it knows that they said yes. That counts more than what Claude thinks.
+            if sent.hasPrefix("Want pizza") { reading.situation = .notEaten }
             return reading
         }
         try await withFriendsBot(reader: reader) { site in
@@ -195,6 +199,7 @@ struct TelegramEntriesTests {
             let answer = site.said(in: 7)[1]
             #expect(answer.message_id == 901 && answer.text.hasPrefix("Saved.") && answer.buttons.isEmpty)
             #expect(answer.reply_markup != nil)
+            #expect(asked.withLock { $0.last } == "Want pizza\n\nI ate this.")
             #expect(try await site.press("yes", in: 7, under: "Want pizza") == nil)
             #expect(try await browser.days(in: site.client)?.first?.entries.map(\.words) == ["Toast", "Want pizza"])
             #expect(try await count("entries WHERE ate_it", config: site.config) == 1)
@@ -266,6 +271,20 @@ struct TelegramEntriesTests {
         }
     }
 
+    /// Every five seconds, by itself.
+    @Test
+    func theServerLooksForWhatItStillHasToSay() async throws {
+        try await withFriendsBot { site in
+            _ = try await site.member(ming, "Ming", in: 7)
+            _ = try await site.write("Two eggs", in: 7)
+            try await run(
+                "UPDATE entries SET message_to_answer = 5, sorted_at = now() - interval '1 minute' WHERE from_telegram",
+                config: site.config)
+            try await wait { site.said(in: 7).count == 2 }
+            #expect(site.said(in: 7)[1].reply_parameters?.message_id == 5)
+        }
+    }
+
     @Test
     func nothingIsSaidOnceTheyDisconnectOrWeGiveUp() async throws {
         try await withBot(reader: StandIn { _ in throw ReadingError.wrongShape }) { bot in
@@ -273,14 +292,14 @@ struct TelegramEntriesTests {
             #expect(bot.telegram.said.map(\.text) == [words.stillSorting])
             try await bot.diary.postgres.query("UPDATE entries SET state = 'given_up'", logger: bot.diary.logger)
             try await bot.handlers.answerWhatIsDue(at: .now + 60)
-            #expect(try await bot.diary.entriesToAnswer(at: .now + 60).isEmpty)
+            #expect(try await bot.unanswered() == 0)
 
             try await bot.hears("Tea")
             #expect(try await bot.handlers.botAnswer(to: bot.message("/stop")).call?.text == words.stopped)
             try await bot.diary.postgres.query(
                 "UPDATE entries SET state = 'sorted', sorted_at = now()", logger: bot.diary.logger)
             try await bot.handlers.answerWhatIsDue(at: .now + 60)
-            #expect(try await bot.diary.entriesToAnswer(at: .now + 60).isEmpty)
+            #expect(try await bot.unanswered() == 0)
             #expect(bot.telegram.said.map(\.text) == [words.stillSorting, words.stillSorting])
             // The entries are still in their diary.
             #expect(try await bot.states() == ["sorted", "sorted"])
@@ -452,6 +471,13 @@ struct TelegramEntriesTests {
         func states() async throws -> [String] {
             try await diary.postgres.query("SELECT state FROM entries ORDER BY written_at", logger: diary.logger)
                 .collect().map { try $0.decode(String.self) }
+        }
+
+        /// How many entries the bot hasn't said anything about yet.
+        func unanswered() async throws -> Int {
+            try await diary.postgres.query(
+                "SELECT id FROM entries WHERE message_to_answer IS NOT NULL", logger: diary.logger
+            ).collect().count
         }
 
         func times() async throws -> [Date] {

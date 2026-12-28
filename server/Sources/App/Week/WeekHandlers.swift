@@ -50,7 +50,10 @@ extension Handlers {
     func shown(_ week: Week) -> Components.Schemas.Week {
         let sentences = WeekSentences(book: book, questions: questions)
         let facts = WeekFacts(week, questions: questions)
-        let counts = facts.flatMap(sentences.counts)
+        let counts = facts.flatMap { facts in
+            // Claude's words, as long as every one of them is still true.
+            week.summary.flatMap { try? sentences.pieces(of: $0, from: facts) } ?? sentences.counts(facts)
+        }
         var notice = facts.flatMap(sentences.notice)
         notice?.inToday = week.isInToday
         return .init(

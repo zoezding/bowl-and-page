@@ -4,7 +4,7 @@ The home page and the sign-in page have two links, Privacy policy and Your healt
 
 This is the short version for v0. It follows how the site is built, and a lawyer hasn't written or checked it. A lawyer revises it before v1.
 
-The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about. Only what belongs to the weekly summary, and to the questions our Telegram bot will ask, still waits for its task.
+The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about. Only what belongs to the questions our Telegram bot will ask still waits for its task.
 
 ---
 
@@ -34,9 +34,9 @@ To run your diary, and nothing else. We don’t sell it, show ads, use tracking 
 | --- | --- | --- |
 | DigitalOcean | Everything above, on a server and database in Toronto | It hosts the site |
 | Cloudflare | Whatever passes between you and the site | DigitalOcean uses its network to deliver the site |
-| Anthropic, which makes Claude | Each entry you write, but not your email, your account or your earlier entries. Once a week, a short list of facts from your week | Claude sorts entries into meals and feelings, and writes your weekly summary |
+| Anthropic, which makes Claude | Each entry you write, but not your email, your account or your earlier entries. Once a week, a short list from your week: on how many days some foods turned up, and what you called some of those meals | Claude sorts entries into meals and feelings, and writes your weekly summary |
 | Google | That you signed in to Bowl & Page | Sign-in |
-| Telegram | Your name, in the message that Zoe gets when you start. If you connect our bot, also what you and it send each other. These chats aren’t end-to-end encrypted | It carries these messages |
+| Telegram | Your name, in the message that Zoe gets when you start. If you connect our bot, also what you and it send each other, such as the summary of your week. These chats aren’t end-to-end encrypted | It carries these messages |
 | Zoe | Could see entries while fixing a problem, and doesn’t read them otherwise. She gets one Telegram message with your name when you start: when you write your first entry, or tick the two boxes to connect our bot. It doesn’t say what you wrote. Once a week she looks at food words our list doesn’t know yet and how often each one came up, without names or the rest of the entry | Zoe runs the server |
 
 Some of these companies may handle data outside Canada, including in the US. We’d also share information if the law required it.
@@ -84,7 +84,7 @@ To keep your diary, choose what to teach you next, write your weekly summary, an
 
 **Who gets it**
 
-DigitalOcean stores it. It passes through Cloudflare’s network on the way there. Anthropic’s Claude reads each entry to sort it. Telegram carries it if you connect the bot. Nobody else gets it, and we never sell it.
+DigitalOcean stores it. It passes through Cloudflare’s network on the way there. Anthropic’s Claude reads each entry to sort it. Telegram carries what you write to our bot and what it sends you, such as your weekly summary, if you connect it. Nobody else gets it, and we never sell it.
 
 **Your say**
 

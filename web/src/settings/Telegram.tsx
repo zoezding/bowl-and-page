@@ -171,6 +171,10 @@ function FoldedPaper({ state, hasFailed, needsTicks }: Props) {
                     <dd>It saves your words and tells you which badge they touched.</dd>
                   </div>
                   <div>
+                    <dt>/week</dt>
+                    <dd>The summary of your last week. It also comes by itself on Monday morning.</dd>
+                  </div>
+                  <div>
                     <dt>/stop</dt>
                     <dd>Disconnects the chat. Your diary stays here.</dd>
                   </div>
@@ -181,6 +185,7 @@ function FoldedPaper({ state, hasFailed, needsTicks }: Props) {
               <section>
                 <h3>{connected ? "Who can read the chat" : "Before you connect"}</h3>
                 <p>
+                  {!connected && "On Mondays, the bot sends you the summary of your week. "}
                   Chats with a bot aren’t end-to-end encrypted. Telegram keeps those messages on its servers. You can
                   disconnect here, or send /stop, and your diary stays on this site.
                 </p>

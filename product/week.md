@@ -1,6 +1,6 @@
 # The weekly summary
 
-One every Monday morning, looking back at what you ate, how you felt and what you learned last week. You read it on the website, and it also arrives in Telegram if you connected it. v1 adds an email reminder.
+One every Monday morning, looking back at what you ate, how you felt and what you learned last week. You read it on the website, and it also [arrives in Telegram](telegram.md) if you connected it. v1 adds an email reminder.
 
 1. **The week as a grid.** Seven days are seven folds of paper, with that day's foods standing on them. Move the sun to see mornings, middays and evenings, or [tap a food](#looking-at-one-thing). Saved as a PDF it is [a table](#saved-as-a-pdf).
 2. **Food groups that came up.** Only which ones were common and which were rare. Never too much or too little.
@@ -25,6 +25,16 @@ Code works it out from the entries each time someone opens the week. So an entry
 - **Until their first Monday,** the page shows the week that goes on, and nothing is counted. Before the first entry it says “Nothing on this page yet. Meals land here as you write them.” After it, “One day on this page so far. That’s not enough to look for a pattern, so here is what you wrote.” From the third day on, it says nothing.
 - **Nothing is counted or asked** about a week with an emergency, not wanting to live or barely eating in it, or with an entry that isn't sorted yet. It only shows what they wrote.
 - **While badges are stopped,** the days have nothing but words: no foods, no feelings and no badges.
+
+## In Claude's words
+
+From 7:00 on Monday, what turned up last week can be in Claude's words, such as “Eggs found their way into the week on four days, as in Wednesday’s steak and eggs, and leafy greens on three.” [Code checks each of them](../architecture/ai.md#the-weekly-summary).
+
+- **It says the same as our own sentences,** and it can also quote some of their meals. It never judges, compares or asks something.
+- **Our own sentences show** until there is a text, when Claude wrote something wrong, and as soon as an entry changes what is true. Nobody has to wait, and nothing says which of the two it is.
+- **After a change, last week gets a new text** within the hour. An earlier week keeps our own sentences.
+- **The question for next week stays in our words.** Today shows it too, and Claude could turn it into advice.
+- **Only for someone with an account,** like Week itself. In a week where nothing is counted, and while badges are stopped, Claude isn't asked.
 
 ## Looking at one thing
 

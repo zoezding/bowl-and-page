@@ -55,14 +55,14 @@ struct AnswerTests {
             {"content":[],"stop_reason":"max_tokens","usage":{"input_tokens":\(new),"output_tokens":\(out),
             "cache_creation_input_tokens":\(remembered),"cache_read_input_tokens":\(read)}}
             """
-        #expect(MeasuredReading.cost(of: Data(body.utf8)) == cost)
+        #expect(ClaudeAnswer(status: 200, body: Data(body.utf8)).cost(at: .haiku) == cost)
     }
 
     @Test
     func aRefusalIsFree() {
         let busy = Data(#"{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}"#.utf8)
-        #expect(MeasuredReading.cost(of: busy) == nil)
-        #expect(MeasuredReading.cost(of: Data("<html>".utf8)) == nil)
+        #expect(ClaudeAnswer(status: 529, body: busy).cost(at: .haiku) == nil)
+        #expect(ClaudeAnswer(status: 502, body: Data("<html>".utf8)).cost(at: .haiku) == nil)
     }
 
     @Test

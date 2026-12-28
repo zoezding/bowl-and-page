@@ -55,6 +55,12 @@ final class FriendsBot: Service {
         }
     }
 
+    /// Writes to someone who hasn't just written to us. An error says why it didn't arrive.
+    func send(_ text: String, to chat: Int64) async throws {
+        let message = BotCall.say(text, in: chat)
+        try await bot.ask(message.method, message)
+    }
+
     func run() async {
         // When the server stops, the waiting ends with an error, and there is nothing left to do.
         try? await cancelWhenGracefulShutdown {
@@ -78,8 +84,7 @@ final class FriendsBot: Service {
         do {
             let answer = try await bot.ask("getMe", [String: String]())
             let name = try JSONDecoder().decode(Answer.self, from: answer).result.username
-            try await bot.ask(
-                "setWebhook", Webhook(url: siteAddress + "/telegram/webhook", secret_token: secret))
+            try await bot.ask("setWebhook", Webhook(url: siteAddress + "/telegram/webhook", secret_token: secret))
             found.withLock { $0 = name }
         } catch {
             logger.error("Could not set up the bot for friends", metadata: ["why": "\(TelegramProblem.reason(for: error))"])

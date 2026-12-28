@@ -45,6 +45,18 @@ extension EntrySorter {
     }
 }
 
+extension WeekWriter {
+    static func forTests(
+        _ diary: DatabaseDiary, writer: any SummaryWriter, now: @escaping @Sendable () -> Date
+    ) throws -> WeekWriter {
+        let book = try Book(folder: contentFolder)
+        let questions = try QuestionPicker(folder: contentFolder, book: book)
+        return WeekWriter(
+            diary: diary, writer: writer, questions: questions, sentences: WeekSentences(book: book, questions: questions),
+            now: now)
+    }
+}
+
 /// Nobody has written anything, and nobody can.
 struct EmptyDiary: Diary {
     func owner(in browser: SessionToken, at now: Date) async throws -> DiaryOwner? { nil }
@@ -96,6 +108,7 @@ struct EmptyDiary: Diary {
         _ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date
     ) async throws -> Bool { false }
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
+    func latestWeek(in chat: Int64, at now: Date) async throws -> Week? { nil }
     func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws {}
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws {}
     func linkToTelegram(
@@ -162,6 +175,7 @@ struct AlwaysWritten: Diary {
         _ note: String, inMarginOf section: String, in browser: SessionToken, at now: Date
     ) async throws -> Bool { false }
     func week(with date: String?, in browser: SessionToken, at now: Date) async throws -> Week? { nil }
+    func latestWeek(in chat: Int64, at now: Date) async throws -> Week? { nil }
     func keepQuestion(from monday: String?, in browser: SessionToken, at now: Date) async throws {}
     func give(_ badge: HiddenBadges.JustNow, to browser: SessionToken, at now: Date) async throws {}
     func linkToTelegram(

@@ -41,6 +41,10 @@
     "wordsOnly": "Words only for now.",
     "yes": "Yes, save it",
     "no": "No",
-    "notSaved": "Not saved."
+    "notSaved": "Not saved.",
+    "toNotice": "To notice next week:",
+    "wholeWeek": "The whole week:",
+    "noSummary": "No summary for this week. What you wrote is here:",
+    "paused": "Badges, questions and reminders are paused. You can turn them back on in Settings."
   }
 }

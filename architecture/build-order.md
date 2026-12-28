@@ -307,7 +307,7 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: a message that Telegram sends twice is saved once. The cases of 1.6 and 1.7 get the same answers as on the page, and a photo gets “Words only for now.” The first entry from the chat brings the badge.
 - [ ] **4.4 A badge and its question.** The outline, the question with three buttons, and the coloured badge after a right answer.
   - Done when: a badge coloured in from the chat is coloured in on the page, and pressing a button twice counts once.
-- [ ] **4.5 Commands.** `/today`, `/badges` and `/undo`. `/week` waits for 5.4b.
+- [ ] **4.5 Commands.** `/today`, `/badges` and `/undo`. `/week` came with 5.4b.
   - Done when: each answers for the person who sent it and nobody else, and 0.13 covers them.
 - [ ] **4.6 Questions from the bot.** At mealtimes and after a meal, both off until someone turns them on, with every rule under [Telegram bot](../product/telegram.md). `BotPrompt`.
   - Done when: tests with a made-up clock cover each rule, two servers at once ask once, and nobody whose badges are stopped is asked anything.
@@ -320,11 +320,11 @@ Each is done when the picture works from the keyboard and says the same in words
   - Done when: a made-up week gives the right facts, two days of entries name no pattern, a pattern lists its three meals, and an undone entry is out of the facts.
 - [x] **5.2 The Week page.** Seven folds, the sun to drag, a food to tap, earlier weeks, and the example for someone signed out.
   - Done when: every [Week picture](../design/screens/README.md#week) but `headline` has a matching page.
-- [ ] **5.3 Claude words it.** A better Claude, only from the facts of 5.1, and [checked](ai.md#the-weekly-summary). `WeeklySummary` keeps the text, and the job on Monday morning asks for it.
+- [x] **5.3 Claude words it.** A better Claude, only from the facts of 5.1, and [checked](ai.md#the-weekly-summary) word by word. `WeeklySummary` keeps the text, and the job on Monday morning asks for it.
   - Done when: a made-up answer with a wrong number or a wrong quote is thrown away, and the fixed sentences show instead. Undoing an entry makes the text again.
 - [x] **5.4a One thing to notice.** [“Keep it in Today”](../product/week.md#the-question-in-today) and “Take it out”. It was meant to be in `WeeklySummary`. Only last week's question can be kept, so one date in `users` is enough.
   - Done when: the question is gone after Sunday, steps aside while a badge asks something, and goes with an entry it needs.
-- [ ] **5.4b The summary in Telegram.** It also arrives there, with `/week`. It needs 4.2.
+- [x] **5.4b The summary in Telegram.** It also [arrives there](../product/telegram.md) on Monday, and with `/week`. It needs 4.2.
   - Done when: it arrives once.
 - [x] **5.5a On paper.** One page that prints well: a day, a week and [everything](../product/week.md#saved-as-a-pdf).
   - Done when: “Save as PDF” in Safari and in Chrome gives pages with nothing cut off, and the week is a table.

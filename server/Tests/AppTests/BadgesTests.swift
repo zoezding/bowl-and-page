@@ -432,7 +432,9 @@ struct BadgesTests {
             #expect(try await ming.days(in: client)?.first?.entries.first?.badge?.coloured == nil)
             #expect(try await answer("iron", "beef", for: entry, by: ming, in: client).status == .ok)
             let coloured = try #require(try await ming.days(in: client)?.first?.entries.first?.badge?.coloured)
-            #expect(coloured.date == day(of: .now, in: .gmt))
+            // Where they are, and not in UTC, where it can be tomorrow already.
+            let toronto = try #require(TimeZone(identifier: "America/Toronto"))
+            #expect(coloured.date == day(of: .now, in: toronto))
             #expect(coloured.lesson.isEmpty == false && coloured.sources.isEmpty == false)
 
             // Right once more, it stays the badge of the first day.

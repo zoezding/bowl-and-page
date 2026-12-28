@@ -325,6 +325,31 @@ let tableChanges = [
         ]
     ),
     TableChange(
+        name: "the weeks in Claude's words",
+        statements: [
+            // Whoever makes the row asks Claude. Until its text is there, `words` is empty.
+            """
+            CREATE TABLE weekly_summaries (
+              user_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+              monday date NOT NULL,
+              words text,
+              asked_at timestamptz NOT NULL,
+              thrown_away integer NOT NULL DEFAULT 0,
+              PRIMARY KEY (user_id, monday)
+            )
+            """
+        ]
+    ),
+    TableChange(
+        name: "the summary in Telegram",
+        statements: [
+            // Whoever fills this in sends the message.
+            "ALTER TABLE weekly_summaries ADD COLUMN sent_at timestamptz",
+            // Without Claude, a row only says that the message was sent.
+            "ALTER TABLE weekly_summaries ALTER COLUMN asked_at DROP NOT NULL",
+        ]
+    ),
+    TableChange(
         name: "entries from our bot in Telegram",
         statements: [
             // `message_to_answer` is the number of their message in the chat, until the bot has said what came of it.

@@ -145,6 +145,9 @@ protocol Diary: Sendable {
     /// Everyone's entries that are sorted, while nobody has said so in the chat.
     func entriesToAnswer(at now: Date) async throws -> [UUID]
 
+    /// The same as `week(with: nil, …)`. Nil when the chat isn't connected.
+    func latestWeek(in chat: Int64, at now: Date) async throws -> Week?
+
     // And these again for whoever is signed in.
 
     /// Every record we have about them, as JSON.

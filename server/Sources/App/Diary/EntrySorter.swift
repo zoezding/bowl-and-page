@@ -138,22 +138,8 @@ struct EntrySorter: Sendable {
         }
     }
 
-    /// Adds an answer of Claude to the day. That is for everyone together, so it names no user.
     private func count(_ microdollars: Int) async {
-        do {
-            try await postgres.query(
-                """
-                INSERT INTO usage (day, calls, microdollars)
-                VALUES (\(day(of: now(), in: .gmt))::date, 1, \(microdollars))
-                ON CONFLICT (day) DO UPDATE SET calls = usage.calls + 1,
-                  microdollars = usage.microdollars + excluded.microdollars
-                """,
-                logger: logger
-            )
-        } catch {
-            // The entry matters more.
-            logger.error("Could not count what Claude cost", metadata: ["why": "\(nameForLog(error))"])
-        }
+        await postgres.count(microdollars, at: now(), logger: logger)
     }
 
     private func delete(_ entry: Claimed) async throws -> Bool {
@@ -423,18 +409,6 @@ struct EntrySorter: Sendable {
             isOver ? "Gave up on sorting an entry" : "Could not sort an entry",
             metadata: ["why": "\(nameForLog(error))", "try": "\(entry.tries)"]
         )
-    }
-
-    /// Never more than the kind of error. The message of Claude or PostgreSQL can quote the entry.
-    private func nameForLog(_ error: any Error) -> String {
-        switch error {
-        case ReadingError.refusedRequest(let status, _, let code):
-            "Claude answered \(status)" + (code.map { ", \($0)" } ?? "")
-        case let error as ReadingError: error.description
-        case let error as PostgresTransactionError: error.closureError.map(nameForLog) ?? "PostgresTransactionError"
-        case let error as PSQLError: "PostgreSQL error \(error.serverInfo?[.sqlState] ?? "without a code")"
-        default: "\(type(of: error))"
-        }
     }
 }
 

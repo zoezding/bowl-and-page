@@ -67,6 +67,11 @@ extension Handlers {
         case .stop:
             return BotAnswer(
                 call: .say(try await diary.disconnect(chat) ? words.stopped : words.notConnected, in: chat))
+        case .week:
+            guard let bot = friendsBot, let week = try await diary.latestWeek(in: chat, at: .now) else {
+                return BotAnswer(call: .say(words.notConnected, in: chat))
+            }
+            return BotAnswer(call: .say(words.summary(of: shown(week), siteAddress: bot.siteAddress), in: chat))
         case .words, .tooLong, .anotherCommand, .noWords:
             guard try await diary.isConnected(chat) else {
                 return BotAnswer(call: .say(words.notConnected, in: chat))
@@ -76,7 +81,7 @@ extension Handlers {
         case .tooLong(let over): return BotAnswer(call: .say(isTooLong(by: over), in: chat, about: message.message_id))
         case .anotherCommand: return BotAnswer(call: .say(replies.unreadable, in: chat, about: message.message_id))
         case .noWords: return BotAnswer(call: .say(words.wordsOnly, in: chat, about: message.message_id))
-        case .start, .stop, .words: break
+        case .start, .stop, .week, .words: break
         }
         // Telegram sends a message again when our answer got lost.
         guard let id = try await diary.save(entry, at: sentAt) else { return BotAnswer() }
@@ -155,11 +160,21 @@ extension Handlers {
     }
 }
 
+extension Handlers {
+    /// What our bot sends by itself on Monday. Nil without a bot, and when nothing in the week is counted.
+    func message(about week: Week) -> String? {
+        let page = shown(week)
+        guard let bot = friendsBot, page.counts != nil else { return nil }
+        return replies.telegram.summary(of: page, siteAddress: bot.siteAddress)
+    }
+}
+
 /// What someone can send to the bot.
 enum ToTheBot: Equatable {
     /// They pressed Start. The code is nil when they didn't come from a link of ours.
     case start(TelegramCode?)
     case stop
+    case week
     /// Anything else that starts with a slash.
     case anotherCommand
     case words
@@ -177,6 +192,7 @@ enum ToTheBot: Equatable {
         switch first.prefix(while: { $0 != "@" }).lowercased() {
         case "/start": self = .start(parts.count > 1 ? TelegramCode(String(parts[1])) : nil)
         case "/stop": self = .stop
+        case "/week": self = .week
         case let command where command.hasPrefix("/"): self = .anotherCommand
         default:
             let over = text.utf16.count - Entry.longest

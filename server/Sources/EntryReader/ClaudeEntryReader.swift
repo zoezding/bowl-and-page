@@ -61,23 +61,14 @@ public struct ClaudeEntryReader: EntryReader {
     public func readAndMeasure(
         _ entry: String, spent: @Sendable (Int) async -> Void = { _ in }
     ) async throws -> MeasuredReading {
-        var request = HTTPClientRequest(url: "https://api.anthropic.com/v1/messages")
-        request.method = .POST
-        request.headers.add(name: "x-api-key", value: apiKey)
-        request.headers.add(name: "anthropic-version", value: "2026-10-21")
-        request.headers.add(name: "content-type", value: "application/json")
-        request.body = .bytes(Array(requestBody(for: entry).utf8))
-
         let start = ContinuousClock.now
-        let response = try await http.execute(request, timeout: .seconds(30))
-        let bytes = try await response.body.collect(upTo: 1024 * 1024)
+        let answer = try await askClaude(requestBody(for: entry), apiKey: apiKey, seconds: 30, http: http)
         let time = ContinuousClock.now - start
 
-        let body = Data(bytes.readableBytesView)
-        if let microdollars = MeasuredReading.cost(of: body) {
+        if let microdollars = answer.cost(at: .haiku) {
             await spent(microdollars)
         }
-        return try MeasuredReading(status: Int(response.status.code), body: body, time: time)
+        return try MeasuredReading(status: answer.status, body: answer.body, time: time)
     }
 
     func requestBody(for entry: String) -> String {
@@ -95,25 +86,9 @@ public struct MeasuredReading: Sendable {
     public var time: Duration
 
     init(status: Int, body: Data, time: Duration) throws {
+        let (text, usage) = try ClaudeAnswer(status: status, body: body).opened()
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-
-        guard status == 200 else {
-            let problem = try? decoder.decode(ProblemBody.self, from: body).error
-            throw ReadingError.refusedRequest(
-                status: status, message: problem?.message ?? "no message", code: problem?.details?.errorCode
-            )
-        }
-        let answer = try decoder.decode(AnswerBody.self, from: body)
-
-        // Claude can refuse, or run out of tokens halfway. Then the text isn't
-        // the JSON we asked for, so look at this before reading it.
-        guard answer.stopReason == "end_turn" else {
-            throw ReadingError.stoppedEarly(reason: answer.stopReason ?? "unknown")
-        }
-        guard let text = answer.content.first(where: { $0.type == "text" })?.text else {
-            throw ReadingError.stoppedEarly(reason: "no text")
-        }
         do {
             reading = try decoder.decode(EntryReading.self, from: Data(text.utf8))
         } catch {
@@ -121,26 +96,10 @@ public struct MeasuredReading: Sendable {
             throw ReadingError.wrongShape
         }
         // `inputTokens` leaves out what went into the cache or came from it.
-        tokensFromCache = answer.usage.cacheReadInputTokens ?? 0
-        tokensIn = answer.usage.inputTokens + (answer.usage.cacheCreationInputTokens ?? 0) + tokensFromCache
-        tokensOut = answer.usage.outputTokens
+        tokensFromCache = usage.cacheReadInputTokens ?? 0
+        tokensIn = usage.inputTokens + (usage.cacheCreationInputTokens ?? 0) + tokensFromCache
+        tokensOut = usage.outputTokens
         self.time = time
-    }
-
-    /// In millionths of a US dollar, with [the prices of Haiku 5.5](https://platform.claude.com/docs/en/about-claude/pricing).
-    /// Nil when Claude refused the request, because that is free.
-    static func cost(of body: Data) -> Int? {
-        struct Answer: Decodable {
-            let usage: AnswerBody.Usage
-        }
-        let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
-        guard let usage = try? decoder.decode(Answer.self, from: body).usage else { return nil }
-        // Remembering something for an hour costs double, and reading it again a tenth.
-        let tokensIn =
-            Double(usage.inputTokens) + 2 * Double(usage.cacheCreationInputTokens ?? 0)
-            + 0.1 * Double(usage.cacheReadInputTokens ?? 0)
-        return Int((0.10 * tokensIn + 0.50 * Double(usage.outputTokens)).rounded())
     }
 }
 
@@ -173,31 +132,4 @@ public enum ReadingError: Error, Equatable, CustomStringConvertible {
         case .wrongShape: "Claude's answer had the wrong shape"
         }
     }
-}
-
-private struct AnswerBody: Decodable {
-    struct Block: Decodable {
-        let type: String
-        let text: String?
-    }
-    struct Usage: Decodable {
-        let inputTokens: Int
-        let cacheCreationInputTokens: Int?
-        let cacheReadInputTokens: Int?
-        let outputTokens: Int
-    }
-    let content: [Block]
-    let stopReason: String?
-    let usage: Usage
-}
-
-private struct ProblemBody: Decodable {
-    struct Problem: Decodable {
-        struct Details: Decodable {
-            let errorCode: String?
-        }
-        let message: String
-        let details: Details?
-    }
-    let error: Problem
 }

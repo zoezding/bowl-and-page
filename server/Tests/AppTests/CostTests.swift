@@ -52,15 +52,16 @@ struct CostTests {
     @Test(arguments: [
         ([10, 10, 10, 10, 10, 10, 10], 31, "US$0.10"),
         ([10, 10, 10, 10, 10, 10, 10], 30, nil),
-        // On average it was one cent.
-        ([7], 11, "US$0.01"),
+        // A Monday, with the summaries. The one before was as dear.
+        ([1, 1, 1, 1, 1, 1, 20], 25, nil),
+        ([1, 1, 20], 61, "US$0.20"),
         // The very first day.
         ([], 11, "US$0.00"),
         ([], 10, nil),
         // Eight days ago doesn't count any more.
         ([], 40, "US$0.00"),
     ])
-    func zoeHearsOnceWhenADayCostsALotMore(before: [Int], yesterday: Int, usual: String?) async throws {
+    func zoeHearsOnceWhenADayCostsALotMore(before: [Int], yesterday: Int, dearest: String?) async throws {
         try await withDiary { diary, _ in
             let postgres = diary.postgres
             for (daysAgo, cents) in [(9, 1000)] + before.enumerated().map({ ($0.offset + 2, $0.element) })
@@ -83,8 +84,8 @@ struct CostTests {
                 }
                 await lookAtTheCost(in: postgres, at: now, logger: toZoe)
             }
-            let expected = usual.map {
-                "Claude cost a lot more than usual\ncost: US$0.\(yesterday)\nday: 2026-12-23\nusual: \($0)"
+            let expected = dearest.map {
+                "Claude cost a lot more than usual\ncost: US$0.\(yesterday)\nday: 2026-12-23\nmost in the week before: \($0)"
             }
             #expect(messages.withLock { $0 } == [expected].compactMap(\.self))
         }
