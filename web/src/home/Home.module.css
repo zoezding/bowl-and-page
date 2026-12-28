@@ -82,6 +82,16 @@
   text-decoration: underline;
 }
 
+/* In a low window a food can stand behind these words, so they bring some paper along */
+.name,
+.links nav a {
+  text-shadow:
+    0 0 3px var(--paper),
+    0 0 4px var(--paper),
+    0 0 6px var(--paper),
+    0 0 9px var(--paper);
+}
+
 /* The plate: two shadows, its rim from the side, and the plate itself */
 
 .farShadow,
@@ -222,8 +232,9 @@
   top: calc(var(--middle) - 29px);
 }
 
-/* A full one reaches up to the foods, and a long answer reaches down to them. Then the words go in front */
-.words:has(.tag[data-full="true"], .ask[data-more="true"]) {
+/* A full one reaches up to the foods, and so does a long sentence without a name tag. A long answer reaches down
+   to them. Then the words go in front */
+.words:has(.tag[data-full="true"], .ask .about, .ask[data-more="true"]) {
   z-index: 16;
 }
 
@@ -347,7 +358,7 @@
   }
 }
 
-/* What the plate asks, and where they answer */
+/* What the plate asks, and where they answer. For whoever came without an invite, it first says what this is */
 
 .seated.invited .words {
   top: calc(var(--middle-seated) + 24px);
@@ -365,6 +376,10 @@
 
 .ask .title {
   outline: none;
+}
+
+.ask .about {
+  margin-top: 12px;
 }
 
 .reply {
@@ -704,6 +719,17 @@
     top: calc(32px - 22px / var(--fit));
   }
 
+  .links .onlyWide {
+    display: none;
+  }
+
+  /* Our name and the links just fit beside each other here */
+  @media (max-width: 359px) {
+    .links nav a {
+      padding-inline: calc(6px / var(--fit));
+    }
+  }
+
   .words {
     width: 292px;
     margin-left: -146px;
@@ -815,6 +841,10 @@
 
   .ask[data-more="true"] {
     margin-top: 28px;
+  }
+
+  .ask .about {
+    margin-top: 8px;
   }
 
   .reply {

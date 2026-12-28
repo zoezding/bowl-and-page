@@ -15,6 +15,7 @@ import { rememberedPage } from "../signIn/wayBack";
 import { glide, prefersStillness } from "../stillness";
 import { type Asked, BadgePage } from "./BadgePage";
 import { CameAlong } from "./CameAlong";
+import { isInsideAnApp } from "./chatApp";
 import { DayBadges } from "./DayBadges";
 import { type Change, DayForm } from "./DayForm";
 import {
@@ -52,7 +53,10 @@ const ASK_FOR = 60_000;
 /** Where Home leaves the id of the first entry. */
 export const writtenAtTheTable = ["written at the table"];
 
-/** The diary of whoever has an invite or an account. Everyone else goes home. An address can name an earlier day. */
+/**
+ * The diary of whoever has an invite, has written something or is signed in. Everyone else goes home. An address can
+ * name an earlier day.
+ */
 export function Today() {
   const { data: session, isFetched } = useSession();
   const page = rememberedPage();
@@ -60,6 +64,10 @@ export function Today() {
   if (!isFetched) return null;
   // Whoever hasn't written anything yet has no earlier day either.
   if (date && (!isDate(date) || session?.who === "guest")) return <Navigate to="/today" replace />;
+  // Without an invite, the first entry is written at the table. With one too, once the site is open and this is a chat
+  // app: what they write would stay behind there, so Home asks for a real browser.
+  const isTooEarly = !session?.seat || (session.isOpen && isInsideAnApp(navigator.userAgent));
+  if (session?.who === "guest" && isTooEarly) return <Navigate to="/" replace />;
   switch (session?.who) {
     case "guest":
     case "trial": {

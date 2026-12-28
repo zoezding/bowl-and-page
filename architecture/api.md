@@ -52,7 +52,7 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 
 ## Who is this?
 
-`GET /api/session` answers `stranger`, `guest`, `taken`, `trial` or `member`, and what that page needs: the name tag for a guest and for someone signed in, how many entries are left, the date they are kept until, whether the ticks are done, whether signing in is open, and whether the whole site is.
+`GET /api/session` answers `stranger`, `guest`, `taken`, `trial` or `member`, and what that page needs: the name tag for a guest and for someone signed in, how many entries are left, the date they are kept until, whether the ticks are done, whether signing in is open, and whether the whole site is. [Once it is](sign-in.md#once-the-site-is-open-to-everyone), nobody is a `stranger` or finds a seat `taken`.
 
 ## When an entry is refused
 
@@ -60,8 +60,8 @@ This is the whole plan. Once an address is in `openapi.yaml`, that file says exa
 
 | Code | When |
 | --- | --- |
-| `403 no_invite` | This browser has no invite and no account |
-| `403 seat_taken` | The invite connected to an account, and this browser isn't signed in to it |
+| `403 no_invite` | This browser has no invite and no account. Once the site is open to everyone, this doesn't come up any more |
+| `403 seat_taken` | The invite connected to an account, and this browser isn't signed in to it. Once the site is open to everyone, only when another tab signed in with this trial at the same moment |
 | `403 ticks_missing` | The two ticks aren't done, or the answer where they live is missing |
 | `409 trial_full` | Three entries are written |
 | `422 too_long` | More than 500 characters, counted the way the browser counts them |

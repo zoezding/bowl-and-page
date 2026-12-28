@@ -100,6 +100,16 @@ struct ReadyMadePageTests {
         }
     }
 
+    @Test
+    func onceEveryoneGetsInItSpeaksOfNoFriends() throws {
+        let book = try Book(folder: contentFolder)
+        for isOpen in [false, true] {
+            let words = try ReadyMadePages(folder: contentFolder, book: book, isOpen: isOpen).home.words
+            #expect(words.contains("friends") == !isOpen)
+            #expect(words.contains("General knowledge, not medical advice. A dietitian hasn’t reviewed it yet."))
+        }
+    }
+
     /// The list for search engines has the home page, the 47 sections and the two privacy pages. Each of them says
     /// that it's the page itself.
     @Test

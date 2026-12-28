@@ -257,8 +257,9 @@ struct DiaryTests {
             let id = UUID()
             _ = try await ming.write("Oatmeal", id: id, start: Start(), in: client)
 
-            for _ in 1...2 {
-                let reply = try await lin.write("Toast", id: id, start: Start(), in: client)
+            // The same words don't open Ming's diary either.
+            for words in ["Toast", "Toast", "Oatmeal"] {
+                let reply = try await lin.write(words, id: id, start: Start(), in: client)
                 #expect(reply.status == .badRequest)
                 #expect(reply.cookie == nil && reply.text.isEmpty)
             }
@@ -481,7 +482,7 @@ struct DiaryTests {
 
             #expect(try await diary.owner(in: browser, at: after) == nil)
             #expect(try await diary.days(in: browser, at: after) == nil)
-            let limit = diary.entriesPerInvite
+            let limit = diary.trialEntries
             #expect(try await diary.left(with: invite, at: after) == limit)
 
             // The old cookie is still there, and the two ticks are needed again.
@@ -543,7 +544,7 @@ struct DiaryTests {
                 var handlers = try Handlers.forTests()
                 handlers.diary = DatabaseDiary(
                     postgres: postgres, logger: quiet, table: handlers.questions.table,
-                    hidden: HiddenBadges(book: handlers.book), entriesPerInvite: 3)
+                    hidden: HiddenBadges(book: handlers.book), trialEntries: 3)
                 // Claude's own message may quote the entry too.
                 let reader = StandIn { throw ReadingError.refusedRequest(status: 400, message: "Odd: \($0)") }
                 let sorter = try EntrySorter.forTests(postgres, reader: reader, logger: quiet)

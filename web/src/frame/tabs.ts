@@ -16,9 +16,10 @@ const SIGN_IN: Tab = { name: "Sign in", address: "/sign-in", place: 3 };
 
 function tabsOf(session?: Schemas["Session"]) {
   const isMember = session?.who === "member";
-  const canWrite = isMember || session?.who === "guest" || session?.who === "trial";
+  // Whoever is new starts at the table on Home. A friend's place in the diary is there from the start.
+  const hasDiary = isMember || session?.who === "trial" || session?.seat !== undefined;
   return [
-    ...(canWrite ? [TODAY] : []),
+    ...(hasDiary ? [TODAY] : []),
     ALMANAC,
     WEEK,
     ...(isMember ? [SETTINGS] : session?.canSignIn ? [SIGN_IN] : []),

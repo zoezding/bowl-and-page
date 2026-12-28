@@ -62,9 +62,19 @@ Anyone who has the link can see the name and the line, so nothing private goes i
 | The link is wrong, or its account was deleted | The page for people without an invite. If they had also written on another phone, those entries stay there until their date, and signing in there says “This seat is taken.” |
 | A new Google account signs in without an invite | The page for people without an invite. We keep nothing about that account |
 
+### Once the site is open to everyone
+
+The last six rows above are for v0, which is only for friends. In v1, everyone who lives in Canada or the United States gets in:
+
+- **Nobody needs an invite.** Everyone finds the box on the plate, and any Google account can keep a diary. “We’re testing with a few friends right now.”, “Sign-ups open later.” and “This seat is taken.” are gone.
+- **Tapping a food puts it into the sentence.** It no longer tells a fact on the plate.
+- **Each browser has three entries of its own.**
+- **An invite still brings the name tag and Zoe's line,** until the invite links go. If its seat is taken, the link shows the same table as everyone's, without the name.
+- **Inside a chat app,** everyone is asked for Safari or Chrome before their first entry, and not only friends.
+
 ## Accounts
 
-- v0 is only for friends with an invite. One invite link connects to one Google account. Without an invite nobody can write or make an account. Someone who has an account can sign in from any browser.
+- v0 is only for friends with an invite. One invite link connects to one Google account. Without an invite nobody can write or make an account. Someone who has an account can sign in from any browser. In v1 [nobody needs an invite](#once-the-site-is-open-to-everyone).
 - A trial of three entries comes before signing in. See [From trial to sign-in](#from-trial-to-sign-in).
 - Signing in only works with Google (OAuth). There are no passwords and no email sign-up. Apple joins when there is an iPhone app.
 - What someone wrote without an account is kept for seven days and then deleted.
@@ -92,7 +102,7 @@ Home has four movements of its own, also chosen by Zoe.
 - **When it sits down:** with a name tag, tap “Sit down” or any food. Without an invite, it sits down by itself after about two seconds, and you can already type. If the seat is taken, or the page is open inside a chat app, it doesn't sit down.
 - **Only show the card that Today will answer:** go by the first food in the sentence. A dish such as beef noodle soup counts as noodles. If the first food isn't on the table, such as tofu, no card shows. While the plate is still empty, picking up a food gives a glimpse of its question.
 - **A card never covers words:** not the title, the box, the buttons, the name tag or the header. If there is no free space, it waits.
-- **The questions are written beforehand.** There are 16, with the food facts under `content/`, and AI writes none of them. Without an invite, tapping a food shows the answer on the plate, with no card.
+- **The questions are written beforehand.** There are 16, with the food facts under `content/`, and AI writes none of them. In v0, tapping a food without an invite shows the answer on the plate, with no card.
 - **The moment from writing a meal to its question doesn't change.**
 - If someone turned motion off in their system, the page starts already seated, and the light stays at the present time.
 - **It fits in the window, so nobody has to scroll.** In a low window everything gets smaller together, down to three quarters. Only below that, such as on a phone held sideways, does it scroll.

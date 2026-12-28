@@ -28,10 +28,12 @@ export interface Places {
     /** How long sitting down takes, in milliseconds. */
     time: number;
   };
-  /** Where foods stand on the plate. Without an invite there is one, in the middle, with its fact below. */
+  /** Where foods stand on the plate. For whoever can't write there is one, in the middle, with its fact below. */
   served: OnPlate;
-  /** A friend writes in the middle, so the foods of the sentence stand along the edge. */
+  /** A guest writes in the middle, so the foods of the sentence stand along the edge. */
   edge: OnPlate;
+  /** The same without an invite. No name tag stands behind the plate then, but there are more words on it. */
+  edgeWithoutTag: OnPlate;
   /**
    * The small card under a food. `keepOut` is the room the words need: to each side, up, and down. Its name tag
    * stands `tagAt` above the middle of the plate.
@@ -69,6 +71,16 @@ export const web: Places = {
       { above: [-150, 190], chair: [-246, -92] },
       { above: [150, 190], chair: [246, -92] },
       { above: [0, 236], chair: [246, 10] },
+    ],
+  },
+  edgeWithoutTag: {
+    width: 84,
+    spots: [
+      { above: [-128, -207], chair: [-128, -207] },
+      { above: [0, -236], chair: [0, -236] },
+      { above: [128, -207], chair: [128, -207] },
+      { above: [-150, 190], chair: [-246, -92] },
+      { above: [150, 190], chair: [246, -92] },
     ],
   },
   card: { width: 182, largest: 1.25, keepOut: [262, 170, 190], tagAt: 206 },
@@ -110,6 +122,16 @@ export const phone: Places = {
       { above: [0, 158], chair: [140, 74] },
     ],
   },
+  edgeWithoutTag: {
+    width: 50,
+    spots: [
+      { above: [-74, -141], chair: [-74, -141] },
+      { above: [0, -159], chair: [0, -159] },
+      { above: [74, -141], chair: [74, -141] },
+      { above: [-78, 132], chair: [-160, -104] },
+      { above: [78, 132], chair: [160, -104] },
+    ],
+  },
   card: { width: 142, largest: 0.95, keepOut: [152, 112, 150], tagAt: 138 },
   close: ["noodles", "rice", "tomatoes", "greens"],
   // prettier-ignore
@@ -140,3 +162,6 @@ export function forFriend(places: Places, favourites: FoodId[]): Places {
   });
   return { ...places, foods, served: places.edge };
 }
+
+/** The table of someone who can write without an invite. */
+export const forEveryone = (places: Places): Places => ({ ...places, served: places.edgeWithoutTag });
