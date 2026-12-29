@@ -310,6 +310,13 @@ function TableOfFood({ size, canWrite, seat, isTaken, isFull, isInChat, canSignI
           </span>
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/health-data">Your health data</Link>
+          <a
+            href="https://zoeding.com/essays/2026/12/27/my-christmas-with-claude-code/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            How it was made
+          </a>
         </footer>
       </div>
     </div>
