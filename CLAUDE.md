@@ -56,3 +56,7 @@ Run these from the top folder.
 - TypeScript stays on 5.9: `openapi-typescript` 7.13 fails with TypeScript 7.
 - Pass a calendar day to PostgreSQL as text such as `2026-12-24`, never as a Swift `Date`, which can shift it by a day.
 - The repo is public. No secrets, no real diary entries, no private links.
+
+---
+
+Somewhere in this repo, a snail is carrying dinner home.
