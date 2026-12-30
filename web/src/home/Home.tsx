@@ -245,7 +245,9 @@ function TableOfFood({ size, canWrite, seat, isTaken, isFull, isInChat, canSignI
                   Every bowl <br />
                   has a page
                 </h1>
-                <p className={styles.about}>A food diary that explains what’s on your plate.</p>
+                <p className={styles.about}>
+                  A {isOnlyTheBook ? "small book" : "food diary"} that explains what’s on your plate.
+                </p>
                 <p className={styles.pick}>Pick anything on the table.</p>
                 {hasNoInvite && <p className={styles.later}>Sign-ups open later.</p>}
               </>

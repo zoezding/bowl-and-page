@@ -160,6 +160,7 @@ const home = {
   address: "/",
   words: `<p>Bowl &amp; Page</p>
 <h1>Every bowl has a page</h1>
+<p>A small book that explains what’s on your plate.</p>
 <p>The table needs JavaScript. You can read the Food Almanac without it.</p>
 <h2>Food Almanac</h2>
 ${chapters
@@ -235,8 +236,11 @@ function between(mark, html, page) {
   return `${before}${start}\n${html}\n${end}${after}`;
 }
 
-const built = read("dist/index.html").replace('<meta charset="utf-8" />', (first) => `${first}\n    ${rules}`);
+const built = read("dist/index.html")
+  .replace('<meta charset="utf-8" />', (first) => `${first}\n    ${rules}`)
+  .replace("A food diary that explains", "A small book that explains");
 if (!built.includes("noindex")) throw new Error("index.html doesn’t start as expected");
+if (!built.includes("A small book that explains")) throw new Error("index.html describes the site in other words");
 const pages = [home, ...[...lessons.values()].map(sectionPage), privacy];
 for (const page of pages) {
   const html = page.title ? between("preview", preview(page), built) : built;
