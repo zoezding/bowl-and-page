@@ -1,6 +1,6 @@
 # Limits and costs
 
-About US$22 a month, before tax.
+The live site is free since 29 December 2026, [without a server](deployment.md#without-a-server). With the diary, it is about US$22 a month, before tax.
 
 | What | A month | How we got there |
 | --- | --- | --- |

@@ -1,5 +1,7 @@
 # Build order
 
+**Stopped on 29 December 2026.** Zoe doesn't go on with the diary. The live site is the book, [without a server](deployment.md#without-a-server). The open tasks below stay as they were, in case someone goes on.
+
 What we build, one small piece after another. What people can do is in [`product/`](../product/overview.md), how it's built is on these pages, and this one says what comes next.
 
 - **One task is one pull request,** on its own branch, such as `0.4-api`. Do them in [this order](#the-order) unless a task says otherwise.
@@ -107,7 +109,7 @@ What each one is for is in [Deployment](deployment.md#accounts-zoe-has-to-open).
   - Done when: `localhost:8080` shows Home, and reloading `/settings` still works.
 - [x] **0.6 Checks before merging.** The image builds and three checks run already. Add PostgreSQL to the server check, so tests can use a real one. Zoe turns on protection for `main`.
   - Done when: a pull request with a failing test can't be merged.
-- [x] **0.7 The live site.** The [settings](deployment.md#going-live) in `.do/app.yaml`, the managed database over TLS with its own certificate, and bowlandpage.com. The home page for people without an invite went online first, before the database was there.
+- [x] **0.7 The live site.** The [settings](deployment.md#going-live) in `.do/app-with-the-diary.yaml`, the managed database over TLS with its own certificate, and bowlandpage.com. The home page for people without an invite went online first, before the database was there.
   - Done when: merging to `main` changes https://bowlandpage.com without anyone doing anything else.
 
 ### Data and invites

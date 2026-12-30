@@ -1,31 +1,18 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useSyncExternalStore } from "react";
+import { isOnlyTheBook } from "../api/onlyTheBook";
 import { get, patch, type Schemas } from "../api/server";
-import { together, type Stickers } from "./together";
+import { dateOf, KEY, readStickers, together } from "./together";
 
 // The server keeps the coloured badges. Before there were accounts, they stayed in this browser: the id
 // of each one, and the day it was coloured in. Those are still here, and so is one the server can't keep.
 
 type Badges = Schemas["Badges"];
 
-const KEY = "bowl-and-page.stickers";
-
-export const dateOf = (day: string) => new Date(`${day}T00:00`);
+export { dateOf };
 
 const listeners = new Set<() => void>();
-let stickers = read();
-
-function read(): Stickers {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    if (typeof saved !== "object" || saved === null) return {};
-    return Object.fromEntries(
-      Object.entries(saved).filter(([, day]) => typeof day === "string" && !isNaN(+dateOf(day))),
-    );
-  } catch {
-    return {}; // Some browsers refuse to store anything.
-  }
-}
+let stickers = readStickers();
 
 /** The person's own day, such as `2026-12-26`. */
 export function today() {
@@ -37,7 +24,7 @@ export function today() {
 /** Keeps a badge in this browser only. The day it already has stays. */
 function keepHere(badge: string) {
   // Another tab may have added some.
-  stickers = { ...stickers, ...read() };
+  stickers = { ...stickers, ...readStickers() };
   stickers = { ...stickers, [badge]: stickers[badge] ?? today() };
   try {
     localStorage.setItem(KEY, JSON.stringify(stickers));
@@ -61,7 +48,7 @@ export function forgetStickers() {
 function listen(listener: () => void) {
   const fromAnotherTab = (event: StorageEvent) => {
     if (event.key !== KEY) return;
-    stickers = read();
+    stickers = readStickers();
     listener();
   };
   listeners.add(listener);
@@ -125,7 +112,12 @@ export function useWaiting() {
 export function useColourIn() {
   const queries = useQueryClient();
   return async (id: string, kept?: Schemas["Kept"]) => {
-    if (!kept) return keepHere(id);
+    if (!kept) {
+      keepHere(id);
+      // It may bring a hidden badge along.
+      if (isOnlyTheBook) queries.invalidateQueries({ queryKey: ["badges"], exact: true });
+      return;
+    }
     // An older answer that is still on its way doesn't know this one.
     await queries.cancelQueries({ queryKey: ["badges"] });
     const before = queries.getQueryData<Badges>(["badges"]);

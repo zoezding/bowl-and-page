@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router";
+import { isOnlyTheBook } from "../api/onlyTheBook";
 import { useSession } from "../api/session";
 import { dayAndMonth } from "../today/days";
 import styles from "./Almanac.module.css";
@@ -23,7 +24,7 @@ function useKeeping() {
     until: badges?.keptUntil && dayAndMonth(badges.keptUntil),
     // In a hard time nobody is asked to come back and sign in.
     canSignIn: isOpen && !badges?.stopped,
-    isLater: !isOpen && !badges?.stopped,
+    isLater: !isOnlyTheBook && !isOpen && !badges?.stopped,
   };
 }
 

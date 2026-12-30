@@ -1,58 +1,22 @@
-# The live site on DigitalOcean App Platform. How to use this file:
-# architecture/deployment.md#putting-it-online
+# The live site on DigitalOcean App Platform: only files, so it is free. How to use this file:
+# architecture/deployment.md#without-a-server
 #
-# App Platform keeps its own copy. A change here only counts once it is uploaded there too,
-# and that only works once the database at the end of this file exists.
+# App Platform keeps its own copy. A change here only counts once it is uploaded there too.
+# With the diary, it needs the server and the database in app-with-the-diary.yaml.
 name: bowl-and-page
 region: tor
 
-services:
-  - name: site
+static_sites:
+  - name: book
     github:
       repo: zoezding/bowl-and-page
       branch: main
       deploy_on_push: true
     source_dir: /
-    dockerfile_path: Dockerfile
-    http_port: 8080
-    # The smallest one: 512 MB, US$5 a month
-    instance_size_slug: apps-s-1vcpu-0.5gb
-    instance_count: 1
-    health_check:
-      http_path: /health
-    envs:
-      - key: LOG_LEVEL
-        value: info
-      # DigitalOcean fills these in from the database below. A build can't see them.
-      - key: DATABASE_HOST
-        value: ${db.HOSTNAME}
-        scope: RUN_TIME
-      - key: DATABASE_PORT
-        value: ${db.PORT}
-        scope: RUN_TIME
-      - key: DATABASE_USER
-        value: ${db.USERNAME}
-        scope: RUN_TIME
-      - key: DATABASE_PASSWORD
-        value: ${db.PASSWORD}
-        scope: RUN_TIME
-      - key: DATABASE_NAME
-        value: ${db.DATABASE}
-        scope: RUN_TIME
-      - key: DATABASE_CA_CERT
-        value: ${db.CA_CERT}
-        scope: RUN_TIME
-
-# The smallest PostgreSQL, US$15.15 a month. Zoe creates it by hand, under this name.
-databases:
-  - name: db
-    engine: PG
-    version: "17"
-    production: true
-    cluster_name: bowl-and-page
-    # Every new one comes with these two
-    db_name: defaultdb
-    db_user: doadmin
+    dockerfile_path: web/Dockerfile
+    output_dir: /src/web/dist
+    # Every other address, such as /almanac/cover, is a page too, and the browser knows which one.
+    catchall_document: index.html
 
 ingress:
   rules:
@@ -60,7 +24,7 @@ ingress:
         path:
           prefix: /
       component:
-        name: site
+        name: book
 
 domains:
   - domain: bowlandpage.com

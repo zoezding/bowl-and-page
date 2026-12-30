@@ -1,5 +1,7 @@
 # Architecture
 
+**The live site is only a part of this** since 29 December 2026: the book, [without a server or a database](deployment.md#without-a-server), for free. What follows is the site with the diary.
+
 How Bowl & Page is built. There is one Swift server and one PostgreSQL database. The same server sends out the React page. Lessons and questions live in this repo with the code and are the same for everyone, and the database only holds what belongs to a person. It costs about US$21 a month.
 
 What people can do, and every rule about it, is in [`product/`](../product/overview.md). These pages only say how we build it. If the two disagree about behaviour, the product pages are right.

@@ -11,6 +11,7 @@
     "check": "npm run gen:api && tsc --noEmit",
     "test": "node --test",
     "build": "npm run check && vite build",
+    "build:book": "npm run check && vite build --mode book && node only-the-book.js",
     "pictures": "node badge-pictures.js"
   },
   "dependencies": {

@@ -2,7 +2,7 @@
 
 Every bowl has a page. Bowl & Page is a food diary that explains what’s on your plate. Write what you ate in one sentence, get a badge, answer one question, and the badge fills with colour.
 
-It is an early build, used by a few friends. It gives general knowledge, not medical advice.
+Work on it stopped on 29 December 2026. [bowlandpage.com](https://bowlandpage.com) keeps the book, the table of food and the example week, and runs [without a server](architecture/deployment.md#without-a-server). The diary isn't online any more. It works on your own computer, and all of its code is here. It gives general knowledge, not medical advice.
 
 See what it will look like in [a walkthrough with pictures](design/walkthrough.md).
 
@@ -20,7 +20,9 @@ See what it will look like in [a walkthrough with pictures](design/walkthrough.m
 | `design/` | Settled design work to build from. Not part of the site |
 | `compose.yaml` | PostgreSQL for local work |
 | `Dockerfile` | One image that holds the server, the compiled badge rules and the built page |
-| `.do/app.yaml` | The settings of the live site. [How it goes online](architecture/deployment.md#putting-it-online) |
+| `web/Dockerfile` | The live site: only files |
+| `.do/app.yaml` | The settings of the live site. [How it goes online](architecture/deployment.md#without-a-server) |
+| `.do/app-with-the-diary.yaml` | The settings with the server and the database |
 
 ## Run it on your computer
 
@@ -55,6 +57,13 @@ npm --prefix web run dev
 http://localhost:8080 shows the page as the live site would. Build it first, and again after each change: `npm --prefix web run build`.
 
 The Food Almanac is at http://localhost:5173/almanac. It needs the server too, because the server checks the answers.
+
+To see the live site, which has no server, build it and open http://localhost:4173. Build the usual page again before you go back to the diary.
+
+```sh
+npm --prefix web run build:book && npm --prefix web run pictures
+npm --prefix web exec vite preview
+```
 
 To make an invite, run this while the database is running. It answers with a link to your own computer, so build the page first:
 

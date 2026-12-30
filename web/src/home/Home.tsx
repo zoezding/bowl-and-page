@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Link, Navigate } from "react-router";
+import { isOnlyTheBook } from "../api/onlyTheBook";
 import type { Schemas } from "../api/server";
 import { GitHubLink } from "../frame/GitHubLink";
 import { pictureOf } from "../pictures";
@@ -253,7 +254,7 @@ function TableOfFood({ size, canWrite, seat, isTaken, isFull, isInChat, canSignI
               {picked && (
                 <div key={picked} className={styles.answer}>
                   <p className={styles.fact}>{foods[picked].fact}</p>
-                  <p className={styles.later}>Sign-ups open later.</p>
+                  {!isOnlyTheBook && <p className={styles.later}>Sign-ups open later.</p>}
                 </div>
               )}
             </div>
@@ -305,11 +306,11 @@ function TableOfFood({ size, canWrite, seat, isTaken, isFull, isInChat, canSignI
         )}
         <footer className={styles.note}>
           <span>
-            {!canWrite && !isTaken && "We’re testing with a few friends right now. "}
+            {!isOnlyTheBook && !canWrite && !isTaken && "We’re testing with a few friends right now. "}
             General knowledge, not medical advice. A dietitian hasn’t reviewed it yet.
           </span>
           <Link to="/privacy">Privacy policy</Link>
-          <Link to="/health-data">Your health data</Link>
+          {!isOnlyTheBook && <Link to="/health-data">Your health data</Link>}
           <a
             href="https://zoeding.com/essays/2026/12/27/my-christmas-with-claude-code/"
             target="_blank"

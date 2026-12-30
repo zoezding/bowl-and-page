@@ -103,6 +103,33 @@ jobs:
           for badge in outline/iron colour/iron colour/rice; do
             curl --fail --head "http://127.0.0.1:8081/badges/$badge.png" | grep --ignore-case "^content-type: image/png"
           done
+      - name: Build the site without a server, and check that it says the same as this one
+        run: |
+          docker build -t only-the-book -f web/Dockerfile .
+          docker create --name files only-the-book
+          docker cp files:/src/web/dist without-a-server
+          book=without-a-server/book
+          same() {
+            diff <(curl --fail --silent "http://127.0.0.1:8081/api/$1" | jq --sort-keys .) <(jq --sort-keys . "$book/$1.json")
+          }
+          words() { sed --quiet '/<title>/,/twitter:card/p; /<h1>/,/<h2>/p'; }
+          same chapters
+          same foods
+          test "$(ls $book/sections | wc --lines)" = 47
+          for id in $(jq --raw-output '.[].sections[].id' $book/chapters.json); do
+            same "sections/$id"
+            same "animations/$id"
+            diff <(curl --fail --silent "http://127.0.0.1:8081/almanac/$id" | words) \
+              <(words < "without-a-server/almanac/$id/index.html")
+            jq --raw-output 'keys[]' "$book/answers/$id.json" | while IFS= read -r choice; do
+              diff <(jq --null-input --arg badge "$id" --arg choice "$choice" '{$badge, $choice, timeZone: "UTC"}' |
+                  curl --fail --silent --header 'Origin: https://bowlandpage.com' --json @- \
+                    http://127.0.0.1:8081/api/answers | jq --sort-keys 'del(.kept)') \
+                <(jq --sort-keys --arg choice "$choice" '.[$choice]' "$book/answers/$id.json")
+            done
+          done
+          test -s without-a-server/badges/outline/iron.png
+          grep --quiet 'name="robots" content="noindex"' without-a-server/index.html
       - name: Make an invite, and open its link the way a chat app does
         run: |
           docker exec site ./App invite 'Ming <3' --line "You always get the noodles." --foods noodles,eggs | tee invite.txt

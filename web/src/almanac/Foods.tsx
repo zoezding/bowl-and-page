@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, Navigate, useMatch, useNavigate } from "react-router";
+import { isOnlyTheBook } from "../api/onlyTheBook";
 import { FAILED } from "../api/server";
 import { useSession } from "../api/session";
 import { drawingOf } from "../badges/drawings";
@@ -84,7 +85,7 @@ export function Foods({ chapters, foods }: { chapters: Chapter[]; foods: Food[] 
             </a>
           </p>
         )}
-        {isMine ? <Days food={food.id} /> : !isStopped && <NotYet key={food.id} food={food.id} />}
+        {isMine ? <Days food={food.id} /> : !isOnlyTheBook && !isStopped && <NotYet key={food.id} food={food.id} />}
       </div>
       {hasTwoLists && (
         <button type="button" className={`${styles.quiet} ${styles.others}`} onClick={showTheOthers}>
