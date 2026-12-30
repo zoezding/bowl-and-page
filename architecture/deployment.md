@@ -11,14 +11,11 @@ Since 29 December 2026 the live site is only files: the table of food, the Food 
 - **CI builds both,** and compares every section, every answer and every ready-made page with what the server says. So a change in `content/` needs nothing else.
 - **Nobody can set headers there,** so the content security policy and `noindex` are in the HTML.
 
-### Switching to it
+### The database is gone
 
-Once, in this order. The database goes last, because the server stops without it.
+On 29 December 2026 the app got the settings in `.do/app.yaml`, and then the database was destroyed, with its backups. Nothing in it had to be kept. DigitalOcean says that the app costs US$0 a month, and nothing else is rented there.
 
-1. **Keep what matters.** In Settings on the site, "Download everything" saves your own diary. The database can't be brought back afterwards.
-2. **The app.** In App Platform, open `bowl-and-page`, then Settings, then App Spec. Replace everything there with `.do/app.yaml`, and save. The keys and tokens of the server go with it. If the build fails, the site before stays online.
-3. **Look at it.** https://bowlandpage.com/privacy says "a small book about food".
-4. **The database.** Under Databases, open `bowl-and-page`, then Settings, then Destroy. Until then, it costs US$15.15 a month.
+The order matters if this is ever done again: first "Export everything" in Settings on the site, then the new settings, then a look at the site, and the database last, because the server stops without it.
 
 **To bring the diary back,** create the database as in [Putting it online](#putting-it-online), and use `.do/app-with-the-diary.yaml` there.
 
