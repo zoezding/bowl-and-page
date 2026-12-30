@@ -43,6 +43,7 @@ Run these from the top folder.
 | Start the page | `npm --prefix web run dev` |
 | Test the page | `npm --prefix web test` |
 | Check and build the page | `npm --prefix web run build` |
+| Build the live site, which has no server | `npm --prefix web run build:book` |
 | Make the pictures of the badges for Telegram, after building the page | `npm --prefix web run pictures` |
 
 ## Things that are easy to get wrong

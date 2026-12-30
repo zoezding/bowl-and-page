@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import example from "../../../content/example-week.json";
+import { isOnlyTheBook } from "../api/onlyTheBook";
 import { FAILED, get, patch, post, Refused, type Schemas } from "../api/server";
 import { useSession } from "../api/session";
 import { useHeading } from "../frame/heading";
@@ -112,7 +113,7 @@ function Paper({ week, session }: { week: Shown; session?: Schemas["Session"] })
                 .
               </>
             ) : (
-              "Sign-ups open later."
+              !isOnlyTheBook && "Sign-ups open later."
             )}
           </p>
         ) : (

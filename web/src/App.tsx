@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { readContentsAhead } from "./almanac/book";
+import { isOnlyTheBook } from "./api/onlyTheBook";
 import { useSession } from "./api/session";
 import { LongSheet } from "./frame/LongSheet";
 import { PageLight } from "./frame/PageLight";
@@ -49,6 +50,38 @@ function Start({ isInvite = false }) {
   return <Home session={session} isInChat={canMove && isInsideAnApp(navigator.userAgent)} />;
 }
 
+const AllPages = () => (
+  <Routes>
+    <Route path="/almanac/*" element={<Almanac />} />
+    <Route path="/sign-in" element={<SignIn />} />
+    <Route path="/today/:date?" element={<Today />} />
+    <Route path="/week/:date?" element={<Week />} />
+    <Route path="/paper/week/:date" element={<Paper kind="week" />} />
+    <Route path="/paper/day/:date" element={<Paper kind="day" />} />
+    <Route path="/paper/everything" element={<Paper kind="everything" />} />
+    <Route path="/paper/almanac" element={<Book />} />
+    <Route path="/invite/:code" element={<Start isInvite />} />
+    <Route path="/settings" element={<Settings />} />
+    <Route path="/settings/telegram" element={<Telegram />} />
+    <Route path="/emails/stop/:key" element={<StopEmail />} />
+    <Route path="/privacy" element={<PrivacyPolicy />} />
+    <Route path="/health-data" element={<HealthData />} />
+    <Route path="*" element={<Start />} />
+  </Routes>
+);
+
+/** Without a server, nobody has a diary. An old link to one leads to the table. */
+const PagesOfTheBook = () => (
+  <Routes>
+    <Route path="/" element={<Home session={{ who: "stranger" }} />} />
+    <Route path="/almanac/*" element={<Almanac />} />
+    <Route path="/week" element={<Week />} />
+    <Route path="/paper/almanac" element={<Book />} />
+    <Route path="/privacy" element={<PrivacyPolicy />} />
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>
+);
+
 const queries = new QueryClient();
 
 export const App = () => (
@@ -58,23 +91,7 @@ export const App = () => (
       <AlmanacAhead />
       <LongSheet>
         <Suspense>
-          <Routes>
-            <Route path="/almanac/*" element={<Almanac />} />
-            <Route path="/sign-in" element={<SignIn />} />
-            <Route path="/today/:date?" element={<Today />} />
-            <Route path="/week/:date?" element={<Week />} />
-            <Route path="/paper/week/:date" element={<Paper kind="week" />} />
-            <Route path="/paper/day/:date" element={<Paper kind="day" />} />
-            <Route path="/paper/everything" element={<Paper kind="everything" />} />
-            <Route path="/paper/almanac" element={<Book />} />
-            <Route path="/invite/:code" element={<Start isInvite />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/settings/telegram" element={<Telegram />} />
-            <Route path="/emails/stop/:key" element={<StopEmail />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            <Route path="/health-data" element={<HealthData />} />
-            <Route path="*" element={<Start />} />
-          </Routes>
+          {isOnlyTheBook ? <PagesOfTheBook /> : <AllPages />}
         </Suspense>
       </LongSheet>
     </BrowserRouter>

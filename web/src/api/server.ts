@@ -1,3 +1,4 @@
+import { answerFromFiles, isOnlyTheBook } from "./onlyTheBook";
 import type { components } from "./schema";
 
 export type Schemas = components["schemas"];
@@ -14,7 +15,7 @@ export class Refused extends Error {
 }
 
 async function send<Reply>(address: string, options?: RequestInit): Promise<Reply> {
-  const response = await fetch(address, options);
+  const response = await (isOnlyTheBook ? answerFromFiles : fetch)(address, options);
   if (!response.ok) {
     const refused = new Refused(`${address} answered ${response.status}`);
     refused.status = response.status;

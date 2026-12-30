@@ -22,6 +22,10 @@ Zoe, its owner, first wrote this in Chinese. Since 26 December 2026 these pages 
 
 What comes first and what comes next is in the [build order](../architecture/build-order.md).
 
+## What is online
+
+Since 29 December 2026, only what works without an account: the table of food, the whole [Food Almanac](food-almanac.md) with its questions and stickers, and the example week. Zoe stopped working on the diary. [How that works](../architecture/deployment.md#without-a-server). These pages still describe all of it, with the diary.
+
 ## What this is
 
 Bowl & Page is a public website. You jot down what you ate and how you felt, and that brings a badge, still in pencil. Behind every badge is one piece of nutrition knowledge, and a right answer colours it in. All of them together are a book that anyone can read. Logging feels like keeping a diary, and learning feels like colouring in.

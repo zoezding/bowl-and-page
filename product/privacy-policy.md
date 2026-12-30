@@ -2,6 +2,8 @@
 
 The home page and the sign-in page have two links, Privacy policy and Your health data. They open the two pages below.
 
+Since 29 December 2026, the site [without the diary](../architecture/deployment.md#without-a-server) has only one page, in `content/pages/privacy-of-the-book.html`, because it keeps nothing about anyone.
+
 This is the short version for v0. It follows how the site is built, and a lawyer hasn't written or checked it. A lawyer revises it before v1.
 
 The words below are for the finished v0. The site shows the ones in [`content/pages/`](../content/pages), which only say what is true when the first friend writes. **A task that keeps something new, or shows it to someone new, adds its sentence there in the same pull request.** Such a sentence never comes later than what it is about.
